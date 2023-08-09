@@ -1,0 +1,31 @@
+from setuptools import find_packages, setup
+import pathlib
+
+here = pathlib.Path(__file__).parent
+
+requirements = [
+    "numpy",
+    "requests",
+    "SciServer"
+]
+
+#
+setup(
+    # Metadata
+    name='astropathdb',
+    version='0.0.1',
+    author="AstroPath",
+    author_email="bgreen42@jh.edu",
+    license="MIT",
+    url="https://github.com/AstroPathJHU/astropathpy",
+    description="data basing",
+    # Package info
+    scripts = [str(here/'scripts/SciServer.py')],
+    packages=find_packages(),
+    install_requires=requirements,
+    extras_require={
+        "scipy": ["scipy"],
+    },
+    python_requires=">=3.8"
+)
+#
