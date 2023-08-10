@@ -20,12 +20,14 @@ setup(
     url="https://github.com/AstroPathJHU/astropathpy",
     description="data basing",
     # Package info
-    scripts = [str(here/'scripts/SciServer.py')],
+    scripts = ['astropathdb/scripts/SciServer.py'],
     packages=find_packages(),
     install_requires=requirements,
     extras_require={
         "scipy": ["scipy"],
     },
-    python_requires=">=3.8"
+    python_requires=">=3.8",
+    package_data ={"astropathdb":['creds/*.txt']},
+    include_package_data=True
 )
 #
