@@ -2,7 +2,7 @@
 [![python](https://img.shields.io/badge/Python-3.11-3776AB.svg?style=flat&logo=python&logoColor=ffdd54)](https://www.python.org)
 <br>
 <br>
-Data analysis package which provides user friendly access to the astropath databases in the SciServer using the CasJobs API. 
+Data analysis package which provides user friendly access to the AstroPath databases in the SciServer using the CasJobs API. 
 
 
 # Installation
