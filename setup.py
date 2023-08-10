@@ -20,7 +20,7 @@ setup(
     url="https://github.com/AstroPathJHU/astropathpy",
     description="data basing",
     # Package info
-    scripts = ['astropathdb/scripts/SciServer.py'],
+    scripts = ['astropathdb/scripts/sciserverinstall.py'],
     packages=find_packages(),
     install_requires=requirements,
     extras_require={
