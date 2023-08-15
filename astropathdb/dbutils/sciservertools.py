@@ -1,7 +1,18 @@
 import pathlib
 import SciServer.CasJobs as cj
 
-def get_sci_auth(username=None, password=None, credential_filename=None):
+def getsciauth(username=None, password=None, credential_filename=None):
+    """
+    get_sci_auth get the sciserver authentication key for a user. If no
+    input is added the script checks for a creds/sciserver_creds.txt and
+    expects the file to have two lines: username, and password. Optionally,
+    one can input a username and password for the sciserver or a credentials_filename.
+
+    :param username: the username for sciserver (default: None)
+    :param password: the password for sciserver (default: None)
+    :param credential_filename: the full path to a txt file with the username and password
+        on two lines of the file.
+    """
     #
     if username is not None and password is not None:
         cj.Authentication.login(username, password)

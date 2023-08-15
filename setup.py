@@ -6,7 +6,9 @@ here = pathlib.Path(__file__).parent
 requirements = [
     "numpy",
     "requests",
-    "SciServer"
+    "SciServer",
+    "geopandas",
+    "shapely"
 ]
 
 #
