@@ -1,3 +1,7 @@
+"""
+tools for interacting with and retriving images from the database
+"""
+
 import SciServer.CasJobs as cj
 from PIL import Image
 import io
@@ -6,78 +10,40 @@ import geopandas as gpd
 from shapely import wkt
 import pandas as pd
 
-def getPNG(dbname, sampleid, ztype, level, x, y):
+def pixeltotile(level, x, y):
     """
-    getPNG gets the image hex values from a particular region 
-        from the database. Convert the hex values to a png image array.
-        select only one component layer
-    
-    :param sampleid: the patient sampleid to use
-    :param ztype: the component image layer from the image
-    :param level: the resolution plane
-    :param x: the x position for the image in pixels(UL)
-    :param y: the y position for the image in pixels(UL)
+    converts the image pixel coordinates to the 
+        corresponding tile coordinates in the zoomC table
+        
+    Args:
+        level: the resolution plane
+        x: the x position for the image (UL) in pixels
+        y: the y position for the image (UL) in pixels
     """
-    tile  = pow(2,17-level);
-    scl   = 256/tile;
-    x = int(np.floor(x/tile));
-    y = int(np.floor(y/tile));
     #
-    sql="""
-    select img from ZoomC
-    where sampleid={0} and ztype={1}
-    and level={2} and x={3} and y={4}
-    """.format(sampleid,ztype,level,x,y)
-    a = cj.executeQuery(sql,dbname);
-    c = bytes.fromhex(a['img'][0][2::])
-    png = Image.open(io.BytesIO(c))
-    img = np.ubyte(np.array(png)); 
-    return img
+    tile  = pow(2, 17-level);
+    x_tile = int(np.floor(x/tile))
+    y_tile = int(np.floor(y/tile))
+    #
+    return (x_tile, y_tile)
 
-def getImgCube(dbname, sampleid, level, x, y, tile = False):
+def getscale(level):
     """
-    getImgCube gets a image hex values from a particular region 
-        from the database. Convert the hex values to a png image array.
-        select ALL component layers
-    
-    :param sampleid: the patient sampleid to use
-    :param level: the resolution plane
-    :param x: the x position for the image in pixels(UL)
-    :param y: the y position for the image in pixels(UL)
+    gets the current scale for an image
+
+    Args:
+        level: the image resolution
     """
-    #
-    # if coordinates are not in 'tile' format, then apply it
-    #
-    if not tile:
-        tile  = pow(2, 17-level);
-        x = int(np.floor(x/tile));
-        y = int(np.floor(y/tile));
-    #
-    sql="""
-    select img from ZoomC
-    where sampleid={0}
-    and level={1} and x={2} and y={3}
-    order by ztype asc
-    """.format(sampleid,level,x,y)
-    a = cj.executeQuery(sql,dbname);
-    #
-    img  = np.zeros([256,256,8],dtype=np.float64);
-    #
-    # extract the image hex to bytes
-    #
-    for n in np.arange(8):
-        c = bytes.fromhex(a['img'][n][2::])
-        png = Image.open(io.BytesIO(c))
-        img[:,:,n] = np.array(png); 
-    #
-    return img
+    tile = pow(2,17-level);
+    scl   = 256/tile; 
+    return(scl)
 
 def mixingMatrix(dbname, c = None, use_default_colors = False):
     """
-    mixingMatrix takes the hex values from the database
-     and organizes them into a mixing matrix to apply to an image,
-     optionally supply a pandas dataframe with a color field and 
-     color for each layer
+    takes the hex values from the database and organizes 
+        them into a mixing matrix to apply to an image,
+        optionally supply a pandas dataframe with a color field and 
+        color for each layer
     """
     if use_default_colors:
         mixing_data = [
@@ -108,54 +74,144 @@ def mixingMatrix(dbname, c = None, use_default_colors = False):
             m[n, a] = 16 * int(c1[idx], 16) + int(c1[idx + 1], 16)
     return (m / 256)
 
-def cellGeomFromTile(dbname, sampleid, level, x, y, btype):
-    """    
-    the cell geometries for a particular region
-    
-    :param sampleid: the patient sampleid to use
-    :param level: the resolution plane
-    :param x: the x position for the image (UL) in pixels
-    :param y: the y position for the image (UL) in pixels
-    :param btype: the boundary type (0:nucleus, 1:membrane)
+def getImgLayer(dbname, sampleid, ztype, level, x, y, tile = False):
     """
-    tile = pow(2,17-level);
-    scl   = 256/tile;  
-    x1 = int(np.floor(x/tile)) * tile;
-    y1 = int(np.floor(y/tile)) * tile;
-    x2 = x1+tile;
-    y2 = y1+tile;
-    sql="""
-    select cg.geom.ToString() as wkt, cg.btype, cg.ptype
-    from CellTag ca, CellGeom cg
-    where ca.sampleid = {0}
-    and ca.px between {1} and {3}
-    and ca.py between {2} and {4}
-    and cg.cellid=ca.cellid
-    and cg.btype={5}
-    """.format(sampleid,x1,y1,x2,y2,btype)
-    df=cj.executeQuery(sql,dbname)
-    #transform to GeoPandas dataframe, translating the 'wkt' column
-    gdf=gpd.GeoDataFrame(df,geometry=df['wkt'].apply(wkt.loads))
-    gdf.geometry = gdf.geometry.translate(-x1,-y1);
-    gdf.geometry = gdf.scale(scl,scl,origin=(0,0,0));
+    gets the image hex values from a particular region from the 
+        database. Convert the hex values to a png image array.
+        select only one component layer
+    Args:
+        dbname: the wsi database to query
+        sampleid: the patient sampleid to use
+        ztype: the component image layer from the image
+        level: the resolution plane
+        x: the x position for the image in pixels(UL)
+        y: the y position for the image in pixels(UL)
+        tile: whether the x and y coordinates are in tile or 
+            pixel type. (default: True)
+    """
+    if not tile:
+        x, y = pixeltotile(level, x, y)
     #
-    return gdf
+    sql="""
+        select img from ZoomC
+        where sampleid={0} and ztype={1}
+        and level={2} and x={3} and y={4}
+    """.format(sampleid,ztype,level,x,y)
+    #
+    a = cj.executeQuery(sql,dbname);
+    c = bytes.fromhex(a['img'][0][2::])
+    png = Image.open(io.BytesIO(c))
+    img = np.ubyte(np.array(png)); 
+    #
+    return img
 
-def getcolorImg(dbname, sampleid, level, x, y, use_default_colors = False,
+def getImgCube(dbname, sampleid, level, x, y, tile = False):
+    """
+    Gets a image hex values from a particular region from the 
+        database. Convert the hex values to a png image array.
+        select ALL component layers
+    
+    Args:
+        dbname: the wsi database to query
+        sampleid: the patient sampleid to use
+        level: the resolution plane
+        x: the x position for the image in pixels(UL)
+        y: the y position for the image in pixels(UL)
+        tile: whether the x and y coordinates are in tile or 
+            pixel type. (default: True)
+    """
+    #
+    # if coordinates are not in 'tile' format, then apply it
+    #
+    if not tile:
+        x, y = pixeltotile(level, x, y)
+    #
+    sql="""
+    select ztype, img from ZoomC
+    where sampleid={0}
+    and level={1} and x={2} and y={3}
+    order by ztype asc
+    """.format(sampleid,level,x,y)
+    a = cj.executeQuery(sql,dbname);
+    #
+    img  = np.zeros([256,256,8],dtype=np.float64);
+    if a.empty:
+        return(img)
+    #
+    # extract the image hex to bytes
+    #
+    for n in range(len(a)):
+        c = bytes.fromhex(a['img'][n][2::])
+        png = Image.open(io.BytesIO(c))
+        img[:,:,(a['ztype'][n] - 1)] = np.array(png); 
+    #
+    return img
+
+def getImgCubeRegion(dbname, sampleid, level, xmin, xmax, ymin, ymax):
+    """
+    Gets the full image for an image region
+        specified by x and y min\ max values
+    """
+    #
+    tile  = pow(2, 17-level);
+    scl   = 256/tile;  
+    xmin_tile, ymin_tile = pixeltotile(level, xmin, ymin)
+    xmax_tile, ymax_tile = pixeltotile(level, xmax, ymax)
+    #
+    if xmin_tile == xmax_tile and ymin_tile == ymax_tile:
+        return(getImgCube(
+            dbname, sampleid, level, xmin, ymin))
+    #
+    tile_edge_bottom = int(
+        np.floor((ymin - ymin_tile * tile) * scl))
+    tile_edge_left = int(
+        np.floor((xmin - xmin_tile * tile) * scl))
+    tile_edge_top = int(
+        np.floor((ymax - ymin) * scl))
+    tile_edge_right = int(
+        np.floor((xmax - xmin) * scl))
+    #
+    gridx, gridy = np.meshgrid(
+        range(xmin_tile, xmax_tile), range(ymin_tile, ymax_tile))
+    #
+    grid = np.stack((gridx.reshape(-1), gridy.reshape(-1)))
+    tiled_image = np.zeros((gridx.shape + (256, 256, 8)))
+    mm = np.min(grid, axis = 1)
+    #
+    for im in range(grid.shape[1]):
+        #
+        x = grid[0][im]
+        y = grid[1][im]
+        #
+        tiled_image[y - mm[1], x - mm[0], :, :, :] = getImgCube(
+            dbname, sampleid, level, x, y, tile = True)
+    #
+    t_tiled_image = tiled_image.transpose(0, 2, 1, 3, 4)
+    tshape = t_tiled_image.shape
+    untiled_image = t_tiled_image.reshape(tshape[0] * 256, tshape[2] * 256, 8)
+    trimmed_untiled_image = untiled_image[
+        tile_edge_bottom:tile_edge_top, tile_edge_left:tile_edge_right, :]
+    #
+    return(trimmed_untiled_image)
+
+def getcolorImg(dbname, imga, use_default_colors = False,
                 mixing_matrix = None, contrast = 2, scaling = 40):
     """
-    getcolorImg returns a color image for the specified location.
-
-    :param sampleid: the patient sampleid to use
-    :param level: the resolution plane
-    :param x: the x position for the image (UL) in pixels
-    :param y: the y position for the image (UL) in pixels
-    :param mixing_matrix: the mixing matrix to use, use True for default colors,
-        if left blank, defaults to the colors in the database
+    Returns an image after a color transformation
+    
+    Args:
+        dbname: the wsi database to query
+        imga: the image to use
+        use_default_colors: use the default colors from the original 
+            AstroPath publications (Default: False)
+        mixing_matrix: the mixing matrix to use, 
+            if left blank, defaults to the colors in the database
+        contrast: the a value for scaling (b + sinh(a * x))
+        scaling: the b value for scaling (b + sinh(a * x))
     """
-    imga = getImgCube(dbname, sampleid, level, x, y)
     mat = mixingMatrix(
-        dbname, c = mixing_matrix, use_default_colors = use_default_colors)
+        dbname, c = mixing_matrix, 
+        use_default_colors = use_default_colors)
     #
     # normalize and scale
     #
@@ -167,6 +223,6 @@ def getcolorImg(dbname, sampleid, level, x, y, use_default_colors = False,
     # apply color matrix and reshape to normal
     #
     rgb = np.clip(np.dot(b, mat) / 256, 0, 1);
-    rgb2 = np.reshape(rgb, (256, 256, 3))
+    rgb2 = np.reshape(rgb, (imga.shape[0], imga.shape[1], 3))
     #
     return(rgb2)

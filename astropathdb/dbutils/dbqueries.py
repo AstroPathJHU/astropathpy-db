@@ -1,21 +1,26 @@
+"""
+basic database queries
+"""
+
 import SciServer.CasJobs as cj
 from . import dbutils
 
 def getsamplestring(dbname, outliers = '*', tmax = '*', alternateid = '*'):
     """
-    getsamplestring returns a string of samples to use as input to 
-    different functions and queries in the form of a comma separated 
-    list. This is a common SQL method for passing a pseudo table as 
-    an argument. Uses the SQL function dbo.fGetSampSubset
+    Returns a string of samples to use as input to different functions 
+    and queries in the form of a comma separated list. This is a common
+    SQL method for passing a pseudo table as an argument. Uses the SQL 
+    function dbo.fGetSampSubset
 
-    :param dbname: the name of the wsi database to query from
-    :param outliers: comma separated list of outlier sampleids to 
-        exclude from analysis. (default: '*' -- includes all samples)
-    :param tmax: the minimum tumor area on the sample required for a sample
-        to be included in mm2. (default: '*' -- includes all samples)
-    :param alternateid: some cohorts have an alternate ID column that can
-        be filtered on. Should test on a case by case basis. 
-        (default: 0 -- includes all samples)
+    Args:
+        dbname: the name of the wsi database to query from
+        outliers: comma separated list of outlier sampleids to 
+            exclude from analysis. (default: '*' -- includes all samples)
+        tmax: the minimum tumor area on the sample required for a sample
+            to be included in mm2. (default: '*' -- includes all samples)
+        alternateid: some cohorts have an alternate ID column that can
+            be filtered on. Should test on a case by case basis. 
+            (default: 0 -- includes all samples)
     """
     dbquerystring = """
     select * from dbo.fGetSampSubset({0}, {1}, {2})
@@ -27,14 +32,14 @@ def getsamplestring(dbname, outliers = '*', tmax = '*', alternateid = '*'):
 
 def gettable(dbname, tablename, topn = None, colnames = None):
     """
-    gettable selects a specified table from a database, 
-    optionally selecting only the topn rows or a specified 
-    set of columns
+    Selects a specified table from a database, optionally selecting
+     only the topn rows or a specified set of columns
     
-    :param dbname: the name of the wsi database to query from
-    :param tablename: the name of the table to pull
-    :param topn: number of top lines to gather
-    :param colnames: optional comma separated list of columns to include
+    Args:
+        dbname: the name of the wsi database to query from
+        tablename: the name of the table to pull
+        topn: number of top lines to gather
+        colnames: optional comma separated list of columns to include
     """
     if topn is None:
         if colnames is None:
@@ -51,12 +56,13 @@ def gettable(dbname, tablename, topn = None, colnames = None):
 
 def getparams(dbname, procedure):
    """
-   getparams gets the input parameters for a stored procedure
-    or function from the data base
+   Gets the input parameters for a stored procedure or 
+    function from the data base
 
-    :param dbname: the name of the wsi database to query from
-    :param procedure: the name of the procedure or function to 
-        query (schema.procedure_name)
+    Args:
+        dbname: the name of the wsi database to query from
+        procedure: the name of the procedure or function to 
+            query (schema.procedure_name)
    """
    sql = """
     select  
@@ -80,9 +86,10 @@ def getparams(dbname, procedure):
 
 def listprocedures(dbname):
    """
-   listprocedures lists the stored procedures in the database
-
-   :param dbname: the name of the wsi database to query from
+   Lists the stored procedures in the database
+   
+   Args:
+        dbname: the name of the wsi database to query from
    """
    sql = """
     select SPECIFIC_NAME, ROUTINE_NAME
@@ -96,9 +103,10 @@ def listprocedures(dbname):
 
 def listfunctions(dbname):
    """
-   listfunctions lists the stored functions in the database
+   Lists the stored functions in the database
 
-   :param dbname: the name of the wsi database to query from
+   Args:
+        dbname: the name of the wsi database to query from
    """
    sql = """
     select SPECIFIC_NAME, ROUTINE_NAME

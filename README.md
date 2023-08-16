@@ -44,3 +44,5 @@ Other basic functions include:
     - `colnames`: optional comma separated list of columns to include
 - `astropathdb.dbutils.dbutils.dbstring(str)`:
   - `description`: is a helper function that adds quotes to a string used for easier function input 
+
+  A full `pdoc` generated API can be found [here]('docs/astropathdb.html')
