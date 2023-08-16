@@ -8,14 +8,17 @@ requirements = [
     "requests",
     "SciServer",
     "geopandas",
-    "shapely"
+    "shapely",
+    "Pillow",
+    "geopandas",
+    "pandas"
 ]
 
 #
 setup(
     # Metadata
     name='astropathdb',
-    version='0.0.1',
+    version='0.00.0001',
     author="AstroPath",
     author_email="bgreen42@jh.edu",
     license="MIT",

@@ -1,15 +1,20 @@
+"""
+basic database utilities for setting up and launching queries 
+"""
+
 import SciServer.CasJobs as cj
 
 def query(database = None, sql = '', long = False):
     """
-    query queries a specified database with an input sql statement, 
+    queries a specified database with an input sql statement, 
         optionally using a 'long' Cas.Jobs query
 
-    :param database: the database to use (e.g. 'wsi01')
-    :param sql: the sql statement to use
-    :param long: logical to use a long cas jobs query or not (default = FALSE)
+    Args:
+        database: the database to use (e.g. 'wsi01')
+        sql: the sql statement to use
+        long: logical to use a long cas jobs query or not (default = FALSE)
     """
-    dbcheckauthentication()
+    checkauthentication()
     #
     if long:
         if database is None:
@@ -27,10 +32,10 @@ def query(database = None, sql = '', long = False):
     
     return(df)
         
-def dbcheckauthentication():
+def checkauthentication():
     """
-    dbcheckauthentication checks for access to the sciserver and throws and error
-    if there is no access token 
+    checks for access to the sciserver and throws and error
+        if there is no access token 
     """
     token = cj.Authentication.getToken()
     #
@@ -41,10 +46,10 @@ def dbcheckauthentication():
                         to get an access token
                         """)
     
-def dbstring(str):
+def string(str):
     """
-    dbstring is a helper function that adds quotes to a string 
-    used for easier function input 
+    a helper function that adds quotes to a string 
+        used for easier function input 
     """
     str = "'{0}'".format(str)
     return(str)
