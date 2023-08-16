@@ -45,4 +45,4 @@ Other basic functions include:
 - `astropathdb.dbutils.dbutils.dbstring(str)`:
   - `description`: is a helper function that adds quotes to a string used for easier function input 
 
-  A full `pdoc` generated API can be found [here](docs/astropathdb.html)
+  A full `pdoc` generated API can be found in the html document located at: docs/astropathdb.html (it will need to be downloaded and opened in a browser for it to render). 
