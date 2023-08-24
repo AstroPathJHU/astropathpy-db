@@ -4,14 +4,17 @@ import pathlib
 here = pathlib.Path(__file__).parent
 
 requirements = [
-    "numpy",
-    "requests",
     "SciServer",
+    "numpy",
+    "Pillow",
+    "requests",
     "geopandas",
     "shapely",
-    "Pillow",
-    "geopandas",
-    "pandas"
+    "pandas",
+    "opencv-python",
+    "matplotlib",
+    "imantics",
+    "numba"
 ]
 
 #
