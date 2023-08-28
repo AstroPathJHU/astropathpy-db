@@ -41,7 +41,6 @@ vignettes/*.pdf
 
 # pkgdown site
 SciScript-Python/
-.*/
 
 # translation temp files
 po/*~
