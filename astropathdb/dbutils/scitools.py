@@ -1,5 +1,5 @@
 """
-basic database utilities for setting up and launching queries 
+Basic database utilities for setting up and launching queries.
 """
 
 import SciServer.CasJobs as cj
@@ -17,10 +17,10 @@ class sciBase:
         password=None, credential_filename=None):
         """
         Get the sciserver authentication key for a user. If no input is 
-            added the script checks for a creds/sciserver_creds.txt and
-            expects the file to have two lines: username, and password. 
-            Optionally, one can input a username and password for the 
-            sciserver or a credentials_filename.
+        added the script checks for a creds/sciserver_creds.txt and
+        expects the file to have two lines: username, and password. 
+        Optionally, one can input a username and password for the 
+        sciserver or a credentials_filename.
         
         Args:
             username: the username for sciserver (default: None)
@@ -34,6 +34,9 @@ class sciBase:
 
     @property 
     def database(self):
+        """
+        The database to interact with.
+        """
         return self.__database
 
     @database.setter
@@ -46,13 +49,29 @@ class sciBase:
 
     @staticmethod
     def checkauthentication():
+        """
+        Checks for access to the sciserver and throws and error
+        if there is no access token.
+        """
         scf.checkauthentication()
 
     def query(self, sql = '', long = False):
+        """
+        Queries a specified database with an input sql statement, 
+        optionally using a 'long' Cas.Jobs query.
+
+        Args:
+            sql: the sql statement to use
+            long: logical to use a long cas jobs query or not (default = FALSE)
+        """
         return scf.query(self.__database, sql, long)
 
     @staticmethod
     def dbstring(str):
+        """
+        A helper function that adds quotes to a string 
+        used for easier function input.
+        """
         return scf.dbstring(str)
 
 

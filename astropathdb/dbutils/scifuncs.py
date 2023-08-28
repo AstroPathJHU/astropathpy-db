@@ -1,11 +1,24 @@
 """
-shared functions for sci server access
+Shared functions for sci server access. SciBase inherits these functions.
 """
 
 import SciServer.CasJobs as cj
 import pathlib
 
 def scilogin(username, password, credential_filename):
+    """
+    Get the sciserver authentication key for a user. If no input is 
+    added the script checks for a creds/sciserver_creds.txt and
+    expects the file to have two lines: username, and password. 
+    Optionally, one can input a username and password for the 
+    sciserver or a credentials_filename.
+        
+    Args:
+        username: the username for sciserver (default: None)
+        password: the password for sciserver (default: None)
+        credential_filename: the full path to a txt file with the username and password
+            on two lines of the file.
+    """
     if username is not None and password is not None:
         cj.Authentication.login(username, password)
     if credential_filename is not None:
@@ -32,8 +45,8 @@ def scilogin(username, password, credential_filename):
 
 def checkauthentication():
     """
-    checks for access to the sciserver and throws and error
-        if there is no access token 
+    Checks for access to the sciserver and throws and error
+    if there is no access token.
     """
     token = cj.Authentication.getToken()
     #
@@ -46,8 +59,8 @@ def checkauthentication():
 
 def query(database, sql = '', long = False):
     """
-    queries a specified database with an input sql statement, 
-        optionally using a 'long' Cas.Jobs query
+    Queries a specified database with an input sql statement, 
+    optionally using a 'long' Cas.Jobs query.
 
     Args:
         sql: the sql statement to use
@@ -74,7 +87,7 @@ def query(database, sql = '', long = False):
 def dbstring(str):
     """
     a helper function that adds quotes to a string 
-        used for easier function input 
+    used for easier function input 
     """
     str = "'{0}'".format(str)
     return(str)

@@ -23,12 +23,12 @@ class sampleObj(imgBase, annoBase, cellBase):
         will clip the region with a bounding box
         
         Args:
-        gdf: the geometry object to scale \ shift
-        level: the resolution to scale to (as the database integer)
-        xmin: the minimum in the x direction
-        ymin: the minimum in the y direction
-        xmax: the maximum in the x direction
-        ymax: the maximum in the y direction
+            gdf: the geometry object to scale \ shift
+            level: the resolution to scale to (as the database integer)
+            xmin: the minimum in the x direction
+            ymin: the minimum in the y direction
+            xmax: the maximum in the x direction
+            ymax: the maximum in the y direction
         """
         if xmax is not None and ymax is not None:
             gdf = gpd.clip(gdf, (xmin, ymin, xmax, ymax))
