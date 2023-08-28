@@ -11,7 +11,7 @@ Data analysis package which provides user friendly access to the AstroPath datab
 # Installation
 clone the repository with: <br>
 ```
-git clone: https://github.com/AstroPathJHU/astropathpy-db.git
+git clone https://github.com/AstroPathJHU/astropathpy-db.git
 ```
 navigate to the repository in a command prompt and use the following command to install:
 ```
