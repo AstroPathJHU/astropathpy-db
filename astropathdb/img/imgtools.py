@@ -10,7 +10,7 @@ from ..dbutils.utils import sampleBase
 
 class imgBase(sampleBase):
     """
-    class to retrieve the image data from the database
+    Class to retrieve the image data from the database.
 
     Args:
         level: the iamge resolution plane to use (9: max res, 1:min res)
@@ -28,7 +28,7 @@ class imgBase(sampleBase):
     @property 
     def level(self):
         """
-        the image resolution plane to use (9: max res, 1:min res)
+        The image resolution plane to use (9: max res, 1:min res).
         """
         return self.__level
     
@@ -41,23 +41,23 @@ class imgBase(sampleBase):
     @property
     def scale(self):
         """
-        gets the current scale for an image. changed by the
-            @level.setter.
+        Gets the current scale for an image. changed by the
+        @level.setter.
         """
         return self.__scale
 
     @property
     def tilesize(self):
         """
-        gets the current tile size of the images. changed by the
-            @level.setter.
+        Gets the current tile size of the images. changed by the
+        @level.setter.
         """
         return self.__tilesize
 
     def pixeltotile(self, x, y):
         """
-        converts the image pixel coordinates to the 
-            corresponding tile coordinates in the zoomC table
+        Converts the image pixel coordinates to the 
+        corresponding tile coordinates in the zoomC table.
             
         Args:
             level: the resolution plane
@@ -75,8 +75,8 @@ class imgBase(sampleBase):
     @property
     def DEFAULT_MIXING_MATRIX(self):
         """
-        the default colors applied in the original astropath
-            publication
+        The default colors applied in the original astropath
+        publication.
         """
         mixing_data = [
             [0, '#0000FF'],
@@ -101,10 +101,10 @@ class imgBase(sampleBase):
     @property
     def mixingMatrix(self):
         """
-        takes the hex values from the database and organizes 
-            them into a mixing matrix to apply to an image,
-            optionally supply a pandas dataframe with a color field and 
-            color for each layer
+        Takes the hex values from the database and organizes 
+        them into a mixing matrix to apply to an image,
+        optionally supply a pandas dataframe with a color field and 
+        color for each layer.
         """
         #
         if not hasattr(self, '_imgBase__mixingMatrix'):
@@ -131,9 +131,10 @@ class imgBase(sampleBase):
 
     def getImgLayer(self, ztype, x, y, tile_ii = False):
         """
-        gets the image hex values from a particular region from the 
-            database. Convert the hex values to a png image array.
-            select only one component layer
+        Gets the image hex values from a particular region from the 
+        database. Convert the hex values to a png image array,
+        select only one component layer.
+
         Args:
             dbname: the wsi database to query
             sampleid: the patient sampleid to use
@@ -143,6 +144,7 @@ class imgBase(sampleBase):
             y: the y position for the image in pixels(UL)
             tile: whether the x and y coordinates are in tile or 
                 pixel type. (default: True)
+
         """
         if not tile_ii:
             x, y = self.pixeltotile(x, y)[0:2]
@@ -181,8 +183,8 @@ class imgBase(sampleBase):
     def getImgCube(self, x, y, tile_ii = False):
         """
         Gets a image hex values from a particular region from the 
-            database. Convert the hex values to a png image array.
-            select ALL component layers
+        database. Convert the hex values to a png image array,
+        select ALL component layers.
         
         Args:
             dbname: the wsi database to query
@@ -212,8 +214,8 @@ class imgBase(sampleBase):
     def queryImgCubeRegion(self, xmin_tile, ymin_tile, xmax_tile, ymax_tile):
         """
         Gets a image hex values from a particular region from the 
-            database. Convert the hex values to a png image array.
-            select ALL component layers
+        database. Convert the hex values to a png image array,
+        select ALL component layers.
         
         Args:
             dbname: the wsi database to query
@@ -239,7 +241,7 @@ class imgBase(sampleBase):
     def getImgCubeRegion(self, xmin, xmax, ymin, ymax):
         """
         Gets the full image for an image region
-            specified by x and y min\ max values
+        specified by x and y min\ max values.
         """
         #
         xmin_tile, ymin_tile, xmin_f, ymin_f = self.pixeltotile(xmin, ymin)
@@ -288,7 +290,7 @@ class imgBase(sampleBase):
 
     def getColorImg(self, imga, contrast = 2, scaling = 40):
         """
-        Returns an image after a color transformation
+        Returns an image after a color transformation.
         
         Args:
             dbname: the wsi database to query

@@ -4,7 +4,9 @@ import pathlib
 here = pathlib.Path(__file__).parent
 
 requirements = [
-    "SciServer",
+    'scikit-image',
+    'dask',
+    'SciServer @ git+https://github.com/sciserver/SciScript-Python.git/#egg=pkg&subdirectory=py3',
     "numpy",
     "Pillow",
     "requests",
@@ -28,7 +30,6 @@ setup(
     url="https://github.com/AstroPathJHU/astropathpy",
     description="data basing",
     # Package info
-    scripts = ['astropathdb/scripts/sciserverinstall.py'],
     packages=find_packages(),
     install_requires=requirements,
     extras_require={

@@ -180,9 +180,11 @@ def get_layer_otsu_thresholds_and_weights(hist) :
         weights_thresholds.sort(reverse=True)
         test_weighted_skew_slopes, test_thresholds = zip(*weights_thresholds)
     return test_thresholds, test_weighted_skew_slopes
-
-# a helper function to take a list of layer histograms and return the list of optimal thresholds
+# 
 def find_layer_thresholds(layer_hists) :
+    """
+    a helper function to take a list of layer histograms and return the list of optimal thresholds
+    """
     #first figure out how many layers there are
     nlayers = layer_hists.shape[-1] if len(layer_hists.shape)>1 else 1
     best_thresholds = []
@@ -217,7 +219,7 @@ def get_background_thresholds_and_pixel_hists_for_rectangle_image(rimg) :
 
 """
 img utils
-From Maggie Emninzer helpful utilies on images. Added here 
+From Maggie Eminizer helpful utilies on images. Added here 
 in development so we don't need the full AstroPath Pipeline 
 as a dependency just yet. 
 """
@@ -236,13 +238,23 @@ def smooth_image_worker(im_array,smoothsigma,gpu=False) :
   return cv2.GaussianBlur(im_array,(0,0),smoothsigma,borderType=cv2.BORDER_REPLICATE)
 
 class Const:
+    """
+    From Maggie Eminizer & AstroPathPipeline, constants defined for image masking
+    """
     @property
     def TISSUE_MASK_SMOOTHING_SIGMA(self) :
-        return 5 #the sigma, in pixels, of the gaussian smoothing applied to images before thresholding/masking
-            #masking morphology transformations
+        """
+        the sigma, in pixels, of the gaussian smoothing applied to images before thresholding/masking
+            masking morphology transformations
+        
+        """
+        return 5
     @property
     def TISSUE_MIN_SIZE(self) :
-        return 2500 #minimum size in pixels of individual structure elements allowed in tissue masks
+        """
+        minimum size in pixels of individual structure elements allowed in tissue masks
+        """
+        return 2500
     @property
     def SMALL_CO_EL(self) :
         """
@@ -276,12 +288,14 @@ def get_thresholded_image_compiled(image,thresholds,invert=False) :
     else :
         return (np.where(image>thresholds,1,0)).astype(np.uint8)
     
-#return a binary mask with all of the areas smaller than min_size removed
+#
 def get_size_filtered_mask(mask,min_size,both=True,invert=False) :
     """
-    both   = True if regions of ones and zeros should both be filtered 
-             (just recursively calls the function with !invert)
-    invert = True if regions of zeros instead of ones should be filtered
+    return a binary mask with all of the areas smaller than min_size removed
+    Args:
+        both: True if regions of ones and zeros should both be filtered 
+            (just recursively calls the function with !invert)
+        invert: True if regions of zeros instead of ones should be filtered
     """
     if invert :
         mask = (np.where(mask==1,0,1)).astype(mask.dtype)

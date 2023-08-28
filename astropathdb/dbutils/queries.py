@@ -11,7 +11,7 @@ class queriesBase(sciBase):
     
     Args:
         outliers: comma separated list of outlier sampleids to 
-                    exclude from analysis. (default: '*' -- includes all samples)
+            exclude from analysis. (default: '*' -- includes all samples)
         tmax: the minimum tumor area on the sample required for a sample
             to be included in mm2. (default: '*' -- includes all samples)
         alternateid: some cohorts have an alternate ID column that can
@@ -97,12 +97,12 @@ class queriesBase(sciBase):
     def getparams(self, procedure):
         """
         Gets the input parameters for a stored procedure or 
-            function from the data base
+        function from the data base
 
-            Args:
-                dbname: the name of the wsi database to query from
-                procedure: the name of the procedure or function to 
-                    query (schema.procedure_name)
+        Args:
+            dbname: the name of the wsi database to query from
+            procedure: the name of the procedure or function to 
+                query (schema.procedure_name)
         """
         sql = """
             select  
@@ -129,7 +129,7 @@ class queriesBase(sciBase):
         Lists the stored procedures in the database
         
         Args:
-                dbname: the name of the wsi database to query from
+            dbname: the name of the wsi database to query from
         """
         sql = """
             select SPECIFIC_NAME, ROUTINE_NAME
@@ -146,7 +146,7 @@ class queriesBase(sciBase):
         Lists the stored functions in the database
 
         Args:
-                dbname: the name of the wsi database to query from
+            dbname: the name of the wsi database to query from
         """
         sql = """
             select SPECIFIC_NAME, ROUTINE_NAME
