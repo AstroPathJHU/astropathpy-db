@@ -4,14 +4,14 @@ tools for interacting with and retriving cell geometry objects from the database
 
 import geopandas as gpd
 from shapely import wkt
-from ..dbutils.utils import sampleBase
+from ..dbutils.utils import sampleBase, visBase
 
-class cellBase(sampleBase):
+class cellBase(sampleBase, visBase):
     """
     class to retrieve the cell geom data from the database
     """
-    def __init__(self, *args):
-        super().__init__(*args)
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
 
     def cellGeom(self, xmin, xmax, ymin, ymax, btype = 1):
         """    

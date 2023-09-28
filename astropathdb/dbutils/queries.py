@@ -19,7 +19,7 @@ class queriesBase(sciBase):
             (default: 0 -- includes all samples)
     """
     def __init__(self, *args, outliers = '*', tmax = '*', alternateid = '*', **kwargs):
-        super().__init__(*args)
+        super().__init__(*args, **kwargs)
         self.outliers = outliers
         self.tmax = tmax
         self.alternateid = alternateid

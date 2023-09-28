@@ -70,9 +70,9 @@ def query(database, sql = '', long = False):
     #
     if long:
         if database  is None:
-            jobId = cj.SubmitJob(sql)
+            jobId = cj.submitJob(sql)
         else:
-            jobId = cj.SubmitJob(sql, context = database)
+            jobId = cj.submitJob(sql, context = database)
         #
         df = cj.waitForJob(jobId, verbose = False)
         #

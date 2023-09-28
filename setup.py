@@ -15,6 +15,7 @@ requirements = [
     "pandas",
     "opencv-python",
     "matplotlib",
+    "seaborn",
     "imantics",
     "numba"
 ]
