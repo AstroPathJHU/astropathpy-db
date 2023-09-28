@@ -6,9 +6,9 @@ import numpy as np
 from PIL import Image
 import pandas as pd
 import io
-from ..dbutils.utils import sampleBase
+from ..dbutils.utils import sampleBase, visBase
 
-class imgBase(sampleBase):
+class imgBase(sampleBase, visBase):
     """
     Class to retrieve the image data from the database.
 
@@ -19,8 +19,8 @@ class imgBase(sampleBase):
         mixing_matrix: use an inputted mixing_matrix (a pandas df: (layer #, hexcolor)).
             superceded by use_default_colors
     """
-    def __init__(self, *args, level = 4, use_default_colors = False, mixing_matrix = None):
-        super().__init__(*args)
+    def __init__(self, *args, level = 4, use_default_colors = False, mixing_matrix = None, **kwargs):
+        super().__init__(*args, **kwargs)
         self.__use_default_colors = use_default_colors
         self.__mixing_matrix = mixing_matrix
         self.level = level
@@ -53,6 +53,72 @@ class imgBase(sampleBase):
         @level.setter.
         """
         return self.__tilesize
+    
+    @property
+    def BB(self):
+        """
+        Bounding box of the sample to view (xmin, xmax, ymax, ymin),
+        default is set to the entire resolution view at default @level.
+        """
+        if not hasattr(self, '_imgBase__BB'):
+            xmin, xmax, ymin, ymax = self.getpixelBB()
+            self.BB = ('xmin', xmin, 'xmax', xmax, 'ymin', ymin, 'ymax', ymax)
+        #
+        return self.__BB
+    
+    @BB.setter
+    def BB(self, value):
+        """
+        edit the samples string using a list of 'attribute', 'value' pairs 
+        (valid attributes are xmin, ymin, xmax, ymax).
+        """
+        #
+        # if the user sets the bounding box, they may only set
+        # some of the dimensions, the other dimensions will be the
+        # true edges by default
+        #
+        if not hasattr(self, '_imgBase__BB'):
+            xmin, xmax, ymin, ymax = self.getpixelBB()
+            self.__BB = [xmin, xmax, ymin, ymax]
+        #
+        # for each edge input, update the bounding box
+        #
+        for v in range(0, len(value), 2):
+            if value[v] == 'xmin':
+                self.__BB[0] = value[v+1]
+            elif value[v] == 'xmax':
+                self.__BB[1] = value[v+1]
+            elif value[v] == 'ymin':
+                self.__BB[2] = value[v+1]
+            elif value[v] == 'ymax':
+                self.__BB[3] = value[v+1]
+        #
+
+    def gettileBB(self):
+        """"
+        get the bounding box of tiles for the image level
+        """
+        sql = """
+            select min(x) xmin, min(y) ymin, max(x) xmax, max(y) ymax
+            from dbo.ZoomC
+            where level = {0}
+            and sampleid = {1}
+        """.format(self.level, self.sampleid)
+        #
+        BB = self.query(sql)
+        #
+        return (BB['xmin'][0], BB['xmax'][0], BB['ymin'][0], BB['ymax'][0])
+
+    def getpixelBB(self):
+        """"
+        get the bounding box of pixels for the image level
+        """
+        #
+        xmin_tile, xmax_tile, ymin_tile, ymax_tile = self.gettileBB()
+        xmin, ymin = self.tiletopixel(xmin_tile, ymin_tile)
+        xmax, ymax = self.tiletopixel(xmax_tile + 1, ymax_tile + 1)
+        #
+        return(xmin, xmax, ymin, ymax)
 
     def pixeltotile(self, x, y):
         """
@@ -60,7 +126,6 @@ class imgBase(sampleBase):
         corresponding tile coordinates in the zoomC table.
             
         Args:
-            level: the resolution plane
             x: the x position for the image (UL) in pixels
             y: the y position for the image (UL) in pixels
         """
@@ -71,6 +136,21 @@ class imgBase(sampleBase):
         y_tile = int(np.floor(y_fraction))
         #
         return (x_tile, y_tile, x_fraction, y_fraction)
+
+    def tiletopixel(self, x_tile, y_tile):
+        """
+        Converts the image tile coordinates in the zoomC table 
+        to the corresponding pixel coordinates.
+            
+        Args:
+            x_tile: the x position for the image (UL) in pixels
+            y_tile: the y position for the image (UL) in pixels
+        """
+        #
+        x = x_tile * self.__tilesize
+        y = y_tile * self.__tilesize
+        #
+        return (x, y)
 
     @property
     def DEFAULT_MIXING_MATRIX(self):
@@ -317,4 +397,27 @@ class imgBase(sampleBase):
         #
         return(rgb)
     
-
+    def getImgCubeFull(self):
+        """
+        get the full image at the image @level 
+        """
+        xmin, xmax, ymin, ymax = self.getpixelBB()
+        #
+        return self.getImgCubeRegion(xmin, xmax, ymin, ymax)
+    
+    def getColorImgFull(self, contrast = 2, scaling = 40):
+            """
+            get the full image at the image @level 
+            """
+            ImgFull = self.getImgCubeFull()
+            rgb2 = self.getColorImg(ImgFull, contrast, scaling)
+            return rgb2
+           
+    def getColorImgRegion(self, xmin, xmax, ymin, ymax, contrast = 2, scaling = 40):
+            """
+            get the full image at the image @level 
+            """
+            img = self.getImgCubeRegion(xmin, xmax, ymin, ymax)
+            rgb2 = self.getColorImg(img, contrast, scaling)
+            return rgb2
+           
