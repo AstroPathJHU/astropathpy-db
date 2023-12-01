@@ -1,11 +1,10 @@
 """
 basic database queries
 """
-
 import SciServer.CasJobs as cj
-from .scitools import sciBase
+from .wsitools import wsiBase
 
-class queriesBase(sciBase):
+class queriesBase(wsiBase):
     """
     class with basic database queries, inherits from sciBase
     
@@ -32,7 +31,7 @@ class queriesBase(sciBase):
         argument.
         """
         if not hasattr(self, '_queriesBase__samples'):
-            self.__samples = self.getsamplestring()
+            self.__samples = self.get_sample_string()
         return self.__samples
     
     @samples.setter
@@ -44,9 +43,9 @@ class queriesBase(sciBase):
         for v in range(0, len(value), 2):
             setattr(self, value[v], value[v+1])
         #
-        self.__samples = self.getsamplestring()
+        self.__samples = self.get_sample_string()
 
-    def getsamplestring(self):
+    def get_sample_string(self):
         """
         Returns a string of samples to use as input to different functions 
         and queries in the form of a comma separated list. This is a common
@@ -71,36 +70,139 @@ class queriesBase(sciBase):
         #
         return(samples)
 
-    def gettable(self, tablename, topn = None, colnames = None):
+    def get_table(self, table_name, top_n = None, col_names = None):
         """
         Selects a specified table from a database, optionally selecting
         only the topn rows or a specified set of columns
         
         Args:
-            tablename: the name of the table to pull
-            topn: number of top lines to gather
-            colnames: optional comma separated list of columns to include
+            table_name: the name of the table to pull
+            top_n: number of top lines to gather
+            col_names: optional comma separated list of columns to include
         """
-        if topn is None:
-            if colnames is None:
-                dbquerystring = "select * from dbo.{0}".format(tablename)
+        if top_n is None:
+            if col_names is None:
+                dbquerystring = "select * from dbo.{0}".format(table_name)
             else:
-                dbquerystring = "select {0} from dbo.{1}".format(colnames, tablename)
+                dbquerystring = "select {0} from dbo.{1}".format(col_names, table_name)
         else:
-            if colnames is None:
-                dbquerystring = "select top {0} * from dbo.{1}".format(topn, tablename)
+            if col_names is None:
+                dbquerystring = "select top {0} * from dbo.{1}".format(top_n, table_name)
             else:
-                dbquerystring = "select top {0} {1} from dbo.{2}".format(topn, colnames, tablename)
+                dbquerystring = "select top {0} {1} from dbo.{2}".format(top_n, col_names, table_name)
         df = self.query(dbquerystring)
         return(df)
+    
+    def get_phenotype(self, ptype):
+        """
+        select the phenotype string
+        from a ptype
+        """
+        dbquerystring=f"""
+        select phenotype
+        FROM dbo.phenotype
+        WHERE ptype = {ptype}
+        """
+        #
+        df = self.query(dbquerystring)
+        return df.phenotype[0]
 
-    def getparams(self, procedure):
+    def get_ptype(self, phenotype):
+        """
+        select the ptype number
+        from a phenotype input
+        """
+        dbquerystring=f"""
+        select ptype
+        FROM dbo.phenotype
+        WHERE phenotype = '{phenotype}'
+        """
+        #
+        df = self.query(dbquerystring)
+        return df.ptype[0]
+
+    def cells_in_sample(
+        self, columns = '*', ptype = None, 
+        expr = None, anno = None, expr_uni_positive = False):
+        """
+        get specified columns for all cells in a sample 
+        with the ptype and expression marker filters added.
+
+        Args:
+            columns: columns to capture
+            ptype: the ptypes to capture (tuple or int)
+            expr: the expression marker bit integer to capture
+            anno: the annotation region to filter on
+            expr_uni_positive: only positive for the 
+                specified expression status vs positive for
+                all combinations with that status
+        """
+        if anno is not None:
+            sql=f"""
+            select c.{columns}
+            from dbo.celltag c join dbo.annotations a 
+                on a.ganno.STContains(c.pos) = 1
+            where a.sampleid = c.sampleid
+            and c.sampleid = {self.sampleid}
+            and a.lname = {anno}
+            """
+        else:
+            sql=f"""
+            select {columns}
+            FROM dbo.celltag c
+            WHERE sampleid = {self.sampleid}        
+            """
+        #
+        sql = self.add_ptype_filter(sql, ptype)
+        #
+        sql = self.add_expr_filter(sql, expr, expr_uni_positive)
+        #
+        return self.query(sql)
+
+    @staticmethod
+    def add_ptype_filter(sql, ptype = None):
+        """
+        optionally add a ptype filter to the end of a query
+
+        Args:
+            sql: sql query
+            ptype: ptype to filter on
+        """
+        if ptype is not None:
+            if isinstance(ptype, tuple):
+                return f"{sql} and ptype in {ptype}"
+            else:
+                return f"{sql} and ptype = {ptype}"
+        #
+        return sql
+    
+    @staticmethod
+    def add_expr_filter(sql, expr = None, uni_positive = False):
+        """
+        optionally add an expression marker
+        filter to the end of a query
+
+        Args:
+            sql: sql query
+            expr: expr to filter on
+            uni_positive: only positive for the 
+                specified expression status vs positive for
+                all combinations
+        """
+        if expr is not None:
+            if uni_positive: 
+                return f"{sql} exprPhenotype = {expr}"
+            else:
+                return f"{sql} (exprPhenotype & {expr}) = {expr}"
+        #
+        return sql
+
+    def get_params(self, procedure):
         """
         Gets the input parameters for a stored procedure or 
         function from the data base
 
         Args:
-            dbname: the name of the wsi database to query from
             procedure: the name of the procedure or function to 
                 query (schema.procedure_name)
         """
@@ -124,7 +226,7 @@ class queriesBase(sciBase):
         #
         return(df)
 
-    def listprocedures(self):
+    def list_procedures(self):
         """
         Lists the stored procedures in the database
         
@@ -141,7 +243,7 @@ class queriesBase(sciBase):
         #
         return(df)
 
-    def listfunctions(self):
+    def list_functions(self):
         """
         Lists the stored functions in the database
 

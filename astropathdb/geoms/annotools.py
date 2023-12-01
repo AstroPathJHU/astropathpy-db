@@ -1,22 +1,148 @@
 """
 tools for interacting with and retriving annotation geometry objects from the database
 """
-import geopandas as gpd
-from shapely import wkt
-import shapely as ops
-from imantics import Polygons, Mask
-import pandas as pd
-from ..dbutils.utils import sampleBase, visBase
+import geopandas, pandas
+from ..dbutils.utils import spatialUtils
+from ..dbutils.samplebase import sampleBase
 from ..img import image_masking as imgmask
 
-class annoBase(sampleBase, visBase):
+class annoBase(sampleBase, spatialUtils):
   """
   class to retrieve the annotation data from the database
   """
   def __init__(self, *args, **kwargs):
     super().__init__(*args, **kwargs)
+    self.tumor_anno = None
+    self.good_tissue_anno = None
+    self.tissue_outline_anno = None
+    self.all_annos = None
 
-  def getAnnotation(self, layer):
+  @sampleBase.sampleid.setter
+  def sampleid(self, value):
+    self.sampleBase_sampleid_setter(value)
+    self.annoBase_sampleid_setter(value)
+      
+  
+  def annoBase_sampleid_setter(self, value):
+    self.tumor_anno = None
+    self.good_tissue_anno = None
+    self.tissue_outline_anno = None
+    self.all_annos = None
+
+  @property
+  def all_annos(self):
+    """
+    the stored annotations for the given sample
+    """
+    if self.__all_annos is None:
+      self.all_annos = self.get_annos()
+    return self.__all_annos
+  
+  @all_annos.setter
+  def all_annos(self, value):
+    """
+    update the annotations
+    """
+    self.__all_annos = value
+
+  @property
+  def tumor_anno(self):
+    """
+    the stored tumor annotation for the given sample
+    """
+    if self.__tumor_anno is None:
+      self.tumor_anno = self.get_anno('tumor')
+    return self.__tumor_anno
+  
+  @tumor_anno.setter
+  def tumor_anno(self, value):
+    """
+    update the tumor annotation 
+    """
+    self.__tumor_anno = value
+
+  @property
+  def good_tissue_anno(self):
+    """
+    the stored good tissue annotation for the given sample
+    """
+    if self.__good_tissue_anno is None:
+      self.__good_tissue_anno = self.get_anno('good tissue')
+    return self.__good_tissue_anno
+  
+  @good_tissue_anno.setter
+  def good_tissue_anno(self, value):
+    """
+    update the good tissue annotation 
+    """
+    self.__good_tissue_anno = value
+
+  @property
+  def tissue_outline_anno(self):
+    """
+    the stored good tissue annotation for the given sample
+    """
+    if self.__tissue_outline_anno is None:
+      self.__tissue_outline_anno = self.get_anno('outline')
+    return self.__tissue_outline_anno
+  
+  @tissue_outline_anno.setter
+  def tissue_outline_anno(self, value):
+    """
+    update the good tissue annotation 
+    """
+    self.__tissue_outline_anno = value
+  
+  @property
+  def regression_anno(self):
+    """
+    the stored good tissue annotation for the given sample
+    """
+    if self.__regression_anno is None:
+      self.__regression_anno = self.get_anno('regression')
+    return self.__regression_anno
+  
+  @regression_anno.setter
+  def regression_anno(self, value):
+    """
+    update the good tissue annotation 
+    """
+    self.__regression_anno = value
+  
+  @property
+  def rt_anno(self):
+    """
+    the stored good tissue annotation for the given sample
+    """
+    if self.__rt_anno is None:
+      self.__rt_anno = self.get_rt_anno()
+    return self.__rt_anno
+  
+  @rt_anno.setter
+  def rt_anno(self, value):
+    """
+    update the good tissue annotation 
+    """
+    self.__rt_anno = value
+
+  def get_annos(self):
+    """
+    Returns all annotations for a sample in a GeoDataFrame. 
+
+    Args:
+      dbname: the wsi database to query
+      sampleid: comma separated list of sampleids to use
+    """
+    #
+    sql = """
+    select ganno.ToString() wkt, lname
+    from Annotations
+    where sampleid in ({0})
+    """.format(self.sampleid)
+    #
+    return self.convert_to_geom(self.query(sql), 'wkt')
+
+  def get_anno(self, layer):
     """
     Returns the annotation of interest in a GeoDataFrame. 
 
@@ -26,59 +152,33 @@ class annoBase(sampleBase, visBase):
       layer: the layer name to extract (string)
     """
     #
-    # get the annotation 
-    #
     sql = """
     select ganno.ToString() wkt
     from Annotations
     where sampleid in ({0})
       and lname={1}
     """.format(self.sampleid, self.dbstring(layer))
-    anno = self.query(sql)
     #
-    # load it into a geoDataFrame
-    #
-    gdf = gpd.GeoDataFrame(
-        anno, geometry = anno['wkt'].apply(wkt.loads))
-    #
-    return gdf
-
-  def getTumorAnno(self):
-    """
-    Returns the tumor annotation in a GeoDataFrame. 
-    """
-    return self.getAnnotation('tumor')
-
-  def getGoodTissueAnno(self):
-    """
-    Returns the good tissue annotation in a GeoDataFrame. 
-    """
-    return self.getAnnotation('good tissue')
+    return self.convert_to_geom(self.query(sql), 'wkt')
   
-  @staticmethod
-  def mask_to_polygon(mask) :
+  def get_rt_anno(self):
     """
-    Convert an image mask (0s, and 1s) to a geopandas 
-    object
+    Returns the tumor annotation with a reduced resolution. The resolution can
+    be modified.
     """
     #
-    polygons = Mask(mask).polygons()
+    sql = """
+    select RTanno.ToString() wkt
+    from RTAnno_B
+    where sampleid in ({0})
+    """.format(self.sampleid)
     #
-    points = []
-    for set in polygons.points:
-        points.append([set.tolist()])
-    #
-    poly = {
-    'type': 'MultiPolygon',
-    'coordinates': points
-    }
-    geo = ops.unary_union(ops.geometry.shape(poly))
-    gdf = gpd.GeoDataFrame(index=[0], geometry=[geo])
-    return(gdf)
+    return self.convert_to_geom(self.query(sql), 'wkt')
 
-  def getautomask(self, img, ganno = None):
+  def get_auto_mask(self, img, ganno = None):
     """
-    get an automatically generated tissue mask
+    get an automatically generated tissue mask using 
+    a similar method to the preprocessing masking functions
 
     Args:
       img: the image to mask
@@ -87,18 +187,18 @@ class annoBase(sampleBase, visBase):
 
     """
     final_mask = imgmask.get_image_tissue_mask(img)
-    gdf = self.mask_to_polygon(final_mask)
+    gdf = self.mask_to_geom(final_mask)
     gdf_e = gdf.explode(index_parts=True)
     #
     # get the annotations that overlap with ganno
     #
     if ganno is not None:
-      g_table = gpd.GeoDataFrame(
+      g_table = geopandas.GeoDataFrame(
         columns = ['id', 'geometry'], geometry = 'geometry')
       #
       for g in gdf_e.geometry[0]:
           if g.intersects(ganno)[0]:
-              g_table = pd.concat([g_table.geometry, gpd.GeoSeries(g)])
+              g_table = pandas.concat([g_table.geometry, geopandas.GeoSeries(g)])
       #
       gdf_e = g_table
     #
@@ -106,45 +206,13 @@ class annoBase(sampleBase, visBase):
 
   def sam_mask_to_geom(self, masks):
     #
-    g_table = gpd.GeoDataFrame(
+    g_table = geopandas.GeoDataFrame(
         columns = ['geometry'], geometry = 'geometry')
     for mask in masks:
         output = self.size_filter(mask.cpu().numpy()[0], 500)
-        b = self.mask_to_polygon(output)
-        g_table = pd.concat([g_table, b])
+        b = self.mask_to_geom(output)
+        g_table = pandas.concat([g_table, b])
     #
     g_table.index = range(0, len(g_table))
     return(g_table)
-  
-  def getRTAnno(self):
-    """
-    Returns the annotation of interest in a GeoDataFrame. 
-
-    Args:
-      dbname: the wsi database to query
-      sampleid: comma separated list of sampleids to use
-      layer: the layer name to extract (string)
-    """
-    #
-    # get the annotation 
-    #
-    sql = """
-    select RTanno.ToString() wkt
-    from RTAnno_B
-    where sampleid in ({0})
-    """.format(self.sampleid)
-    anno = self.query(sql)
-    #
-    # load it into a geoDataFrame
-    #
-    gdf = gpd.GeoDataFrame(
-        anno, geometry = anno['wkt'].apply(wkt.loads))
-    #
-    return gdf
-  
-  def sqltogeo(self, anno_df):
-     """
-     load input anno into a geodataframe
-     """
-     return gpd.GeoDataFrame(
-        anno_df, geometry = anno_df['wkt'].apply(wkt.loads))
+    

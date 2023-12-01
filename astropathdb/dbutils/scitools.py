@@ -29,7 +29,7 @@ class sciBase:
                 on two lines of the file.
         """
         #
-        self.__scilogin(username, password, credential_filename)
+        self.__sci_login(username, password, credential_filename)
         self.__database = database
 
     @property 
@@ -39,21 +39,17 @@ class sciBase:
         """
         return self.__database
 
-    @database.setter
-    def database(self, value):
-        self.__database = value
+    @staticmethod
+    def __sci_login(username, password, credential_filename):
+        scf.sci_login(username, password, credential_filename)
 
     @staticmethod
-    def __scilogin(username, password, credential_filename):
-        scf.scilogin(username, password, credential_filename)
-
-    @staticmethod
-    def checkauthentication():
+    def check_authentication():
         """
         Checks for access to the sciserver and throws and error
         if there is no access token.
         """
-        scf.checkauthentication()
+        scf.check_authentication()
 
     def query(self, sql = '', long = False):
         """

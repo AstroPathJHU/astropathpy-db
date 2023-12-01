@@ -70,7 +70,7 @@ def define_sam_batchinputs(img, gdf_bb, device = 'cuda'):
     return input_boxes, input_labels_t, input_points_t
 
 def get_sam_model(
-    sam_checkpoint = "D:/ben_bki06/sam_vit_h_4b8939.pth", 
+    sam_checkpoint = "//bk06/D$/ben_bki06/sam_vit_h_4b8939.pth", 
     model_type = 'vit_h', device = 'cuda'):
     #
     sam = sam_model_registry[model_type](checkpoint=sam_checkpoint)
