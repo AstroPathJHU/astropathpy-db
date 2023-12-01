@@ -2,29 +2,47 @@
 tools for interacting with and retriving images from the database
 """
 
-import numpy as np
+import numpy, io
 from PIL import Image
-import pandas as pd
-import io
-from ..dbutils.utils import sampleBase, visBase
+from ..dbutils.samplebase import sampleBase
+from ..dbutils.utils import imageUtils
 
-class imgBase(sampleBase, visBase):
+class imgBase(sampleBase, imageUtils):
     """
     Class to retrieve the image data from the database.
 
     Args:
         level: the iamge resolution plane to use (9: max res, 1:min res)
-        use_default_colors: use the mixing matrix from the original astropath 
-            publication
-        mixing_matrix: use an inputted mixing_matrix (a pandas df: (layer #, hexcolor)).
-            superceded by use_default_colors
     """
-    def __init__(self, *args, level = 4, use_default_colors = False, mixing_matrix = None, **kwargs):
+    def __init__(self, *args, level = 4, **kwargs):
         super().__init__(*args, **kwargs)
-        self.__use_default_colors = use_default_colors
-        self.__mixing_matrix = mixing_matrix
         self.level = level
-        
+        self.im = None
+    
+    @property
+    def im(self):
+        """
+        the image used for display 
+        """
+        return self.__im
+    
+    @im.setter
+    def im(self, value):
+        self.imgBase_im_setter(value)
+    
+    def imgBase_im_setter(self, value):
+        self.__im = value
+        if hasattr(self, '_imgBase__BB') and value is None:
+            self.reset_BB()
+
+    @sampleBase.sampleid.setter
+    def sampleid(self, value):
+        self.sampleBase_sampleid_setter(value)
+        self.imgBase_sampleid_setter(value)
+    
+    def imgBase_sampleid_setter(self, value):
+        self.im = None
+    
     @property 
     def level(self):
         """
@@ -35,8 +53,8 @@ class imgBase(sampleBase, visBase):
     @level.setter 
     def level(self, value):
         self.__level = value
-        self.__tilesize = pow(2,17-self.__level)
-        self.__scale = 256/self.__tilesize
+        self.__tile_size = pow(2,17-self.__level)
+        self.__scale = 256/self.__tile_size
 
     @property
     def scale(self):
@@ -47,12 +65,12 @@ class imgBase(sampleBase, visBase):
         return self.__scale
 
     @property
-    def tilesize(self):
+    def tile_size(self):
         """
         Gets the current tile size of the images. changed by the
         @level.setter.
         """
-        return self.__tilesize
+        return self.__tile_size
     
     @property
     def BB(self):
@@ -61,15 +79,18 @@ class imgBase(sampleBase, visBase):
         default is set to the entire resolution view at default @level.
         """
         if not hasattr(self, '_imgBase__BB'):
-            xmin, xmax, ymin, ymax = self.getpixelBB()
+            xmin, xmax, ymin, ymax = self.get_pixel_BB()
             self.BB = ('xmin', xmin, 'xmax', xmax, 'ymin', ymin, 'ymax', ymax)
         #
         return self.__BB
     
     @BB.setter
     def BB(self, value):
+        self.imgBase_BB_setter(value)
+    
+    def imgBase_BB_setter(self, value):
         """
-        edit the samples string using a list of 'attribute', 'value' pairs 
+        edit the BB string using a list of 'attribute', 'value' pairs 
         (valid attributes are xmin, ymin, xmax, ymax).
         """
         #
@@ -78,7 +99,7 @@ class imgBase(sampleBase, visBase):
         # true edges by default
         #
         if not hasattr(self, '_imgBase__BB'):
-            xmin, xmax, ymin, ymax = self.getpixelBB()
+            xmin, xmax, ymin, ymax = self.get_pixel_BB()
             self.__BB = [xmin, xmax, ymin, ymax]
         #
         # for each edge input, update the bounding box
@@ -94,7 +115,7 @@ class imgBase(sampleBase, visBase):
                 self.__BB[3] = value[v+1]
         #
 
-    def gettileBB(self):
+    def get_tile_BB(self):
         """"
         get the bounding box of tiles for the image level
         """
@@ -107,20 +128,28 @@ class imgBase(sampleBase, visBase):
         #
         BB = self.query(sql)
         #
-        return (BB['xmin'][0], BB['xmax'][0], BB['ymin'][0], BB['ymax'][0])
+        return BB['xmin'][0], BB['xmax'][0], BB['ymin'][0], BB['ymax'][0]
 
-    def getpixelBB(self):
+    def get_pixel_BB(self):
         """"
         get the bounding box of pixels for the image level
         """
         #
-        xmin_tile, xmax_tile, ymin_tile, ymax_tile = self.gettileBB()
-        xmin, ymin = self.tiletopixel(xmin_tile, ymin_tile)
-        xmax, ymax = self.tiletopixel(xmax_tile + 1, ymax_tile + 1)
+        xmin_tile, xmax_tile, ymin_tile, ymax_tile = self.get_tile_BB()
+        xmin, ymin = self.tile_to_pixel(xmin_tile, ymin_tile)
+        xmax, ymax = self.tile_to_pixel(xmax_tile + 1, ymax_tile + 1)
         #
-        return(xmin, xmax, ymin, ymax)
+        return xmin, xmax, ymin, ymax
+    
+    def reset_BB(self):
+        """
+        reset the bounding box for a sample to the max size
+        """
+        xmin, xmax, ymin, ymax = self.get_pixel_BB()
+        self.BB = ('xmin', xmin, 'xmax', xmax, 'ymin', ymin, 'ymax', ymax)
+        #
 
-    def pixeltotile(self, x, y):
+    def pixel_to_tile(self, x, y):
         """
         Converts the image pixel coordinates to the 
         corresponding tile coordinates in the zoomC table.
@@ -130,14 +159,14 @@ class imgBase(sampleBase, visBase):
             y: the y position for the image (UL) in pixels
         """
         #
-        x_fraction = x/self.__tilesize
-        y_fraction = y/self.__tilesize
-        x_tile = int(np.floor(x_fraction))
-        y_tile = int(np.floor(y_fraction))
+        x_fraction = x/self.__tile_size
+        y_fraction = y/self.__tile_size
+        x_tile = int(numpy.floor(x_fraction))
+        y_tile = int(numpy.floor(y_fraction))
         #
-        return (x_tile, y_tile, x_fraction, y_fraction)
+        return x_tile, y_tile, x_fraction, y_fraction
 
-    def tiletopixel(self, x_tile, y_tile):
+    def tile_to_pixel(self, x_tile, y_tile):
         """
         Converts the image tile coordinates in the zoomC table 
         to the corresponding pixel coordinates.
@@ -147,69 +176,12 @@ class imgBase(sampleBase, visBase):
             y_tile: the y position for the image (UL) in pixels
         """
         #
-        x = x_tile * self.__tilesize
-        y = y_tile * self.__tilesize
+        x = x_tile * self.__tile_size
+        y = y_tile * self.__tile_size
         #
-        return (x, y)
+        return x, y
 
-    @property
-    def DEFAULT_MIXING_MATRIX(self):
-        """
-        The default colors applied in the original astropath
-        publication.
-        """
-        mixing_data = [
-            [0, '#0000FF'],
-            [1, '#7BC043'],
-            [2, '#F4E76F'],
-            [3, '#EE4035'],
-            [4, '#F37736'],
-            [5, '#2CBECC'], 
-            [6, '#B361B4'], 
-            [7, '#000000']]
-        return pd.DataFrame(mixing_data, columns = ('layer', 'Color'))
-
-    @property
-    def DB_MIXING_MATRIX(self):
-        sql = """
-            select layer, Color 
-            from dbo.MergeConfig 
-            where BatchID = (select min(BatchID) from dbo.MergeConfig)
-            """
-        return self.query(sql)
-
-    @property
-    def mixingMatrix(self):
-        """
-        Takes the hex values from the database and organizes 
-        them into a mixing matrix to apply to an image,
-        optionally supply a pandas dataframe with a color field and 
-        color for each layer.
-        """
-        #
-        if not hasattr(self, '_imgBase__mixingMatrix'):
-            if self.__use_default_colors:
-                self.mixingMatrix = self.DEFAULT_MIXING_MATRIX
-            elif self.__mixing_matrix is not None:
-                self.mixingMatrix = self.__mixing_matrix
-            else:
-                self.mixingMatrix = self.DB_MIXING_MATRIX 
-        #
-        return self.__mixingMatrix
-
-    @mixingMatrix.setter
-    def mixingMatrix(self, hexcolors):
-        #
-        m = np.zeros((len(hexcolors), 3))
-        #    
-        for n in np.arange(len(hexcolors)):
-            c1 = hexcolors['Color'].iloc[n][1:]
-            for a in range(3):
-                idx = 2*a
-                m[n, a] = 16 * int(c1[idx], 16) + int(c1[idx + 1], 16)
-        self.__mixingMatrix = (m / 256)
-
-    def getImgLayer(self, ztype, x, y, tile_ii = False):
+    def get_img_layer(self, ztype, x, y, tile_ii = False):
         """
         Gets the image hex values from a particular region from the 
         database. Convert the hex values to a png image array,
@@ -227,11 +199,11 @@ class imgBase(sampleBase, visBase):
 
         """
         if not tile_ii:
-            x, y = self.pixeltotile(x, y)[0:2]
+            x, y = self.pixel_to_tile(x, y)[0:2]
         #
         sql="""
             select img from ZoomC
-            where sampleid={0} and ztype={1}
+            where sampleid in ({0}) and ztype={1}
             and level={2} and x={3} and y={4}
         """.format(
             self.sampleid, ztype, self.__level, x, y)
@@ -239,16 +211,16 @@ class imgBase(sampleBase, visBase):
         a = self.query(sql)
         c = bytes.fromhex(a['img'][0][2::])
         png = Image.open(io.BytesIO(c))
-        img = np.ubyte(np.array(png))
+        img = numpy.ubyte(numpy.array(png))
         #
         return img
 
     @staticmethod
-    def CubeHextoBytes(img_tile):
+    def cube_hex_to_bytes(img_tile):
         #
-        img  = np.zeros([256,256,8],dtype=np.float64);
+        img  = numpy.zeros([256,256,8],dtype=numpy.float64);
         if img_tile.empty:
-            return(img)
+            return img
         #
         # extract the image hex to bytes for each image layer
         #
@@ -256,11 +228,11 @@ class imgBase(sampleBase, visBase):
             c = bytes.fromhex(
                 img_tile.loc[img_tile['ztype'] == n]['img'].values[0][2::])
             png = Image.open(io.BytesIO(c))
-            img[:,:,(n - 1)] = np.array(png); 
+            img[:,:,(n - 1)] = numpy.array(png); 
         #
         return img
 
-    def getImgCube(self, x, y, tile_ii = False):
+    def get_img_cube(self, x, y, tile_ii = False):
         """
         Gets a image hex values from a particular region from the 
         database. Convert the hex values to a png image array,
@@ -279,19 +251,18 @@ class imgBase(sampleBase, visBase):
         # if coordinates are not in 'tile' format, then apply it
         #
         if not tile_ii:
-            x, y = self.pixeltotile(x, y)[0:2]
+            x, y = self.pixel_to_tile(x, y)[0:2]
         #
         sql="""
         select ztype, img from ZoomC
-        where sampleid={0}
+        where sampleid in ({0})
         and level={1} and x={2} and y={3}
         order by ztype asc
-        """.format(self.__sampleid, self.__level, x, y)
-        img_tile = self.query(sql);
+        """.format(self.sampleid, self.__level, x, y)
         #
-        return self.CubeHextoBytes(img_tile)
+        return self.cube_hex_to_bytes(self.query(sql))
 
-    def queryImgCubeRegion(self, xmin_tile, ymin_tile, xmax_tile, ymax_tile):
+    def query_img_cube_region(self, xmin_tile, ymin_tile, xmax_tile, ymax_tile):
         """
         Gets a image hex values from a particular region from the 
         database. Convert the hex values to a png image array,
@@ -309,48 +280,49 @@ class imgBase(sampleBase, visBase):
         #
         sql="""
         select ztype, x, y, img from ZoomC
-        where sampleid={0}
+        where sampleid in ({0})
         and level={1} and x >= {2} and x <= {4} and y >= {3} and y <={5}
         order by ztype asc
         """.format(
             self.sampleid, self.__level, xmin_tile, ymin_tile, xmax_tile, ymax_tile)
-        img_tile = self.query(sql)
         #
-        return img_tile
+        return self.query(sql)
 
-    def getImgCubeRegion(self, xmin, xmax, ymin, ymax):
+    def get_img_cube_region(self, xmin, xmax, ymin, ymax):
         """
         Gets the full image for an image region
         specified by x and y min\ max values.
         """
         #
-        xmin_tile, ymin_tile, xmin_f, ymin_f = self.pixeltotile(xmin, ymin)
-        xmax_tile, ymax_tile, xmax_f, ymax_f = self.pixeltotile(xmax, ymax)
+        self.BB = ('xmin', xmin, 'xmax', xmax, 'ymin', ymin, 'ymax', ymax)
+        #
+        xmin_tile, ymin_tile, xmin_f, ymin_f = self.pixel_to_tile(xmin, ymin)
+        xmax_tile, ymax_tile, xmax_f, ymax_f = self.pixel_to_tile(xmax, ymax)
         #
         if xmin_tile == xmax_tile and ymin_tile == ymax_tile:
-            return(self.getImgCube(xmin, ymin))
+            return self.get_img_cube(xmin, ymin) 
         #
         # get the exact bb for the image using the fractional tile 
         # estimations
         #
         tile_edge_bottom = int(
-            np.floor(((ymin_f - np.floor(ymin_f)) * self.__tilesize) * self.__scale))
+            numpy.floor(((ymin_f - numpy.floor(ymin_f)) * self.__tile_size) * self.__scale))
         tile_edge_left = int(
-            np.floor(((xmin_f - np.floor(xmin_f)) * self.__tilesize) * self.__scale))
+            numpy.floor(((xmin_f - numpy.floor(xmin_f)) * self.__tile_size) * self.__scale))
         tile_edge_top = int(
-            np.floor((ymax_f - ymin_tile) * self.__tilesize * self.__scale))
+            numpy.floor((ymax_f - ymin_tile) * self.__tile_size * self.__scale))
         tile_edge_right = int(
-            np.floor((xmax_f - xmin_tile) * self.__tilesize * self.__scale))
+            numpy.floor((xmax_f - xmin_tile) * self.__tile_size * self.__scale))
         #
         # create a grid to add the image tiles
         #
-        gridx, gridy = np.meshgrid(
+        gridx, gridy = numpy.meshgrid(
             range(xmin_tile, xmax_tile+1), range(ymin_tile, ymax_tile+1))
-        grid = np.stack((gridx.reshape(-1), gridy.reshape(-1)))
-        tiled_image = np.zeros((gridx.shape + (256, 256, 8)))
-        mm = np.min(grid, axis = 1)
+        grid = numpy.stack((gridx.reshape(-1), gridy.reshape(-1)))
+        tiled_image = numpy.zeros((gridx.shape + (256, 256, 8)))
+        mm = numpy.min(grid, axis = 1)
         # get tiles
-        tiles = self.queryImgCubeRegion(xmin_tile, ymin_tile, xmax_tile, ymax_tile)
+        tiles = self.query_img_cube_region(xmin_tile, ymin_tile, xmax_tile, ymax_tile)
         #
         # organize the tiles in the grid and covert each tile to bytes
         #
@@ -358,17 +330,16 @@ class imgBase(sampleBase, visBase):
             x = grid[0][im]
             y = grid[1][im]
             tile = tiles.loc[(tiles['x'] == x) & (tiles['y'] == y)]
-            tiled_image[y - mm[1], x - mm[0], :, :, :] = self.CubeHextoBytes(tile)
+            tiled_image[y - mm[1], x - mm[0], :, :, :] = self.cube_hex_to_bytes(tile)
         #
         t_tiled_image = tiled_image.transpose(0, 2, 1, 3, 4)
         tshape = t_tiled_image.shape
         untiled_image = t_tiled_image.reshape(tshape[0] * 256, tshape[2] * 256, 8)
-        trimmed_untiled_image = untiled_image[
-            tile_edge_bottom:tile_edge_top, tile_edge_left:tile_edge_right, :]
         #
-        return trimmed_untiled_image
+        return untiled_image[
+            tile_edge_bottom:tile_edge_top, tile_edge_left:tile_edge_right, :]
 
-    def getColorImg(self, imga, contrast = 2, scaling = 40):
+    def get_color_img(self, imga, contrast = 2, scaling = 40):
         """
         Returns an image after a color transformation.
         
@@ -385,39 +356,34 @@ class imgBase(sampleBase, visBase):
         #
         # normalize and scale
         #
-        colvector = np.reshape(imga, (-1, 8))
-        mx = np.max(colvector, axis = 0)
+        colvector = numpy.reshape(imga, (-1, 8))
+        mx = numpy.max(colvector, axis = 0)
         a = colvector / mx
-        b = scaling * np.sinh(contrast * a)
+        b = scaling * numpy.sinh(contrast * a)
         #
         # apply color matrix and reshape to normal
         #
-        rgb_vec = np.clip(np.dot(b, self.mixingMatrix) / 256, 0, 1);
-        rgb = np.reshape(rgb_vec, (imga.shape[0], imga.shape[1], 3))
+        rgb_vec = numpy.clip(numpy.dot(b, self.mixing_matrix) / 256, 0, 1);
         #
-        return(rgb)
+        return numpy.reshape(rgb_vec, (imga.shape[0], imga.shape[1], 3))
     
-    def getImgCubeFull(self):
+    def get_color_img_region(self, xmin, xmax, ymin, ymax, contrast = 2, scaling = 40):
+        """
+        get a region of the image at the image @level 
+        """
+        return self.get_color_img(
+            self.get_img_cube_region(xmin, xmax, ymin, ymax), contrast, scaling)
+
+    def get_img_cube_full(self):
         """
         get the full image at the image @level 
         """
-        xmin, xmax, ymin, ymax = self.getpixelBB()
-        #
-        return self.getImgCubeRegion(xmin, xmax, ymin, ymax)
+        xmin, xmax, ymin, ymax = self.get_pixel_BB()
+        return self.get_img_cube_region(xmin, xmax, ymin, ymax)
     
-    def getColorImgFull(self, contrast = 2, scaling = 40):
+    def get_color_img_full(self, contrast = 2, scaling = 40):
             """
             get the full image at the image @level 
             """
-            ImgFull = self.getImgCubeFull()
-            rgb2 = self.getColorImg(ImgFull, contrast, scaling)
-            return rgb2
-           
-    def getColorImgRegion(self, xmin, xmax, ymin, ymax, contrast = 2, scaling = 40):
-            """
-            get the full image at the image @level 
-            """
-            img = self.getImgCubeRegion(xmin, xmax, ymin, ymax)
-            rgb2 = self.getColorImg(img, contrast, scaling)
-            return rgb2
+            return self.get_color_img(self.get_img_cube_full(), contrast, scaling)
            

@@ -5,7 +5,7 @@ Shared functions for sci server access. SciBase inherits these functions.
 import SciServer.CasJobs as cj
 import pathlib
 
-def scilogin(username, password, credential_filename):
+def sci_login(username, password, credential_filename):
     """
     Get the sciserver authentication key for a user. If no input is 
     added the script checks for a creds/sciserver_creds.txt and
@@ -43,7 +43,7 @@ def scilogin(username, password, credential_filename):
             input a username AND password or a credential_filename
             """)
 
-def checkauthentication():
+def check_authentication():
     """
     Checks for access to the sciserver and throws and error
     if there is no access token.
