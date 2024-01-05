@@ -31,6 +31,7 @@ class sciBase:
         #
         self.__sci_login(username, password, credential_filename)
         self.__database = database
+        self.sql = ''
 
     @property 
     def database(self):
@@ -38,6 +39,15 @@ class sciBase:
         The database to interact with.
         """
         return self.__database
+
+    @database.setter
+    def database(self, value):
+        self.sciBase_database_setter(value)
+        
+    def sciBase_database_setter(self, value):
+        self.__database = value 
+        # note that we don't update the mixing matrix; 
+        # we can't be sure of user preference
 
     @staticmethod
     def __sci_login(username, password, credential_filename):
@@ -51,7 +61,7 @@ class sciBase:
         """
         scf.check_authentication()
 
-    def query(self, sql = '', long = False):
+    def query(self, sql = None, long = False):
         """
         Queries a specified database with an input sql statement, 
         optionally using a 'long' Cas.Jobs query.
@@ -60,6 +70,11 @@ class sciBase:
             sql: the sql statement to use
             long: logical to use a long cas jobs query or not (default = FALSE)
         """
+        if sql is None:
+            sql = self.sql
+        else:
+            self.sql = sql
+        #
         return scf.query(self.__database, sql, long)
 
     @staticmethod
@@ -69,11 +84,3 @@ class sciBase:
         used for easier function input.
         """
         return scf.dbstring(str)
-
-
-    
-
-    
-
-    
-

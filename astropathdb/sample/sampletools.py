@@ -3,8 +3,10 @@ sample level classes
 """
 from .imgannos import imgAnnoBase
 from ..geoms.celltools import cellBase
+from ..dbutils.utils import dbUtils
+import pandas as pd
 
-class sampleObj(imgAnnoBase, cellBase):
+class sampleObj(imgAnnoBase, cellBase, dbUtils):
     """
     a sample object class from the database that 
     can do stuff
@@ -12,16 +14,12 @@ class sampleObj(imgAnnoBase, cellBase):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
     
-    def get_ptype_regions(
-        self, phenotype = 'Other', expr = None, expr_uni_positive = False, 
-        anno = None, threshold = .2, threshold_method = 'max', 
-        min_size = 5, dilate_size = 9, erode_size = 9, open_size = None,
-        close_size = None):
+    def get_ptype_regions(self, *args, **kwargs):
         """
         gets the heatamps for the regions of interest and creates a mask based
         on thresholds and image noise reduction operations specified. 
         Args:
-            ptype: the phenotype to capture 
+            phenotype: the phenotype to capture 
             expr: the expression marker bit integer to capture
             anno: the annotation region to filter on
             expr_uni_positive: only positive for the 
@@ -38,53 +36,57 @@ class sampleObj(imgAnnoBase, cellBase):
             filter_before: filter before the mask operations
         """
         #
-        Xcnt, Ycnt, N = self.cell_2D_mesh(phenotype, expr, expr_uni_positive, anno)
+        N, sc = self.cell_2D_mesh(*args, **kwargs)
         #
-        mask = self.threshold_mask(N, threshold, threshold_method)
+        mask = self.threshold_mask(N, **kwargs)
         #
-        anno = self.mask_to_annotation(
-            mask, min_size, dilate_size, erode_size, open_size, close_size)
+        anno = self.mask_to_annotation(mask, **kwargs)
         #
-        return N, mask, anno
+        return N, mask, anno, sc
 
-
-    def mask_to_annotation(
-        self, mask, min_size = 5, dilate_size = 9, 
-        erode_size = 9, open_size = None, close_size = None, 
-        filter_before = False):
+    def mask_to_annotation(self, mask, **kwargs):
         """
         convert a mask image into an annotation for the image,
         performing some basic image noise reduction techniques.
-        Use a value of None to skip an operation, the operation order is
-        dilate (9), erode (9), open (None), close (None) -- defaults in parens
-
+        
         Args:
             mask: an image mask to turn into an annotation
-            dilate_size: the size of the image dilation
-            erode_size: the size of the image erosion (after dilation)
-            open_size: the size of the open operation (dilation/erosion same size)
-            close_size: the size of the close operation (erosion/dilation same size)
-            filter_before: filter before the image operations
+            **kwargs: arguments to im_grouped_noise_reduction
         """
         #
-        if filter_before:
-            final_mask = self.imsize_filter(mask, size = min_size)
-        if dilate_size is not None:
-            mask = self.imdilate(mask, element_size_1 = dilate_size)
-        if erode_size is not None:
-            mask = self.imerode(mask, element_size_1 = erode_size)
-        if open_size is not None:
-            mask = self.imerode(mask, element_size_1 = erode_size)
-        if close_size is not None:
-            mask = self.imerode(mask, element_size_1 = erode_size)
-        #
-        final_mask = self.imsize_filter(mask, size = min_size)
+        final_mask = self.im_grouped_noise_reduction(mask, **kwargs)
         #
         return self.mask_to_geom(final_mask)
 
-    
-
-
+    def get_regions_all_ptypes(self, write_to_db = False):
+        #
+        p = self.phenotype
+        hmap = []
+        hmap_thr = []
+        annos = []
+        cn = 1
+        #
+        for ind in p.index:
+            a, b, c, sc = self.get_ptype_regions(
+                p['Phenotype'][ind], threshold = .25) 
+            c = c.assign(
+                phenotype = p['Phenotype'][ind],
+                sampleid = self.sampleid,
+                maskid = f"{self.sampleid}0{cn}")
+            hmap.append(a)
+            hmap_thr.append(b)
+            annos.append(c)
+            cn += 1
+        #
+        df = pd.concat(annos)
+        df = df.reset_index(drop = True)
+        df.geometry = df.affine_transform([sc,0,0,sc,0,0])
+        df = df.rename(columns={'geometry':'pmask'})
+        #
+        if write_to_db:
+            self.write_to_database(df, 'test_annos_ben')
+        else:
+            return df
 
 
     

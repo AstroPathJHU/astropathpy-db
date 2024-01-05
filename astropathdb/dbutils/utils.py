@@ -2,6 +2,7 @@
 basic utilities classes
 """
 import cv2, geopandas, numpy, shapely, imantics
+from sqlalchemy import create_engine, MetaData
 #
 class spatialUtils():
     """
@@ -9,24 +10,24 @@ class spatialUtils():
     """
 
     @staticmethod
-    def mask_to_geom(mask) :
+    def mask_to_geom(input_mask) :
         """
         Convert an image mask (0s, and 1s) to a geopandas 
         object
         """
         #
-        polygons = imantics.Mask(mask).polygons()
+        polygons = imantics.Mask(input_mask).polygons()
         #
         points = []
         for set in polygons.points:
             if numpy.shape(set)[0] > 4:
                 #
                 poly = {
-                'type': 'Polygon',
-                'coordinates': [set.tolist()]
+                    'type': 'Polygon',
+                    'coordinates': [set.tolist()]
                 }
                 #
-            points.append(shapely.geometry.shape(poly))
+                points.append(shapely.geometry.shape(poly))
         #
         geo = shapely.unary_union(shapely.buffer(points, 0))
         #
@@ -37,26 +38,42 @@ class spatialUtils():
         #
         HD = shapely.hausdorff_distance(a, b)
         JI = shapely.area(shapely.intersection(a, b)) / shapely.area(shapely.union(a, b))
-        DSC = (2 * shapely.area(shapely.intersection(a, b)))/ (shapely.area(a) + shapely.area(b))
+        DSC = (2 * shapely.area(shapely.intersection(a, b))) / (shapely.area(a) + shapely.area(b))
         #
         return HD, JI, DSC
     
     @staticmethod
     def convert_to_geom(df, column):
         #
-        geom = geopandas.GeoDataFrame(df, geometry=df[column].apply(shapely.wkt.loads))
+        geom = geopandas.GeoDataFrame(
+            df, geometry=df[column].apply(shapely.wkt.loads))
         #
         return geom
+    
+    def gquery(self, sql = None, long = False):
+        """
+        Queries a specified database with an input sql statement, 
+        optionally using a 'long' Cas.Jobs query. Also does a 
+        geo conversion on the geometry column 'wkt'
+
+        Args:
+            sql: the sql statement to use
+            long: logical to use a long cas jobs query or not (default = FALSE)
+        """
+        return self.convert_to_geom(self.query(sql, long), 'wkt')
 
     @staticmethod
-    def create_2D_mesh(x, y):
+    def create_2D_mesh(x, y, sc = 64):
         #
-        limits = numpy.squeeze(numpy.array([max(x), max(y)]) / 64)
-        bins   = (numpy.floor(limits/32)+1).astype('int32')*32
-        rng  = [[0,bins[0]*64],[0,bins[1]*64]]
-
+        sc1 = sc / 2
+        #
+        limits = numpy.squeeze(numpy.array([max(y), max(x)]) / sc)
+        bins   = ((numpy.floor(limits/sc1)+1)*sc1).astype('int32')
+        rng  = [[0,bins[0]*sc],[0,bins[1]*sc]]
+        #
         N, Xedges, Yedges = numpy.histogram2d(
             y, x, bins = bins, range = rng, density = True)
+        #
         xdiff = abs(Xedges[2] - Xedges[1])/2
         Xcnt = Xedges[0:-1] - xdiff
         ydiff = abs(Yedges[2] - Yedges[1])/2
@@ -65,7 +82,8 @@ class spatialUtils():
         return Xcnt, Ycnt, N
     
     @staticmethod
-    def scale_geom(gdf, scale, BB, clip = True, shift = True):
+    def scale_geom(
+        gdf, scale, BB = None, BB_px_offset = [0, 0], clip = True, shift = True, **_):
         """
         scale a geometry object, if xmin and ymin are 
         included, will also shift the annotation to
@@ -74,6 +92,9 @@ class spatialUtils():
         
         Args:
             gdf: the geometry object to scale \ shift
+            scale: the scale of the new image relative to the old one
+            BB: the bounding box for the transformations
+            BB_px_offset: the origin offset from the image 
             clip: clip off the annotation not in the image
             shift: shift the annotation so that the coordinates
                 line up to the edge of the image
@@ -84,7 +105,14 @@ class spatialUtils():
         if shift:
             gdf = gdf.geometry.translate(-BB[0],-BB[2])
         #
-        return gdf.scale(scale,scale,origin=(0,0,0))
+        gdf = gdf.scale(scale,scale,origin=(
+            ((BB_px_offset[0]) * scale),
+            ((BB_px_offset[1]) * scale),  0))
+        #
+        # geopandas uses the middle of the pixel for the referencing
+        # but AstroPath uses the true edge
+        #
+        return gdf.geometry.translate(-.5, -.5)
 
 class imageUtils():
     """
@@ -214,6 +242,37 @@ class imageUtils():
         return cv2.morphologyEx(
             image, cv2.MORPH_CLOSE, kernel,
             image, borderType = cv2.BORDER_REPLICATE)
+    
+    def im_grouped_noise_reduction(
+        self, mask, min_size = 5, dilate_size = 9, 
+        erode_size = 9, open_size = None, close_size = None, 
+        filter_before = False, **kwargs):
+        """
+        performing some basic image noise reduction techniques.
+        Use a value of None to skip an operation, the operation order is
+        dilate (9), erode (9), open (None), close (None) -- defaults in parens
+
+        Args:
+            mask: an image mask to turn into an annotation
+            dilate_size: the size of the image dilation
+            erode_size: the size of the image erosion (after dilation)
+            open_size: the size of the open operation (dilation/erosion same size)
+            close_size: the size of the close operation (erosion/dilation same size)
+            filter_before: filter before the image operations
+        """
+        #
+        if filter_before:
+            mask = self.imsize_filter(mask, size = min_size)
+        if dilate_size is not None:
+            mask = self.imdilate(mask, element_size_1 = dilate_size)
+        if erode_size is not None:
+            mask = self.imerode(mask, element_size_1 = erode_size)
+        if open_size is not None:
+            mask = self.imerode(mask, element_size_1 = erode_size)
+        if close_size is not None:
+            mask = self.imerode(mask, element_size_1 = erode_size)
+        #
+        return self.imsize_filter(mask, size = min_size)
 
     @staticmethod
     def imthreshold_max(image, threshold):
@@ -268,7 +327,8 @@ class imageUtils():
         #
         return output
     
-    def threshold_mask(self, image, threshold = .2, threshold_method = 'max'):
+    def threshold_mask(
+        self, image, threshold = .2, threshold_method = 'max', **kwargs):
         """
         build a threholded mask from an image
 
@@ -287,5 +347,59 @@ class imageUtils():
             return self.immask(self.imthreshold_image(image, threshold))
         else:
             raise Exception('threshold_method must be max, median, or image')
+    
+class dbUtils():
+    """
+    create a direct connection to the database. specifically
+    helpful when we need to write a table to the database. 
+    More advanced permissions are needed for this.
+    """
+    def __init__(self):
+        self.dbengine = None
+        self.dbmeta = None
+        self.creds = None
+    
+    def open_connection(self, database = 'test'):
+        """
+        create a direct database connection and return
+        the engine as well as the meta data object 
+        for that database.
+
+        Args:
+            creds: a dictionary with username, password, 
+                IP and port for the connection. 
+            database: database to connect to
+        """
+        self.dbengine = create_engine(
+            f"""mssql+pymssql://{self.creds['username']}:{
+                self.creds['password']}@{self.creds['IP']}:{
+                self.creds['port']}/{database}""",
+        )
+        self.dbmeta = MetaData()
+        self.dbmeta.reflect(bind=self.dbengine)
+    
+    def write_to_database(
+        self, data, table_name, if_exists = 'append', index = False):
+        """
+        write data to the database
+        
+        Args: 
+            data: the data to write
+            table_name: the table name to write to
+            if_exists: how to handle the write if the table
+                already exists
+            index: whether or not to create an index on the table
+        """
+        if self.dbengine is None:
+            self.open_connection()
+        #
+        if isinstance(data, geopandas.GeoDataFrame):
+            data = geopandas.GeoDataFrame.to_wkt(data)
+        #
+        data.to_sql(
+            name=table_name, con=self.dbengine,
+            if_exists = if_exists, index=index
+        )
+
 
 

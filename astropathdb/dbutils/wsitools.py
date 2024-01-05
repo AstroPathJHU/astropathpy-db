@@ -1,18 +1,15 @@
 """
 Basic database utilities for setting a wsi access point
 """
-
-import SciServer.CasJobs as cj
-import pathlib
 import numpy as np
 import pandas as pd
 from .scitools import sciBase
+from .querytools import apQueryUtils
 
-class wsiBase(sciBase):
+class wsiBase(sciBase, apQueryUtils):
     """
-    Class to create a login link to the database and other
-    lowing lying interactions with CasJobs\ database utilities. 
-    Base class for working with the db.
+    Class to change/modify things at the wsi/database
+    level
     Args:
         use_default_colors: use the mixing matrix from the original astropath 
             publication
@@ -24,10 +21,6 @@ class wsiBase(sciBase):
         self.__use_default_colors = use_default_colors
         self.__input_mixing_matrix = input_mixing_matrix
 
-    @sciBase.database.setter
-    def database(self, value):
-        self._sciBase__database = value # note that we don't update the mixing matrix, we can't be sure of user preference
-    
     @property
     def DEFAULT_MIXING_MATRIX(self):
         """
@@ -84,4 +77,95 @@ class wsiBase(sciBase):
                 idx = 2*a
                 m[n, a] = 16 * int(c1[idx], 16) + int(c1[idx + 1], 16)
         self.__mixing_matrix = (m / 256)
+
+class wsiUpkeep(wsiBase):
+    """
+    class with methods for generic database upkeep
+    protocols such as checking sql function arguments
+    """
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+    def list_tables(self):
+        """
+        list all tables in the database
+        """
+        sql = f"""
+            SELECT *
+            FROM information_schema.tables
+            order by 3
+            """
+        #
+        return self.query(sql)
+
+    def get_params(self, procedure):
+        """
+        Gets the input parameters for a stored procedure or 
+        function from the data base
+
+        Args:
+            procedure: the name of the procedure or function to 
+                query (schema.procedure_name)
+        """
+        sql = f"""
+            select  
+            'Parameter_name' = name,  
+            'Type' = type_name(user_type_id),  
+            'Length' = max_length,  
+            'Prec' = case when type_name(system_type_id) = 'uniqueidentifier' 
+                then precision  
+                else OdbcPrec(system_type_id, max_length, precision) end,  
+            'Scale' = OdbcScale(system_type_id, scale),  
+            'Param_order' = parameter_id,  
+            'Collation' = convert(sysname, 
+                case when system_type_id in (35, 99, 167, 175, 231, 239)  
+                then ServerProperty('collation') end)  
+            from sys.parameters where object_id = object_id('{procedure}')
+            """
+        #
+        return self.query(sql)
+
+    def list_procedures(self):
+        """
+        Lists the stored procedures in the database
+        
+        Args:
+            dbname: the name of the wsi database to query from
+        """
+        sql = """
+            select SPECIFIC_NAME, ROUTINE_NAME
+            from INFORMATION_SCHEMA.ROUTINES
+            where ROUTINE_TYPE = 'PROCEDURE'
+            """
+        #
+        return self.query(sql)
+
+    def list_functions(self):
+        """
+        Lists the stored functions in the database
+
+        Args:
+            dbname: the name of the wsi database to query from
+        """
+        sql = """
+            select SPECIFIC_NAME, ROUTINE_NAME
+            from INFORMATION_SCHEMA.ROUTINES
+            where ROUTINE_TYPE = 'FUNCTION'
+            """
+        #
+        return self.query(sql)
+    
+    def get_sql_table(self, table_name, *args, **kwargs):
+        """
+        Selects a specified table from a database, optionally selecting
+        only the topn rows or a specified set of columns
+        
+        Args:
+            table_name: the name of the table to pull
+            top_n: number of top lines to gather
+            col_names: optional comma separated list of columns to include
+        """
+        #
+        return self.query(
+            self.construct_query(table_name, *args, **kwargs))
 

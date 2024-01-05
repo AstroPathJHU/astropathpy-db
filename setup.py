@@ -17,7 +17,8 @@ requirements = [
     "matplotlib",
     "seaborn",
     "imantics",
-    "numba"
+    "numba",
+    "sqlalchemy"
 ]
 
 #
