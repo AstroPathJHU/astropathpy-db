@@ -10,7 +10,18 @@ class sampleBase(queriesBase):
     def __init__(self, *args, sampleid = 1, **kwargs):
         super().__init__(*args, **kwargs)
         self.sampleid = sampleid
-        
+    
+    @queriesBase.database.setter
+    def database(self, value):
+        self.sciBase_database_setter(value)
+        self.wsiMirror_database_setter()
+        self.queriesBase_database_setter()
+        self.sampleBase_database_setter()
+        self.sampleid = 0
+
+    def sampleBase_database_setter(self):
+        self.clear_class_attr('sampleBase')
+
     @property
     def sampleid(self):
         """

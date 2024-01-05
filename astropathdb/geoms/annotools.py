@@ -22,7 +22,7 @@ class annoBase(sampleBase, spatialUtils):
     self.sampleBase_sampleid_setter(value)
     self.annoBase_sampleid_setter(value)
       
-  
+
   def annoBase_sampleid_setter(self, value):
     self.tumor_anno = None
     self.good_tissue_anno = None
@@ -37,7 +37,7 @@ class annoBase(sampleBase, spatialUtils):
     if self.__all_annos is None:
       self.all_annos = self.get_annos()
     return self.__all_annos
-  
+
   @all_annos.setter
   def all_annos(self, value):
     """
@@ -53,7 +53,7 @@ class annoBase(sampleBase, spatialUtils):
     if self.__tumor_anno is None:
       self.tumor_anno = self.get_anno('tumor')
     return self.__tumor_anno
-  
+
   @tumor_anno.setter
   def tumor_anno(self, value):
     """
@@ -69,7 +69,7 @@ class annoBase(sampleBase, spatialUtils):
     if self.__good_tissue_anno is None:
       self.__good_tissue_anno = self.get_anno('good tissue')
     return self.__good_tissue_anno
-  
+
   @good_tissue_anno.setter
   def good_tissue_anno(self, value):
     """
@@ -85,14 +85,14 @@ class annoBase(sampleBase, spatialUtils):
     if self.__tissue_outline_anno is None:
       self.__tissue_outline_anno = self.get_anno('outline')
     return self.__tissue_outline_anno
-  
+
   @tissue_outline_anno.setter
   def tissue_outline_anno(self, value):
     """
     update the good tissue annotation 
     """
     self.__tissue_outline_anno = value
-  
+
   @property
   def regression_anno(self):
     """
@@ -101,14 +101,14 @@ class annoBase(sampleBase, spatialUtils):
     if self.__regression_anno is None:
       self.__regression_anno = self.get_anno('regression')
     return self.__regression_anno
-  
+
   @regression_anno.setter
   def regression_anno(self, value):
     """
     update the good tissue annotation 
     """
     self.__regression_anno = value
-  
+
   @property
   def rt_anno(self):
     """
@@ -117,7 +117,7 @@ class annoBase(sampleBase, spatialUtils):
     if self.__rt_anno is None:
       self.__rt_anno = self.get_rt_anno()
     return self.__rt_anno
-  
+
   @rt_anno.setter
   def rt_anno(self, value):
     """
@@ -134,13 +134,14 @@ class annoBase(sampleBase, spatialUtils):
       sampleid: comma separated list of sampleids to use
     """
     #
-    sql = """
+    self.sql = """
     select ganno.ToString() wkt, lname
     from Annotations
     where sampleid in ({0})
+    and lname != 'outline'
     """.format(self.sampleid)
     #
-    return self.convert_to_geom(self.query(sql), 'wkt')
+    return self.gquery()
 
   def get_anno(self, layer):
     """
@@ -152,28 +153,28 @@ class annoBase(sampleBase, spatialUtils):
       layer: the layer name to extract (string)
     """
     #
-    sql = """
+    self.sql = """
     select ganno.ToString() wkt
     from Annotations
     where sampleid in ({0})
       and lname={1}
     """.format(self.sampleid, self.dbstring(layer))
     #
-    return self.convert_to_geom(self.query(sql), 'wkt')
-  
+    return self.gquery()
+
   def get_rt_anno(self):
     """
     Returns the tumor annotation with a reduced resolution. The resolution can
     be modified.
     """
     #
-    sql = """
+    self.sql = """
     select RTanno.ToString() wkt
     from RTAnno_B
     where sampleid in ({0})
     """.format(self.sampleid)
     #
-    return self.convert_to_geom(self.query(sql), 'wkt')
+    return self.gquery()
 
   def get_auto_mask(self, img, ganno = None):
     """
