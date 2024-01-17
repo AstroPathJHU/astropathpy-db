@@ -173,10 +173,10 @@ class wsiMirror(wsiUpkeep):
     def markers(self):
         self.init_table('markers')
         return self.__markers
-    
+    # buggy
     @property
-    def mergconfig(self):
-        self.init_table('mergconfig')
+    def mergeconfig(self):
+        self.init_table('mergeconfig')
         return self.__mergconfig
     
     @property

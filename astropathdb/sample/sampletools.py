@@ -20,11 +20,13 @@ class sampleObj(imgAnnoBase, cellBase, dbUtils):
         on thresholds and image noise reduction operations specified. 
         Args:
             phenotype: the phenotype to capture 
+            sc: scale for the histogram (default 64)
             expr: the expression marker bit integer to capture
             anno: the annotation region to filter on
-            expr_uni_positive: only positive for the 
+            unique: only positive for the 
                 specified expression status vs positive for
                 all combinations with that status
+            include: true for phenotype and expr or false
             threshold: the threshold to use
             threshold_method: should the threshold be 
                 relative to the 'max', 'median', or the 
