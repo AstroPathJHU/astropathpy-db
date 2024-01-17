@@ -34,18 +34,16 @@ setup(
     # Package info
     packages=find_packages(),
     install_requires=requirements,
-    extras_require={
-        "scipy": ["scipy"],
-    },
     python_requires=">=3.8",
     package_data ={"astropathdb":['creds/*.txt']},
     include_package_data=True,
     extras_require={
+        "scipy": ["scipy"],
         "test": [
             "black"
             "pyflakes",
             "pylint"
-        ]
+        ],
 }
 
 )
