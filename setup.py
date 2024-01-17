@@ -39,6 +39,14 @@ setup(
     },
     python_requires=">=3.8",
     package_data ={"astropathdb":['creds/*.txt']},
-    include_package_data=True
+    include_package_data=True,
+    extras_require:{
+        "test": [
+            "black"
+            "pyflakes",
+            "pylint"
+        ]
+}
+
 )
 #
