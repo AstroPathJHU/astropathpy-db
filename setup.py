@@ -40,9 +40,9 @@ setup(
     extras_require={
         "scipy": ["scipy"],
         "test": [
-            "black"
+            "black",
             "pyflakes",
-            "pylint"
+            "pylint",
         ],
 }
 
