@@ -16,8 +16,7 @@ jobs:
       run: pip install .["test"]
     - name: Format code with Black
       run: |
-        black astropathpy-db --check
-        black test --check
+        black astropathdb --check
     - name: Check code with pyflakes
       run: |
         pyflakes .
@@ -26,7 +25,7 @@ jobs:
         cd ..
     - name: Lint code with pylint
       run: |
-        pylint astropathpy-db
+        pylint astropathdb
         pylint --recursive=y test
     - name: Run tests with unittest
       run: python -m unittest discover test/test_scripts
