@@ -76,7 +76,6 @@ def get_sam_model(
     sam_checkpoint="//bk06/D$/ben_bki06/sam_vit_h_4b8939.pth",
     model_type="vit_h",
     device="cuda",
-
 ):
     #
     sam = sam_model_registry[model_type](checkpoint=sam_checkpoint)
@@ -146,7 +145,6 @@ def get_sam_masks(
     )
     #
     return masks
-
 
 
 def auto_mask_figure(s, im, tanno, ganno, gdf_e, gdf_bb, masks):
