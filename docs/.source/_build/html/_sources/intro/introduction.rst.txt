@@ -5,7 +5,7 @@ clone the repository with:
 
 .. code-block:: text
 
-    git clone: https://github.com/AstroPathJHU/astropathpy-db.git
+    git clone https://github.com/AstroPathJHU/astropathpy-db.git
 
 Navigate to the repository in a command prompt and use the following to install:
 

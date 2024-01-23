@@ -48,8 +48,7 @@ This class contains a few more helpful utilities:
 * ``queriesBase.listprocedures()``: list all stored procedures in the database
 * ``queriesBase.listfunctions()``: list all functions in the database
 * ``queriesBase.getparams()``: get the parameters for a stored procedure or function as a table
-* ``queriesBase.samples``: a property with the samples included as a commas separated list (excluding 
-  patients based on the outliers and tmax inputs) edited by providing a list of attribute, value pairs to the property
+* ``queriesBase.samples``: a property with the samples included as a commas separated list (excluding patients based on the outliers and tmax inputs) edited by providing a list of attribute, value pairs to the property
     * example: queriesBase.samples(('attr', 'value'))
 
 sampleObj Intro

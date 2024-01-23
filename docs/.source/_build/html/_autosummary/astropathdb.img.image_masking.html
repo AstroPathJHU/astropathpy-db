@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>astropathdb.img.image_masking &mdash; AstroPathdb 0.00.0001 documentation</title>
+      <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
+      <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
+  <!--[if lt IE 9]>
+    <script src="../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../_static/jquery.js"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js"></script>
+        <script data-url_root="../" id="documentation_options" src="../_static/documentation_options.js"></script>
+        <script src="../_static/doctools.js"></script>
+        <script src="../_static/sphinx_highlight.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="astropathdb.img.image_masking.Const" href="astropathdb.img.image_masking.Const.html" />
+    <link rel="prev" title="astropathdb.img" href="astropathdb.img.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            AstroPathdb
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Introduction:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../intro/introduction.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../intro/introduction.html#getting-started">Getting Started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../intro/BaseClasses.html">BaseClasses</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">AstroPathdb API:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="astropathdb.annos.html">astropathdb.annos</a></li>
+<li class="toctree-l1"><a class="reference internal" href="astropathdb.dbutils.html">astropathdb.dbutils</a></li>
+<li class="toctree-l1"><a class="reference internal" href="astropathdb.geoms.html">astropathdb.geoms</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="astropathdb.img.html">astropathdb.img</a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">astropathdb.img.image_masking</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="astropathdb.img.image_masking.Const.html">astropathdb.img.image_masking.Const</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="astropathdb.img.imgtools.html">astropathdb.img.imgtools</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astropathdb.img.ostuthresholding.html">astropathdb.img.ostuthresholding</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astropathdb.img.otsu.html">astropathdb.img.otsu</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astropathdb.img.utils.html">astropathdb.img.utils</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="astropathdb.sample.html">astropathdb.sample</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">AstroPathdb</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="astropathdb.img.html">astropathdb.img</a></li>
+      <li class="breadcrumb-item active">astropathdb.img.image_masking</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/_autosummary/astropathdb.img.image_masking.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-astropathdb.img.image_masking">
+<span id="astropathdb-img-image-masking"></span><h1>astropathdb.img.image_masking<a class="headerlink" href="#module-astropathdb.img.image_masking" title="Permalink to this heading"></a></h1>
+<p>Tissue Masking
+get tissue masks on images. Some code is added here
+in development so we don’t need the full AstroPath Pipeline
+as a dependency just yet.</p>
+<p class="rubric">Functions</p>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">find_layer_thresholds</span></code>(layer_hists)</p></td>
+<td><p>a helper function to take a list of layer histograms and return the list of optimal thresholds</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_background_thresholds_and_pixel_hists_for_rectangle_image</span></code>(rimg)</p></td>
+<td><p>Return the optimal background thresholds and pixel histograms by layer for a given rectangle image (this function is in utilities and not a function of a rectangle so several iterations of it can be run in parallel)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_image_tissue_mask</span></code>(im_array[, use_gpu])</p></td>
+<td><p>From Maggie Emninzer, slight edits return the fully-determined overall tissue mask as a 2d array of ones and zeroes for a given multilayer image</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_layer_otsu_thresholds_and_weights</span></code>(hist)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_otsu_threshold</span></code>(pixel_hist)</p></td>
+<td><p>helper function to determine the Otsu threshold given a histogram of pixel values algorithm from python code at <a class="reference external" href="https://docs.opencv.org/3.4/d7/d4d/tutorial_py_thresholding.html">https://docs.opencv.org/3.4/d7/d4d/tutorial_py_thresholding.html</a> reimplemented here compiled with numba/njit for speed and to increase resolution to 16bit</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_size_filtered_mask</span></code>(mask, min_size[, ...])</p></td>
+<td><p>return a binary mask with all of the areas smaller than min_size removed :param both: True if regions of ones and zeros should both be filtered              (just recursively calls the function with !invert) :param invert: True if regions of zeros instead of ones should be filtered</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_thresholded_image_compiled</span></code>(image, thresholds)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">moment</span></code>(hist, n[, standardized])</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">smooth_image_worker</span></code>(im_array, smoothsigma[, gpu])</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p class="rubric">Classes</p>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="astropathdb.img.image_masking.Const.html#astropathdb.img.image_masking.Const" title="astropathdb.img.image_masking.Const"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Const</span></code></a>()</p></td>
+<td><p>From Maggie Eminizer &amp; AstroPathPipeline, constants defined for image masking</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="astropathdb.img.html" class="btn btn-neutral float-left" title="astropathdb.img" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="astropathdb.img.image_masking.Const.html" class="btn btn-neutral float-right" title="astropathdb.img.image_masking.Const" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024, AstroPath.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(false);
+      });
+  </script> 
+
+</body>
+</html>

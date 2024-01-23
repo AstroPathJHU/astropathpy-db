@@ -20,14 +20,17 @@ AstroPath databases in the SciServer using the CasJobs API.
    intro/introduction
    intro/BaseClasses
 
-.. toctree::
-   :maxdepth: 2
+AstroPathdb API:
+--------------------------
+
+.. autosummary::
+   :toctree: _autosummary
    :caption: AstroPathdb API:
+   :template: custom-module-template.rst
+   :recursive:
 
-   api/api
-
-Index
-======
-
-* :ref:`genindex`
-
+   astropathdb.annos
+   astropathdb.dbutils
+   astropathdb.geoms
+   astropathdb.img
+   astropathdb.sample
