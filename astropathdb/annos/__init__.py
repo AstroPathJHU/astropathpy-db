@@ -1,8 +1,6 @@
 """
 create annotations
 """
-import SciServer.CasJobs as cj
-from ..img import imgtools as img
 import cv2
 import numpy as np
 

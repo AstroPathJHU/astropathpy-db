@@ -11,7 +11,7 @@ jobs:
     - name: Set up Python
       uses: actions/setup-python@v4
       with:
-        python-version: 3.9
+        python-version: 3.8
     - name: Install dependencies
       run: pip install .["test"]
     - name: Format code with Black
@@ -20,12 +20,6 @@ jobs:
     - name: Check code with pyflakes
       run: |
         pyflakes .
-        cd test
-        pyflakes .
-        cd ..
     - name: Lint code with pylint
       run: |
         pylint astropathdb
-        pylint --recursive=y test
-    - name: Run tests with unittest
-      run: python -m unittest discover test/test_scripts

@@ -97,7 +97,7 @@ class wsiUpkeep(wsiBase):
         """
         list all tables in the database
         """
-        sql = f"""
+        sql = """
             SELECT *
             FROM information_schema.tables
             order by 3

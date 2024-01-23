@@ -537,7 +537,7 @@ class imgBase(sampleBase, imageUtils):
             **kwargs: the color settings from color_transformation
         """
         self.set_cube_img_region(xmin, xmax, ymin, ymax)
-        s.im = self.color_transformation(self.im_cube, **kwargs)
+        self.im = self.color_transformation(self.im_cube, **kwargs)
 
     def set_color_img_full(self, **kwargs):
         """
