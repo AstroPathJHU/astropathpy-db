@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>astropathdb.dbutils.vistools.showRegionMaps &mdash; AstroPathdb 0.00.0001 documentation</title>
+      <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
+      <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
+  <!--[if lt IE 9]>
+    <script src="../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../_static/jquery.js"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js"></script>
+        <script data-url_root="../" id="documentation_options" src="../_static/documentation_options.js"></script>
+        <script src="../_static/doctools.js"></script>
+        <script src="../_static/sphinx_highlight.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="astropathdb.dbutils.vistools.showSamMask" href="astropathdb.dbutils.vistools.showSamMask.html" />
+    <link rel="prev" title="astropathdb.dbutils.vistools.showImage" href="astropathdb.dbutils.vistools.showImage.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            AstroPathdb
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Introduction:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../intro/introduction.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../intro/introduction.html#getting-started">Getting Started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../intro/BaseClasses.html">BaseClasses</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">AstroPathdb API:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="astropathdb.annos.html">astropathdb.annos</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="astropathdb.dbutils.html">astropathdb.dbutils</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.dbqueries.html">astropathdb.dbutils.dbqueries</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.dbutils.html">astropathdb.dbutils.dbutils</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.queries.html">astropathdb.dbutils.queries</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.querytools.html">astropathdb.dbutils.querytools</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.samplebase.html">astropathdb.dbutils.samplebase</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.scifuncs.html">astropathdb.dbutils.scifuncs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.sciservertools.html">astropathdb.dbutils.sciservertools</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.scitools.html">astropathdb.dbutils.scitools</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.utils.html">astropathdb.dbutils.utils</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="astropathdb.dbutils.vistools.html">astropathdb.dbutils.vistools</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="astropathdb.dbutils.vistools.showAnnos.html">astropathdb.dbutils.vistools.showAnnos</a></li>
+<li class="toctree-l3"><a class="reference internal" href="astropathdb.dbutils.vistools.showGeoms.html">astropathdb.dbutils.vistools.showGeoms</a></li>
+<li class="toctree-l3"><a class="reference internal" href="astropathdb.dbutils.vistools.showImage.html">astropathdb.dbutils.vistools.showImage</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">astropathdb.dbutils.vistools.showRegionMaps</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.dbutils.vistools.showRegionMaps"><code class="docutils literal notranslate"><span class="pre">showRegionMaps</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="astropathdb.dbutils.vistools.showSamMask.html">astropathdb.dbutils.vistools.showSamMask</a></li>
+<li class="toctree-l3"><a class="reference internal" href="astropathdb.dbutils.vistools.showSpatialHeatmap.html">astropathdb.dbutils.vistools.showSpatialHeatmap</a></li>
+<li class="toctree-l3"><a class="reference internal" href="astropathdb.dbutils.vistools.visBase.html">astropathdb.dbutils.vistools.visBase</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.wsimirror.html">astropathdb.dbutils.wsimirror</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.wsitools.html">astropathdb.dbutils.wsitools</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="astropathdb.geoms.html">astropathdb.geoms</a></li>
+<li class="toctree-l1"><a class="reference internal" href="astropathdb.img.html">astropathdb.img</a></li>
+<li class="toctree-l1"><a class="reference internal" href="astropathdb.sample.html">astropathdb.sample</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">AstroPathdb</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="astropathdb.dbutils.html">astropathdb.dbutils</a></li>
+          <li class="breadcrumb-item"><a href="astropathdb.dbutils.vistools.html">astropathdb.dbutils.vistools</a></li>
+      <li class="breadcrumb-item active">astropathdb.dbutils.vistools.showRegionMaps</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/_autosummary/astropathdb.dbutils.vistools.showRegionMaps.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="astropathdb-dbutils-vistools-showregionmaps">
+<h1>astropathdb.dbutils.vistools.showRegionMaps<a class="headerlink" href="#astropathdb-dbutils-vistools-showregionmaps" title="Permalink to this heading"></a></h1>
+<dl class="py class">
+<dt class="sig sig-object py" id="astropathdb.dbutils.vistools.showRegionMaps">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.dbutils.vistools.</span></span><span class="sig-name descname"><span class="pre">showRegionMaps</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">X</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">N</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.vistools.showRegionMaps" title="Permalink to this definition"></a></dt>
+<dd><p>show spatial heatmap over an image</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="astropathdb.dbutils.vistools.showRegionMaps.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">X</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">N</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.vistools.showRegionMaps.__init__" title="Permalink to this definition"></a></dt>
+<dd></dd></dl>
+
+<p class="rubric">Methods</p>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#astropathdb.dbutils.vistools.showRegionMaps.__init__" title="astropathdb.dbutils.vistools.showRegionMaps.__init__"><code class="xref py py-obj docutils literal notranslate"><span class="pre">__init__</span></code></a>(X, Y, N, **kwargs)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">create_fig</span></code>()</p></td>
+<td><p>create a figure if it does not exist</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">flip_y_axis</span></code>()</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">handle_axis</span></code>()</p></td>
+<td><p>handle some default axis settings</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_aesthetic_args</span></code>([random_color, alpha, ...])</p></td>
+<td><p>parsing aesthetic arguments and determining the graph type</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_fig_args</span></code>([fig_title, fig_width, ...])</p></td>
+<td><p>parsing fig arguments and determining the graph type</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_generic_args</span></code>([fig, ax, im, ...])</p></td>
+<td><p>parsing generic arguments</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">scale_bar</span></code>(image_size, scale_in)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">validate_args</span></code>(**kwargs)</p></td>
+<td><p>check that all input args are in the parameter set</p></td>
+</tr>
+</tbody>
+</table>
+<p class="rubric">Attributes</p>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">colors</span></code></p></td>
+<td><p>a general color pallete to use for plots</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">fig_title</span></code></p></td>
+<td><p>the image used for display</p></td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="astropathdb.dbutils.vistools.showImage.html" class="btn btn-neutral float-left" title="astropathdb.dbutils.vistools.showImage" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="astropathdb.dbutils.vistools.showSamMask.html" class="btn btn-neutral float-right" title="astropathdb.dbutils.vistools.showSamMask" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024, AstroPath.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(false);
+      });
+  </script> 
+
+</body>
+</html>

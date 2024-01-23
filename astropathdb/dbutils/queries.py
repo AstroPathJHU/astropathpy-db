@@ -3,45 +3,47 @@ basic database queries
 """
 from .wsimirror import wsiMirror
 
+
 class queriesBase(wsiMirror):
     """
     class with basic database queries, inherits from wsiUpkeep
-    
+
     Args:
-        outliers: comma separated list of outlier sampleids to 
+        outliers: comma separated list of outlier sampleids to
             exclude from analysis. (default: '*' -- includes all samples)
     """
-    def __init__(self, *args, outliers = 0, **kwargs):
+
+    def __init__(self, *args, outliers=0, **kwargs):
         super().__init__(*args, **kwargs)
         self.outliers = outliers
         self.sample_inclusion_criteria = None
         # sample_inclusion_criteria: a py list of sample inclusion criteria
         #    when getting a list of samples for an analysis
-    
+
     @wsiMirror.database.setter
     def database(self, value):
         self.sciBase_database_setter(value)
         self.wsiMirror_database_setter()
         self.queriesBase_database_setter()
-    
+
     def queriesBase_database_setter(self):
         """
-        remove all queries properties when 
+        remove all queries properties when
         switching to a new database
         """
-        self.clear_class_attr('queriesBase')
+        self.clear_class_attr("queriesBase")
 
     @property
     def samples(self):
         """
         string of samples in a comma separated string, used for database
-        queries. This is an SQL method for passing a pseudo table as an 
+        queries. This is an SQL method for passing a pseudo table as an
         argument.
         """
-        if not hasattr(self, '_queriesBase__samples'):
+        if not hasattr(self, "_queriesBase__samples"):
             self.__samples = self.get_sample_string()
         return self.__samples
-    
+
     @samples.setter
     def samples(self, value):
         """
@@ -53,11 +55,11 @@ class queriesBase(wsiMirror):
         #
         self.__samples = self.get_sample_string(value)
 
-    def get_sample_string(self, *args, outliers = 0, **kwargs):
+    def get_sample_string(self, *args, outliers=0, **kwargs):
         """
-        Returns a string of samples to use as input to different functions 
+        Returns a string of samples to use as input to different functions
         and queries in the form of a comma separated list. This is a common
-        SQL method for passing a pseudo table as an argument. Uses the SQL 
+        SQL method for passing a pseudo table as an argument. Uses the SQL
         function dbo.fGetSampSubset
 
         Args:
@@ -68,7 +70,8 @@ class queriesBase(wsiMirror):
             self.outliers = outliers
         #
         outliers = self.sql_filter(
-            'sampleid', self.outliers, include = False, clause = 'where')
+            "sampleid", self.outliers, include=False, clause="where"
+        )
         sql = f"select sampleid from dbo.ExtendedClinical {outliers}"
         #
         if args and isinstance(args[0], tuple):
@@ -76,37 +79,38 @@ class queriesBase(wsiMirror):
         else:
             self.sample_inclusion_criteria = args
         #
-        return tuple(self.query(
-            self.add_sql_filter(sql, *self.sample_inclusion_criteria))['sampleid'])
-    
+        return tuple(
+            self.query(self.add_sql_filter(sql, *self.sample_inclusion_criteria))[
+                "sampleid"
+            ]
+        )
+
     @property
     def ptype_i(self):
         """
-        phenotype table from the database with the 
+        phenotype table from the database with the
         ptype as the index
         """
         if not hasattr(self, f"_queriesBase__ptype_i"):
-            self.__ptype_i= self.phenotype.set_index(
-                'ptype', inplace = False)
+            self.__ptype_i = self.phenotype.set_index("ptype", inplace=False)
         return self.__ptype_i
-    
+
     @property
     def phenotype_i(self):
         """
-        phenotype table from the database with the 
+        phenotype table from the database with the
         phenotype as the index
         """
         if not hasattr(self, f"_queriesBase__phenotype_i"):
-            self.__phenotype_i = self.phenotype.set_index(
-                'Phenotype', inplace = False)
+            self.__phenotype_i = self.phenotype.set_index("Phenotype", inplace=False)
         return self.__phenotype_i
-    
+
     def get_phenotype(self, ptype):
         """
         select a phenotype string
         from a ptype
 
-        Args: 
+        Args:
             ptype: a single ptype
         """
         return self.ptype_i.loc[ptype].Phenotype
@@ -116,14 +120,14 @@ class queriesBase(wsiMirror):
         select the ptype number
         from a phenotype input
 
-        Args: 
+        Args:
             phenotype: a single phenotype
         """
         return self.phenotype_i.loc[phenotype].ptype
 
-    def cells_in_sample(self, columns = '*', anno = None, **kwargs):
+    def cells_in_sample(self, columns="*", anno=None, **kwargs):
         """
-        get specified columns for all cells in a sample 
+        get specified columns for all cells in a sample
         with the ptype and expression marker filters added.
 
         Args:

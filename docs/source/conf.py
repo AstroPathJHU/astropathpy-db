@@ -11,38 +11,40 @@
 #
 import os
 import sys
-sys.path.insert(0, os.path.abspath('../astropathdb'))
+
+sys.path.insert(
+    0, os.path.abspath("../astropathpy-db/astropathdb")
+)  # Source code dir relative to this file
 
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
-project = 'AstroPathdb'
-copyright = '2023, AstroPath'
-author = 'Benjamin Green'
-release = '0.00.0001'
+project = "AstroPathdb"
+copyright = "2024, AstroPath"
+author = "Benjamin Green"
+release = "0.00.0001"
 
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
 
 extensions = [
-    'sphinx.ext.autodoc',
-    'sphinx.ext.intersphinx',
-    'sphinx.ext.autosectionlabel',
-    'sphinx.ext.napoleon',
-    'sphinx.ext.autosummary'
+    "sphinx.ext.autodoc",  # Core library for html generation from docstrings
+    "sphinx.ext.autosummary",  # Create neat summary tables
+    "sphinx.ext.intersphinx",
+    "sphinx.ext.autosectionlabel",
+    "sphinx.ext.napoleon",
+    "sphinx.ext.autosummary",
 ]
+autosummary_generate = True  # Turn on sphinx.ext.autosummary
 
-templates_path = ['_templates']
-exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store']
-
+templates_path = ["_templates"]
+exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
 
 
 # -- Options for HTML output -------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
 
-html_theme = 'sphinx_rtd_theme'
-html_static_path = ['_static']
+html_theme = "sphinx_rtd_theme"
+html_static_path = ["_static"]
 
-html_theme_options = {
-    "sticky_navigation": False
-}
+html_theme_options = {"sticky_navigation": False}

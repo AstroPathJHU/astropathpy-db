@@ -5,15 +5,17 @@ other
 from ..img.imgtools import imgBase
 from ..geoms.annotools import annoBase
 
+
 class imgAnnoBase(imgBase, annoBase):
     """
     base class for combining images and annotations
     together
     """
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.anno_ref_reset()
-    
+
     @imgBase.sampleid.setter
     def sampleid(self, value):
         self.sampleBase_sampleid_setter(value)
@@ -39,7 +41,7 @@ class imgAnnoBase(imgBase, annoBase):
         if self.__scaled_all_annos is None:
             self.scaled_all_annos = self.scale_geom(self.all_annos)
         return self.__scaled_all_annos
-    
+
     @scaled_all_annos.setter
     def scaled_all_annos(self, value):
         """
@@ -55,11 +57,11 @@ class imgAnnoBase(imgBase, annoBase):
         if self.__scaled_tumor_anno is None:
             self.scaled_tumor_anno = self.scale_geom(self.tumor_anno)
         return self.__scaled_tumor_anno
-    
+
     @scaled_tumor_anno.setter
     def scaled_tumor_anno(self, value):
         """
-        update the tumor annotation 
+        update the tumor annotation
         """
         self.__scaled_tumor_anno = value
 
@@ -71,11 +73,11 @@ class imgAnnoBase(imgBase, annoBase):
         if self.__scaled_good_tissue_anno is None:
             self.__scaled_good_tissue_anno = self.scale_geom(self.good_tissue_anno)
         return self.__scaled_good_tissue_anno
-    
+
     @scaled_good_tissue_anno.setter
     def scaled_good_tissue_anno(self, value):
         """
-        update the good tissue annotation 
+        update the good tissue annotation
         """
         self.__scaled_good_tissue_anno = value
 
@@ -85,16 +87,18 @@ class imgAnnoBase(imgBase, annoBase):
         the stored good tissue annotation for the given sample
         """
         if self.__scaled_tissue_outline_anno is None:
-            self.__scaled_tissue_outline_anno = self.scale_geom(self.tissue_outline_anno)
+            self.__scaled_tissue_outline_anno = self.scale_geom(
+                self.tissue_outline_anno
+            )
         return self.__scaled_tissue_outline_anno
-    
+
     @scaled_tissue_outline_anno.setter
     def scaled_tissue_outline_anno(self, value):
         """
-        update the good tissue annotation 
+        update the good tissue annotation
         """
         self.__scaled_tissue_outline_anno = value
-    
+
     @property
     def scaled_regression_anno(self):
         """
@@ -103,14 +107,14 @@ class imgAnnoBase(imgBase, annoBase):
         if self.__scaled_regression_anno is None:
             self.__scaled_regression_anno = self.scale_geom(self.scaled_regression_anno)
         return self.__scaled_regression_anno
-    
+
     @scaled_regression_anno.setter
     def scaled_regression_anno(self, value):
         """
-        update the good tissue annotation 
+        update the good tissue annotation
         """
         self.__scaled_regression_anno = value
-    
+
     @property
     def scaled_rt_anno(self):
         """
@@ -119,18 +123,17 @@ class imgAnnoBase(imgBase, annoBase):
         if self.__scaled_rt_anno is None:
             self.__scaled_rt_anno = self.scale_geom(self.rt_anno)
         return self.__scaled_rt_anno
-    
+
     @scaled_rt_anno.setter
     def scaled_rt_anno(self, value):
         """
-        update the good tissue annotation 
+        update the good tissue annotation
         """
         self.__scaled_rt_anno = value
 
-    def scale_geom(self, 
-        gdf, scale = None, BB = None, BB_px_offset = None, **kwargs):
+    def scale_geom(self, gdf, scale=None, BB=None, BB_px_offset=None, **kwargs):
         #
-        if scale is None: 
+        if scale is None:
             scale = self.scale
         if BB is None:
             BB = self.BB
@@ -149,22 +152,30 @@ class imgAnnoBase(imgBase, annoBase):
                 line up to the edge of the image
         """
         return self.scale_geom(self.get_anno(layer), **kwargs)
-    
+
     def set_color_img_anno(self, anno, **kwargs):
         """
-        get the annotation and image at the image @level 
-        using the bounding box of the input annotation as the 
+        get the annotation and image at the image @level
+        using the bounding box of the input annotation as the
         bounding box. only works for single annotations
         """
         gdf_bb = anno.envelope
         xx, yy = gdf_bb.geometry[0].exterior.coords.xy
-        x = xx.tolist(); y = yy.tolist()
-        xmin = int(x[0]); xmax = int(x[1]); ymin = int(y[1]); ymax = int(y[2])
+        x = xx.tolist()
+
+        y = yy.tolist()
+        xmin = int(x[0])
+
+        xmax = int(x[1])
+
+        ymin = int(y[1])
+
+        ymax = int(y[2])
         #
         self.set_cube_img_region(xmin, xmax, ymin, ymax)
         #
         self.im = self.color_transformation(self.im_cube, **kwargs)
-    
+
     def set_color_img_tumor_anno(self, **kwargs):
         """
         color image with the tumor anno and the bounding box
@@ -176,19 +187,19 @@ class imgAnnoBase(imgBase, annoBase):
         color image with the good tissue anno and the bounding box
         """
         self.set_color_img_anno(self.good_tissue_anno, **kwargs)
-    
+
     def set_color_img_tissue_outline_anno(self, **kwargs):
         """
         color image with the good tissue anno and the bounding box
         """
         self.set_color_img_anno(self.tissue_outline_anno, **kwargs)
-    
+
     def set_color_img_regression_anno(self, **kwargs):
         """
         color image with the tumor anno and the bounding box
         """
         self.set_color_img_anno(self.regression_anno, **kwargs)
-    
+
     def set_color_img_rt_anno(self, **kwargs):
         """
         color image with the RT anno and the bounding box

@@ -2,15 +2,17 @@
 basic class for graphing and visualizing things
 """
 import matplotlib, seaborn, geopandas, numpy
+
+
 #
-class visBase():
+class visBase:
     """
     class to hold visualization methods
 
     Args:
         ax: the axis to display on
         im: image to show
-        main: declare that the image to be displayed 
+        main: declare that the image to be displayed
             is the main figure not a base (will handle axes defs)
         axisoff: whether or not to turn of the axis (Default: True)
             only used if main is True
@@ -23,24 +25,27 @@ class visBase():
         colors: a vector of len(geom) for colors to display
             will default to use the colorblind seaborn pallete
     """
+
     def __init__(self, **kwargs):
         #
         self.validate_args(**kwargs)
         self.parse_generic_args(**kwargs)
         self.parse_aesthetic_args(**kwargs)
         self.parse_fig_args(**kwargs)
-        if (self.main_display_object == 'image' or self.with_image) and self.im is not None:
+        if (
+            self.main_display_object == "image" or self.with_image
+        ) and self.im is not None:
             self.show_image = True
         else:
             self.show_image = False
-       
+
     @property
     def colors(self):
         """
         a general color pallete to use for plots
         """
         return self.__colors
-    
+
     @colors.setter
     def colors(self, value):
         if isinstance(value, (str, tuple)):
@@ -51,16 +56,16 @@ class visBase():
                 for c in range(value):
                     colors.append(numpy.random.random(3))
             else:
-                colors = seaborn.color_palette('colorblind', value)
+                colors = seaborn.color_palette("colorblind", value)
         self.__colors = colors
 
     @property
     def fig_title(self):
         """
-        the image used for display 
+        the image used for display
         """
         return self.__fig_title
-    
+
     @fig_title.setter
     def fig_title(self, value):
         self.__fig_title = value
@@ -68,12 +73,14 @@ class visBase():
     @staticmethod
     def scale_bar(image_size, scale_in):
         #
-        width = 1/.5 * scale_in
+        width = 1 / 0.5 * scale_in
         height = round(image_size[1] * 0.0118)
         left = image_size[2] + round(0.050 * image_size[0])
         bottom = image_size[3] + round(0.050 * image_size[1])
-        rect = matplotlib.patches.Rectangle((left, bottom), width, height, facecolor = 'white')
-        scale_label_y = bottom + height + (.0071 * image_size[1])
+        rect = matplotlib.patches.Rectangle(
+            (left, bottom), width, height, facecolor="white"
+        )
+        scale_label_y = bottom + height + (0.0071 * image_size[1])
         scale_label_x = left
         #
         return rect, scale_label_x, scale_label_y
@@ -83,18 +90,23 @@ class visBase():
         """
         check that all input args are in the parameter set
         """
-        generic_args = list(['fig', 'ax', 'im', 'main_display_object'])
-        aesthetic_args = list(['colors', 'n_colors', 'alpha', 'edgecolor', 'random_color'])
-        fig_args = list(['fig_title', 'fig_width', 'fig_height', 'axis_off', 'with_image'])
+        generic_args = list(["fig", "ax", "im", "main_display_object"])
+        aesthetic_args = list(
+            ["colors", "n_colors", "alpha", "edgecolor", "random_color"]
+        )
+        fig_args = list(
+            ["fig_title", "fig_width", "fig_height", "axis_off", "with_image"]
+        )
         vis_args = generic_args + aesthetic_args + fig_args
         #
         input_args = list(kwargs.keys())
         #
         if not all(x in vis_args for x in input_args):
-            print('bad args')
+            print("bad args")
 
-    def parse_generic_args(self, fig = None, ax = None, im = None, 
-        main_display_object = 'image', **kwargs):
+    def parse_generic_args(
+        self, fig=None, ax=None, im=None, main_display_object="image", **kwargs
+    ):
         """
         parsing generic arguments
         """
@@ -102,9 +114,16 @@ class visBase():
         self.ax = ax
         self.im = im
         self.main_display_object = main_display_object
-        
-    def parse_aesthetic_args(self, random_color = False, alpha = .2, 
-        edgecolor = 'grey', colors = None,  n_colors = 1, **kwargs):
+
+    def parse_aesthetic_args(
+        self,
+        random_color=False,
+        alpha=0.2,
+        edgecolor="grey",
+        colors=None,
+        n_colors=1,
+        **kwargs
+    ):
         """
         parsing aesthetic arguments and determining the graph type
         """
@@ -115,9 +134,16 @@ class visBase():
             self.colors = n_colors
         else:
             self.colors = colors
-    
-    def parse_fig_args(self, fig_title = None, fig_width = 5, 
-        fig_height = 5, axis_off = True, with_image = True, **kwargs):
+
+    def parse_fig_args(
+        self,
+        fig_title=None,
+        fig_width=5,
+        fig_height=5,
+        axis_off=True,
+        with_image=True,
+        **kwargs
+    ):
         """
         parsing fig arguments and determining the graph type
         """
@@ -132,10 +158,12 @@ class visBase():
         create a figure if it does not exist
         """
         if self.ax is None:
-            self.fig = matplotlib.pyplot.figure(figsize=(self.fig_width, self.fig_height))
-            self.fig.set_facecolor('black')
+            self.fig = matplotlib.pyplot.figure(
+                figsize=(self.fig_width, self.fig_height)
+            )
+            self.fig.set_facecolor("black")
             self.ax = matplotlib.pyplot.axes()
-    
+
     def handle_axis(self):
         """
         handle some default axis settings
@@ -144,20 +172,22 @@ class visBase():
             self.ax.set_title(self.fig_title)
         #
         if self.axis_off:
-            self.ax.axis('off')
-    
+            self.ax.axis("off")
+
     def flip_y_axis(self):
         self.ax.set_ylim(self.ax.get_ylim()[::-1])
+
 
 class showImage(visBase):
     """
     class to hold image visualization methods
     """
+
     def __init__(self, **kwargs):
-        if 'main_display_object' in list(kwargs.keys()):
+        if "main_display_object" in list(kwargs.keys()):
             super().__init__(**kwargs)
         else:
-            super().__init__(main_display_object = 'image', **kwargs)
+            super().__init__(main_display_object="image", **kwargs)
         #
         self.create_fig()
         if self.show_image:
@@ -165,17 +195,19 @@ class showImage(visBase):
         #
         # if image is designated as main graphical display
         #
-        if self.main_display_object == 'image':
+        if self.main_display_object == "image":
             self.handle_axis()
         #
+
 
 class showSamMask(showImage):
     """
     From SAM model github
     https://github.com/facebookresearch/segment-anything/blob/main/notebooks/predictor_example.ipynb
     """
+
     def __init__(self, masks, **kwargs):
-        super().__init__(main_display_object = 'masks', **kwargs)
+        super().__init__(main_display_object="masks", **kwargs)
         #
         m_cnt = 0
         if len(self.colors) != len(masks):
@@ -184,7 +216,7 @@ class showSamMask(showImage):
         for m in masks:
             mask = m.cpu().numpy()
             h, w = mask.shape[-2:]
-            c = numpy.concatenate([self.colors[m_cnt], numpy.array([0.6])], axis = 0)
+            c = numpy.concatenate([self.colors[m_cnt], numpy.array([0.6])], axis=0)
             mask_image = mask.reshape(h, w, 1) * c.reshape(1, 1, -1)
             self.ax.imshow(mask_image)
             m_cnt += 1
@@ -192,13 +224,15 @@ class showSamMask(showImage):
         self.handle_axis()
         #
 
+
 class showGeoms(showImage):
     """
     Show a geometery on a provided axis.
     """
+
     def __init__(self, geoms, **kwargs):
         #
-        super().__init__(main_display_object = 'geoms', **kwargs)
+        super().__init__(main_display_object="geoms", **kwargs)
         #
         if len(self.colors) != len(geoms):
             self.colors = len(geoms)
@@ -206,51 +240,64 @@ class showGeoms(showImage):
         c_count = 0
         for g in geoms.geometry:
             p = geopandas.GeoSeries(g)
-            p.plot(ax=self.ax,edgecolor=self.edgecolor,color=self.colors[c_count],alpha=self.alpha)
+            p.plot(
+                ax=self.ax,
+                edgecolor=self.edgecolor,
+                color=self.colors[c_count],
+                alpha=self.alpha,
+            )
             c_count += 1
         #
         self.handle_axis()
         #
 
+
 class showAnnos(showImage):
     """
     Method to show annotations on an axis with some built in defaults.
     """
+
     def __init__(self, annos, **kwargs):
         #
-        super().__init__(main_display_object = 'annos', **kwargs)
+        super().__init__(main_display_object="annos", **kwargs)
         #
         if len(self.colors) != len(annos):
             self.colors = len(annos)
             self.edgecolor = self.colors
         #
-        annos.plot(ax=self.ax, edgecolor=self.edgecolor, color = self.colors, alpha=self.alpha)
+        annos.plot(
+            ax=self.ax, edgecolor=self.edgecolor, color=self.colors, alpha=self.alpha
+        )
         #
         self.handle_axis()
         #
+
 
 class showSpatialHeatmap(showImage):
     """
     show spatial heatmap over an image
     """
+
     def __init__(self, X, Y, N, **kwargs):
         #
-        super().__init__(main_display_object = 'heatmap', **kwargs)
+        super().__init__(main_display_object="heatmap", **kwargs)
         #
-        self.ax.pcolormesh(Y, X, N, cmap='magma', shading='gouraud')
+        self.ax.pcolormesh(Y, X, N, cmap="magma", shading="gouraud")
         self.ax.set_ylim(self.ax.get_ylim()[::-1])
         self.handle_axis()
         #
+
 
 class showRegionMaps(showImage):
     """
     show spatial heatmap over an image
     """
+
     def __init__(self, X, Y, N, **kwargs):
         #
-        super().__init__(main_display_object = 'heatmap', **kwargs)
+        super().__init__(main_display_object="heatmap", **kwargs)
         #
-        self.ax.pcolormesh(Y, X, N, cmap='magma', shading='gouraud')
+        self.ax.pcolormesh(Y, X, N, cmap="magma", shading="gouraud")
         self.ax.set_ylim(self.ax.get_ylim()[::-1])
         self.handle_axis()
         #

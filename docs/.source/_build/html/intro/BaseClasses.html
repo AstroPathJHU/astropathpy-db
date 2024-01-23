@@ -11,15 +11,15 @@
     <script src="../_static/js/html5shiv.min.js"></script>
   <![endif]-->
   
-        <script src="../_static/jquery.js?v=5d32c60e"></script>
-        <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-        <script src="../_static/documentation_options.js?v=934e519f"></script>
-        <script src="../_static/doctools.js?v=888ff710"></script>
-        <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../_static/jquery.js"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js"></script>
+        <script data-url_root="../" id="documentation_options" src="../_static/documentation_options.js"></script>
+        <script src="../_static/doctools.js"></script>
+        <script src="../_static/sphinx_highlight.js"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="&lt;no title&gt;" href="../api/api.html" />
+    <link rel="next" title="astropathdb.annos" href="../_autosummary/astropathdb.annos.html" />
     <link rel="prev" title="Installation" href="introduction.html" /> 
 </head>
 
@@ -55,10 +55,11 @@
 </ul>
 <p class="caption" role="heading"><span class="caption-text">AstroPathdb API:</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../api/code/dbutils.html">dbutils</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../api/code/img.html">img</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../api/code/sample.html">sample</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../api/code/geoms.html">geoms</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../_autosummary/astropathdb.annos.html">astropathdb.annos</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../_autosummary/astropathdb.dbutils.html">astropathdb.dbutils</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../_autosummary/astropathdb.geoms.html">astropathdb.geoms</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../_autosummary/astropathdb.img.html">astropathdb.img</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../_autosummary/astropathdb.sample.html">astropathdb.sample</a></li>
 </ul>
 
         </div>
@@ -86,11 +87,11 @@
            <div itemprop="articleBody">
              
   <section id="baseclasses">
-<h1>BaseClasses<a class="headerlink" href="#baseclasses" title="Link to this heading"></a></h1>
+<h1>BaseClasses<a class="headerlink" href="#baseclasses" title="Permalink to this heading"></a></h1>
 <p>Here we provided an introduction to some of the base classes. Note the descriptions herein are not holtistic,
 rather they are meant to be a starter guide, full descriptions can be found in the API section of the documentation.</p>
 <section id="scibase-intro">
-<h2>sciBase Intro<a class="headerlink" href="#scibase-intro" title="Link to this heading"></a></h2>
+<h2>sciBase Intro<a class="headerlink" href="#scibase-intro" title="Permalink to this heading"></a></h2>
 <p>The most basic class is the <code class="docutils literal notranslate"><span class="pre">sciBase</span></code>, though most users will find that the <code class="docutils literal notranslate"><span class="pre">queriesBase</span></code> and the <code class="docutils literal notranslate"><span class="pre">sampleObj</span></code>
 entry points much more useful.</p>
 <p>An instance of the <code class="docutils literal notranslate"><span class="pre">sciBase</span></code> class can be created using one of the following commands, as described in the <em>Introduction</em>.
@@ -134,7 +135,7 @@ astropathdb.dbutils.scitools.sciBase(credential_filename = [credential_filename]
 </ul>
 </section>
 <section id="queriesbase-intro">
-<h2>queriesBase Intro<a class="headerlink" href="#queriesbase-intro" title="Link to this heading"></a></h2>
+<h2>queriesBase Intro<a class="headerlink" href="#queriesbase-intro" title="Permalink to this heading"></a></h2>
 <p>On top of the sciBase we build the <code class="docutils literal notranslate"><span class="pre">queriesBase</span></code> (<code class="docutils literal notranslate"><span class="pre">astropathdb.dbutils.queries.queriesBase</span></code>).
 This is the first entry point for most users. The unique class inputs are as follows
 (all of which save as public properties in the class):</p>
@@ -143,23 +144,22 @@ This is the first entry point for most users. The unique class inputs are as fol
 <li><p><em>tmax</em>: the minimum tissue area samples should have to be analyzed</p></li>
 </ul>
 <p>This class contains a few more helpful utilities:</p>
-<ul>
+<ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">queriesBase.gettable(table_name,</span> <span class="pre">topn,</span> <span class="pre">colnames)</span></code>: get a table from the database using the defined input.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">queriesBase.listprocedures()</span></code>: list all stored procedures in the database</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">queriesBase.listfunctions()</span></code>: list all functions in the database</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">queriesBase.getparams()</span></code>: get the parameters for a stored procedure or function as a table</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">queriesBase.samples</span></code>: a property with the samples included as a commas separated list (excluding
-patients based on the outliers and tmax inputs) edited by providing a list of attribute, value pairs to the property</p>
-<blockquote>
-<div><ul class="simple">
+<li><dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">queriesBase.samples</span></code>: a property with the samples included as a commas separated list (excluding patients based on the outliers and tmax inputs) edited by providing a list of attribute, value pairs to the property</dt><dd><ul>
 <li><p>example: queriesBase.samples((‘attr’, ‘value’))</p></li>
 </ul>
-</div></blockquote>
+</dd>
+</dl>
 </li>
 </ul>
 </section>
 <section id="sampleobj-intro">
-<h2>sampleObj Intro<a class="headerlink" href="#sampleobj-intro" title="Link to this heading"></a></h2>
+<h2>sampleObj Intro<a class="headerlink" href="#sampleobj-intro" title="Permalink to this heading"></a></h2>
 <p>The last class denoted here is the <code class="docutils literal notranslate"><span class="pre">sampleObj</span></code> class (all other class definitions can be found in the full documentation.</p>
 <p>The <code class="docutils literal notranslate"><span class="pre">astropathdb.sample.sampleObj</span></code> class is awesome, try it out.</p>
 </section>
@@ -170,13 +170,13 @@ patients based on the outliers and tmax inputs) edited by providing a list of at
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="introduction.html" class="btn btn-neutral float-left" title="Installation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="../api/api.html" class="btn btn-neutral float-right" title="&lt;no title&gt;" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="../_autosummary/astropathdb.annos.html" class="btn btn-neutral float-right" title="astropathdb.annos" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
 
   <div role="contentinfo">
-    <p>&#169; Copyright 2023, AstroPath.</p>
+    <p>&#169; Copyright 2024, AstroPath.</p>
   </div>
 
   Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
