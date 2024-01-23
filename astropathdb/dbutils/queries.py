@@ -91,7 +91,7 @@ class queriesBase(wsiMirror):
         phenotype table from the database with the
         ptype as the index
         """
-        if not hasattr(self, f"_queriesBase__ptype_i"):
+        if not hasattr(self, "_queriesBase__ptype_i"):
             self.__ptype_i = self.phenotype.set_index("ptype", inplace=False)
         return self.__ptype_i
 
@@ -101,7 +101,7 @@ class queriesBase(wsiMirror):
         phenotype table from the database with the
         phenotype as the index
         """
-        if not hasattr(self, f"_queriesBase__phenotype_i"):
+        if not hasattr(self, "_queriesBase__phenotype_i"):
             self.__phenotype_i = self.phenotype.set_index("Phenotype", inplace=False)
         return self.__phenotype_i
 

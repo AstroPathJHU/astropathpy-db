@@ -2,8 +2,6 @@
 Basic database utilities for setting up and launching queries.
 """
 
-import SciServer.CasJobs as cj
-import pathlib
 from . import scifuncs as scf
 
 
