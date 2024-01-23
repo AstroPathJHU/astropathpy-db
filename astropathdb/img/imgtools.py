@@ -375,7 +375,6 @@ class imgBase(sampleBase, imageUtils):
             y = grid[1][im]
             tile = tiles.loc[(tiles["x"] == x) & (tiles["y"] == y)]
             tiled_image[
-
                 y - grid_min[1], x - grid_min[0], :, :, :
             ] = self.cube_hex_to_bytes(tile)
         #

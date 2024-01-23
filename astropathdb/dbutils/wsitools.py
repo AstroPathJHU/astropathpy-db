@@ -84,7 +84,6 @@ class wsiBase(sciBase, apQueryUtils):
         self.__mixing_matrix = m / 256
 
 
-
 class wsiUpkeep(wsiBase):
     """
     class with methods for generic database upkeep

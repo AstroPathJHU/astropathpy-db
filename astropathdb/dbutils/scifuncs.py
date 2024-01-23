@@ -91,7 +91,6 @@ def query(database, sql="", long=False):
     return df
 
 
-
 def dbstring(str):
     """
     a helper function that adds quotes to a string
@@ -99,4 +98,3 @@ def dbstring(str):
     """
     str = "'{0}'".format(str)
     return str
-
