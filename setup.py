@@ -48,6 +48,8 @@ setup(
             "black",
             "pyflakes",
             "pylint",
+            "torch",
+            "segment.anything",
         ],
     },
 )
