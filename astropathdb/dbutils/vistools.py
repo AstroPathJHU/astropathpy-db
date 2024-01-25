@@ -1,11 +1,14 @@
 """
 basic class for graphing and visualizing things
 """
-import matplotlib, seaborn, geopandas, numpy
+import matplotlib
+import seaborn
+import geopandas
+import numpy
 
 
 #
-class visBase:
+class VisBase:
     """
     class to hold visualization methods
 
@@ -28,6 +31,8 @@ class visBase:
 
     def __init__(self, **kwargs):
         #
+        self.fig = None
+        self.ax = None
         self.validate_args(**kwargs)
         self.parse_generic_args(**kwargs)
         self.parse_aesthetic_args(**kwargs)
@@ -53,7 +58,7 @@ class visBase:
         else:
             if self.random_color:
                 colors = []
-                for c in range(value):
+                for _ in range(value):
                     colors.append(numpy.random.random(3))
             else:
                 colors = seaborn.color_palette("colorblind", value)
@@ -72,6 +77,12 @@ class visBase:
 
     @staticmethod
     def scale_bar(image_size, scale_in):
+        """
+        create / add a scale bar
+        Args:
+            image_size: the size of the image
+            scale_in: the scale of the image
+        """
         #
         width = 1 / 0.5 * scale_in
         height = round(image_size[1] * 0.0118)
@@ -105,7 +116,7 @@ class visBase:
             print("bad args")
 
     def parse_generic_args(
-        self, fig=None, ax=None, im=None, main_display_object="image", **kwargs
+        self, fig=None, ax=None, im=None, main_display_object="image", **_
     ):
         """
         parsing generic arguments
@@ -122,7 +133,7 @@ class visBase:
         edgecolor="grey",
         colors=None,
         n_colors=1,
-        **kwargs
+        **_
     ):
         """
         parsing aesthetic arguments and determining the graph type
@@ -142,7 +153,7 @@ class visBase:
         fig_height=5,
         axis_off=True,
         with_image=True,
-        **kwargs
+        **_
     ):
         """
         parsing fig arguments and determining the graph type
@@ -175,16 +186,20 @@ class visBase:
             self.ax.axis("off")
 
     def flip_y_axis(self):
+        """
+        flip the y axis (useful for images to annos plotting)
+        """
         self.ax.set_ylim(self.ax.get_ylim()[::-1])
 
 
-class showImage(visBase):
+class ShowImage(VisBase):
     """
     class to hold image visualization methods
     """
 
     def __init__(self, **kwargs):
-        if "main_display_object" in list(kwargs.keys()):
+        keys = kwargs.keys()
+        if "main_display_object" in list(keys):
             super().__init__(**kwargs)
         else:
             super().__init__(main_display_object="image", **kwargs)
@@ -200,7 +215,7 @@ class showImage(visBase):
         #
 
 
-class showSamMask(showImage):
+class ShowSamMask(ShowImage):
     """
     From SAM model github
     https://github.com/facebookresearch/segment-anything/blob/main/notebooks/predictor_example.ipynb
@@ -217,7 +232,7 @@ class showSamMask(showImage):
             mask = m.cpu().numpy()
             h, w = mask.shape[-2:]
             c = numpy.concatenate([self.colors[m_cnt], numpy.array([0.6])], axis=0)
-            mask_image = mask.reshape(h, w, 1) * c.reshape(1, 1, -1)
+            mask_image = mask.reshape(h, w, 1) * c.reshape((1, 1, -1))
             self.ax.imshow(mask_image)
             m_cnt += 1
         #
@@ -225,7 +240,7 @@ class showSamMask(showImage):
         #
 
 
-class showGeoms(showImage):
+class ShowGeoms(ShowImage):
     """
     Show a geometery on a provided axis.
     """
@@ -252,7 +267,7 @@ class showGeoms(showImage):
         #
 
 
-class showAnnos(showImage):
+class ShowAnnos(ShowImage):
     """
     Method to show annotations on an axis with some built in defaults.
     """
@@ -273,7 +288,7 @@ class showAnnos(showImage):
         #
 
 
-class showSpatialHeatmap(showImage):
+class ShowSpatialHeatmap(ShowImage):
     """
     show spatial heatmap over an image
     """
@@ -288,7 +303,7 @@ class showSpatialHeatmap(showImage):
         #
 
 
-class showRegionMaps(showImage):
+class ShowRegionMaps(ShowImage):
     """
     show spatial heatmap over an image
     """

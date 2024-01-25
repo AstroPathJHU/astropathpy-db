@@ -1,20 +1,17 @@
 """
 sample level classes
 """
-from .imgannos import imgAnnoBase
-from ..geoms.celltools import cellBase
-from ..dbutils.utils import dbUtils
 import pandas as pd
+from .imgannos import ImgAnnoBase
+from ..geoms.celltools import CellBase
+from ..dbutils.utils import DBUtils
 
 
-class sampleObj(imgAnnoBase, cellBase, dbUtils):
+class SampleObj(ImgAnnoBase, CellBase, DBUtils):
     """
     a sample object class from the database that
     can do stuff
     """
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
 
     def get_ptype_regions(self, *args, **kwargs):
         """
@@ -40,13 +37,13 @@ class sampleObj(imgAnnoBase, cellBase, dbUtils):
             filter_before: filter before the mask operations
         """
         #
-        N, sc = self.cell_2D_mesh(*args, **kwargs)
+        num, sc = self.cell_2d_mesh(*args, **kwargs)
         #
-        mask = self.threshold_mask(N, **kwargs)
+        mask = self.threshold_mask(num, **kwargs)
         #
         anno = self.mask_to_annotation(mask, **kwargs)
         #
-        return N, mask, anno, sc
+        return num, mask, anno, sc
 
     def mask_to_annotation(self, mask, **kwargs):
         """
@@ -63,17 +60,27 @@ class sampleObj(imgAnnoBase, cellBase, dbUtils):
         return self.mask_to_geom(final_mask)
 
     def get_regions_all_ptypes(self, write_to_db=False):
+        """
+        get the regions for all phenotypes
+        """
         #
         p = self.phenotype
+        #
+        if p is None:
+            return None
+        #
         hmap = []
         hmap_thr = []
         annos = []
         cn = 1
         #
         for ind in p.index:
-            a, b, c, sc = self.get_ptype_regions(p["Phenotype"][ind], threshold=0.25)
+            a, b, c, sc = self.get_ptype_regions(
+                p["Phenotype"][ind],  # pylint: disable=unsubscriptable-object
+                threshold=0.25,
+            )
             c = c.assign(
-                phenotype=p["Phenotype"][ind],
+                phenotype=p["Phenotype"][ind],  # pylint: disable=unsubscriptable-object
                 sampleid=self.sampleid,
                 maskid=f"{self.sampleid}0{cn}",
             )
@@ -89,5 +96,5 @@ class sampleObj(imgAnnoBase, cellBase, dbUtils):
         #
         if write_to_db:
             self.write_to_database(df, "test_annos_ben")
-        else:
-            return df
+        #
+        return df

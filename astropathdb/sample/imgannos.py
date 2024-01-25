@@ -2,11 +2,12 @@
 operations to scale the images and the annotations to each
 other
 """
-from ..img.imgtools import imgBase
-from ..geoms.annotools import annoBase
+from ..dbutils.utils import BoundingBox
+from ..img.imgtools import ImgBase
+from ..geoms.annotools import AnnoBase
 
 
-class imgAnnoBase(imgBase, annoBase):
+class ImgAnnoBase(ImgBase, AnnoBase):
     """
     base class for combining images and annotations
     together
@@ -16,21 +17,23 @@ class imgAnnoBase(imgBase, annoBase):
         super().__init__(*args, **kwargs)
         self.anno_ref_reset()
 
-    @imgBase.sampleid.setter
-    def sampleid(self, value):
-        self.sampleBase_sampleid_setter(value)
-        self.imgBase_sampleid_setter(value)
-        self.annoBase_sampleid_setter(value)
+    # @imgBase.sampleid.setter
+    # def sampleid(self, value):
+    #    self.sampleBase_sampleid_setter(value)
+    #    self.imgBase_sampleid_setter(value)
+    #    self.annoBase_sampleid_setter(value)
 
     def anno_ref_reset(self):
+        """
+        reset the image annotations
+        """
         self.scaled_tumor_anno = None
         self.scaled_good_tissue_anno = None
         self.scaled_tissue_outline_anno = None
         self.scaled_all_annos = None
 
-    @imgBase.BB.setter
-    def BB(self, value):
-        self.imgBase_BB_setter(value)
+    def bb_setter(self, value):
+        super().bb_setter(value)
         self.anno_ref_reset()
 
     @property
@@ -131,16 +134,20 @@ class imgAnnoBase(imgBase, annoBase):
         """
         self.__scaled_rt_anno = value
 
-    def scale_geom(self, gdf, scale=None, BB=None, BB_px_offset=None, **kwargs):
+    def scale_geom(
+        self, gdf, scale_settings=None, scale=None, bb=None, bb_px_offset=None, **_
+    ):
         #
-        if scale is None:
-            scale = self.scale
-        if BB is None:
-            BB = self.BB
-        if BB_px_offset is None:
-            BB_px_offset = self.BB_px_offset
+        scale_settings = BoundingBox(scale=scale, bb=bb, bb_px_offset=bb_px_offset)
         #
-        return super().scale_geom(gdf, scale, BB, BB_px_offset, **kwargs)
+        if scale_settings.scale is None:
+            scale_settings.scale = self.scale
+        if scale_settings.bb is None:
+            scale_settings.bb = self.bb  ############ ERROR?? was bb_px_offset
+        if scale_settings.bb_px_offset is None:
+            scale_settings.bb_px_offset = self.bb_px_offset
+        #
+        return super().scale_geom(gdf, scale_settings)
 
     def get_scaled_anno(self, layer, **kwargs):
         """

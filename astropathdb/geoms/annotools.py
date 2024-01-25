@@ -1,34 +1,30 @@
 """
 tools for interacting with and retriving annotation geometry objects from the database
 """
-import geopandas, pandas
-from ..dbutils.utils import spatialUtils
-from ..dbutils.samplebase import sampleBase
+import geopandas
+import pandas
+from ..dbutils.utils import SpatialUtils
+from ..dbutils.samplebase import SampleBase
 from ..img import image_masking as imgmask
 
 
-class annoBase(sampleBase, spatialUtils):
+class AnnoBase(SampleBase, SpatialUtils):
     """
     class to retrieve the annotation data from the database
     """
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.tumor_anno = None
-        self.good_tissue_anno = None
-        self.tissue_outline_anno = None
-        self.all_annos = None
+        self.__tumor_anno = None
+        self.__good_tissue_anno = None
+        self.__tissue_outline_anno = None
+        self.__all_annos = None
+        self.__regression_anno = None
+        self.__rt_anno = None
 
-    @sampleBase.sampleid.setter
-    def sampleid(self, value):
-        self.sampleBase_sampleid_setter(value)
-        self.annoBase_sampleid_setter(value)
-
-    def annoBase_sampleid_setter(self, value):
-        self.tumor_anno = None
-        self.good_tissue_anno = None
-        self.tissue_outline_anno = None
-        self.all_annos = None
+    def sampleid_setter(self, value):
+        super().sampleid_setter(value)
+        self.clear_class_attr("AnnoBase")
 
     @property
     def all_annos(self):
@@ -135,14 +131,12 @@ class annoBase(sampleBase, spatialUtils):
           sampleid: comma separated list of sampleids to use
         """
         #
-        self.sql = """
-    select ganno.ToString() wkt, lname
-    from Annotations
-    where sampleid in ({0})
-    and lname != 'outline'
-    """.format(
-            self.sampleid
-        )
+        self.sql = f"""
+            select ganno.ToString() wkt, lname
+            from Annotations
+            where sampleid in ({self.sampleid})
+            and lname != 'outline'
+            """
         #
         return self.gquery()
 
@@ -156,14 +150,12 @@ class annoBase(sampleBase, spatialUtils):
           layer: the layer name to extract (string)
         """
         #
-        self.sql = """
-    select ganno.ToString() wkt
-    from Annotations
-    where sampleid in ({0})
-      and lname={1}
-    """.format(
-            self.sampleid, self.dbstring(layer)
-        )
+        self.sql = f"""
+            select ganno.ToString() wkt
+            from Annotations
+            where sampleid in ({self.sampleid})
+            and lname={self.dbstring(layer)}
+            """
         #
         return self.gquery()
 
@@ -173,13 +165,11 @@ class annoBase(sampleBase, spatialUtils):
         be modified.
         """
         #
-        self.sql = """
-    select RTanno.ToString() wkt
-    from RTAnno_B
-    where sampleid in ({0})
-    """.format(
-            self.sampleid
-        )
+        self.sql = f"""
+            select RTanno.ToString() wkt
+            from RTAnno_B
+            where sampleid in ({self.sampleid})
+            """
         #
         return self.gquery()
 
@@ -213,13 +203,16 @@ class annoBase(sampleBase, spatialUtils):
         #
         return gdf_e
 
-    def sam_mask_to_geom(self, masks):
-        #
-        g_table = geopandas.GeoDataFrame(columns=["geometry"], geometry="geometry")
-        for mask in masks:
-            output = self.size_filter(mask.cpu().numpy()[0], 500)
-            b = self.mask_to_geom(output)
-            g_table = pandas.concat([g_table, b])
-        #
-        g_table.index = range(0, len(g_table))
-        return g_table
+    # def sam_mask_to_geom(self, masks):
+    #    """
+    #    convert the sam output mask to a geometry
+    #    """
+    #    #
+    #    g_table = geopandas.GeoDataFrame(columns=["geometry"], geometry="geometry")
+    #    for mask in masks:
+    #        output = self.size_filter(mask.cpu().numpy()[0], 500)
+    #        b = self.mask_to_geom(output)
+    #        g_table = pandas.concat([g_table, b])
+    #    #
+    #    g_table.index = range(0, len(g_table))
+    #    return g_table

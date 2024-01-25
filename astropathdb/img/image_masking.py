@@ -4,27 +4,25 @@ get tissue masks on images. Some code is added here
 in development so we don't need the full AstroPath Pipeline 
 as a dependency just yet. 
 """
+import math
 import numpy as np
 import cv2
-import math
 from numba import njit
 
 
 def get_image_tissue_mask(im_array, use_gpu=True):
     """
     From Maggie Emninzer, slight edits
-    return the fully-determined overall tissue mask as a 2d array of ones and zeroes for a given multilayer image
+    return the fully-determined overall tissue mask as a 2d array of ones and
+    zeroes for a given multilayer image
     """
     (
         bg_thresholds,
-        hists,
+        _,
     ) = get_background_thresholds_and_pixel_hists_for_rectangle_image(
         im_array.astype(np.uint8)
     )
     bg_thresholds = np.array(bg_thresholds)
-    """
-    return the fully-determined overall tissue mask as a 2d array of ones and zeroes for a given multilayer image
-    """
     # smooth the image
     sm_img_array = smooth_image_worker(
         im_array, CONST.TISSUE_MASK_SMOOTHING_SIGMA, gpu=use_gpu
@@ -40,7 +38,7 @@ def get_image_tissue_mask(im_array, use_gpu=True):
             try:
                 # convert to UMat to use on the GPU
                 layer_mask = cv2.UMat(thresholded_image[:, :, li])
-            except Exception:
+            except ValueError:
                 use_gpu = False
         if not use_gpu:
             layer_mask = thresholded_image[:, :, li]
@@ -93,7 +91,7 @@ def get_image_tissue_mask(im_array, use_gpu=True):
             try:
                 # convert to UMat
                 final_mask = cv2.UMat(final_mask)
-            except Exception:
+            except ValueError:
                 use_gpu = False
         # medium size close/open to smooth out edges
         cv2.morphologyEx(
@@ -115,18 +113,14 @@ def get_image_tissue_mask(im_array, use_gpu=True):
     return final_mask
 
 
-"""
-Otsu Thresholding
-From Maggie Emninzer get otsu thresholds on images. Added here 
-in development so we don't need the full AstroPath Pipeline 
-as a dependency just yet. 
-"""
-#
-
-
 @njit
 def get_otsu_threshold(pixel_hist):
     """
+    Otsu Thresholding
+    From Maggie Emninzer get otsu thresholds on images. Added here
+    in development so we don't need the full AstroPath Pipeline
+    as a dependency just yet.
+
     helper function to determine the Otsu threshold given a histogram of pixel values
     algorithm from python code at https://docs.opencv.org/3.4/d7/d4d/tutorial_py_thresholding.html
     reimplemented here compiled with numba/njit for speed and to increase resolution to 16bit
@@ -134,7 +128,7 @@ def get_otsu_threshold(pixel_hist):
     # normalize histogram
     hist_norm = pixel_hist / pixel_hist.sum()
     # get cumulative distribution function
-    Q = hist_norm.cumsum()
+    q = hist_norm.cumsum()
     # find the upper limit of the histogram
     max_val = len(pixel_hist)
     # set up the loop to determine the threshold
@@ -148,7 +142,7 @@ def get_otsu_threshold(pixel_hist):
         p1 = hist_norm[:i]
 
         p2 = hist_norm[i:]  # probabilities
-        q1, q2 = Q[i], Q[max_val - 1] - Q[i]  # cum sum of classes
+        q1, q2 = q[i], q[max_val - 1] - q[i]  # cum sum of classes
         if q1 < 1.0e-6 or q2 < 1.0e-6:
             continue
         b1 = bins[:i]
@@ -166,9 +160,11 @@ def get_otsu_threshold(pixel_hist):
     return thresh
 
 
-# helper function to calculate the nth moment of a histogram
-# used in finding the skewness and kurtosis
 def moment(hist, n, standardized=True):
+    """
+    helper function to calculate the nth moment of a histogram
+    used in finding the skewness and kurtosis
+    """
     norm = 1.0 * hist.sum()
     # if there are no entries the moments are undefined
     if norm == 0.0:
@@ -178,24 +174,25 @@ def moment(hist, n, standardized=True):
         mean += p * k
     mean /= norm
     var = 0.0
-    moment = 0.0
+    mom = 0.0
     for k, p in enumerate(hist):
         var += p * ((k - mean) ** 2)
-        moment += p * ((k - mean) ** n)
+        mom += p * ((k - mean) ** n)
     var /= norm
-    moment /= norm
+    mom /= norm
     # if the moment is zero, then the histogram was just one bin and the moment is undefined
-    if moment == 0:
+    if mom == 0:
         return float("NaN")
     if standardized:
-        return moment / (var ** (n / 2.0))
-    else:
-        return moment
+        return mom / (var ** (n / 2.0))
+    return mom
 
 
-# helper function to get a list of all the Otsu thresholds for a single layer's pixel histogram
-# and a corresponding list of weights for which is the best
 def get_layer_otsu_thresholds_and_weights(hist):
+    """
+    # helper function to get a list of all the Otsu thresholds for a single layer's pixel histogram
+    # and a corresponding list of weights for which is the best
+    """
     next_it_pixels = hist
 
     skew = 1000.0
@@ -241,12 +238,12 @@ def find_layer_thresholds(layer_hists):
         if nlayers > 1:
             (
                 test_thresholds,
-                test_weighted_skew_slopes,
+                _,
             ) = get_layer_otsu_thresholds_and_weights(layer_hists[:, li])
         else:
             (
                 test_thresholds,
-                test_weighted_skew_slopes,
+                _,
             ) = get_layer_otsu_thresholds_and_weights(layer_hists)
         # figure out the best threshold from them and add it to the list
         if len(test_thresholds) < 1:
@@ -260,8 +257,9 @@ def find_layer_thresholds(layer_hists):
 
 def get_background_thresholds_and_pixel_hists_for_rectangle_image(rimg):
     """
-    Return the optimal background thresholds and pixel histograms by layer for a given rectangle image
-    (this function is in utilities and not a function of a rectangle so several iterations of it can be run in parallel)
+    Return the optimal background thresholds and pixel histograms by
+    layer for a given rectangle image (this function is in utilities and not
+    a function of a rectangle so several iterations of it can be run in parallel)
     """
     smoothed_im = smooth_image_worker(rimg, CONST.TISSUE_MASK_SMOOTHING_SIGMA, gpu=True)
     nbins = np.iinfo(rimg.dtype).max + 1
@@ -272,17 +270,16 @@ def get_background_thresholds_and_pixel_hists_for_rectangle_image(rimg):
     return thresholds, layer_hists
 
 
-"""
-img utils
-From Maggie Eminizer helpful utilies on images. Added here 
-in development so we don't need the full AstroPath Pipeline 
-as a dependency just yet. 
-"""
-
-
-# smooth an image with a Gaussian filter of the specified size
-# runs on the CPU by default, but can try to be run on the GPU by passing gpu=True
 def smooth_image_worker(im_array, smoothsigma, gpu=False):
+    """
+    img utils
+    From Maggie Eminizer helpful utilies on images. Added here
+    in development so we don't need the full AstroPath Pipeline
+    as a dependency just yet.
+
+    # smooth an image with a Gaussian filter of the specified size
+    # runs on the CPU by default, but can try to be run on the GPU by passing gpu=True
+    """
     if gpu:
         try:
             im_in_umat = cv2.UMat(im_array)
@@ -295,7 +292,7 @@ def smooth_image_worker(im_array, smoothsigma, gpu=False):
                 borderType=cv2.BORDER_REPLICATE,
             )
             return im_out_umat.get()
-        except Exception:
+        except ValueError:
             pass
     return cv2.GaussianBlur(
         im_array, (0, 0), smoothsigma, borderType=cv2.BORDER_REPLICATE
@@ -310,9 +307,8 @@ class Const:
     @property
     def TISSUE_MASK_SMOOTHING_SIGMA(self):
         """
-        the sigma, in pixels, of the gaussian smoothing applied to images before thresholding/masking
-            masking morphology transformations
-
+        the sigma, in pixels, of the gaussian smoothing applied to images before
+        thresholding/masking masking morphology transformations
         """
         return 5
 
@@ -354,10 +350,13 @@ CONST = Const()
 
 @njit
 def get_thresholded_image_compiled(image, thresholds, invert=False):
+    """
+    perform on compiled image
+    """
     if invert:
         return (np.where(image > thresholds, 0, 1)).astype(np.uint8)
-    else:
-        return (np.where(image > thresholds, 1, 0)).astype(np.uint8)
+
+    return (np.where(image > thresholds, 1, 0)).astype(np.uint8)
 
 
 #
@@ -371,7 +370,7 @@ def get_size_filtered_mask(mask, min_size, both=True, invert=False):
     """
     if invert:
         mask = (np.where(mask == 1, 0, 1)).astype(mask.dtype)
-    nb_components, output, stats, centroids = cv2.connectedComponentsWithStats(
+    nb_components, output, stats, _ = cv2.connectedComponentsWithStats(
         mask, connectivity=8
     )
     sizes = stats[1:, -1]

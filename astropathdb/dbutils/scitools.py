@@ -1,14 +1,15 @@
 """
 Basic database utilities for setting up and launching queries.
 """
-
+import geopandas
+import shapely
 from . import scifuncs as scf
 
 
-class sciBase:
+class SciBase:
     """
     Class to create a login link to the database and other
-    lowing lying interactions with CasJobs\ database utilities.
+    lowing lying interactions with CasJobs/database utilities.
     Base class for working with the db.
     """
 
@@ -25,8 +26,8 @@ class sciBase:
         Args:
             username: the username for sciserver (default: None)
             password: the password for sciserver (default: None)
-            credential_filename: the full path to a txt file with the username and password
-                on two lines of the file.
+            credential_filename: the full path to a txt file with the
+                username and password on two lines of the file.
         """
         #
         self.__sci_login(username, password, credential_filename)
@@ -42,12 +43,15 @@ class sciBase:
 
     @database.setter
     def database(self, value):
-        self.sciBase_database_setter(value)
+        self.database_setter(value)
 
-    def sciBase_database_setter(self, value):
-        self.__database = value
+    def database_setter(self, value):
+        """
+        sets the current active database for use
         # note that we don't update the mixing matrix;
         # we can't be sure of user preference
+        """
+        self.__database = value
 
     @staticmethod
     def __sci_login(username, password, credential_filename):
@@ -78,9 +82,36 @@ class sciBase:
         return scf.query(self.__database, sql, long)
 
     @staticmethod
-    def dbstring(str):
+    def dbstring(sql_str):
         """
         A helper function that adds quotes to a string
         used for easier function input.
         """
-        return scf.dbstring(str)
+        return scf.dbstring(sql_str)
+
+    @staticmethod
+    def convert_to_geom(df, column):
+        """
+        convert a pandas dataframe of geoseries data to a
+        geopandas dataframe
+
+        Args:
+            df: the input data frame
+            column: the column with the geoseries data
+        """
+        #
+        geom = geopandas.GeoDataFrame(df, geometry=df[column].apply(shapely.wkt.loads))
+        #
+        return geom
+
+    def gquery(self, sql=None, long=False):
+        """
+        Queries a specified database with an input sql statement,
+        optionally using a 'long' Cas.Jobs query. Also does a
+        geo conversion on the geometry column 'wkt'
+
+        Args:
+            sql: the sql statement to use
+            long: logical to use a long cas jobs query or not (default = FALSE)
+        """
+        return self.convert_to_geom(self.query(sql, long), "wkt")
