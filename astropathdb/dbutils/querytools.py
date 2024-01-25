@@ -111,7 +111,7 @@ class QueryUtils:
         """
         if clause.value is not None:
             #
-            column = self.sql_table_prefix(column, clause.table)
+            column = self.sql_table_prefix(clause.column, clause.table)
             #
             c = []
             #
@@ -166,7 +166,7 @@ class QueryUtils:
         """
         if clause.value is not None:
             #
-            column = self.sql_table_prefix(column, clause.table)
+            column = self.sql_table_prefix(clause.column, clause.table)
             #
             c = []
             #
