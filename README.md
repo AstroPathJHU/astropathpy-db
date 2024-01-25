@@ -2,7 +2,7 @@
 [![python](https://img.shields.io/badge/Python-3.8-3776AB.svg?style=flat&logo=python&logoColor=ffdd54)](https://www.python.org)
 <br>
 <br>
-Data analysis package which provides user friendly access to the AstroPath databases in the SciServer using the CasJobs API. 
+Data analysis package which provides user friendly access to the AstroPath databases in the SciServer using the CasJobs API.
 
 ### documentation note:
   A full `sphinx` generated API can be found in the html document located at: *./docs/.source/_build/html/index.html* (the
