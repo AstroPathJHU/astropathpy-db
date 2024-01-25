@@ -2,13 +2,15 @@
 tools for interacting with and retriving images from the database
 """
 
-import numpy, io, math
+import io
+import math
+import numpy
 from PIL import Image
-from ..dbutils.samplebase import sampleBase
-from ..dbutils.utils import imageUtils
+from ..dbutils.samplebase import SampleBase
+from ..dbutils.utils import ImageUtils
 
 
-class imgBase(sampleBase, imageUtils):
+class ImgBase(SampleBase, ImageUtils):
     """
     Class to retrieve the image data from the database.
 
@@ -19,8 +21,10 @@ class imgBase(sampleBase, imageUtils):
     def __init__(self, *args, level=4, **kwargs):
         super().__init__(*args, **kwargs)
         self.level = level
-        self.im = None
-        self.reset_BB_px_offset()
+        self.__im = None
+        self.__im_cube = None
+        self.__bb = None
+        self.bb_px_offset = [0, 0]
         self.nlayers = 8
 
     @property
@@ -35,12 +39,15 @@ class imgBase(sampleBase, imageUtils):
 
     @im.setter
     def im(self, value):
-        self.imgBase_im_setter(value)
+        self.im_setter(value)
 
-    def imgBase_im_setter(self, value):
+    def im_setter(self, value):
+        """
+        set the image
+        """
         self.__im = value
-        if hasattr(self, "_imgBase__BB") and value is None:
-            self.reset_BB()
+        if self.checkattr("ImgBase", "bb") and value is None:
+            self.reset_bb()
             self.__im_cube = value
 
     @property
@@ -55,20 +62,19 @@ class imgBase(sampleBase, imageUtils):
 
     @im_cube.setter
     def im_cube(self, value):
-        self.imgBase_im_cube_setter(value)
+        self.im_cube_setter(value)
 
-    def imgBase_im_cube_setter(self, value):
+    def im_cube_setter(self, value):
+        """
+        set the image cube
+        """
         self.__im_cube = value
-        if hasattr(self, "_imgBase__BB") and value is None:
-            self.reset_BB()
+        if self.checkattr("ImgBase", "bb") and value is None:
+            self.reset_bb()
             self.__im = value
 
-    @sampleBase.sampleid.setter
-    def sampleid(self, value):
-        self.sampleBase_sampleid_setter(value)
-        self.imgBase_sampleid_setter(value)
-
-    def imgBase_sampleid_setter(self, value):
+    def sampleid_setter(self, value):
+        super().sampleid_setter(value)
         self.im = None
 
     @property
@@ -101,23 +107,23 @@ class imgBase(sampleBase, imageUtils):
         return self.__tile_size
 
     @property
-    def BB(self):
+    def bb(self):
         """
         Bounding box of the sample to view (xmin, xmax, ymax, ymin),
         default is set to the entire resolution view at default @level.
         """
-        if not hasattr(self, "_imgBase__BB"):
-            xmin, xmax, ymin, ymax = self.get_pixel_BB()
-            self.BB = ("xmin", xmin, "xmax", xmax, "ymin", ymin, "ymax", ymax)
-            self.reset_BB_px_offset()
+        if not self.checkattr("ImageBase", "bb"):
+            xmin, xmax, ymin, ymax = self.get_pixel_bb()
+            self.bb = ("xmin", xmin, "xmax", xmax, "ymin", ymin, "ymax", ymax)
+            self.reset_bb_px_offset()
         #
-        return self.__BB
+        return self.__bb
 
-    @BB.setter
-    def BB(self, value):
-        self.imgBase_BB_setter(value)
+    @bb.setter
+    def bb(self, value):
+        self.bb_setter(value)
 
-    def imgBase_BB_setter(self, value):
+    def bb_setter(self, value):
         """
         edit the BB string using a list of 'attribute', 'value' pairs
         (valid attributes are xmin, ymin, xmax, ymax).
@@ -127,70 +133,68 @@ class imgBase(sampleBase, imageUtils):
         # some of the dimensions, the other dimensions will be the
         # true edges by default
         #
-        if not hasattr(self, "_imgBase__BB"):
-            xmin, xmax, ymin, ymax = self.get_pixel_BB()
-            self.__BB = [xmin, xmax, ymin, ymax]
+        if not self.checkattr("ImageBase", "bb"):
+            xmin, xmax, ymin, ymax = self.get_pixel_bb()
+            self.__bb = [xmin, xmax, ymin, ymax]
         #
         # for each edge input, update the bounding box
         #
         for v in range(0, len(value), 2):
             if value[v] == "xmin":
-                self.__BB[0] = value[v + 1]
+                self.__bb[0] = value[v + 1]
             elif value[v] == "xmax":
-                self.__BB[1] = value[v + 1]
+                self.__bb[1] = value[v + 1]
             elif value[v] == "ymin":
-                self.__BB[2] = value[v + 1]
+                self.__bb[2] = value[v + 1]
             elif value[v] == "ymax":
-                self.__BB[3] = value[v + 1]
+                self.__bb[3] = value[v + 1]
         #
-        self.reset_BB_px_offset()
+        self.reset_bb_px_offset()
         #
 
-    def get_tile_BB(self):
+    def get_tile_bb(self):
         """ "
         get the bounding box of tiles for the image level
         """
-        sql = """
+        sql = f"""
             select min(x) xmin, min(y) ymin, max(x) xmax, max(y) ymax
             from dbo.ZoomC
-            where level = {0}
-            and sampleid = {1}
-        """.format(
-            self.level, self.sampleid
-        )
+            where level = {self.level}
+            and sampleid = {self.sampleid}
+        """
         #
-        BB = self.query(sql)
+        bb = self.query(sql)
         #
-        return BB["xmin"][0], BB["xmax"][0], BB["ymin"][0], BB["ymax"][0]
+        return bb["xmin"][0], bb["xmax"][0], bb["ymin"][0], bb["ymax"][0]
 
-    def get_pixel_BB(self):
+    def get_pixel_bb(self):
         """ "
         get the bounding box of pixels for the image level
         """
         #
-        xmin_tile, xmax_tile, ymin_tile, ymax_tile = self.get_tile_BB()
+        xmin_tile, xmax_tile, ymin_tile, ymax_tile = self.get_tile_bb()
         xmin, ymin = self.tile_to_pixel(xmin_tile, ymin_tile)
         xmax, ymax = self.tile_to_pixel(xmax_tile + 1, ymax_tile + 1)
         #
         return xmin, xmax, ymin, ymax
 
-    def reset_BB(self):
+    def reset_bb(self):
         """
         reset the bounding box for a sample to the max size
         """
-        xmin, xmax, ymin, ymax = self.get_pixel_BB()
-        self.BB = ("xmin", xmin, "xmax", xmax, "ymin", ymin, "ymax", ymax)
-        self.reset_BB_px_offset()
+        xmin, xmax, ymin, ymax = self.get_pixel_bb()
+        self.bb = ("xmin", xmin, "xmax", xmax, "ymin", ymin, "ymax", ymax)
+        self.reset_bb_px_offset()
         #
 
-    def reset_BB_px_offset(self):
+    def reset_bb_px_offset(self):
         """
         reset the BB pixel offset from requested and
         actual coordinates. Difference occurs when
         coordinates requested lie in the center of a
         pixel at a high resolution
         """
-        self.BB_px_offset = [0, 0]
+        self.bb_px_offset = [0, 0]
 
     def pixel_to_tile(self, x, y):
         """
@@ -244,13 +248,11 @@ class imgBase(sampleBase, imageUtils):
         if not tile_ii:
             x, y = self.pixel_to_tile(x, y)[0:2]
         #
-        sql = """
+        sql = f"""
             select img from ZoomC
-            where sampleid in ({0}) and ztype={1}
-            and level={2} and x={3} and y={4}
-        """.format(
-            self.sampleid, ztype, self.__level, x, y
-        )
+            where sampleid in ({self.sampleid}) and ztype={ztype}
+            and level={self.level} and x={x} and y={y}
+        """
         #
         a = self.query(sql)
         c = bytes.fromhex(a["img"][0][2::])
@@ -305,21 +307,19 @@ class imgBase(sampleBase, imageUtils):
         if not tile_ii:
             x, y = self.pixel_to_tile(x, y)[0:2]
         #
-        sql = """
+        sql = f"""
         select ztype, img from dbo.ZoomC
-        where sampleid in ({0})
-        and level={1} and x={2} and y={3}
+        where sampleid in ({self.sampleid})
+        and level={self.level} and x={x} and y={y}
         order by ztype asc
-        """.format(
-            self.sampleid, self.__level, x, y
-        )
+        """
         #
         return self.cube_hex_to_bytes(self.query(sql))
 
     def set_cube_img_region(self, xmin, xmax, ymin, ymax):
         """
         Gets the full image for an image region
-        specified by x and y min\ max values.
+        specified by x and y min/max values.
 
         Args:
             xmin: the minimum x pixel value for the image region
@@ -328,7 +328,7 @@ class imgBase(sampleBase, imageUtils):
             ymax: the maximum y pixel value for the image region
         """
         #
-        self.BB = ("xmin", xmin, "xmax", xmax, "ymin", ymin, "ymax", ymax)
+        self.bb = ("xmin", xmin, "xmax", xmax, "ymin", ymin, "ymax", ymax)
         #
         xmin_tile, ymin_tile, xmin_f, ymin_f = self.pixel_to_tile(xmin, ymin)
         xmax_tile, ymax_tile, xmax_f, ymax_f = self.pixel_to_tile(xmax, ymax)
@@ -344,7 +344,7 @@ class imgBase(sampleBase, imageUtils):
             xmin_f, ymin_f, xmax_f, ymax_f, xmin_tile, ymin_tile
         )
         #
-        self.BB_px_offset = self.get_BB_px_offset(xmin_f, ymin_f)
+        self.bb_px_offset = self.get_bb_px_offset(xmin_f, ymin_f)
         #
         self.im_cube = untiled_image[
             tile_edges[0] : tile_edges[2], tile_edges[1] : tile_edges[3], :
@@ -380,7 +380,7 @@ class imgBase(sampleBase, imageUtils):
         #
         t_tiled_image = tiled_image.transpose(0, 2, 1, 3, 4)
         tshape = t_tiled_image.shape
-        return t_tiled_image.reshape(tshape[0] * 256, tshape[2] * 256, self.nlayers)
+        return t_tiled_image.reshape((tshape[0] * 256, tshape[2] * 256, self.nlayers))
 
     def create_tile_grid(self, xmin_tile, xmax_tile, ymin_tile, ymax_tile):
         """
@@ -418,14 +418,12 @@ class imgBase(sampleBase, imageUtils):
                 pixel type. (default: True)
         """
         #
-        sql = """
+        sql = f"""
         select ztype, x, y, img from dbo.ZoomC
-        where sampleid in ({0})
-        and level={1} and x >= {2} and x <= {4} and y >= {3} and y <={5}
+        where sampleid in ({self.sampleid})
+        and level={self.level} and x >= {xmin_tile} and x <= {ymin_tile} and y >= {xmax_tile} and y <={ymax_tile}
         order by ztype asc
-        """.format(
-            self.sampleid, self.__level, xmin_tile, ymin_tile, xmax_tile, ymax_tile
-        )
+        """
         #
         return self.query(sql)
 
@@ -474,7 +472,7 @@ class imgBase(sampleBase, imageUtils):
         """
         return math.ceil((max_f - min_tile) * self.__tile_size * self.__scale)
 
-    def get_BB_px_offset(self, xmin_f, ymin_f):
+    def get_bb_px_offset(self, xmin_f, ymin_f):
         """
         when the requested coordinates line in the middle of a pixel
         we need to get the difference between the requested locations
@@ -493,7 +491,7 @@ class imgBase(sampleBase, imageUtils):
         # top = self.get_region_pixel_location(ymax_f, 'max')
         # right = self.get_region_pixel_location(xmax_f, 'max')
         #
-        return [self.BB[0] - left, self.BB[2] - bottom]
+        return [self.bb[0] - left, self.bb[2] - bottom]
 
     def get_region_pixel_location(self, fractional_tile_position, edge="min"):
         """
@@ -511,18 +509,18 @@ class imgBase(sampleBase, imageUtils):
                 math.ceil(self.__tile_size * fractional_tile_position * self.__scale)
                 / self.__scale
             )
-        else:
-            return (
-                math.floor(self.__tile_size * fractional_tile_position * self.__scale)
-                / self.__scale
-            )
+        #
+        return (
+            math.floor(self.__tile_size * fractional_tile_position * self.__scale)
+            / self.__scale
+        )
 
     def set_cube_img_full(self):
         """
         get the full image cube at the image @level
         (separate layers)
         """
-        xmin, xmax, ymin, ymax = self.get_pixel_BB()
+        xmin, xmax, ymin, ymax = self.get_pixel_bb()
         self.set_cube_img_region(xmin, xmax, ymin, ymax)
 
     def set_color_img_region(self, xmin, xmax, ymin, ymax, **kwargs):

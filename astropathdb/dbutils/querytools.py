@@ -3,16 +3,67 @@ basic database query utilities that allow
 us to easily build basic queries on the fly.
 """
 
+from dataclasses import dataclass
+from inspect import signature
 
-class queryUtils:
+
+@dataclass
+class SQLClause:
+    """
+    data class for a basic query
+    Args:
+        column: the column to filter
+        clause: the type of clause (typically 'and' or 'where')
+        include: logical to include or exclude
+        table: table prefix for the filter
+        value: the value(s) to filter with (tuple), for a between use [x,y]
+    """
+
+    column: str = None
+    clause: str = "and"
+    include: bool = True
+    table: str = None
+    value: tuple = None
+    unique: bool = False
+    type: str = "basic"
+
+
+class QueryUtils:
     """
     class for basic query protocols that can
     be reused to create more advanced queries on
     the fly with python
     """
 
+    def create_sql_clause(self, **kwargs):
+        """
+        create an SQLClause class using **kwargs, see SQLClause class for Args
+        for parsing, see accepted answer for:
+        https://stackoverflow.com/questions/55099243/python3-dataclass-with-kwargsasterisk
+
+        """
+        #
+        # parse input arguements, separating global SQLClause args from
+        # filter specific args
+        #
+        cls_fields = set(signature(SQLClause).parameters)
+        #
+        native_args, new_args = {}, {}
+        #
+        for name, val in kwargs.items():
+            if name in cls_fields:
+                native_args[name] = val
+            else:
+                new_args[name] = val
+        #
+        clause = SQLClause(**native_args)
+        #
+        # create the clause
+        #
+        return getattr(self, f"sql_{clause.type}_clause")(clause, **new_args)
+
     @staticmethod
-    def add_sql_filter(sql, *args, where=True):
+    def add_sql_where_clause(sql, *args, where=True):
         """
         add generic sql filters to the end
         of an query
@@ -49,28 +100,22 @@ class queryUtils:
             return f"{table}.{column}"
         return column
 
-    def sql_filter(
-        self, column=None, value=None, clause="and", include=True, table=None, **_
-    ):
+    def sql_basic_clause(self, clause=SQLClause, **_):
         """
-        optionally add a basic filter to the end of an
+        create a basic filter for the end of an
         sql query handling a tuple vs int arguement and
         whether to include or exclusion value(s)
 
         Args:
-            column: the column to filter
-            value: the value(s) to filter with (int or tuple)
-            clause: the type of clause (typically 'and' or 'where')
-            include: logical to include or exclude
-            table: table prefix for the filter
+            clause: an SQLClause data class
         """
-        if value is not None:
+        if clause.value is not None:
             #
-            column = self.sql_table_prefix(column, table)
+            column = self.sql_table_prefix(column, clause.table)
             #
             c = []
             #
-            if include:
+            if clause.include:
                 c.append("")
 
                 c.append("")
@@ -79,85 +124,65 @@ class queryUtils:
 
                 c.append("!")
             #
-            if isinstance(value, tuple):
-                return f"{clause} {column} {c[0]} in {value}"
-            else:
-                return f"{clause} {column} {c[1]} = {value}"
+            if isinstance(clause.value, tuple):
+                return f"{clause.clause} {column} {c[0]} in {clause.value}"
+            #
+            return f"{clause.clause} {column} {c[1]} = {clause.value}"
             #
         return ""
 
-    def sql_between_filter(
-        self, column=None, x=None, y=None, clause="and", include=True, table=None, **_
-    ):
+    def sql_between_clause(self, clause=SQLClause, **_):
         """
-        optionally add a basic filter to the end of an
+        create a basic filter for the end of an
         sql query handling a tuple vs int arguement and
         whether to include or exclusion value(s)
 
         Args:
-            column: the column to filter
-            x: the left side of the between
-            y: the right side of the between
-            clause: the type of clause (typically 'and' or 'where')
-            include: logical to include or exclude
-            table: table prefix for the filter
+            clause: an SQLClause data class
         """
-        if x is not None and y is not None:
+        if clause.value is not None:
             #
-            column = self.sql_table_prefix(column, table)
+            column = self.sql_table_prefix(clause.column, clause.table)
             #
-            if include:
+            if clause.include:
                 c = ""
             else:
                 c = "not"
             #
-            return f"{clause} {column} {c} between {x} and {y}"
+            return f"{clause.clause} {column} {c} between {clause.value[0]} and {clause.value[1]}"
             #
         return ""
 
-    def sql_bit_filter(
-        self,
-        column=None,
-        value=None,
-        clause="and",
-        include=True,
-        unique=None,
-        table=None,
-        **_,
-    ):
+    def sql_bit_clause(self, clause=SQLClause, unique=None, **_):
         """
-        optionally add a basic filter to the end of an
+        create a basic filter for the end of an
         sql query handling a tuple vs int arguement and
         whether to include or exclusion value(s)
 
         Args:
-            column: the column to filter
-            value: the value(s) to filter with (int)
-            clause: the type of clause (typically 'and' or 'where')
-            include: logical to include or exclude
+            clause: an SQLClause data class
             unique: whether the filter should include the unqiue bit
                 integer comparison or return all +/- combinations
-            table: table prefix for the filter
         """
-        if value is not None:
+        if clause.value is not None:
             #
-            column = self.sql_table_prefix(column, table)
+            column = self.sql_table_prefix(column, clause.table)
             #
             c = []
             #
-            if include:
+            if clause.include:
                 c.append("")
 
-                c.append(value)
+                c.append(clause.value)
             else:
                 c.append("!")
 
                 c.append(0)
             #
             if unique:
-                return f"{clause} {column} = {value}"
-            else:
-                return f"{clause} ({column} & {value}) = {c[1]}"
+                return f"{clause.clause} {column} = {clause.value}"
+            #
+            return f"{clause.clause} ({column} & {clause.value}) = {c[1]}"
             #
         return ""
 
@@ -177,10 +202,10 @@ class queryUtils:
         #
         sql = f"select {top_n} {col_names} from {from_clause}"
         #
-        return self.add_sql_filter(sql, *args, where=False)
+        return self.add_sql_where_clause(sql, *args, where=False)
 
 
-class apQueryUtils(queryUtils):
+class APQueryUtils(QueryUtils):
     """
     class with query filters and protocols
     specific for the astropath databases
@@ -194,7 +219,7 @@ class apQueryUtils(queryUtils):
             ptype: the ptype(s) to filter on (int or tuple)
             **kwargs: the optional arguments for sql_filter
         """
-        return self.sql_filter("ptype", ptype, **kwargs)
+        return self.create_sql_clause(column="ptype", value=ptype, **kwargs)
 
     def sql_expr_filter(self, expr=None, unique=False, **kwargs):
         """
@@ -208,7 +233,9 @@ class apQueryUtils(queryUtils):
                 all combinations (logical)
             **kwargs: the optional arguments for sql_bit_filter
         """
-        return self.sql_bit_filter("exprPhenotype", expr, unique=unique, **kwargs)
+        return self.create_sql_clause(
+            type="bit", column="exprPhenotype", value=expr, unique=unique, **kwargs
+        )
 
     def sql_cell_type_filters(self, ptype_clause="and", expr_clause="and", **kwargs):
         """
@@ -236,7 +263,11 @@ class apQueryUtils(queryUtils):
             **kwargs: the optional arguments for sql_between_filter
         """
         #
-        a = self.sql_between_filter("px", xmin, xmax, **kwargs)
-        b = self.sql_between_filter("py", ymin, ymax, **kwargs)
+        a = self.create_sql_clause(
+            type="between", column="px", value=[xmin, xmax], **kwargs
+        )
+        b = self.create_sql_clause(
+            type="between", column="py", value=[ymin, ymax], **kwargs
+        )
         #
         return f"{a} {b}"

@@ -1,29 +1,32 @@
 """
 basic sample class
 """
-from .queries import queriesBase
+from .queries import QueriesBase
 
 
 #
-class sampleBase(queriesBase):
+class SampleBase(QueriesBase):
     """
     class to hold sample level info
     """
 
     def __init__(self, *args, sampleid=1, **kwargs):
         super().__init__(*args, **kwargs)
-        self.sampleid = sampleid
+        self.__sampleid = sampleid
+        self.__sample_clinical = None
 
-    @queriesBase.database.setter
-    def database(self, value):
-        self.sciBase_database_setter(value)
-        self.wsiMirror_database_setter()
-        self.queriesBase_database_setter()
-        self.sampleBase_database_setter()
+    # @queriesBase.database.setter
+    # def database(self, value):
+    #    self.sciBase_database_setter(value)
+    #    self.wsiMirror_database_setter()
+    #    self.queriesBase_database_setter()
+    #    self.SampleBase_database_setter()
+    #    self.sampleid = 0
+
+    def database_setter(self, value):
+        super().database_setter(value)
+        self.clear_class_attr("SampleBase")
         self.sampleid = 0
-
-    def sampleBase_database_setter(self):
-        self.clear_class_attr("sampleBase")
 
     @property
     def sampleid(self):
@@ -34,11 +37,14 @@ class sampleBase(queriesBase):
 
     @sampleid.setter
     def sampleid(self, value):
-        self.sampleBase_sampleid_setter(value)
+        self.sampleid_setter(value)
 
-    def sampleBase_sampleid_setter(self, value):
+    def sampleid_setter(self, value):
+        """
+        sets the sampleid; uses a separate method to allow for child overrides
+        """
         self.__sampleid = value
-        if hasattr(self, "_sampleBase__sample_clinical"):
+        if self.checkattr("QueriesBase", "sample_clinical"):
             self.sample_clinical = value
 
     @property
@@ -46,7 +52,7 @@ class sampleBase(queriesBase):
         """
         the sample level clincial information, from the dbo.ExtendedClinical table
         """
-        if not hasattr(self, "_sampleBase__sample_clinical"):
+        if not self.checkattr("QueriesBase", "sample_clinical"):
             self.sample_clinical = self.__sampleid
         #
         return self.__sample_clinical
@@ -54,7 +60,7 @@ class sampleBase(queriesBase):
     @sample_clinical.setter
     def sample_clinical(self, value):
         self.__sample_clinical = self.query(
-            "select * from dbo.ExtendedClinical where sampleid = {0}".format(value)
+            f"select * from dbo.ExtendedClinical where sampleid = {value}"
         )
         if "SlideID" in list(self.__sample_clinical.columns):
             self.__slideid = self.__sample_clinical["SlideID"][0]
@@ -68,7 +74,7 @@ class sampleBase(queriesBase):
         """
         the slideID for a particular sampleid
         """
-        if not hasattr(self, "_sampleBase__slideid"):
+        if not self.checkattr("QueriesBase", "slideid"):
             self.sample_clinical = self.__sampleid
         #
         return self.__slideid
@@ -78,7 +84,7 @@ class sampleBase(queriesBase):
         """
         the Response for a particular sampleid
         """
-        if not hasattr(self, "_sampleBase__response"):
+        if not self.checkattr("QueriesBase", "response"):
             self.sample_clinical = self.__sampleid
         #
         return self.__response
@@ -88,7 +94,7 @@ class sampleBase(queriesBase):
         """
         the LiveStatus for a particular sampleid
         """
-        if not hasattr(self, "_sampleBase__live_status"):
+        if not self.checkattr("QueriesBase", "live_status"):
             self.sample_clinical = self.__sampleid
         #
         return self.__live_status

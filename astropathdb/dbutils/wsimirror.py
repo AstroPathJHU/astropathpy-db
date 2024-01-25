@@ -1,10 +1,12 @@
 """
 mirrors the wsi database tables
 """
-from .wsitools import wsiUpkeep
+import numpy as np
+import pandas as pd
+from .wsitools import WsiMirrorTools
 
 
-class wsiMirror(wsiUpkeep):
+class WsiMirrorMeta(WsiMirrorTools):
     """
     class to mirror the database tables as
     properties. We can get subsets of the
@@ -13,254 +15,510 @@ class wsiMirror(wsiUpkeep):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.__annotationinfo = None
+        self.__boundarytype = None
+        self.__clinical = None
+        self.__cohort = None
+        self.__constants = None
+        self.__extendedclinical = None
+        self.__samples = None
 
-    @wsiUpkeep.database.setter
-    def database(self, value):
-        self.sciBase_database_setter(value)
-        self.wsiMirror_database_setter()
-
-    def wsiMirror_database_setter(self):
+    @property
+    def annotationinfo(self):
         """
-        remove all table properties when
-        switching to a new database
+        metadata information about annotation file names
         """
-        self.clear_class_attr("wsiMirror")
+        self.init_table("WsiMirrorMeta", "annotationinfo")
+        return self.__annotationinfo
 
     @property
-    def affine(self):
-        self.init_table("affine")
-        return self.__affine
-
-    @property
-    def align(self):
-        self.init_table("align")
-        return self.__align
-
-    @property
-    def annotations(self):
-        self.init_table("annotations")
-        return self.__annotations
-
-    @property
-    def batch(self):
-        self.init_table("batch")
-        return self.__batch
-
-    @property
-    def calibrations(self):
-        self.init_table("calibrations")
-        return self.__calibrations
-
-    @property
-    def cellall(self):
-        self.init_table("cellall")
-        return self.__cellall
-
-    @property
-    def cellgeom(self):
-        self.init_table("cellgeom")
-        return self.__cellgeom
-
-    @property
-    def cellpos(self):
-        self.init_table("cellpos")
-        return self.__cellpos
-
-    @property
-    def cellposzindex(self):
-        self.init_table("cellposzindex")
-        return self.__cellposzindex
-
-    @property
-    def celltag(self):
-        self.init_table("celltag")
-        return self.__celltag
-
-    @property
-    def cellzindex(self):
-        self.init_table("cellzindex")
-        return self.__cellzindex
+    def boundarytype(self):
+        """
+        the boundary types for the cells (bname(str), btype (int))
+        """
+        self.init_table("WsiMirrorMeta", "boundarytype")
+        return self.__boundarytype
 
     @property
     def clinical(self):
-        self.init_table("clinical")
+        """
+        the clinical table
+        """
+        self.init_table("WsiMirrorMeta", "clinical")
         return self.__clinical
 
     @property
     def cohort(self):
-        self.init_table("cohort")
+        """
+        the astropath cohort id for the database
+        """
+        self.init_table("WsiMirrorMeta", "cohort")
         return self.__cohort
 
     @property
     def constants(self):
-        self.init_table("constants")
+        """
+        table for image constants
+        """
+        self.init_table("WsiMirrorMeta", "constants")
         return self.__constants
 
     @property
-    def cores(self):
-        self.init_table("cores")
-        return self.__cores
+    def extendedclinical(self):
+        """
+        clinical table with some additional info
+        """
+        self.init_table("WsiMirrorMeta", "extendedclinical")
+        return self.__extendedclinical
 
     @property
-    def ctrlcores(self):
-        self.init_table("ctrlcores")
-        return self.__ctrlcores
+    def samples(self):
+        """
+        sampleid and slideid translation
+        """
+        self.init_table("WsiMirrorMeta", "samples")
+        return self.__samples
+
+
+class WsiMirrorCellTypeMeta(WsiMirrorTools):
+    """
+    class to mirror the database tables as
+    properties. We can get subsets of the
+    table using the set_table method.
+    """
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.__batch = None
+        self.__exprmarkers = None
+        self.__exprphenotype = None
+        self.__mergeconfig = None
+        self.__phenotype = None
 
     @property
-    def ctrlfluxes(self):
-        self.init_table("ctrlfluxes")
-        return self.__ctrlfluxes
-
-    @property
-    def ctrlsamples(self):
-        self.init_table("ctrlsamples")
-        return self.__ctrlsamples
-
-    @property
-    def densitytablecd8(self):
-        self.init_table("densitytablecd8")
-        return self.__densitytablecd8
-
-    @property
-    def duplicates(self):
-        self.init_table("duplicates")
-        return self.__duplicates
-
-    @property
-    def exposures(self):
-        self.init_table("exposures")
-        return self.__exposures
+    def batch(self):
+        """
+        the batch id tables
+        """
+        self.init_table("WsiMirrorCellTypeMeta", "batch")
+        return self.__batch
 
     @property
     def exprmarkers(self):
-        self.init_table("exprmarkers")
+        """
+        the expression markers and their bit values
+        """
+        self.init_table("WsiMirrorCellTypeMeta", "exprmarkers")
         return self.__exprmarkers
 
     @property
     def exprphenotype(self):
-        self.init_table("exprphenotype")
+        """
+        the expression markers and their bit values
+        """
+        self.init_table("WsiMirrorCellTypeMeta", "exprphenotype")
         return self.__exprphenotype
 
     @property
-    def extendedclinical(self):
-        self.init_table("extendedclinical")
-        return self.__extendedclinical
+    def mergeconfig(self):
+        """
+        merge config data that has information on how the segmentation
+        data was merged, opal to target translations, and colors for display
+        """
+        self.init_table("WsiMirrorCellTypeMeta", "mergeconfig")
+        return self.__mergeconfig
 
     @property
-    def fieldgeometry(self):
-        self.init_table("fieldgeometry")
-        return self.__fieldgeometry
+    def phenotype(self):
+        """
+        the phenotype string to ptype translation
+        """
+        self.init_table("WsiMirrorCellTypeMeta", "phenotype")
+        return self.__phenotype
+
+
+class WsiMirrorCorrections(WsiMirrorTools):
+    """
+    class to mirror the database tables as
+    properties. We can get subsets of the
+    table using the set_table method.
+    """
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.__affine = None
+        self.__align = None
+        self.__calibrations = None
+        self.__duplicates = None
+        self.__fieldoverlaps = None
+
+    @property
+    def affine(self):
+        """
+        ??????????????????
+        affine transformation for HPF to QPtiff
+        """
+        self.init_table("WsiMirrorCorrections", "affine")
+        return self.__affine
+
+    @property
+    def align(self):
+        """
+        parameters used to align the HPFs
+        """
+        self.init_table("WsiMirrorCorrections", "align")
+        return self.__align
+
+    @property
+    def calibrations(self):
+        """
+        batch correction values
+        """
+        self.init_table("WsiMirrorCorrections", "calibrations")
+        return self.__calibrations
+
+    @property
+    def duplicates(self):
+        """
+        used to capture duplicated cells in the database and remove them
+        """
+        self.init_table("WsiMirrorCorrections", "duplicates")
+        return self.__duplicates
 
     @property
     def fieldoverlaps(self):
-        self.init_table("fieldoverlaps")
+        """
+        used to define the primary and secondary areas of the HPFs
+        """
+        self.init_table("WsiMirrorCorrections", "fieldoverlaps")
         return self.__fieldoverlaps
 
+
+class WsiMirrorControls(WsiMirrorTools):
+    """
+    class to mirror the database tables as
+    properties. We can get subsets of the
+    table using the set_table method.
+    """
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.__ctrlcores = None
+        self.__ctrlfluxes = None
+        self.__ctrlsamples = None
+
     @property
-    def hotspotcd8(self):
-        self.init_table("hotspotcd8")
-        return self.__hotspotcd8
+    def ctrlcores(self):
+        """
+        Control TMA cores
+        """
+        self.init_table("WsiMirrorControls", "ctrlcores")
+        return self.__ctrlcores
+
+    @property
+    def ctrlfluxes(self):
+        """
+        control tma flux values
+        """
+        self.init_table("WsiMirrorControls", "ctrlfluxes")
+        return self.__ctrlfluxes
+
+    @property
+    def ctrlsamples(self):
+        """
+        control tma samples
+        """
+        self.init_table("WsiMirrorControls", "ctrlsamples")
+        return self.__ctrlsamples
+
+
+class WsiMirrorHPFs(WsiMirrorTools):
+    """
+    class to mirror the database tables as
+    properties. We can get subsets of the
+    table using the set_table method.
+    """
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.__exposures = None
+        self.__hpf = None
+        self.__hpfall = None
+
+    @property
+    def exposures(self):
+        """
+        image exposures for HPF/layes
+        """
+        self.init_table("WsiMirrorHPFs", "exposures")
+        return self.__exposures
 
     @property
     def hpf(self):
-        self.init_table("hpf")
+        """
+        table with the hpfs and their locations in the good tissue area only
+        """
+        self.init_table("WsiMirrorHPFs", "hpf")
         return self.__hpf
 
     @property
     def hpfall(self):
-        self.init_table("hpfall")
+        """
+        table with the hpfs and their locations
+        """
+        self.init_table("WsiMirrorHPFs", "hpfall")
         return self.__hpfall
 
-    @property
-    def markers(self):
-        self.init_table("markers")
-        return self.__markers
 
-    # buggy
+class WsiMirrorGeoms(WsiMirrorTools):
+    """
+    class to mirror the database tables as
+    properties. We can get subsets of the
+    table using the set_table method.
+    """
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.__annotations = None
+        self.__cellgeom = None
+        self.__cellpos = None
+        self.__cellposwithgtdist = None
+        self.__fieldgeometry = None
+        self.__rtanno_b = None
+
     @property
-    def mergeconfig(self):
-        self.init_table("mergeconfig")
-        return self.__mergconfig
+    def annotations(self):
+        """
+        the annotations
+        """
+        self.init_table("WsiMirrorGeoms", "annotations")
+        return self.__annotations
+
+    @property
+    def cellgeom(self):
+        """
+        table of cell geometeries (cellid, hpfid, tileindex)
+        """
+        self.init_table("WsiMirrorGeoms", "cellgeom")
+        return self.__cellgeom
+
+    @property
+    def cellpos(self):
+        """
+        the positions of every cell
+        """
+        self.init_table("WsiMirrorGeoms", "cellpos")
+        return self.__cellpos
+
+    @property
+    def cellposwithgtdist(self):
+        """
+        the positions of every cell with distances to boundaries
+        """
+        self.init_table("WsiMirrorGeoms", "cellposwithgtdist")
+        return self.__cellposwithgtdist
+
+    @property
+    def fieldgeometry(self):
+        """
+        The HPF geometries
+        """
+        self.init_table("WsiMirrorGeoms", "fieldgeometry")
+        return self.__fieldgeometry
+
+    @property
+    def rtanno_b(self):
+        """
+        the 'reduced' tumor annotations
+        """
+        self.init_table("WsiMirrorGeoms", "rtanno_b")
+        return self.__rtanno_b
+
+
+class WsiMirrorCellTables(WsiMirrorTools):
+    """
+    class to mirror the database tables as
+    properties. We can get subsets of the
+    table using the set_table method.
+    """
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.__cellall = None
+        self.__celltag = None
+        self.__randomcell = None
+        self.__neighbors = None
+        self.__neighborsdr = None
+        self.__neighborsrr = None
+
+    @property
+    def cellall(self):
+        """
+        table of all cells in the database before batch corrections
+        """
+        self.init_table("WsiMirrorCellTables", "cellall")
+        return self.__cellall
+
+    @property
+    def celltag(self):
+        """
+        the table of all cells in the database after batch corrections
+        """
+        self.init_table("WsiMirrorCellTables", "celltag")
+        return self.__celltag
+
+    @property
+    def randomcell(self):
+        """
+        table of random cells
+        """
+        self.init_table("WsiMirrorCellTables", "randomcell")
+        return self.__randomcell
 
     @property
     def neighbors(self):
-        self.init_table("neighbors")
+        """
+        table neighbors
+        """
+        self.init_table("WsiMirrorCellTables", "neighbors")
         return self.__neighbors
 
     @property
     def neighborsdr(self):
-        self.init_table("neighborsdr")
+        """
+        table of neighbors data - random
+        """
+        self.init_table("WsiMirrorCellTables", "neighborsdr")
         return self.__neighborsdr
 
     @property
     def neighborsrr(self):
-        self.init_table("neighborsrr")
+        """
+        table of neighbors random - random
+        """
+        self.init_table("WsiMirrorCellTables", "neighborsrr")
         return self.__neighborsrr
 
-    @property
-    def phenotype(self):
-        self.init_table("phenotype")
-        return self.__phenotype
+    # @property
+    # def cellposzindex(self):
+    #    self.init_table("cellposzindex")
+    #    return self.__cellposzindex
 
-    @property
-    def randomcell(self):
-        self.init_table("randomcell")
-        return self.__randomcell
+    # @property
+    # def cellzindex(self):
+    #    self.init_table("cellzindex")
+    #    return self.__cellzindex
 
-    @property
-    def responders(self):
-        self.init_table("responders")
-        return self.__responders
+    # @property
+    # def densitytablecd8(self):
+    #    self.init_table("densitytablecd8")
+    #    return self.__densitytablecd8
 
-    @property
-    def rtanno_b(self):
-        self.init_table("rtanno_b")
-        return self.__rtanno_b
+    # @property
+    # def hotspotcd8(self):
+    #    self.init_table("hotspotcd8")
+    #    return self.__hotspotcd8
+    # flatflux, globalavg,gridarea,griddefinition,gridgeometry,hotspot,imstat,
+    # loadfiles, loadfilesp,meanflux, normflux, overlapgeometry,overlaplayers,
+    # overlaps, qptiff, rawflux, rect, sigma, slides, tumorareas, tumorgeometry
+    # zindexlookup
 
-    @property
-    def samples(self):
-        self.init_table("samples")
-        return self.__samples
 
-    def init_table(self, table):
+class WsiMirror(
+    WsiMirrorMeta,
+    WsiMirrorCellTypeMeta,
+    WsiMirrorCorrections,
+    WsiMirrorControls,
+    WsiMirrorHPFs,
+    WsiMirrorGeoms,
+    WsiMirrorCellTables,
+):
+    """
+    Class to change/modify things at the wsi/database
+    level
+    Args:
+        use_default_colors: use the mixing matrix from the original
+            astropath publication
+        mixing_matrix: use an inputted mixing_matrix (a pandas df:
+            (layer #, hexcolor)). superceded by use_default_colors
+    """
+
+    def __init__(
+        self, *args, use_default_colors=False, input_mixing_matrix=None, **kwargs
+    ):
+        super().__init__(*args, **kwargs)
+        self.__use_default_colors = use_default_colors
+        self.__input_mixing_matrix = input_mixing_matrix
+
+    # @WsiMirrorMeta.database.setter
+    # def database(self, value):
+    #    self.database_setter(value)
+
+    def database_setter(self, value):
         """
-        initialize a table property if
-        it does not exist
-
-        Args:
-            table: the name of the table/property
+        remove all table properties when
+        switching to a new database
         """
-        if not hasattr(self, f"_wsiMirror__{table}"):
-            self.set_table(table)
+        super().database_setter(value)
+        delattr(self, "_WsiBase__mixing_matrix")
 
-    def set_table(self, table):
+    @property
+    def default_mixing_matrix(self):
         """
-        set a table property
+        The default colors applied in the original astropath
+        publication.
+        """
+        mixing_data = [
+            [0, "#0000FF"],
+            [1, "#7BC043"],
+            [2, "#F4E76F"],
+            [3, "#EE4035"],
+            [4, "#F37736"],
+            [5, "#2CBECC"],
+            [6, "#B361B4"],
+            [7, "#000000"],
+        ]
+        return pd.DataFrame(mixing_data, columns=("layer", "Color"))
 
-        Args:
-            table: the name of the table/property
+    @property
+    def db_mixing_matrix(self):
+        """ "
+        the mixing matrix in the database choosen
         """
-        setattr(self, f"_wsiMirror__{table}", self.get_sql_table(table))
+        sql = """
+            select layer, Color 
+            from dbo.MergeConfig 
+            where BatchID = (select min(BatchID) from dbo.MergeConfig)
+            """
+        return self.query(sql)
+
+    @property
+    def mixing_matrix(self):
+        """
+        Takes the hex values from the database and organizes
+        them into a mixing matrix to apply to an image,
+        optionally supply a pandas dataframe with a color field and
+        color for each layer.
+        """
         #
+        if not hasattr(self, "_WsiBase__mixing_matrix"):
+            if self.__use_default_colors:
+                self.mixing_matrix = self.default_mixing_matrix
+            elif self.__input_mixing_matrix is not None:
+                self.mixing_matrix = self.__input_mixing_matrix
+            else:
+                self.mixing_matrix = self.db_mixing_matrix
+        #
+        return self.__mixing_matrix
 
-    def subset_table(self, table, *args, **kwargs):
-        """
-        subset a table property with provided args
-
-        Args:
-            table: the name of the table/property
-            *args: the filter criteria added without clauses
-            **kwargs: the key word args for get_sql_table
-        """
-        setattr(
-            self, f"_wsiMirror__{table}", self.get_sql_table(table, *args, **kwargs)
-        )
-
-    def clear_class_attr(self, classname):
-        """
-        clear all attributes associated with a
-        particular class
-        """
-        matching = [s for s in dir(self) if classname in s]
-        for match in matching:
-            delattr(self, match)
+    @mixing_matrix.setter
+    def mixing_matrix(self, hexcolors):
+        #
+        m = np.zeros((len(hexcolors), 3))
+        #
+        for n in np.arange(len(hexcolors)):
+            c1 = hexcolors["Color"].iloc[n][1:]
+            for a in range(3):
+                idx = 2 * a
+                m[n, a] = 16 * int(c1[idx], 16) + int(c1[idx + 1], 16)
+        self.__mixing_matrix = m / 256

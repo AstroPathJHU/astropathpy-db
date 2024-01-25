@@ -1,8 +1,11 @@
+"build automatic annotations"
+
 import cv2
 import numpy as np
 import torch
-from segment_anything import sam_model_registry, SamPredictor, SamAutomaticMaskGenerator
-import matplotlib.pyplot as plt
+from segment_anything import sam_model_registry, SamPredictor
+
+# import matplotlib.pyplot as plt
 
 
 def get_signal_pixels(im_region, n_pixels, input_box):
@@ -18,15 +21,15 @@ def get_signal_pixels(im_region, n_pixels, input_box):
         input_box: the bounding box of the original image
     """
     #
-    Gaussian = cv2.GaussianBlur(im_region, (7, 7), 15)
+    gaussian = cv2.GaussianBlur(im_region, (7, 7), 15)
     #
     h = im_region.shape[0]
     w = im_region.shape[1]
-    g2 = Gaussian.reshape(-1)
+    g2 = gaussian.reshape(-1)
     value = int(np.floor(-0.2 * len(g2)))
     inds = np.argpartition(g2, value)[value:]
     ind = np.random.choice(inds, n_pixels)
-    rows, columns = np.unravel_index(ind, (h, w))
+    rows, columns, *_ = np.unravel_index(ind, (h, w))
     #
     # fig, ax = plt.subplots(1,1,figsize=(16,16))
     # plt.imshow(Gaussian, cmap = 'gray')
@@ -41,6 +44,21 @@ def get_signal_pixels(im_region, n_pixels, input_box):
     return (input_points, input_labels)
 
 
+def empty_input_vector(num, device="cuda"):
+    """
+    create an empty input vector for sam
+
+    Args:
+        n: the size of the input vector
+        device: the device to run on
+    """
+    input_boxes = torch.empty(size=(num, 4), device=device)
+    input_points_t = torch.empty(size=(num, 5, 2), device=device)
+    input_labels_t = torch.empty(size=(num, 5), device=device)
+    #
+    return input_boxes, input_labels_t, input_points_t
+
+
 def define_sam_batchinputs(img, gdf_bb, device="cuda"):
     """
     define the sam model batch inputs for an image ImgFull provided
@@ -48,28 +66,23 @@ def define_sam_batchinputs(img, gdf_bb, device="cuda"):
 
     # https://github.com/facebookresearch/segment-anything/blob/main/notebooks/predictor_example.ipynb
     """
-    input_boxes = torch.empty(size=(len(gdf_bb), 4), device=device)
-    input_points_t = torch.empty(size=(len(gdf_bb), 5, 2), device=device)
-    input_labels_t = torch.empty(size=(len(gdf_bb), 5), device=device)
+    input_vector = empty_input_vector(len(gdf_bb), device=device)
     cnt = 0
     #
     for g in gdf_bb.geometry:
         xx, yy = g.exterior.coords.xy
         x = xx.tolist()
         y = yy.tolist()
-        xmin = int(x[0])
-        xmax = int(x[1])
-        ymin = int(y[1])
-        ymax = int(y[2])
-        input_box = torch.tensor([xmin, ymin, xmax, ymax])
-        im_region = img[ymin : (ymax + 1), xmin : (xmax + 1)]
-        input_boxes[cnt] = input_box
+        box = [int(a) for a in (x[0:2] + y[1:3])]
+        input_box = torch.tensor([box[0], box[2], box[1], box[3]])
+        im_region = img[box[2] : (box[3] + 1), box[0] : (box[1] + 1)]
+        input_vector[0][cnt] = input_box
         input_points, input_labels = get_signal_pixels(im_region, 5, input_box)
-        input_points_t[cnt] = torch.tensor(input_points)
-        input_labels_t[cnt] = torch.tensor(input_labels)
+        input_vector[2][cnt] = torch.tensor(input_points)
+        input_vector[1][cnt] = torch.tensor(input_labels)
         cnt += 1
 
-    return input_boxes, input_labels_t, input_points_t
+    return input_vector[0], input_vector[1], input_vector[2]
 
 
 def get_sam_model(
@@ -77,6 +90,9 @@ def get_sam_model(
     model_type="vit_h",
     device="cuda",
 ):
+    """
+    get the same model to use for the prediction
+    """
     #
     sam = sam_model_registry[model_type](checkpoint=sam_checkpoint)
     sam.to(device=device)
@@ -86,12 +102,18 @@ def get_sam_model(
 
 
 def set_sam_image(predictor, img):
+    """
+    set the image to predict on
+    """
     img = (img * 256).astype("uint8")
     predictor.set_image(img)
     return predictor
 
 
 def run_sam_predictor(predictor, img, input_boxes, input_points_t, input_labels_t):
+    """
+    run the sam predictor on the image with the inputs
+    """
     #
     transformed_boxes = predictor.transform.apply_boxes_torch(
         input_boxes, img.shape[:2]
@@ -147,33 +169,33 @@ def get_sam_masks(
     return masks
 
 
-def auto_mask_figure(s, im, tanno, ganno, gdf_e, gdf_bb, masks):
-    """
-    show the output comparison figure
-    """
-    #
-    fig, ax = plt.subplots(2, 2, figsize=(16, 16))
-    #
-    s.im = im
-    s.show_image(ax[0, 0], main=True, title="sampleid: {0}".format(s.sampleid))
-    #
-    s.show_annos(tanno, ax[0, 1])
-    s.show_annos(
-        ganno,
-        ax[0, 1],
-        edgecolor="blue",
-        title="sampleid: {0} - Hand Annotations".format(s.sampleid),
-    )
-    #
-    s.show_geoms(gdf_e, ax[1, 0])
-    s.show_geoms(
-        gdf_bb,
-        ax[1, 0],
-        title="sampleid: {0} - Autodetect Tissue & BB".format(s.sampleid),
-    )
-    #
-    s.show_geoms(
-        masks, ax[1, 1], title="sampleid: {0} - SAM prediction".format(s.sampleid)
-    )
-    #
-    return fig, ax
+#
+# def auto_mask_figure(s, im, tanno, ganno, gdf_e, gdf_bb, masks):
+#    """
+#    show the output comparison figure
+#    """
+#    #
+#    fig, ax = plt.subplots(2, 2, figsize=(16, 16))
+#    #
+#    s.im = im
+#    s.show_image(ax[0, 0], main=True, title=f"sampleid: {s.sampleid}")
+#    #
+#    s.show_annos(tanno, ax[0, 1])
+#    s.show_annos(
+#        ganno,
+#        ax[0, 1],
+#        edgecolor="blue",
+#        title=f"sampleid: {s.sampleid} - Hand Annotations",
+#    )
+#    #
+#    s.show_geoms(gdf_e, ax[1, 0])
+#    s.show_geoms(
+#        gdf_bb,
+#        ax[1, 0],
+#        title=f"sampleid: {s.sampleid} - Autodetect Tissue & BB",
+#    )
+#    #
+#    s.show_geoms(masks, ax[1, 1], title=f"sampleid: {s.sampleid} - SAM prediction")
+#    #
+#    return fig, ax
+# """

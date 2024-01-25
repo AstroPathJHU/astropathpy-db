@@ -1,12 +1,16 @@
-from setuptools import find_packages, setup
+"""
+this is the setup settings for astropathdb-py
+"""
 import pathlib
+from setuptools import find_packages, setup
+
 
 here = pathlib.Path(__file__).parent
 
 requirements = [
-    'scikit-image',
-    'dask',
-    'SciServer @ git+https://github.com/sciserver/SciScript-Python.git/#egg=pkg&subdirectory=py3',
+    "scikit-image",
+    "dask",
+    "SciServer @ git+https://github.com/sciserver/SciScript-Python.git/#egg=pkg&subdirectory=py3",
     "numpy",
     "Pillow",
     "requests",
@@ -18,14 +22,15 @@ requirements = [
     "seaborn",
     "imantics",
     "numba",
-    "sqlalchemy"
+    "sqlalchemy",
+    "dataclasses",
 ]
 
 #
 setup(
     # Metadata
-    name='astropathdb',
-    version='0.00.0001',
+    name="astropathdb",
+    version="0.00.0001",
     author="AstroPath",
     author_email="bgreen42@jh.edu",
     license="MIT",
@@ -35,7 +40,7 @@ setup(
     packages=find_packages(),
     install_requires=requirements,
     python_requires=">=3.8",
-    package_data ={"astropathdb":['creds/*.txt']},
+    package_data={"astropathdb": ["creds/*.txt"]},
     include_package_data=True,
     extras_require={
         "scipy": ["scipy"],
@@ -44,7 +49,6 @@ setup(
             "pyflakes",
             "pylint",
         ],
-}
-
+    },
 )
 #

@@ -1,17 +1,14 @@
 """
 tools for interacting with and retriving cell geometry objects from the database
 """
-from ..dbutils.utils import spatialUtils
-from ..dbutils.samplebase import sampleBase
+from ..dbutils.utils import SpatialUtils
+from ..dbutils.samplebase import SampleBase
 
 
-class cellBase(sampleBase, spatialUtils):
+class CellBase(SampleBase, SpatialUtils):
     """
     class to retrieve the cell geom data from the database
     """
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
 
     def cell_geom(self, anno=None, columns="", btype=1, long=False, **kwargs):
         """
@@ -51,7 +48,7 @@ class cellBase(sampleBase, spatialUtils):
         return self.gquery(long=long)
 
     #
-    def cell_2D_mesh(self, phenotype="Other", sc=64, **kwargs):
+    def cell_2d_mesh(self, phenotype="Other", sc=64, **kwargs):
         """
         get a 2D mesh for the sample with the variables defined
 
@@ -63,7 +60,7 @@ class cellBase(sampleBase, spatialUtils):
         ptype = self.get_ptype(phenotype)
         df = self.cells_in_sample("px,py", ptype=ptype, **kwargs).to_numpy()
         #
-        Xcnt, Ycnt, N = self.create_2D_mesh(df[:, 0], df[:, 1], sc)
+        _, _, num = self.create_2d_mesh(df[:, 0], df[:, 1], sc)
 
         #
-        return N, sc
+        return num, sc

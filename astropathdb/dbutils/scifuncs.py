@@ -2,8 +2,8 @@
 Shared functions for sci server access. SciBase inherits these functions.
 """
 
-import SciServer.CasJobs as cj
 import pathlib
+import SciServer.CasJobs as cj
 
 
 def sci_login(username, password, credential_filename):
@@ -30,10 +30,9 @@ def sci_login(username, password, credential_filename):
         here = pathlib.Path(__file__).parent
         credential_filename = here / "../creds/sciserver_creds.txt"
     if credential_filename.is_file():
-        f = open(credential_filename, "r")
-        username = f.readline()
-        password = f.readline()
-        f.close()
+        with open(credential_filename, "r", encoding="utf-8") as f:
+            username = f.readline()
+            password = f.readline()
         cj.Authentication.login(
             username.replace("/n", "").strip(), password.replace("/n", "").strip()
         )
@@ -54,7 +53,7 @@ def check_authentication():
     token = cj.Authentication.getToken()
     #
     if token is None:
-        raise Exception(
+        raise LookupError(
             """
                         Please use 
                         SciServer.CasJobs.Authentication.login(username, password)
@@ -76,11 +75,11 @@ def query(database, sql="", long=False):
     #
     if long:
         if database is None:
-            jobId = cj.submitJob(sql)
+            job_id = cj.submitJob(sql)
         else:
-            jobId = cj.submitJob(sql, context=database)
+            job_id = cj.submitJob(sql, context=database)
         #
-        df = cj.waitForJob(jobId, verbose=False)
+        df = cj.waitForJob(job_id, verbose=False)
         #
     else:
         if database is None:
@@ -91,10 +90,9 @@ def query(database, sql="", long=False):
     return df
 
 
-def dbstring(str):
+def dbstring(sql_str):
     """
     a helper function that adds quotes to a string
     used for easier function input
     """
-    str = "'{0}'".format(str)
-    return str
+    return f"'{sql_str}'"

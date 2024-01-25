@@ -1,12 +1,60 @@
 """
 basic utilities classes
 """
-import cv2, geopandas, numpy, shapely, imantics
+from dataclasses import dataclass
+import cv2
+import geopandas
+import numpy
+import shapely
+import imantics
 from sqlalchemy import create_engine, MetaData
 
 
+@dataclass
+class BoundingBox:
+    """
+    data class for a BoundingBox
+
+    Args:
+        gdf: the geometry object to scale/shift
+        scale: the scale of the new image relative to the old one
+        BB: the bounding box for the transformations
+        BB_px_offset: the origin offset from the image
+        clip: clip off the annotation not in the image
+        shift: shift the annotation so that the coordinates
+            line up to the edge of the image
+    """
+
+    scale: float
+    bb: tuple = None
+    bb_px_offset: tuple = None
+    clip: bool = True
+    shift: bool = True
+
+
+@dataclass
+class ImageOperationParams:
+    """
+    dataclass for a grouped image operation
+
+    Args:
+        dilate_size: the size of the image dilation
+        erode_size: the size of the image erosion (after dilation)
+        open_size: the size of the open operation (dilation/erosion same size)
+        close_size: the size of the close operation (erosion/dilation same size)
+        filter_before: filter before the image operations
+    """
+
+    min_size: int = 5
+    dilate_size: int = 9
+    erode_size: int = 9
+    open_size: int = None
+    close_size: int = None
+    filter_before: bool = False
+
+
 #
-class spatialUtils:
+class SpatialUtils:
     """
     basic spatial utilities class
     """
@@ -21,10 +69,10 @@ class spatialUtils:
         polygons = imantics.Mask(input_mask).polygons()
         #
         points = []
-        for set in polygons.points:
-            if numpy.shape(set)[0] > 4:
+        for poly_set in polygons.points:
+            if numpy.shape(poly_set)[0] > 4:
                 #
-                poly = {"type": "Polygon", "coordinates": [set.tolist()]}
+                poly = {"type": "Polygon", "coordinates": [poly_set.tolist()]}
                 #
                 points.append(shapely.geometry.shape(poly))
         #
@@ -34,38 +82,31 @@ class spatialUtils:
 
     @staticmethod
     def overlap_stats(a, b):
+        """
+        define some overlap statistics of two geometeries
+        and return them as an array (HD, JI, DSC)
+        """
         #
-        HD = shapely.hausdorff_distance(a, b)
-        JI = shapely.area(shapely.intersection(a, b)) / shapely.area(
+        hd = shapely.hausdorff_distance(a, b)
+        ji = shapely.area(shapely.intersection(a, b)) / shapely.area(
             shapely.union(a, b)
         )
-        DSC = (2 * shapely.area(shapely.intersection(a, b))) / (
+        dsc = (2 * shapely.area(shapely.intersection(a, b))) / (
             shapely.area(a) + shapely.area(b)
         )
         #
-        return HD, JI, DSC
+        return hd, ji, dsc
 
     @staticmethod
-    def convert_to_geom(df, column):
-        #
-        geom = geopandas.GeoDataFrame(df, geometry=df[column].apply(shapely.wkt.loads))
-        #
-        return geom
-
-    def gquery(self, sql=None, long=False):
+    def create_2d_mesh(x, y, sc=64):
         """
-        Queries a specified database with an input sql statement,
-        optionally using a 'long' Cas.Jobs query. Also does a
-        geo conversion on the geometry column 'wkt'
+        create a square 2d mesh of the provided data space
 
         Args:
-            sql: the sql statement to use
-            long: logical to use a long cas jobs query or not (default = FALSE)
+            x: the x coordinates
+            y: the y coordinates
+            sc: the size of the 2d mesh bins to create
         """
-        return self.convert_to_geom(self.query(sql, long), "wkt")
-
-    @staticmethod
-    def create_2D_mesh(x, y, sc=64):
         #
         sc1 = sc / 2
         #
@@ -73,19 +114,18 @@ class spatialUtils:
         bins = ((numpy.floor(limits / sc1) + 1) * sc1).astype("int32")
         rng = [[0, bins[0] * sc], [0, bins[1] * sc]]
         #
-        N, Xedges, Yedges = numpy.histogram2d(y, x, bins=bins, range=rng, density=True)
+        cnt, x_edges, y_edges = numpy.histogram2d(
+            y, x, bins=bins, range=rng, density=True
+        )
         #
-        xdiff = abs(Xedges[2] - Xedges[1]) / 2
-        Xcnt = Xedges[0:-1] - xdiff
-        ydiff = abs(Yedges[2] - Yedges[1]) / 2
-        Ycnt = Yedges[0:-1] - ydiff
+        xdiff = abs(x_edges[2] - x_edges[1]) / 2
+        x_cnt = x_edges[0:-1] - xdiff
+        ydiff = abs(y_edges[2] - y_edges[1]) / 2
+        y_cnt = y_edges[0:-1] - ydiff
         #
-        return Xcnt, Ycnt, N
+        return x_cnt, y_cnt, cnt
 
-    @staticmethod
-    def scale_geom(
-        gdf, scale, BB=None, BB_px_offset=[0, 0], clip=True, shift=True, **_
-    ):
+    def scale_geom(self, gdf, scale_settings=BoundingBox):
         """
         scale a geometry object, if xmin and ymin are
         included, will also shift the annotation to
@@ -93,33 +133,43 @@ class spatialUtils:
         will clip the region with a bounding box
 
         Args:
-            gdf: the geometry object to scale \ shift
-            scale: the scale of the new image relative to the old one
-            BB: the bounding box for the transformations
-            BB_px_offset: the origin offset from the image
-            clip: clip off the annotation not in the image
-            shift: shift the annotation so that the coordinates
-                line up to the edge of the image
+            gdf: the geometry object to scale/shift
+            scale_settings: a bounding box class defined above
         """
-        if clip:
-            gdf = geopandas.clip(gdf, (BB[0], BB[2], BB[1], BB[3]))
+        if scale_settings.bb_px_offset is None:
+            scale_settings.bb_px_offset = [0, 0]
         #
-        if shift:
-            gdf = gdf.geometry.translate(-BB[0], -BB[2])
+        if scale_settings.clip:
+            gdf = geopandas.clip(
+                gdf,
+                (
+                    scale_settings.bb[0],
+                    scale_settings.bb[2],
+                    scale_settings.bb[1],
+                    scale_settings.bb[3],
+                ),
+            )
+        #
+        if scale_settings.shift:
+            gdf = gdf.geometry.translate(-scale_settings.bb[0], -scale_settings.bb[2])
         #
         gdf = gdf.scale(
-            scale,
-            scale,
-            origin=(((BB_px_offset[0]) * scale), ((BB_px_offset[1]) * scale), 0),
+            scale_settings.scale,
+            scale_settings.scale,
+            origin=(
+                ((scale_settings.bb_px_offset[0]) * scale_settings.scale),
+                ((scale_settings.bb_px_offset[1]) * scale_settings.scale),
+                0,
+            ),
         )
         #
         # geopandas uses the middle of the pixel for the referencing
-        # but AstroPath uses the true edge
+        # but AstroPath uses the edge
         #
         return gdf.geometry.translate(-0.5, -0.5)
 
 
-class imageUtils:
+class ImageUtils:
     """
     basic image utilities class
     """
@@ -134,11 +184,11 @@ class imageUtils:
             im: the image
             size: the minimum size of objects allowed
         """
-        totalLabels, label_id, values, centriod = cv2.connectedComponentsWithStats(
+        total_labels, label_id, values, _ = cv2.connectedComponentsWithStats(
             im.astype(numpy.uint8), connectivity=8
         )
         output = numpy.zeros(im.shape, "uint8")
-        for i in range(1, totalLabels):
+        for i in range(1, total_labels):
             area = values[i, cv2.CC_STAT_AREA]
             if area >= size:
                 output[label_id == i] = 1
@@ -241,17 +291,7 @@ class imageUtils:
             image, cv2.MORPH_CLOSE, kernel, image, borderType=cv2.BORDER_REPLICATE
         )
 
-    def im_grouped_noise_reduction(
-        self,
-        mask,
-        min_size=5,
-        dilate_size=9,
-        erode_size=9,
-        open_size=None,
-        close_size=None,
-        filter_before=False,
-        **kwargs,
-    ):
+    def im_grouped_noise_reduction(self, mask, params=ImageOperationParams, **_):
         """
         performing some basic image noise reduction techniques.
         Use a value of None to skip an operation, the operation order is
@@ -259,25 +299,21 @@ class imageUtils:
 
         Args:
             mask: an image mask to turn into an annotation
-            dilate_size: the size of the image dilation
-            erode_size: the size of the image erosion (after dilation)
-            open_size: the size of the open operation (dilation/erosion same size)
-            close_size: the size of the close operation (erosion/dilation same size)
-            filter_before: filter before the image operations
+            params: an ImageOperationParams set
         """
         #
-        if filter_before:
-            mask = self.imsize_filter(mask, size=min_size)
-        if dilate_size is not None:
-            mask = self.imdilate(mask, element_size_1=dilate_size)
-        if erode_size is not None:
-            mask = self.imerode(mask, element_size_1=erode_size)
-        if open_size is not None:
-            mask = self.imerode(mask, element_size_1=erode_size)
-        if close_size is not None:
-            mask = self.imerode(mask, element_size_1=erode_size)
+        if params.filter_before:
+            mask = self.imsize_filter(mask, size=params.min_size)
+        if params.dilate_size is not None:
+            mask = self.imdilate(mask, element_size_1=params.dilate_size)
+        if params.erode_size is not None:
+            mask = self.imerode(mask, element_size_1=params.erode_size)
+        if params.open_size is not None:
+            mask = self.imerode(mask, element_size_1=params.open_size)
+        if params.close_size is not None:
+            mask = self.imerode(mask, element_size_1=params.close_size)
         #
-        return self.imsize_filter(mask, size=min_size)
+        return self.imsize_filter(mask, size=params.min_size)
 
     @staticmethod
     def imthreshold_max(image, threshold):
@@ -290,7 +326,7 @@ class imageUtils:
             threshold: the threshold to use of 0 to 1 (relative to the max)
         """
         if threshold < 0 or threshold > 1:
-            raise Exception(
+            raise ValueError(
                 "threshold relative to the max must be values between 0 and 1"
             )
         #
@@ -333,7 +369,7 @@ class imageUtils:
         #
         return output
 
-    def threshold_mask(self, image, threshold=0.2, threshold_method="max", **kwargs):
+    def threshold_mask(self, image, threshold=0.2, threshold_method="max", **_):
         """
         build a threholded mask from an image
 
@@ -346,15 +382,15 @@ class imageUtils:
         """
         if threshold_method == "max":
             return self.immask(self.imthreshold_max(image, threshold))
-        elif threshold_method == "median":
+        if threshold_method == "median":
             return self.immask(self.imthreshold_median(image, threshold))
-        elif threshold_method == "image":
+        if threshold_method == "image":
             return self.immask(self.imthreshold_image(image, threshold))
-        else:
-            raise Exception("threshold_method must be max, median, or image")
+        #
+        raise ValueError("threshold_method must be max, median, or image")
 
 
-class dbUtils:
+class DBUtils:
     """
     create a direct connection to the database. specifically
     helpful when we need to write a table to the database.
@@ -364,7 +400,7 @@ class dbUtils:
     def __init__(self):
         self.dbengine = None
         self.dbmeta = None
-        self.creds = None
+        self.creds = dict.fromkeys({"username", "password", "IP", "port"})
 
     def open_connection(self, database="test"):
         """
@@ -377,6 +413,7 @@ class dbUtils:
                 IP and port for the connection.
             database: database to connect to
         """
+        #
         self.dbengine = create_engine(
             f"""mssql+pymssql://{self.creds['username']}:{
                 self.creds['password']}@{self.creds['IP']}:{
