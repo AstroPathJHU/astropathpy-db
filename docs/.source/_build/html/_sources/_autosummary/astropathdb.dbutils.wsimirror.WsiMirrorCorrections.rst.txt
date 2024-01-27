@@ -1,0 +1,7 @@
+astropathdb.dbutils.wsimirror.WsiMirrorCorrections
+==================================================
+
+.. currentmodule:: astropathdb.dbutils.wsimirror
+
+
+

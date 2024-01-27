@@ -1,0 +1,3 @@
+name,type,length,description
+SampleID,int,4,The id used in the database for this slide's data
+Resp,tinyint,1,The response status of the patient (Responder=1; Non-Responder=0)

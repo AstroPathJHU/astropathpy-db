@@ -17,19 +17,18 @@ class SampleObj(ImgAnnoBase, CellBase, DBUtils):
         """
         gets the heatamps for the regions of interest and creates a mask based
         on thresholds and image noise reduction operations specified.
+
         Args:
             phenotype: the phenotype to capture
             sc: scale for the histogram (default 64)
             expr: the expression marker bit integer to capture
             anno: the annotation region to filter on
-            unique: only positive for the
-                specified expression status vs positive for
-                all combinations with that status
+            unique: only positive for the specified expression
+                status vs positive for all combinations with that status
             include: true for phenotype and expr or false
             threshold: the threshold to use
-            threshold_method: should the threshold be
-                relative to the 'max', 'median', or the
-                'image'
+            threshold_method: should the threshold be relative to
+                the 'max', 'median', or the 'image'
             dilate_size: the size of the mask dilation
             erode_size: the size of the mask erosion (after dilation)
             open_size: the size of the open operation (dilation/erosion same size)
@@ -80,7 +79,9 @@ class SampleObj(ImgAnnoBase, CellBase, DBUtils):
                 threshold=0.25,
             )
             c = c.assign(
-                phenotype=p["Phenotype"][ind],  # pylint: disable=unsubscriptable-object
+                phenotype=p[  # pylint: disable=unsubscriptable-object
+                    "Phenotype"
+                ][ind],
                 sampleid=self.sampleid,
                 maskid=f"{self.sampleid}0{cn}",
             )

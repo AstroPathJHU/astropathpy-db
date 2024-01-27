@@ -44,11 +44,19 @@
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
               <p class="caption" role="heading"><span class="caption-text">Introduction:</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../intro/introduction.html">Installation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../intro/introduction.html#getting-started">Getting Started</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../intro/BaseClasses.html">BaseClasses</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../intro/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../intro/creating_containers.html">Getting Started with SciServer Containers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../intro/astropathdbpy_install.html">Getting Started With astropathdb-py</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">AstroPathdb API:</span></p>
+<p class="caption" role="heading"><span class="caption-text">Database Schema:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../database_schema/schema.html">AstroPath Database Schema</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples and Tutorials:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../pkg_examples_tutorials/base_classes.html">BaseClasses</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">astropathdb API:</span></p>
 <ul class="current">
 <li class="toctree-l1 current"><a class="reference internal" href="astropathdb.annos.html">astropathdb.annos</a><ul class="current">
 <li class="toctree-l2 current"><a class="current reference internal" href="#">astropathdb.annos.autoannos</a></li>
@@ -58,6 +66,7 @@
 <li class="toctree-l1"><a class="reference internal" href="astropathdb.geoms.html">astropathdb.geoms</a></li>
 <li class="toctree-l1"><a class="reference internal" href="astropathdb.img.html">astropathdb.img</a></li>
 <li class="toctree-l1"><a class="reference internal" href="astropathdb.sample.html">astropathdb.sample</a></li>
+<li class="toctree-l1"><a class="reference internal" href="astropathdb.wsi.html">astropathdb.wsi</a></li>
 </ul>
 
         </div>
@@ -87,32 +96,7 @@
              
   <section id="module-astropathdb.annos.autoannos">
 <span id="astropathdb-annos-autoannos"></span><h1>astropathdb.annos.autoannos<a class="headerlink" href="#module-astropathdb.annos.autoannos" title="Permalink to this heading"></a></h1>
-<p class="rubric">Functions</p>
-<table class="autosummary longtable docutils align-default">
-<tbody>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">auto_mask_figure</span></code>(s, im, tanno, ganno, gdf_e, ...)</p></td>
-<td><p>show the output comparison figure</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">define_sam_batchinputs</span></code>(img, gdf_bb[, device])</p></td>
-<td><p>define the sam model batch inputs for an image ImgFull provided a geoseries contain envelope (bounding box) regions of the image</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_sam_masks</span></code>(prediction_image, gdf_bb[, ...])</p></td>
-<td><p>run sam over an image to get predicted masks on bounding box regions</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_sam_model</span></code>([sam_checkpoint, model_type, ...])</p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_signal_pixels</span></code>(im_region, n_pixels, input_box)</p></td>
-<td><p>gets n_pixels from an image region, im_region, and uses the coordinates of the bounding box, input_box to reference to the coordinates to the original image.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">run_sam_predictor</span></code>(predictor, img, ...)</p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">set_sam_image</span></code>(predictor, img)</p></td>
-<td><p></p></td>
-</tr>
-</tbody>
-</table>
+<p>build automatic annotations</p>
 </section>
 
 

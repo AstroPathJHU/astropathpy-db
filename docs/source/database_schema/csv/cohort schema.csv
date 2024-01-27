@@ -1,0 +1,3 @@
+ name,type,length,description 
+ Project,int,4,The project identifier unique to each set of batches. Patients can be in multiple projects but slides are typically in a single project. 
+ Cohort,int,4,The cohort identifier. Unique to each of slides. Patients can be in multiple projects but not typically multiple cohorts. 

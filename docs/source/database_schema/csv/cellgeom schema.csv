@@ -1,0 +1,6 @@
+ name,type,length,description 
+ cellid,bigint,8,The id used in the database for this cell's data
+ tileindex,int,4,?
+ ptype,tinyint,1,The lineage phenotype for the cell (use the phenotype table for the translation)
+ btype,int,4,The layer that the cell comes from in the segmentation maps
+ pos,geometry :: polygon,4,The cell feature shape in geometry format

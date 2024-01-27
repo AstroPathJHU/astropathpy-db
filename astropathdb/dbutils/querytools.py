@@ -37,7 +37,7 @@ class QueryUtils:
 
     def create_sql_clause(self, **kwargs):
         """
-        create an SQLClause class using **kwargs, see SQLClause class for Args
+        create an SQLClause class using ``**kwargs``, see SQLClause class for Args
         for parsing, see accepted answer for:
         https://stackoverflow.com/questions/55099243/python3-dataclass-with-kwargsasterisk
 
@@ -234,10 +234,16 @@ class APQueryUtils(QueryUtils):
             **kwargs: the optional arguments for sql_bit_filter
         """
         return self.create_sql_clause(
-            type="bit", column="exprPhenotype", value=expr, unique=unique, **kwargs
+            type="bit",
+            column="exprPhenotype",
+            value=expr,
+            unique=unique,
+            **kwargs,
         )
 
-    def sql_cell_type_filters(self, ptype_clause="and", expr_clause="and", **kwargs):
+    def sql_cell_type_filters(
+        self, ptype_clause="and", expr_clause="and", **kwargs
+    ):
         """
         add cell type filters to a query for both expr and ptype
 
@@ -250,7 +256,9 @@ class APQueryUtils(QueryUtils):
         #
         return f"{a} {b}"
 
-    def sql_location_filter(self, xmin=None, xmax=None, ymin=None, ymax=None, **kwargs):
+    def sql_location_filter(
+        self, xmin=None, xmax=None, ymin=None, ymax=None, **kwargs
+    ):
         """
         optionally add a location filter to
         the end of a query

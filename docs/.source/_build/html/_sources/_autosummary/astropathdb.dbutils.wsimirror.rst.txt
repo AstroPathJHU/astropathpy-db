@@ -2,30 +2,30 @@ astropathdb.dbutils.wsimirror
 =============================
 
 .. automodule:: astropathdb.dbutils.wsimirror
-   
-   
-   
-   
-
-   
-   
-   
-
-   
-   
-   .. rubric:: Classes
-
-   .. autosummary::
-      :toctree:
-      :template: custom-class-template.rst
-   
-      wsiMirror
-   
-   
-
-   
-   
-   
 
 
+   
 
+.. autoclass:: astropathdb.dbutils.wsimirror::WsiMirror
+   :members:
+
+.. autoclass:: astropathdb.dbutils.wsimirror::WsiMirrorCellTables
+   :members:
+
+.. autoclass:: astropathdb.dbutils.wsimirror::WsiMirrorCellTypeMeta
+   :members:
+
+.. autoclass:: astropathdb.dbutils.wsimirror::WsiMirrorControls
+   :members:
+
+.. autoclass:: astropathdb.dbutils.wsimirror::WsiMirrorCorrections
+   :members:
+
+.. autoclass:: astropathdb.dbutils.wsimirror::WsiMirrorGeoms
+   :members:
+
+.. autoclass:: astropathdb.dbutils.wsimirror::WsiMirrorHPFs
+   :members:
+
+.. autoclass:: astropathdb.dbutils.wsimirror::WsiMirrorMeta
+   :members:

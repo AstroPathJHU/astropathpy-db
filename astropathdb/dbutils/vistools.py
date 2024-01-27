@@ -231,7 +231,9 @@ class ShowSamMask(ShowImage):
         for m in masks:
             mask = m.cpu().numpy()
             h, w = mask.shape[-2:]
-            c = numpy.concatenate([self.colors[m_cnt], numpy.array([0.6])], axis=0)
+            c = numpy.concatenate(
+                [self.colors[m_cnt], numpy.array([0.6])], axis=0
+            )
             mask_image = mask.reshape(h, w, 1) * c.reshape((1, 1, -1))
             self.ax.imshow(mask_image)
             m_cnt += 1
@@ -281,7 +283,10 @@ class ShowAnnos(ShowImage):
             self.edgecolor = self.colors
         #
         annos.plot(
-            ax=self.ax, edgecolor=self.edgecolor, color=self.colors, alpha=self.alpha
+            ax=self.ax,
+            edgecolor=self.edgecolor,
+            color=self.colors,
+            alpha=self.alpha,
         )
         #
         self.handle_axis()

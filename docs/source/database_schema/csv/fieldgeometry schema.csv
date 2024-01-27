@@ -1,0 +1,13 @@
+ name,type,length,description 
+ cellid,bigint,8,The id used in the database for this cell's data
+ hpfid,int,4,The id used in the database for this high powered field's (hpf) data
+ primarea,float,8,The area of the primary area of the field (excludes the overlapping regions).
+ annofrac,float,8,The fraction of the field inside the good tissue annotation
+ tumorfrac,float,8,The  fraction of the field inside the tumor annotation
+ tannofrac,float,8,The  fraction of the field inside the good tissue and tumor annotations
+ gprim,geometry :: polygon,4,The polygon of the primary area of the field (excludes the overlapping regions).
+ gfull,geometry :: polygon,4,The polygon of the whole field 
+ ganno,geometry :: polygon,4,The polygon of the field inside the good tissue annotation
+ gtprim,geometry :: polygon,4,The polygon of the primary area of the field inside the tumor annotation
+ gtfull,geometry :: polygon,4,The polygon of the field inside the tumor annotation
+ gtanno,geometry :: polygon,4,The polygon of the field inside the good tissue and tumor annotations

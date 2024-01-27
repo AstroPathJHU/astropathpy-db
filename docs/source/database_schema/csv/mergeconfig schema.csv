@@ -1,0 +1,15 @@
+name,type,length,description
+Project,int,4,The project identifier unique to each set of batches. Patients can be in multiple projects but slides are typically in a single project. 
+Cohort,int,4,The cohort identifier. Unique to each of slides. Patients can be in multiple projects but not typically multiple cohorts. 
+BatchID,int,4,"The id for the batch of slides that was scanned and stained together. Each project has it's own set of batch ids, typically starting at 1. "
+layer,int,4,the image layer in the component tiffs
+Opal,varchar,32,The opal stained in this layer
+Target,varchar,32,name of the antigen the applied antibody is targeting
+Compartment,varchar,32,The compartment that should be used in analysis (will be populated into the celltag tables)
+TargetType,varchar,32,"Expression' or 'lineage' marker. 'Lineage' is used to denote markers that define the cell type\ function (e.g. Macrophages, TCells, Tumor cells, Tregs). 'Expression' is used to denote markers that may be expressed at varying levels on many given cell types (e.g. PD1, PDL1) and will not affect the phenotype call of other cells. Positivity for the 'lineage' type targets will be identified in the ptype column and the 'expression' type targets in the exprphenotype columns of the celltag table."
+CoexpressionStatus,varchar,32,"This column is different for 'expression' and 'lineage' phenotypes. For 'exrpression' markers the input is the opal dyes of the 'lineage' marker(s) it predominately co-expresses with e.g. PD1(650) may co-expresses predominantly with CD8 (540) and FoxP3 (570), add 540,570 to this input for PD1. For 'lineage' markers the input is the opal dyes of other 'lineage' marker(s) that will be allowed to co-express with the specified marker e.g. if CD8+ (540) - FoxP3+ (570) cells are accepted; in the CD8 row add (570) for FoxP3 and in the FoxP3 row add (540) for CD8."
+SegmentationStatus,int,4,"This is a numeric value; 1-X for the different types of segmentation that may exist, each marker with the same number should be processed with the same cell segmentation algorithm in inform. e.g. for a specified panel all markers may have the same segmentation and would have (1)s except Tumor which would have (2)s. The primary segmentation (1) should be the more reliable algorithm and usually correspond to smaller cells. (Other) cells will be defined by the primary segmentation (1)."
+SegmentationHierarchy,int,4,
+NumberofSegmentations,int,4,
+ImageQA,varchar,32,
+Colors,varchar,10,"Hex color value for the target, used in visualizations and cell view"

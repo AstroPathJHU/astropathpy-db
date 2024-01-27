@@ -54,10 +54,7 @@
 <li class="toctree-l1 current"><a class="reference internal" href="astropathdb.dbutils.html">astropathdb.dbutils</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.dbqueries.html">astropathdb.dbutils.dbqueries</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="astropathdb.dbutils.dbutils.html">astropathdb.dbutils.dbutils</a><ul class="current">
-<li class="toctree-l3 current"><a class="current reference internal" href="#">astropathdb.dbutils.dbutils.dbutils</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.dbutils.dbutils.dbutils"><code class="docutils literal notranslate"><span class="pre">dbutils</span></code></a></li>
-</ul>
-</li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">astropathdb.dbutils.dbutils.dbutils</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.queries.html">astropathdb.dbutils.queries</a></li>
@@ -105,59 +102,6 @@
              
   <section id="astropathdb-dbutils-dbutils-dbutils">
 <h1>astropathdb.dbutils.dbutils.dbutils<a class="headerlink" href="#astropathdb-dbutils-dbutils-dbutils" title="Permalink to this heading"></a></h1>
-<dl class="py class">
-<dt class="sig sig-object py" id="astropathdb.dbutils.dbutils.dbutils">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.dbutils.dbutils.</span></span><span class="sig-name descname"><span class="pre">dbutils</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">database</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'wsi01'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.dbutils.dbutils" title="Permalink to this definition"></a></dt>
-<dd><p>class with basic database utilies</p>
-<dl class="py method">
-<dt class="sig sig-object py" id="astropathdb.dbutils.dbutils.dbutils.__init__">
-<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">database</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'wsi01'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.dbutils.dbutils.__init__" title="Permalink to this definition"></a></dt>
-<dd><dl class="simple">
-<dt>Get the sciserver authentication key for a user. If no input is</dt><dd><p>added the script checks for a creds/sciserver_creds.txt and
-expects the file to have two lines: username, and password.
-Optionally, one can input a username and password for the
-sciserver or a credentials_filename.</p>
-</dd>
-</dl>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>username</strong> – the username for sciserver (default: None)</p></li>
-<li><p><strong>password</strong> – the password for sciserver (default: None)</p></li>
-<li><p><strong>credential_filename</strong> – the full path to a txt file with the username and password
-on two lines of the file.</p></li>
-</ul>
-</dd>
-</dl>
-</dd></dl>
-
-<p class="rubric">Methods</p>
-<table class="autosummary longtable docutils align-default">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#astropathdb.dbutils.dbutils.dbutils.__init__" title="astropathdb.dbutils.dbutils.dbutils.__init__"><code class="xref py py-obj docutils literal notranslate"><span class="pre">__init__</span></code></a>([database])</p></td>
-<td><p>Get the sciserver authentication key for a user. If no input is</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">checkauthentication</span></code>()</p></td>
-<td><p>checks for access to the sciserver and throws and error</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">query</span></code>([sql, long])</p></td>
-<td><p>queries a specified database with an input sql statement,</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">string</span></code>(str)</p></td>
-<td><p>a helper function that adds quotes to a string</p></td>
-</tr>
-</tbody>
-</table>
-<p class="rubric">Attributes</p>
-<table class="autosummary longtable docutils align-default">
-<tbody>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">database</span></code></p></td>
-<td><p></p></td>
-</tr>
-</tbody>
-</table>
-</dd></dl>
-
 </section>
 
 

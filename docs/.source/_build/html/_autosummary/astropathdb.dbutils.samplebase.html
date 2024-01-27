@@ -19,8 +19,8 @@
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="astropathdb.dbutils.samplebase.sampleBase" href="astropathdb.dbutils.samplebase.sampleBase.html" />
-    <link rel="prev" title="astropathdb.dbutils.querytools.queryUtils" href="astropathdb.dbutils.querytools.queryUtils.html" /> 
+    <link rel="next" title="astropathdb.dbutils.scifuncs" href="astropathdb.dbutils.scifuncs.html" />
+    <link rel="prev" title="astropathdb.dbutils.querytools" href="astropathdb.dbutils.querytools.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -44,34 +44,50 @@
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
               <p class="caption" role="heading"><span class="caption-text">Introduction:</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../intro/introduction.html">Installation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../intro/introduction.html#getting-started">Getting Started</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../intro/BaseClasses.html">BaseClasses</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../intro/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../intro/creating_containers.html">Getting Started with SciServer Containers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../intro/astropathdbpy_install.html">Getting Started With astropathdb-py</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">AstroPathdb API:</span></p>
+<p class="caption" role="heading"><span class="caption-text">Database Schema:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../database_schema/schema.html">AstroPath Database Schema</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples and Tutorials:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../pkg_examples_tutorials/base_classes.html">BaseClasses</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">astropathdb API:</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="astropathdb.annos.html">astropathdb.annos</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="astropathdb.dbutils.html">astropathdb.dbutils</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.dbqueries.html">astropathdb.dbutils.dbqueries</a></li>
-<li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.dbutils.html">astropathdb.dbutils.dbutils</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.queries.html">astropathdb.dbutils.queries</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.querytools.html">astropathdb.dbutils.querytools</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">astropathdb.dbutils.samplebase</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="astropathdb.dbutils.samplebase.sampleBase.html">astropathdb.dbutils.samplebase.sampleBase</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#astropathdb.dbutils.samplebase.SampleBase"><code class="docutils literal notranslate"><span class="pre">SampleBase</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.dbutils.samplebase.SampleBase.database_setter"><code class="docutils literal notranslate"><span class="pre">SampleBase.database_setter()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.dbutils.samplebase.SampleBase.sampleid"><code class="docutils literal notranslate"><span class="pre">SampleBase.sampleid</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.dbutils.samplebase.SampleBase.sampleid_setter"><code class="docutils literal notranslate"><span class="pre">SampleBase.sampleid_setter()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.dbutils.samplebase.SampleBase.sample_clinical"><code class="docutils literal notranslate"><span class="pre">SampleBase.sample_clinical</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.dbutils.samplebase.SampleBase.slideid"><code class="docutils literal notranslate"><span class="pre">SampleBase.slideid</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.dbutils.samplebase.SampleBase.response"><code class="docutils literal notranslate"><span class="pre">SampleBase.response</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.dbutils.samplebase.SampleBase.live_status"><code class="docutils literal notranslate"><span class="pre">SampleBase.live_status</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.dbutils.samplebase.SampleBase.get_hpf_count"><code class="docutils literal notranslate"><span class="pre">SampleBase.get_hpf_count()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.dbutils.samplebase.SampleBase.get_cell_count"><code class="docutils literal notranslate"><span class="pre">SampleBase.get_cell_count()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.dbutils.samplebase.SampleBase.get_ptype_count"><code class="docutils literal notranslate"><span class="pre">SampleBase.get_ptype_count()</span></code></a></li>
+</ul>
+</li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.scifuncs.html">astropathdb.dbutils.scifuncs</a></li>
-<li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.sciservertools.html">astropathdb.dbutils.sciservertools</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.scitools.html">astropathdb.dbutils.scitools</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.utils.html">astropathdb.dbutils.utils</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.vistools.html">astropathdb.dbutils.vistools</a></li>
-<li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.wsimirror.html">astropathdb.dbutils.wsimirror</a></li>
-<li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.wsitools.html">astropathdb.dbutils.wsitools</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="astropathdb.geoms.html">astropathdb.geoms</a></li>
 <li class="toctree-l1"><a class="reference internal" href="astropathdb.img.html">astropathdb.img</a></li>
 <li class="toctree-l1"><a class="reference internal" href="astropathdb.sample.html">astropathdb.sample</a></li>
+<li class="toctree-l1"><a class="reference internal" href="astropathdb.wsi.html">astropathdb.wsi</a></li>
 </ul>
 
         </div>
@@ -102,22 +118,81 @@
   <section id="module-astropathdb.dbutils.samplebase">
 <span id="astropathdb-dbutils-samplebase"></span><h1>astropathdb.dbutils.samplebase<a class="headerlink" href="#module-astropathdb.dbutils.samplebase" title="Permalink to this heading"></a></h1>
 <p>basic sample class</p>
-<p class="rubric">Classes</p>
-<table class="autosummary longtable docutils align-default">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="astropathdb.dbutils.samplebase.sampleBase.html#astropathdb.dbutils.samplebase.sampleBase" title="astropathdb.dbutils.samplebase.sampleBase"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sampleBase</span></code></a>(*args[, sampleid])</p></td>
-<td><p>class to hold sample level info</p></td>
-</tr>
-</tbody>
-</table>
+<dl class="py class">
+<dt class="sig sig-object py" id="astropathdb.dbutils.samplebase.SampleBase">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.dbutils.samplebase.</span></span><span class="sig-name descname"><span class="pre">SampleBase</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sampleid</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.samplebase.SampleBase" title="Permalink to this definition"></a></dt>
+<dd><p>class to hold sample level info</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="astropathdb.dbutils.samplebase.SampleBase.database_setter">
+<span class="sig-name descname"><span class="pre">database_setter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.samplebase.SampleBase.database_setter" title="Permalink to this definition"></a></dt>
+<dd><p>remove all queries properties when
+switching to a new database</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="astropathdb.dbutils.samplebase.SampleBase.sampleid">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">sampleid</span></span><a class="headerlink" href="#astropathdb.dbutils.samplebase.SampleBase.sampleid" title="Permalink to this definition"></a></dt>
+<dd><p>the sampleid to work with</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="astropathdb.dbutils.samplebase.SampleBase.sampleid_setter">
+<span class="sig-name descname"><span class="pre">sampleid_setter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.samplebase.SampleBase.sampleid_setter" title="Permalink to this definition"></a></dt>
+<dd><p>sets the sampleid; uses a separate method to allow for child overrides</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="astropathdb.dbutils.samplebase.SampleBase.sample_clinical">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">sample_clinical</span></span><a class="headerlink" href="#astropathdb.dbutils.samplebase.SampleBase.sample_clinical" title="Permalink to this definition"></a></dt>
+<dd><p>the sample level clincial information, from the dbo.ExtendedClinical table</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="astropathdb.dbutils.samplebase.SampleBase.slideid">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">slideid</span></span><a class="headerlink" href="#astropathdb.dbutils.samplebase.SampleBase.slideid" title="Permalink to this definition"></a></dt>
+<dd><p>the slideID for a particular sampleid</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="astropathdb.dbutils.samplebase.SampleBase.response">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">response</span></span><a class="headerlink" href="#astropathdb.dbutils.samplebase.SampleBase.response" title="Permalink to this definition"></a></dt>
+<dd><p>the Response for a particular sampleid</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="astropathdb.dbutils.samplebase.SampleBase.live_status">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">live_status</span></span><a class="headerlink" href="#astropathdb.dbutils.samplebase.SampleBase.live_status" title="Permalink to this definition"></a></dt>
+<dd><p>the LiveStatus for a particular sampleid</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="astropathdb.dbutils.samplebase.SampleBase.get_hpf_count">
+<span class="sig-name descname"><span class="pre">get_hpf_count</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.samplebase.SampleBase.get_hpf_count" title="Permalink to this definition"></a></dt>
+<dd><p>get hpf count for a sample</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="astropathdb.dbutils.samplebase.SampleBase.get_cell_count">
+<span class="sig-name descname"><span class="pre">get_cell_count</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.samplebase.SampleBase.get_cell_count" title="Permalink to this definition"></a></dt>
+<dd><p>get cell count for a sample</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="astropathdb.dbutils.samplebase.SampleBase.get_ptype_count">
+<span class="sig-name descname"><span class="pre">get_ptype_count</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.samplebase.SampleBase.get_ptype_count" title="Permalink to this definition"></a></dt>
+<dd><p>get cell counts for a sample of each phenotypes</p>
+</dd></dl>
+
+</dd></dl>
+
 </section>
 
 
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="astropathdb.dbutils.querytools.queryUtils.html" class="btn btn-neutral float-left" title="astropathdb.dbutils.querytools.queryUtils" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="astropathdb.dbutils.samplebase.sampleBase.html" class="btn btn-neutral float-right" title="astropathdb.dbutils.samplebase.sampleBase" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="astropathdb.dbutils.querytools.html" class="btn btn-neutral float-left" title="astropathdb.dbutils.querytools" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="astropathdb.dbutils.scifuncs.html" class="btn btn-neutral float-right" title="astropathdb.dbutils.scifuncs" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

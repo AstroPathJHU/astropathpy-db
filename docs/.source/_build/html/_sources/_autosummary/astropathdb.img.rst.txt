@@ -25,12 +25,9 @@
 
 .. autosummary::
    :toctree:
-   :template: custom-module-template.rst
+   :template: custom-module-template_2.rst
    :recursive:
 
    astropathdb.img.image_masking
    astropathdb.img.imgtools
-   astropathdb.img.ostuthresholding
-   astropathdb.img.otsu
-   astropathdb.img.utils
 

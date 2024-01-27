@@ -1,0 +1,8 @@
+ name,type,length,description 
+ BatchID,int,4,The id for the batch of slides that was scanned and stained together (Each project has it's own set of batch ids; typically starting at 1)
+ opal520,float,8,The batch shift value for the Opal 520 fluorophone 
+ opal540,float,8,The batch shift value for the Opal 540 fluorophone 
+ opal570,float,8,The batch shift value for the Opal 570 fluorophone 
+ opal620,float,8,The batch shift value for the Opal 620 fluorophone 
+ opal650,float,8,The batch shift value for the Opal 650 fluorophone 
+ opal690,float,8,The batch shift value for the Opal 690 fluorophone 

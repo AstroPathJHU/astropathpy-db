@@ -197,7 +197,9 @@ class AnnoBase(SampleBase, SpatialUtils):
             #
             for g in gdf_e.geometry[0]:
                 if g.intersects(ganno)[0]:
-                    g_table = pandas.concat([g_table.geometry, geopandas.GeoSeries(g)])
+                    g_table = pandas.concat(
+                        [g_table.geometry, geopandas.GeoSeries(g)]
+                    )
             #
             gdf_e = g_table
         #

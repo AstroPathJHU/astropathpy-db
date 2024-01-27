@@ -14,7 +14,11 @@ class SciBase:
     """
 
     def __init__(
-        self, database="wsi01", username=None, password=None, credential_filename=None
+        self,
+        database="wsi01",
+        username=None,
+        password=None,
+        credential_filename=None,
     ):
         """
         Get the sciserver authentication key for a user. If no input is
@@ -43,18 +47,45 @@ class SciBase:
 
     @database.setter
     def database(self, value):
+        """
+        sets the database, see database_setter for more details.
+        """
         self.database_setter(value)
 
     def database_setter(self, value):
         """
-        sets the current active database for use
-        # note that we don't update the mixing matrix;
-        # we can't be sure of user preference
+        sets the current active database for use.
+        we use a separate setter function so that the setter
+        can be overriden by child classes but we can still
+        access the previous using 'super().database_setter(value)'.
+        An alternative approach was to use @SciBase.database.setter
+        in child classes to replace the setter, then access the
+        intermediate parent setters using
+        [parentclassname].database.fset(self, value). This had three
+        draw backs: first, this creates a new property in the child
+        class vs. modifying the existing parent property; second,
+        we have to import SciBase and the intermediate parent (where
+        the setter was last redefined); finally, pylint couldn't
+        find the member and threw a warning. We use this logic
+        for other properties as well and refer here.
+
+        Args:
+            value: the new database to link to
         """
         self.__database = value
 
     @staticmethod
     def __sci_login(username, password, credential_filename):
+        """
+        private method to login to the SciServer. See the base
+        function at sci_login for more details.
+
+        Args:
+            username: the username for sciserver (default: None)
+            password: the password for sciserver (default: None)
+            credential_filename: the full path to a txt file with the
+                username and password on two lines of the file.
+        """
         scf.sci_login(username, password, credential_filename)
 
     @staticmethod
@@ -86,6 +117,10 @@ class SciBase:
         """
         A helper function that adds quotes to a string
         used for easier function input.
+
+        Args:
+            sql_str: a string to add quotes to when building a
+                database query
         """
         return scf.dbstring(sql_str)
 
@@ -100,7 +135,9 @@ class SciBase:
             column: the column with the geoseries data
         """
         #
-        geom = geopandas.GeoDataFrame(df, geometry=df[column].apply(shapely.wkt.loads))
+        geom = geopandas.GeoDataFrame(
+            df, geometry=df[column].apply(shapely.wkt.loads)
+        )
         #
         return geom
 

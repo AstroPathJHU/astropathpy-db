@@ -4,7 +4,7 @@
   <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>astropathdb.dbutils.utils.spatialUtils &mdash; AstroPathdb 0.00.0001 documentation</title>
+  <title>astropathdb.dbutils.utils.SpatialUtils &mdash; AstroPathdb 0.00.0001 documentation</title>
       <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
       <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
   <!--[if lt IE 9]>
@@ -20,7 +20,7 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="astropathdb.dbutils.vistools" href="astropathdb.dbutils.vistools.html" />
-    <link rel="prev" title="astropathdb.dbutils.utils.imageUtils" href="astropathdb.dbutils.utils.imageUtils.html" /> 
+    <link rel="prev" title="astropathdb.dbutils.utils.ImageUtils" href="astropathdb.dbutils.utils.ImageUtils.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -61,12 +61,11 @@
 <li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.sciservertools.html">astropathdb.dbutils.sciservertools</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.scitools.html">astropathdb.dbutils.scitools</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="astropathdb.dbutils.utils.html">astropathdb.dbutils.utils</a><ul class="current">
-<li class="toctree-l3"><a class="reference internal" href="astropathdb.dbutils.utils.dbUtils.html">astropathdb.dbutils.utils.dbUtils</a></li>
-<li class="toctree-l3"><a class="reference internal" href="astropathdb.dbutils.utils.imageUtils.html">astropathdb.dbutils.utils.imageUtils</a></li>
-<li class="toctree-l3 current"><a class="current reference internal" href="#">astropathdb.dbutils.utils.spatialUtils</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.dbutils.utils.spatialUtils"><code class="docutils literal notranslate"><span class="pre">spatialUtils</span></code></a></li>
-</ul>
-</li>
+<li class="toctree-l3"><a class="reference internal" href="astropathdb.dbutils.utils.BoundingBox.html">astropathdb.dbutils.utils.BoundingBox</a></li>
+<li class="toctree-l3"><a class="reference internal" href="astropathdb.dbutils.utils.DBUtils.html">astropathdb.dbutils.utils.DBUtils</a></li>
+<li class="toctree-l3"><a class="reference internal" href="astropathdb.dbutils.utils.ImageOperationParams.html">astropathdb.dbutils.utils.ImageOperationParams</a></li>
+<li class="toctree-l3"><a class="reference internal" href="astropathdb.dbutils.utils.ImageUtils.html">astropathdb.dbutils.utils.ImageUtils</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">astropathdb.dbutils.utils.SpatialUtils</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.vistools.html">astropathdb.dbutils.vistools</a></li>
@@ -95,9 +94,9 @@
       <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
           <li class="breadcrumb-item"><a href="astropathdb.dbutils.html">astropathdb.dbutils</a></li>
           <li class="breadcrumb-item"><a href="astropathdb.dbutils.utils.html">astropathdb.dbutils.utils</a></li>
-      <li class="breadcrumb-item active">astropathdb.dbutils.utils.spatialUtils</li>
+      <li class="breadcrumb-item active">astropathdb.dbutils.utils.SpatialUtils</li>
       <li class="wy-breadcrumbs-aside">
-            <a href="../_sources/_autosummary/astropathdb.dbutils.utils.spatialUtils.rst.txt" rel="nofollow"> View page source</a>
+            <a href="../_sources/_autosummary/astropathdb.dbutils.utils.SpatialUtils.rst.txt" rel="nofollow"> View page source</a>
       </li>
   </ul>
   <hr/>
@@ -106,51 +105,14 @@
            <div itemprop="articleBody">
              
   <section id="astropathdb-dbutils-utils-spatialutils">
-<h1>astropathdb.dbutils.utils.spatialUtils<a class="headerlink" href="#astropathdb-dbutils-utils-spatialutils" title="Permalink to this heading"></a></h1>
-<dl class="py class">
-<dt class="sig sig-object py" id="astropathdb.dbutils.utils.spatialUtils">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.dbutils.utils.</span></span><span class="sig-name descname"><span class="pre">spatialUtils</span></span><a class="headerlink" href="#astropathdb.dbutils.utils.spatialUtils" title="Permalink to this definition"></a></dt>
-<dd><p>basic spatial utilities class</p>
-<dl class="py method">
-<dt class="sig sig-object py" id="astropathdb.dbutils.utils.spatialUtils.__init__">
-<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.spatialUtils.__init__" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
-
-<p class="rubric">Methods</p>
-<table class="autosummary longtable docutils align-default">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#astropathdb.dbutils.utils.spatialUtils.__init__" title="astropathdb.dbutils.utils.spatialUtils.__init__"><code class="xref py py-obj docutils literal notranslate"><span class="pre">__init__</span></code></a>()</p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">convert_to_geom</span></code>(df, column)</p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">create_2D_mesh</span></code>(x, y[, sc])</p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">gquery</span></code>([sql, long])</p></td>
-<td><p>Queries a specified database with an input sql statement, optionally using a 'long' Cas.Jobs query.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">mask_to_geom</span></code>(input_mask)</p></td>
-<td><p>Convert an image mask (0s, and 1s) to a geopandas object</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">overlap_stats</span></code>(a, b)</p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">scale_geom</span></code>(gdf, scale[, BB, BB_px_offset, ...])</p></td>
-<td><p>scale a geometry object, if xmin and ymin are included, will also shift the annotation to that origin.</p></td>
-</tr>
-</tbody>
-</table>
-</dd></dl>
-
+<h1>astropathdb.dbutils.utils.SpatialUtils<a class="headerlink" href="#astropathdb-dbutils-utils-spatialutils" title="Permalink to this heading"></a></h1>
 </section>
 
 
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="astropathdb.dbutils.utils.imageUtils.html" class="btn btn-neutral float-left" title="astropathdb.dbutils.utils.imageUtils" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="astropathdb.dbutils.utils.ImageUtils.html" class="btn btn-neutral float-left" title="astropathdb.dbutils.utils.ImageUtils" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="astropathdb.dbutils.vistools.html" class="btn btn-neutral float-right" title="astropathdb.dbutils.vistools" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 

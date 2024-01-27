@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FieldGeometry Schema &mdash; AstroPathdb 0.00.0001 documentation</title>
+      <link rel="stylesheet" href="../../_static/pygments.css" type="text/css" />
+      <link rel="stylesheet" href="../../_static/css/theme.css" type="text/css" />
+  <!--[if lt IE 9]>
+    <script src="../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../_static/jquery.js"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js"></script>
+        <script data-url_root="../../" id="documentation_options" src="../../_static/documentation_options.js"></script>
+        <script src="../../_static/doctools.js"></script>
+        <script src="../../_static/sphinx_highlight.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            AstroPathdb
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Introduction:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../intro/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../intro/creating_containers.html">Getting Started with SciServer Containers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../intro/astropathdbpy_install.html">Getting Started With astropathdb-py</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Database Schema:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../schema.html">AstroPath Database Schema</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples and Tutorials:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../pkg_examples_tutorials/base_classes.html">BaseClasses</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">astropathdb API:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../_autosummary/astropathdb.annos.html">astropathdb.annos</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../_autosummary/astropathdb.dbutils.html">astropathdb.dbutils</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../_autosummary/astropathdb.geoms.html">astropathdb.geoms</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../_autosummary/astropathdb.img.html">astropathdb.img</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../_autosummary/astropathdb.sample.html">astropathdb.sample</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">AstroPathdb</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">FieldGeometry Schema</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/database_schema/rst/fieldgeometry schema.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="fieldgeometry-schema">
+<span id="id1"></span><h1>FieldGeometry Schema<a class="headerlink" href="#fieldgeometry-schema" title="Permalink to this heading"></a></h1>
+<p>Contains the full field geometries as well as the geometries of the field in the primary area, the tumor, and in the good tissue. Also contains information on the fractional area in each region.</p>
+<table class="longtable docutils align-default" id="id2">
+<caption><span class="caption-text">FieldGeometry Schema</span><a class="headerlink" href="#id2" title="Permalink to this table"></a></caption>
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 5%" />
+<col style="width: 5%" />
+<col style="width: 60%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>name</p></th>
+<th class="head"><p>type</p></th>
+<th class="head"><p>length</p></th>
+<th class="head"><p>description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>cellid</p></td>
+<td><p>bigint</p></td>
+<td><p>8</p></td>
+<td><p>The id used in the database for this cell’s data</p></td>
+</tr>
+<tr class="row-odd"><td><p>hpfid</p></td>
+<td><p>int</p></td>
+<td><p>4</p></td>
+<td><p>The id used in the database for this high powered field’s (hpf) data</p></td>
+</tr>
+<tr class="row-even"><td><p>primarea</p></td>
+<td><p>float</p></td>
+<td><p>8</p></td>
+<td><p>The area of the primary area of the field (excludes the overlapping regions).</p></td>
+</tr>
+<tr class="row-odd"><td><p>annofrac</p></td>
+<td><p>float</p></td>
+<td><p>8</p></td>
+<td><p>The fraction of the field inside the good tissue annotation</p></td>
+</tr>
+<tr class="row-even"><td><p>tumorfrac</p></td>
+<td><p>float</p></td>
+<td><p>8</p></td>
+<td><p>The  fraction of the field inside the tumor annotation</p></td>
+</tr>
+<tr class="row-odd"><td><p>tannofrac</p></td>
+<td><p>float</p></td>
+<td><p>8</p></td>
+<td><p>The  fraction of the field inside the good tissue and tumor annotations</p></td>
+</tr>
+<tr class="row-even"><td><p>gprim</p></td>
+<td><p>geometry :: polygon</p></td>
+<td><p>4</p></td>
+<td><p>The polygon of the primary area of the field (excludes the overlapping regions).</p></td>
+</tr>
+<tr class="row-odd"><td><p>gfull</p></td>
+<td><p>geometry :: polygon</p></td>
+<td><p>4</p></td>
+<td><p>The polygon of the whole field</p></td>
+</tr>
+<tr class="row-even"><td><p>ganno</p></td>
+<td><p>geometry :: polygon</p></td>
+<td><p>4</p></td>
+<td><p>The polygon of the field inside the good tissue annotation</p></td>
+</tr>
+<tr class="row-odd"><td><p>gtprim</p></td>
+<td><p>geometry :: polygon</p></td>
+<td><p>4</p></td>
+<td><p>The polygon of the primary area of the field inside the tumor annotation</p></td>
+</tr>
+<tr class="row-even"><td><p>gtfull</p></td>
+<td><p>geometry :: polygon</p></td>
+<td><p>4</p></td>
+<td><p>The polygon of the field inside the tumor annotation</p></td>
+</tr>
+<tr class="row-odd"><td><p>gtanno</p></td>
+<td><p>geometry :: polygon</p></td>
+<td><p>4</p></td>
+<td><p>The polygon of the field inside the good tissue and tumor annotations</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024, AstroPath.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(false);
+      });
+  </script> 
+
+</body>
+</html>

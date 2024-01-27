@@ -4,7 +4,7 @@
   <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>astropathdb.dbutils.wsimirror.wsiMirror &mdash; AstroPathdb 0.00.0001 documentation</title>
+  <title>astropathdb.dbutils.wsimirror.WsiMirror &mdash; AstroPathdb 0.00.0001 documentation</title>
       <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
       <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
   <!--[if lt IE 9]>
@@ -19,7 +19,7 @@
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="astropathdb.dbutils.wsitools" href="astropathdb.dbutils.wsitools.html" />
+    <link rel="next" title="astropathdb.dbutils.wsimirror.WsiMirrorCellTables" href="astropathdb.dbutils.wsimirror.WsiMirrorCellTables.html" />
     <link rel="prev" title="astropathdb.dbutils.wsimirror" href="astropathdb.dbutils.wsimirror.html" /> 
 </head>
 
@@ -63,10 +63,14 @@
 <li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.utils.html">astropathdb.dbutils.utils</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.vistools.html">astropathdb.dbutils.vistools</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="astropathdb.dbutils.wsimirror.html">astropathdb.dbutils.wsimirror</a><ul class="current">
-<li class="toctree-l3 current"><a class="current reference internal" href="#">astropathdb.dbutils.wsimirror.wsiMirror</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.dbutils.wsimirror.wsiMirror"><code class="docutils literal notranslate"><span class="pre">wsiMirror</span></code></a></li>
-</ul>
-</li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">astropathdb.dbutils.wsimirror.WsiMirror</a></li>
+<li class="toctree-l3"><a class="reference internal" href="astropathdb.dbutils.wsimirror.WsiMirrorCellTables.html">astropathdb.dbutils.wsimirror.WsiMirrorCellTables</a></li>
+<li class="toctree-l3"><a class="reference internal" href="astropathdb.dbutils.wsimirror.WsiMirrorCellTypeMeta.html">astropathdb.dbutils.wsimirror.WsiMirrorCellTypeMeta</a></li>
+<li class="toctree-l3"><a class="reference internal" href="astropathdb.dbutils.wsimirror.WsiMirrorControls.html">astropathdb.dbutils.wsimirror.WsiMirrorControls</a></li>
+<li class="toctree-l3"><a class="reference internal" href="astropathdb.dbutils.wsimirror.WsiMirrorCorrections.html">astropathdb.dbutils.wsimirror.WsiMirrorCorrections</a></li>
+<li class="toctree-l3"><a class="reference internal" href="astropathdb.dbutils.wsimirror.WsiMirrorGeoms.html">astropathdb.dbutils.wsimirror.WsiMirrorGeoms</a></li>
+<li class="toctree-l3"><a class="reference internal" href="astropathdb.dbutils.wsimirror.WsiMirrorHPFs.html">astropathdb.dbutils.wsimirror.WsiMirrorHPFs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="astropathdb.dbutils.wsimirror.WsiMirrorMeta.html">astropathdb.dbutils.wsimirror.WsiMirrorMeta</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.wsitools.html">astropathdb.dbutils.wsitools</a></li>
@@ -93,9 +97,9 @@
       <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
           <li class="breadcrumb-item"><a href="astropathdb.dbutils.html">astropathdb.dbutils</a></li>
           <li class="breadcrumb-item"><a href="astropathdb.dbutils.wsimirror.html">astropathdb.dbutils.wsimirror</a></li>
-      <li class="breadcrumb-item active">astropathdb.dbutils.wsimirror.wsiMirror</li>
+      <li class="breadcrumb-item active">astropathdb.dbutils.wsimirror.WsiMirror</li>
       <li class="wy-breadcrumbs-aside">
-            <a href="../_sources/_autosummary/astropathdb.dbutils.wsimirror.wsiMirror.rst.txt" rel="nofollow"> View page source</a>
+            <a href="../_sources/_autosummary/astropathdb.dbutils.wsimirror.WsiMirror.rst.txt" rel="nofollow"> View page source</a>
       </li>
   </ul>
   <hr/>
@@ -104,249 +108,7 @@
            <div itemprop="articleBody">
              
   <section id="astropathdb-dbutils-wsimirror-wsimirror">
-<h1>astropathdb.dbutils.wsimirror.wsiMirror<a class="headerlink" href="#astropathdb-dbutils-wsimirror-wsimirror" title="Permalink to this heading"></a></h1>
-<dl class="py class">
-<dt class="sig sig-object py" id="astropathdb.dbutils.wsimirror.wsiMirror">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.dbutils.wsimirror.</span></span><span class="sig-name descname"><span class="pre">wsiMirror</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.wsimirror.wsiMirror" title="Permalink to this definition"></a></dt>
-<dd><p>class to mirror the database tables as
-properties. We can get subsets of the
-table using the set_table method.</p>
-<dl class="py method">
-<dt class="sig sig-object py" id="astropathdb.dbutils.wsimirror.wsiMirror.__init__">
-<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.wsimirror.wsiMirror.__init__" title="Permalink to this definition"></a></dt>
-<dd><p>Get the sciserver authentication key for a user. If no input is
-added the script checks for a creds/sciserver_creds.txt and
-expects the file to have two lines: username, and password.
-Optionally, one can input a username and password for the
-sciserver or a credentials_filename.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>username</strong> – the username for sciserver (default: None)</p></li>
-<li><p><strong>password</strong> – the password for sciserver (default: None)</p></li>
-<li><p><strong>credential_filename</strong> – the full path to a txt file with the username and password
-on two lines of the file.</p></li>
-</ul>
-</dd>
-</dl>
-</dd></dl>
-
-<p class="rubric">Methods</p>
-<table class="autosummary longtable docutils align-default">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#astropathdb.dbutils.wsimirror.wsiMirror.__init__" title="astropathdb.dbutils.wsimirror.wsiMirror.__init__"><code class="xref py py-obj docutils literal notranslate"><span class="pre">__init__</span></code></a>(*args, **kwargs)</p></td>
-<td><p>Get the sciserver authentication key for a user.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_sql_filter</span></code>(sql, *args[, where])</p></td>
-<td><p>add generic sql filters to the end of an query</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">check_authentication</span></code>()</p></td>
-<td><p>Checks for access to the sciserver and throws and error if there is no access token.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">clear_class_attr</span></code>(classname)</p></td>
-<td><p>clear all attributes associated with a particular class</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">construct_query</span></code>(from_clause, *args[, top_n, ...])</p></td>
-<td><p>constructs a basic query for the database given a from clause and other things</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">dbstring</span></code>(str)</p></td>
-<td><p>A helper function that adds quotes to a string used for easier function input.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_params</span></code>(procedure)</p></td>
-<td><p>Gets the input parameters for a stored procedure or function from the data base</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_sql_table</span></code>(table_name, *args, **kwargs)</p></td>
-<td><p>Selects a specified table from a database, optionally selecting only the topn rows or a specified set of columns</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">init_table</span></code>(table)</p></td>
-<td><p>initialize a table property if it does not exist</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">list_functions</span></code>()</p></td>
-<td><p>Lists the stored functions in the database</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">list_procedures</span></code>()</p></td>
-<td><p>Lists the stored procedures in the database</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">list_tables</span></code>()</p></td>
-<td><p>list all tables in the database</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">query</span></code>([sql, long])</p></td>
-<td><p>Queries a specified database with an input sql statement, optionally using a 'long' Cas.Jobs query.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">sciBase_database_setter</span></code>(value)</p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">set_table</span></code>(table)</p></td>
-<td><p>set a table property</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">sql_between_filter</span></code>([column, x, y, clause, ...])</p></td>
-<td><p>optionally add a basic filter to the end of an sql query handling a tuple vs int arguement and whether to include or exclusion value(s)</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">sql_bit_filter</span></code>([column, value, clause, ...])</p></td>
-<td><p>optionally add a basic filter to the end of an sql query handling a tuple vs int arguement and whether to include or exclusion value(s)</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">sql_cell_type_filters</span></code>([ptype_clause, ...])</p></td>
-<td><p>add cell type filters to a query for both expr and ptype</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">sql_expr_filter</span></code>([expr, unique])</p></td>
-<td><p>optionally add an expression marker filter to the end of a query</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">sql_filter</span></code>([column, value, clause, include, ...])</p></td>
-<td><p>optionally add a basic filter to the end of an sql query handling a tuple vs int arguement and whether to include or exclusion value(s)</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">sql_location_filter</span></code>([xmin, xmax, ymin, ymax])</p></td>
-<td><p>optionally add a location filter to the end of a query</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">sql_ptype_filter</span></code>([ptype])</p></td>
-<td><p>optionally add a ptype filter to the end of a query</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">sql_table_prefix</span></code>(column[, table])</p></td>
-<td><p>add a table prefix to a column name for an sql operation</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">subset_table</span></code>(table, *args, **kwargs)</p></td>
-<td><p>subset a table property with provided args</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">wsiMirror_database_setter</span></code>()</p></td>
-<td><p>remove all table properties when switching to a new database</p></td>
-</tr>
-</tbody>
-</table>
-<p class="rubric">Attributes</p>
-<table class="autosummary longtable docutils align-default">
-<tbody>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">DB_MIXING_MATRIX</span></code></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">DEFAULT_MIXING_MATRIX</span></code></p></td>
-<td><p>The default colors applied in the original astropath publication.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">affine</span></code></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">align</span></code></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">annotations</span></code></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">batch</span></code></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">calibrations</span></code></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">cellall</span></code></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">cellgeom</span></code></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">cellpos</span></code></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">cellposzindex</span></code></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">celltag</span></code></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">cellzindex</span></code></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">clinical</span></code></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">cohort</span></code></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">constants</span></code></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">cores</span></code></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctrlcores</span></code></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctrlfluxes</span></code></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ctrlsamples</span></code></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">database</span></code></p></td>
-<td><p>The database to interact with.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">densitytablecd8</span></code></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">duplicates</span></code></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">exposures</span></code></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">exprmarkers</span></code></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">exprphenotype</span></code></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">extendedclinical</span></code></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">fieldgeometry</span></code></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">fieldoverlaps</span></code></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">hotspotcd8</span></code></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">hpf</span></code></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">hpfall</span></code></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">markers</span></code></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">mergconfig</span></code></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">mixing_matrix</span></code></p></td>
-<td><p>Takes the hex values from the database and organizes them into a mixing matrix to apply to an image, optionally supply a pandas dataframe with a color field and color for each layer.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">neighbors</span></code></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">neighborsdr</span></code></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">neighborsrr</span></code></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">phenotype</span></code></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">randomcell</span></code></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">responders</span></code></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">rtanno_b</span></code></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">samples</span></code></p></td>
-<td><p></p></td>
-</tr>
-</tbody>
-</table>
-</dd></dl>
-
+<h1>astropathdb.dbutils.wsimirror.WsiMirror<a class="headerlink" href="#astropathdb-dbutils-wsimirror-wsimirror" title="Permalink to this heading"></a></h1>
 </section>
 
 
@@ -354,7 +116,7 @@ on two lines of the file.</p></li>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="astropathdb.dbutils.wsimirror.html" class="btn btn-neutral float-left" title="astropathdb.dbutils.wsimirror" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="astropathdb.dbutils.wsitools.html" class="btn btn-neutral float-right" title="astropathdb.dbutils.wsitools" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="astropathdb.dbutils.wsimirror.WsiMirrorCellTables.html" class="btn btn-neutral float-right" title="astropathdb.dbutils.wsimirror.WsiMirrorCellTables" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

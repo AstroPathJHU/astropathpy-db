@@ -1,0 +1,10 @@
+ name,type,length,description 
+ AnnoID,int,4,The unique annotation id
+ SampleID,int,4,The id used in the database for this slide's data
+ layer,int,4, A numeric id for which tissue type layer an annotation was defined as
+ lname,varchar,32,The string label/identifier for the tissue type layer an annotation was defined as
+ color,varchar,32,The hex value color for each layer
+ isVisible,int,4,Whether or not the annotation layer is visible
+ ganno,geometry :: polygon,4,The full resolution tissue annotation in a geometry format
+ ganno2,geometry :: polygon,4,A reduced resolution tissue annotation in a geometry format
+ ganno3,geometry :: polygon,4,A further reduced resolution tissue annotation in a geometry format

@@ -36,7 +36,9 @@ def get_signal_pixels(im_region, n_pixels, input_box):
     # plt.scatter(columns, rows, color = 'blue')
     #
     input_points = np.transpose(
-        np.array([columns + np.array(input_box[0]), rows + np.array(input_box[1])]),
+        np.array(
+            [columns + np.array(input_box[0]), rows + np.array(input_box[1])]
+        ),
         (1, 0),
     )
     input_labels = np.ones(len(columns))
@@ -110,7 +112,9 @@ def set_sam_image(predictor, img):
     return predictor
 
 
-def run_sam_predictor(predictor, img, input_boxes, input_points_t, input_labels_t):
+def run_sam_predictor(
+    predictor, img, input_boxes, input_points_t, input_labels_t
+):
     """
     run the sam predictor on the image with the inputs
     """
@@ -118,7 +122,9 @@ def run_sam_predictor(predictor, img, input_boxes, input_points_t, input_labels_
     transformed_boxes = predictor.transform.apply_boxes_torch(
         input_boxes, img.shape[:2]
     )
-    point_coords = predictor.transform.apply_coords_torch(input_points_t, img.shape[:2])
+    point_coords = predictor.transform.apply_coords_torch(
+        input_points_t, img.shape[:2]
+    )
     coords_torch = torch.as_tensor(
         point_coords, dtype=torch.float, device=predictor.device
     )
