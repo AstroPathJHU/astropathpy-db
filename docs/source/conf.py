@@ -28,11 +28,11 @@ release = "0.00.0001"
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
 
 extensions = [
+    "sphinx.ext.napoleon",
     "sphinx.ext.autodoc",  # Core library for html generation from docstrings
     "sphinx.ext.autosummary",  # Create neat summary tables
     "sphinx.ext.intersphinx",
     "sphinx.ext.autosectionlabel",
-    "sphinx.ext.napoleon",
     "sphinx.ext.autosummary",
 ]
 autosummary_generate = True  # Turn on sphinx.ext.autosummary
@@ -48,3 +48,6 @@ html_theme = "sphinx_rtd_theme"
 html_static_path = ["_static"]
 
 html_theme_options = {"sticky_navigation": False}
+autodoc_member_order = "bysource"
+
+# autoclass_content = "init"

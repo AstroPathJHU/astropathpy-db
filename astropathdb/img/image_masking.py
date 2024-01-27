@@ -71,7 +71,9 @@ def get_image_tissue_mask(im_array, use_gpu=True):
         overall_tissue_mask[stacked_masks == 1] += 10 if li == 0 else 1
         overall_background_mask[stacked_masks == 0] += 10 if li == 0 else 1
 
-    overall_tissue_mask = get_thresholded_image_compiled(overall_tissue_mask, 10)
+    overall_tissue_mask = get_thresholded_image_compiled(
+        overall_tissue_mask, 10
+    )
     overall_background_mask = get_thresholded_image_compiled(
         overall_background_mask, 10
     )
@@ -86,7 +88,9 @@ def get_image_tissue_mask(im_array, use_gpu=True):
     final_mask[final_mask == 2] = thresholded_stacked_masks[final_mask == 2]
     if np.min(final_mask) != np.max(final_mask):
         # filter the tissue and background portions to get rid of the small islands
-        final_mask = get_size_filtered_mask(final_mask, min_size=CONST.TISSUE_MIN_SIZE)
+        final_mask = get_size_filtered_mask(
+            final_mask, min_size=CONST.TISSUE_MIN_SIZE
+        )
         if use_gpu:
             try:
                 # convert to UMat
@@ -150,7 +154,10 @@ def get_otsu_threshold(pixel_hist):
         b2 = bins[i:]  # weights
         # finding means and variances
         m1, m2 = np.sum(p1 * b1) / q1, np.sum(p2 * b2) / q2
-        v1, v2 = np.sum(((b1 - m1) ** 2) * p1) / q1, np.sum(((b2 - m2) ** 2) * p2) / q2
+        v1, v2 = (
+            np.sum(((b1 - m1) ** 2) * p1) / q1,
+            np.sum(((b2 - m2) ** 2) * p2) / q2,
+        )
         # calculates the minimization function
         fn = v1 * q1 + v2 * q2
         if fn < fn_min:
@@ -209,7 +216,8 @@ def get_layer_otsu_thresholds_and_weights(hist):
         if not math.isnan(skew):
             test_thresholds.append(test_threshold)
             skewslope = (
-                moment(hist[: test_threshold + 2], 3) - moment(hist[:test_threshold], 3)
+                moment(hist[: test_threshold + 2], 3)
+                - moment(hist[:test_threshold], 3)
             ) / 2.0
             test_weighted_skew_slopes.append(
                 skewslope / skew if not math.isnan(skewslope) else 0
@@ -218,7 +226,9 @@ def get_layer_otsu_thresholds_and_weights(hist):
         next_it_pixels = bg_pixels
     # sort the lists in order of decreasing weight
     if len(test_weighted_skew_slopes) > 0 and len(test_thresholds) > 0:
-        weights_thresholds = list(zip(test_weighted_skew_slopes, test_thresholds))
+        weights_thresholds = list(
+            zip(test_weighted_skew_slopes, test_thresholds)
+        )
         weights_thresholds.sort(reverse=True)
         test_weighted_skew_slopes, test_thresholds = zip(*weights_thresholds)
     return test_thresholds, test_weighted_skew_slopes
@@ -261,11 +271,15 @@ def get_background_thresholds_and_pixel_hists_for_rectangle_image(rimg):
     layer for a given rectangle image (this function is in utilities and not
     a function of a rectangle so several iterations of it can be run in parallel)
     """
-    smoothed_im = smooth_image_worker(rimg, CONST.TISSUE_MASK_SMOOTHING_SIGMA, gpu=True)
+    smoothed_im = smooth_image_worker(
+        rimg, CONST.TISSUE_MASK_SMOOTHING_SIGMA, gpu=True
+    )
     nbins = np.iinfo(rimg.dtype).max + 1
     layer_hists = np.zeros((nbins, rimg.shape[-1]), dtype=np.uint64)
     for li in range(rimg.shape[-1]):
-        layer_hists[:, li], _ = np.histogram(smoothed_im[:, :, li], nbins, (0, nbins))
+        layer_hists[:, li], _ = np.histogram(
+            smoothed_im[:, :, li], nbins, (0, nbins)
+        )
     thresholds = find_layer_thresholds(layer_hists)
     return thresholds, layer_hists
 
@@ -325,7 +339,9 @@ class Const:
         element for first small close/open in tissue masks
         """
         if self.__small_co_el is None:
-            self.__small_co_el = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))
+            self.__small_co_el = cv2.getStructuringElement(
+                cv2.MORPH_ELLIPSE, (9, 9)
+            )
         return self.__small_co_el
 
     @property
@@ -334,7 +350,9 @@ class Const:
         element for medium-sized close/open morphology transformations
         """
         if self.__medium_co_el is None:
-            self.__medium_co_el = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (18, 18))
+            self.__medium_co_el = cv2.getStructuringElement(
+                cv2.MORPH_ELLIPSE, (18, 18)
+            )
         return self.__medium_co_el
 
     def __init__(self):

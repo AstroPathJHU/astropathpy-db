@@ -15,14 +15,6 @@ class SampleBase(QueriesBase):
         self.__sampleid = sampleid
         self.__sample_clinical = None
 
-    # @queriesBase.database.setter
-    # def database(self, value):
-    #    self.sciBase_database_setter(value)
-    #    self.wsiMirror_database_setter()
-    #    self.queriesBase_database_setter()
-    #    self.SampleBase_database_setter()
-    #    self.sampleid = 0
-
     def database_setter(self, value):
         super().database_setter(value)
         self.clear_class_attr("SampleBase")
@@ -44,7 +36,7 @@ class SampleBase(QueriesBase):
         sets the sampleid; uses a separate method to allow for child overrides
         """
         self.__sampleid = value
-        if self.checkattr("QueriesBase", "sample_clinical"):
+        if self.checkattr("SampleBase", "sample_clinical"):
             self.sample_clinical = value
 
     @property
@@ -52,7 +44,7 @@ class SampleBase(QueriesBase):
         """
         the sample level clincial information, from the dbo.ExtendedClinical table
         """
-        if not self.checkattr("QueriesBase", "sample_clinical"):
+        if not self.checkattr("SampleBase", "sample_clinical"):
             self.sample_clinical = self.__sampleid
         #
         return self.__sample_clinical
@@ -74,7 +66,7 @@ class SampleBase(QueriesBase):
         """
         the slideID for a particular sampleid
         """
-        if not self.checkattr("QueriesBase", "slideid"):
+        if not self.checkattr("SampleBase", "slideid"):
             self.sample_clinical = self.__sampleid
         #
         return self.__slideid
@@ -84,7 +76,7 @@ class SampleBase(QueriesBase):
         """
         the Response for a particular sampleid
         """
-        if not self.checkattr("QueriesBase", "response"):
+        if not self.checkattr("SampleBase", "response"):
             self.sample_clinical = self.__sampleid
         #
         return self.__response
@@ -94,7 +86,7 @@ class SampleBase(QueriesBase):
         """
         the LiveStatus for a particular sampleid
         """
-        if not self.checkattr("QueriesBase", "live_status"):
+        if not self.checkattr("SampleBase", "live_status"):
             self.sample_clinical = self.__sampleid
         #
         return self.__live_status

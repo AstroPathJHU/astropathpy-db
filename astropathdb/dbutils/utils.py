@@ -41,7 +41,7 @@ class ImageOperationParams:
         dilate_size: the size of the image dilation
         erode_size: the size of the image erosion (after dilation)
         open_size: the size of the open operation (dilation/erosion same size)
-        close_size: the size of the close operation (erosion/dilation same size)
+        close_size: the size of the close operation (eros/dilation same size)
         filter_before: filter before the image operations
     """
 
@@ -151,7 +151,9 @@ class SpatialUtils:
             )
         #
         if scale_settings.shift:
-            gdf = gdf.geometry.translate(-scale_settings.bb[0], -scale_settings.bb[2])
+            gdf = gdf.geometry.translate(
+                -scale_settings.bb[0], -scale_settings.bb[2]
+            )
         #
         gdf = gdf.scale(
             scale_settings.scale,
@@ -211,7 +213,9 @@ class ImageUtils:
             cv2.MORPH_ELLIPSE, (element_size_1, element_size_2)
         )
 
-    def get_ellipse_kernel(self, kernel=None, element_size_1=None, element_size_2=None):
+    def get_ellipse_kernel(
+        self, kernel=None, element_size_1=None, element_size_2=None
+    ):
         """
         get an ellipse kernel, useful for optionally providing a kernel
         to other functions
@@ -225,11 +229,15 @@ class ImageUtils:
             if element_size_1 is None:
                 kernel = self.structuring_element()
             else:
-                kernel = self.structuring_element(element_size_1, element_size_2)
+                kernel = self.structuring_element(
+                    element_size_1, element_size_2
+                )
         #
         return kernel
 
-    def imdilate(self, image, kernel=None, element_size_1=None, element_size_2=None):
+    def imdilate(
+        self, image, kernel=None, element_size_1=None, element_size_2=None
+    ):
         """
         performs a dilate operation on an image
 
@@ -240,10 +248,13 @@ class ImageUtils:
             element_size_2: the second dimension for the kernel
         """
         return cv2.dilate(
-            image, self.get_ellipse_kernel(kernel, element_size_1, element_size_2)
+            image,
+            self.get_ellipse_kernel(kernel, element_size_1, element_size_2),
         )
 
-    def imerode(self, image, kernel=None, element_size_1=None, element_size_2=None):
+    def imerode(
+        self, image, kernel=None, element_size_1=None, element_size_2=None
+    ):
         """
         performs an erode operation on an image
 
@@ -254,10 +265,13 @@ class ImageUtils:
             element_size_2: the second dimension for the kernel
         """
         return cv2.erode(
-            image, self.get_ellipse_kernel(kernel, element_size_1, element_size_2)
+            image,
+            self.get_ellipse_kernel(kernel, element_size_1, element_size_2),
         )
 
-    def imopen(self, image, kernel=None, element_size_1=None, element_size_2=None):
+    def imopen(
+        self, image, kernel=None, element_size_1=None, element_size_2=None
+    ):
         """
         performs an open operation on an image, an
         erosion followed by a dilation of the same size
@@ -271,10 +285,16 @@ class ImageUtils:
         kernel = self.get_ellipse_kernel(kernel, element_size_1, element_size_2)
         #
         return cv2.morphologyEx(
-            image, cv2.MORPH_OPEN, kernel, image, borderType=cv2.BORDER_REPLICATE
+            image,
+            cv2.MORPH_OPEN,
+            kernel,
+            image,
+            borderType=cv2.BORDER_REPLICATE,
         )
 
-    def imclose(self, image, kernel=None, element_size_1=None, element_size_2=None):
+    def imclose(
+        self, image, kernel=None, element_size_1=None, element_size_2=None
+    ):
         """
         performs a close operation on an image, a
         dilation followed by an erosion of the same size
@@ -288,10 +308,16 @@ class ImageUtils:
         kernel = self.get_ellipse_kernel(kernel, element_size_1, element_size_2)
         #
         return cv2.morphologyEx(
-            image, cv2.MORPH_CLOSE, kernel, image, borderType=cv2.BORDER_REPLICATE
+            image,
+            cv2.MORPH_CLOSE,
+            kernel,
+            image,
+            borderType=cv2.BORDER_REPLICATE,
         )
 
-    def im_grouped_noise_reduction(self, mask, params=ImageOperationParams, **_):
+    def im_grouped_noise_reduction(
+        self, mask, params=ImageOperationParams, **_
+    ):
         """
         performing some basic image noise reduction techniques.
         Use a value of None to skip an operation, the operation order is
@@ -422,7 +448,9 @@ class DBUtils:
         self.dbmeta = MetaData()
         self.dbmeta.reflect(bind=self.dbengine)
 
-    def write_to_database(self, data, table_name, if_exists="append", index=False):
+    def write_to_database(
+        self, data, table_name, if_exists="append", index=False
+    ):
         """
         write data to the database
 
@@ -442,3 +470,72 @@ class DBUtils:
         data.to_sql(
             name=table_name, con=self.dbengine, if_exists=if_exists, index=index
         )
+
+
+class ClassUtils:
+    """
+    useful functions to help manage classes
+    """
+
+    def __init__(self):
+        """ """
+
+    @staticmethod
+    def get_classname(cl):
+        """
+        get the name of a class as a string.
+
+        Args:
+            cl: the class to get the name of
+        """
+        return cl.__name__
+
+    def get_attrname(self, cl, attr):
+        """
+        get the name of a hidden attribute as a string
+        (i.e. "_cl__attr")
+
+        Args:
+            cl: the class the attribute belongs to
+            attr: the attribute name itself
+        """
+        return f"_{self.get_classname(cl)}__{attr}"
+
+    def checkattr(self, cl, attr):
+        """
+        check if an attribute is none, returns logical
+        value. True if not None and False if None
+
+        Args:
+            cl: the class for the attribute
+            attr: the attribute
+        """
+        return getattr(self, self.get_attrname(cl, attr)) is not None
+
+    def setattr_byname(self, cl, attr, value):
+        """
+        set an attribute using its full name
+
+        Args:
+            cl: the class for the attribute
+            attr: the attribute
+            value: value to set the attribute to
+        """
+        setattr(self, self.get_attrname(cl, attr), value)
+
+    def clear_class_attr(self, cl):
+        """
+        clear all attributes associated with a
+        particular class (set to None)
+
+        Args:
+            cl: the class to clear attributes from
+        """
+        classname = self.get_classname(cl)
+        #
+        matching = [s for s in dir(self) if classname in s]
+        #
+        for match in matching:
+            if getattr(self, match) is not None:
+                setattr(self, match, None)
+            # delattr(self, match)

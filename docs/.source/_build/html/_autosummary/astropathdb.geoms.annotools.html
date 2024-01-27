@@ -19,7 +19,7 @@
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="astropathdb.geoms.annotools.annoBase" href="astropathdb.geoms.annotools.annoBase.html" />
+    <link rel="next" title="astropathdb.geoms.celltools" href="astropathdb.geoms.celltools.html" />
     <link rel="prev" title="astropathdb.geoms" href="astropathdb.geoms.html" /> 
 </head>
 
@@ -44,17 +44,38 @@
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
               <p class="caption" role="heading"><span class="caption-text">Introduction:</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../intro/introduction.html">Installation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../intro/introduction.html#getting-started">Getting Started</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../intro/BaseClasses.html">BaseClasses</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../intro/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../intro/creating_containers.html">Getting Started with SciServer Containers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../intro/astropathdbpy_install.html">Getting Started With astropathdb-py</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">AstroPathdb API:</span></p>
+<p class="caption" role="heading"><span class="caption-text">Database Schema:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../database_schema/schema.html">AstroPath Database Schema</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples and Tutorials:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../pkg_examples_tutorials/base_classes.html">BaseClasses</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">astropathdb API:</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="astropathdb.annos.html">astropathdb.annos</a></li>
 <li class="toctree-l1"><a class="reference internal" href="astropathdb.dbutils.html">astropathdb.dbutils</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="astropathdb.geoms.html">astropathdb.geoms</a><ul class="current">
 <li class="toctree-l2 current"><a class="current reference internal" href="#">astropathdb.geoms.annotools</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="astropathdb.geoms.annotools.annoBase.html">astropathdb.geoms.annotools.annoBase</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#astropathdb.geoms.annotools.AnnoBase"><code class="docutils literal notranslate"><span class="pre">AnnoBase</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.geoms.annotools.AnnoBase.sampleid_setter"><code class="docutils literal notranslate"><span class="pre">AnnoBase.sampleid_setter()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.geoms.annotools.AnnoBase.all_annos"><code class="docutils literal notranslate"><span class="pre">AnnoBase.all_annos</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.geoms.annotools.AnnoBase.tumor_anno"><code class="docutils literal notranslate"><span class="pre">AnnoBase.tumor_anno</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.geoms.annotools.AnnoBase.good_tissue_anno"><code class="docutils literal notranslate"><span class="pre">AnnoBase.good_tissue_anno</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.geoms.annotools.AnnoBase.tissue_outline_anno"><code class="docutils literal notranslate"><span class="pre">AnnoBase.tissue_outline_anno</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.geoms.annotools.AnnoBase.regression_anno"><code class="docutils literal notranslate"><span class="pre">AnnoBase.regression_anno</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.geoms.annotools.AnnoBase.rt_anno"><code class="docutils literal notranslate"><span class="pre">AnnoBase.rt_anno</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.geoms.annotools.AnnoBase.get_annos"><code class="docutils literal notranslate"><span class="pre">AnnoBase.get_annos()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.geoms.annotools.AnnoBase.get_anno"><code class="docutils literal notranslate"><span class="pre">AnnoBase.get_anno()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.geoms.annotools.AnnoBase.get_rt_anno"><code class="docutils literal notranslate"><span class="pre">AnnoBase.get_rt_anno()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.geoms.annotools.AnnoBase.get_auto_mask"><code class="docutils literal notranslate"><span class="pre">AnnoBase.get_auto_mask()</span></code></a></li>
+</ul>
+</li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="astropathdb.geoms.celltools.html">astropathdb.geoms.celltools</a></li>
@@ -62,6 +83,7 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="astropathdb.img.html">astropathdb.img</a></li>
 <li class="toctree-l1"><a class="reference internal" href="astropathdb.sample.html">astropathdb.sample</a></li>
+<li class="toctree-l1"><a class="reference internal" href="astropathdb.wsi.html">astropathdb.wsi</a></li>
 </ul>
 
         </div>
@@ -92,14 +114,106 @@
   <section id="module-astropathdb.geoms.annotools">
 <span id="astropathdb-geoms-annotools"></span><h1>astropathdb.geoms.annotools<a class="headerlink" href="#module-astropathdb.geoms.annotools" title="Permalink to this heading"></a></h1>
 <p>tools for interacting with and retriving annotation geometry objects from the database</p>
-<p class="rubric">Classes</p>
-<table class="autosummary longtable docutils align-default">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="astropathdb.geoms.annotools.annoBase.html#astropathdb.geoms.annotools.annoBase" title="astropathdb.geoms.annotools.annoBase"><code class="xref py py-obj docutils literal notranslate"><span class="pre">annoBase</span></code></a>(*args, **kwargs)</p></td>
-<td><p>class to retrieve the annotation data from the database</p></td>
-</tr>
-</tbody>
-</table>
+<dl class="py class">
+<dt class="sig sig-object py" id="astropathdb.geoms.annotools.AnnoBase">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.geoms.annotools.</span></span><span class="sig-name descname"><span class="pre">AnnoBase</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.geoms.annotools.AnnoBase" title="Permalink to this definition"></a></dt>
+<dd><p>class to retrieve the annotation data from the database</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="astropathdb.geoms.annotools.AnnoBase.sampleid_setter">
+<span class="sig-name descname"><span class="pre">sampleid_setter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.geoms.annotools.AnnoBase.sampleid_setter" title="Permalink to this definition"></a></dt>
+<dd><p>sets the sampleid; uses a separate method to allow for child overrides</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="astropathdb.geoms.annotools.AnnoBase.all_annos">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">all_annos</span></span><a class="headerlink" href="#astropathdb.geoms.annotools.AnnoBase.all_annos" title="Permalink to this definition"></a></dt>
+<dd><p>the stored annotations for the given sample</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="astropathdb.geoms.annotools.AnnoBase.tumor_anno">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">tumor_anno</span></span><a class="headerlink" href="#astropathdb.geoms.annotools.AnnoBase.tumor_anno" title="Permalink to this definition"></a></dt>
+<dd><p>the stored tumor annotation for the given sample</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="astropathdb.geoms.annotools.AnnoBase.good_tissue_anno">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">good_tissue_anno</span></span><a class="headerlink" href="#astropathdb.geoms.annotools.AnnoBase.good_tissue_anno" title="Permalink to this definition"></a></dt>
+<dd><p>the stored good tissue annotation for the given sample</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="astropathdb.geoms.annotools.AnnoBase.tissue_outline_anno">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">tissue_outline_anno</span></span><a class="headerlink" href="#astropathdb.geoms.annotools.AnnoBase.tissue_outline_anno" title="Permalink to this definition"></a></dt>
+<dd><p>the stored good tissue annotation for the given sample</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="astropathdb.geoms.annotools.AnnoBase.regression_anno">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">regression_anno</span></span><a class="headerlink" href="#astropathdb.geoms.annotools.AnnoBase.regression_anno" title="Permalink to this definition"></a></dt>
+<dd><p>the stored good tissue annotation for the given sample</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="astropathdb.geoms.annotools.AnnoBase.rt_anno">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">rt_anno</span></span><a class="headerlink" href="#astropathdb.geoms.annotools.AnnoBase.rt_anno" title="Permalink to this definition"></a></dt>
+<dd><p>the stored good tissue annotation for the given sample</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="astropathdb.geoms.annotools.AnnoBase.get_annos">
+<span class="sig-name descname"><span class="pre">get_annos</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.geoms.annotools.AnnoBase.get_annos" title="Permalink to this definition"></a></dt>
+<dd><p>Returns all annotations for a sample in a GeoDataFrame.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dbname</strong> – the wsi database to query</p></li>
+<li><p><strong>sampleid</strong> – comma separated list of sampleids to use</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="astropathdb.geoms.annotools.AnnoBase.get_anno">
+<span class="sig-name descname"><span class="pre">get_anno</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">layer</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.geoms.annotools.AnnoBase.get_anno" title="Permalink to this definition"></a></dt>
+<dd><p>Returns the annotation of interest in a GeoDataFrame.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dbname</strong> – the wsi database to query</p></li>
+<li><p><strong>sampleid</strong> – comma separated list of sampleids to use</p></li>
+<li><p><strong>layer</strong> – the layer name to extract (string)</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="astropathdb.geoms.annotools.AnnoBase.get_rt_anno">
+<span class="sig-name descname"><span class="pre">get_rt_anno</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.geoms.annotools.AnnoBase.get_rt_anno" title="Permalink to this definition"></a></dt>
+<dd><p>Returns the tumor annotation with a reduced resolution. The resolution can
+be modified.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="astropathdb.geoms.annotools.AnnoBase.get_auto_mask">
+<span class="sig-name descname"><span class="pre">get_auto_mask</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">img</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ganno</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.geoms.annotools.AnnoBase.get_auto_mask" title="Permalink to this definition"></a></dt>
+<dd><p>get an automatically generated tissue mask using
+a similar method to the preprocessing masking functions</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>img</strong> – the image to mask</p></li>
+<li><p><strong>ganno</strong> – a tissue annotation corresponding to areas that
+should be included</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
 </section>
 
 
@@ -107,7 +221,7 @@
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="astropathdb.geoms.html" class="btn btn-neutral float-left" title="astropathdb.geoms" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="astropathdb.geoms.annotools.annoBase.html" class="btn btn-neutral float-right" title="astropathdb.geoms.annotools.annoBase" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="astropathdb.geoms.celltools.html" class="btn btn-neutral float-right" title="astropathdb.geoms.celltools" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

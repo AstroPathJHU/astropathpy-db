@@ -16,7 +16,7 @@ jobs:
       run: pip install .["test"]
     - name: Format code with Black
       run: |
-        black astropathdb --check
+        black astropathdb --check --line-length 80
     - name: Check code with pyflakes
       run: |
         pyflakes .

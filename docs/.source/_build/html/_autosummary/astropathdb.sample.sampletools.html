@@ -19,8 +19,8 @@
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="astropathdb.sample.sampletools.sampleObj" href="astropathdb.sample.sampletools.sampleObj.html" />
-    <link rel="prev" title="astropathdb.sample.imgannos.imgAnnoBase" href="astropathdb.sample.imgannos.imgAnnoBase.html" /> 
+    <link rel="next" title="astropathdb.wsi" href="astropathdb.wsi.html" />
+    <link rel="prev" title="astropathdb.sample.imgannos" href="astropathdb.sample.imgannos.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -44,11 +44,19 @@
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
               <p class="caption" role="heading"><span class="caption-text">Introduction:</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../intro/introduction.html">Installation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../intro/introduction.html#getting-started">Getting Started</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../intro/BaseClasses.html">BaseClasses</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../intro/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../intro/creating_containers.html">Getting Started with SciServer Containers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../intro/astropathdbpy_install.html">Getting Started With astropathdb-py</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">AstroPathdb API:</span></p>
+<p class="caption" role="heading"><span class="caption-text">Database Schema:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../database_schema/schema.html">AstroPath Database Schema</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples and Tutorials:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../pkg_examples_tutorials/base_classes.html">BaseClasses</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">astropathdb API:</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="astropathdb.annos.html">astropathdb.annos</a></li>
 <li class="toctree-l1"><a class="reference internal" href="astropathdb.dbutils.html">astropathdb.dbutils</a></li>
@@ -57,11 +65,17 @@
 <li class="toctree-l1 current"><a class="reference internal" href="astropathdb.sample.html">astropathdb.sample</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="astropathdb.sample.imgannos.html">astropathdb.sample.imgannos</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">astropathdb.sample.sampletools</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="astropathdb.sample.sampletools.sampleObj.html">astropathdb.sample.sampletools.sampleObj</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#astropathdb.sample.sampletools.SampleObj"><code class="docutils literal notranslate"><span class="pre">SampleObj</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.sample.sampletools.SampleObj.get_ptype_regions"><code class="docutils literal notranslate"><span class="pre">SampleObj.get_ptype_regions()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.sample.sampletools.SampleObj.mask_to_annotation"><code class="docutils literal notranslate"><span class="pre">SampleObj.mask_to_annotation()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.sample.sampletools.SampleObj.get_regions_all_ptypes"><code class="docutils literal notranslate"><span class="pre">SampleObj.get_regions_all_ptypes()</span></code></a></li>
 </ul>
 </li>
 </ul>
 </li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="astropathdb.wsi.html">astropathdb.wsi</a></li>
 </ul>
 
         </div>
@@ -92,22 +106,70 @@
   <section id="module-astropathdb.sample.sampletools">
 <span id="astropathdb-sample-sampletools"></span><h1>astropathdb.sample.sampletools<a class="headerlink" href="#module-astropathdb.sample.sampletools" title="Permalink to this heading"></a></h1>
 <p>sample level classes</p>
-<p class="rubric">Classes</p>
-<table class="autosummary longtable docutils align-default">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="astropathdb.sample.sampletools.sampleObj.html#astropathdb.sample.sampletools.sampleObj" title="astropathdb.sample.sampletools.sampleObj"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sampleObj</span></code></a>(*args, **kwargs)</p></td>
-<td><p>a sample object class from the database that can do stuff</p></td>
-</tr>
-</tbody>
-</table>
+<dl class="py class">
+<dt class="sig sig-object py" id="astropathdb.sample.sampletools.SampleObj">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.sample.sampletools.</span></span><span class="sig-name descname"><span class="pre">SampleObj</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.sample.sampletools.SampleObj" title="Permalink to this definition"></a></dt>
+<dd><p>a sample object class from the database that
+can do stuff</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="astropathdb.sample.sampletools.SampleObj.get_ptype_regions">
+<span class="sig-name descname"><span class="pre">get_ptype_regions</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.sample.sampletools.SampleObj.get_ptype_regions" title="Permalink to this definition"></a></dt>
+<dd><p>gets the heatamps for the regions of interest and creates a mask based
+on thresholds and image noise reduction operations specified.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>phenotype</strong> – the phenotype to capture</p></li>
+<li><p><strong>sc</strong> – scale for the histogram (default 64)</p></li>
+<li><p><strong>expr</strong> – the expression marker bit integer to capture</p></li>
+<li><p><strong>anno</strong> – the annotation region to filter on</p></li>
+<li><p><strong>unique</strong> – only positive for the specified expression
+status vs positive for all combinations with that status</p></li>
+<li><p><strong>include</strong> – true for phenotype and expr or false</p></li>
+<li><p><strong>threshold</strong> – the threshold to use</p></li>
+<li><p><strong>threshold_method</strong> – should the threshold be relative to
+the ‘max’, ‘median’, or the ‘image’</p></li>
+<li><p><strong>dilate_size</strong> – the size of the mask dilation</p></li>
+<li><p><strong>erode_size</strong> – the size of the mask erosion (after dilation)</p></li>
+<li><p><strong>open_size</strong> – the size of the open operation (dilation/erosion same size)</p></li>
+<li><p><strong>close_size</strong> – the size of the close operation (erosion/dilation same size)</p></li>
+<li><p><strong>filter_before</strong> – filter before the mask operations</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="astropathdb.sample.sampletools.SampleObj.mask_to_annotation">
+<span class="sig-name descname"><span class="pre">mask_to_annotation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mask</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.sample.sampletools.SampleObj.mask_to_annotation" title="Permalink to this definition"></a></dt>
+<dd><p>convert a mask image into an annotation for the image,
+performing some basic image noise reduction techniques.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>mask</strong> – an image mask to turn into an annotation</p></li>
+<li><p><strong>**kwargs</strong> – arguments to im_grouped_noise_reduction</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="astropathdb.sample.sampletools.SampleObj.get_regions_all_ptypes">
+<span class="sig-name descname"><span class="pre">get_regions_all_ptypes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">write_to_db</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.sample.sampletools.SampleObj.get_regions_all_ptypes" title="Permalink to this definition"></a></dt>
+<dd><p>get the regions for all phenotypes</p>
+</dd></dl>
+
+</dd></dl>
+
 </section>
 
 
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="astropathdb.sample.imgannos.imgAnnoBase.html" class="btn btn-neutral float-left" title="astropathdb.sample.imgannos.imgAnnoBase" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="astropathdb.sample.sampletools.sampleObj.html" class="btn btn-neutral float-right" title="astropathdb.sample.sampletools.sampleObj" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="astropathdb.sample.imgannos.html" class="btn btn-neutral float-left" title="astropathdb.sample.imgannos" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="astropathdb.wsi.html" class="btn btn-neutral float-right" title="astropathdb.wsi" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

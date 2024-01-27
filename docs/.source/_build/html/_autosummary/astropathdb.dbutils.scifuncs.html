@@ -19,8 +19,8 @@
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="astropathdb.dbutils.sciservertools" href="astropathdb.dbutils.sciservertools.html" />
-    <link rel="prev" title="astropathdb.dbutils.samplebase.sampleBase" href="astropathdb.dbutils.samplebase.sampleBase.html" /> 
+    <link rel="next" title="astropathdb.dbutils.scitools" href="astropathdb.dbutils.scitools.html" />
+    <link rel="prev" title="astropathdb.dbutils.samplebase" href="astropathdb.dbutils.samplebase.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -44,31 +44,35 @@
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
               <p class="caption" role="heading"><span class="caption-text">Introduction:</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../intro/introduction.html">Installation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../intro/introduction.html#getting-started">Getting Started</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../intro/BaseClasses.html">BaseClasses</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../intro/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../intro/creating_containers.html">Getting Started with SciServer Containers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../intro/astropathdbpy_install.html">Getting Started With astropathdb-py</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">AstroPathdb API:</span></p>
+<p class="caption" role="heading"><span class="caption-text">Database Schema:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../database_schema/schema.html">AstroPath Database Schema</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples and Tutorials:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../pkg_examples_tutorials/base_classes.html">BaseClasses</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">astropathdb API:</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="astropathdb.annos.html">astropathdb.annos</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="astropathdb.dbutils.html">astropathdb.dbutils</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.dbqueries.html">astropathdb.dbutils.dbqueries</a></li>
-<li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.dbutils.html">astropathdb.dbutils.dbutils</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.queries.html">astropathdb.dbutils.queries</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.querytools.html">astropathdb.dbutils.querytools</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.samplebase.html">astropathdb.dbutils.samplebase</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">astropathdb.dbutils.scifuncs</a></li>
-<li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.sciservertools.html">astropathdb.dbutils.sciservertools</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.scitools.html">astropathdb.dbutils.scitools</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.utils.html">astropathdb.dbutils.utils</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.vistools.html">astropathdb.dbutils.vistools</a></li>
-<li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.wsimirror.html">astropathdb.dbutils.wsimirror</a></li>
-<li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.wsitools.html">astropathdb.dbutils.wsitools</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="astropathdb.geoms.html">astropathdb.geoms</a></li>
 <li class="toctree-l1"><a class="reference internal" href="astropathdb.img.html">astropathdb.img</a></li>
 <li class="toctree-l1"><a class="reference internal" href="astropathdb.sample.html">astropathdb.sample</a></li>
+<li class="toctree-l1"><a class="reference internal" href="astropathdb.wsi.html">astropathdb.wsi</a></li>
 </ul>
 
         </div>
@@ -99,31 +103,14 @@
   <section id="module-astropathdb.dbutils.scifuncs">
 <span id="astropathdb-dbutils-scifuncs"></span><h1>astropathdb.dbutils.scifuncs<a class="headerlink" href="#module-astropathdb.dbutils.scifuncs" title="Permalink to this heading"></a></h1>
 <p>Shared functions for sci server access. SciBase inherits these functions.</p>
-<p class="rubric">Functions</p>
-<table class="autosummary longtable docutils align-default">
-<tbody>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">check_authentication</span></code>()</p></td>
-<td><p>Checks for access to the sciserver and throws and error if there is no access token.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">dbstring</span></code>(str)</p></td>
-<td><p>a helper function that adds quotes to a string used for easier function input</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">query</span></code>(database[, sql, long])</p></td>
-<td><p>Queries a specified database with an input sql statement, optionally using a 'long' Cas.Jobs query.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">sci_login</span></code>(username, password, ...)</p></td>
-<td><p>Get the sciserver authentication key for a user.</p></td>
-</tr>
-</tbody>
-</table>
 </section>
 
 
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="astropathdb.dbutils.samplebase.sampleBase.html" class="btn btn-neutral float-left" title="astropathdb.dbutils.samplebase.sampleBase" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="astropathdb.dbutils.sciservertools.html" class="btn btn-neutral float-right" title="astropathdb.dbutils.sciservertools" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="astropathdb.dbutils.samplebase.html" class="btn btn-neutral float-left" title="astropathdb.dbutils.samplebase" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="astropathdb.dbutils.scitools.html" class="btn btn-neutral float-right" title="astropathdb.dbutils.scitools" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

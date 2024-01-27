@@ -17,8 +17,8 @@ def sci_login(username, password, credential_filename):
     Args:
         username: the username for sciserver (default: None)
         password: the password for sciserver (default: None)
-        credential_filename: the full path to a txt file with the username and password
-            on two lines of the file.
+        credential_filename: the full path to a txt file with the username
+            and password on two lines of the file.
     """
     if username is not None and password is not None:
         cj.Authentication.login(username, password)
@@ -34,7 +34,8 @@ def sci_login(username, password, credential_filename):
             username = f.readline()
             password = f.readline()
         cj.Authentication.login(
-            username.replace("/n", "").strip(), password.replace("/n", "").strip()
+            username.replace("/n", "").strip(),
+            password.replace("/n", "").strip(),
         )
     else:
         print(
@@ -55,10 +56,10 @@ def check_authentication():
     if token is None:
         raise LookupError(
             """
-                        Please use 
-                        SciServer.CasJobs.Authentication.login(username, password)
-                        to get an access token
-                        """
+            Please use 
+            SciServer.CasJobs.Authentication.login(username, password)
+            to get an access token
+            """
         )
 
 

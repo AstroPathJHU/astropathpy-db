@@ -74,7 +74,9 @@ class ImgAnnoBase(ImgBase, AnnoBase):
         the stored good tissue annotation for the given sample
         """
         if self.__scaled_good_tissue_anno is None:
-            self.__scaled_good_tissue_anno = self.scale_geom(self.good_tissue_anno)
+            self.__scaled_good_tissue_anno = self.scale_geom(
+                self.good_tissue_anno
+            )
         return self.__scaled_good_tissue_anno
 
     @scaled_good_tissue_anno.setter
@@ -108,7 +110,9 @@ class ImgAnnoBase(ImgBase, AnnoBase):
         the stored good tissue annotation for the given sample
         """
         if self.__scaled_regression_anno is None:
-            self.__scaled_regression_anno = self.scale_geom(self.scaled_regression_anno)
+            self.__scaled_regression_anno = self.scale_geom(
+                self.scaled_regression_anno
+            )
         return self.__scaled_regression_anno
 
     @scaled_regression_anno.setter
@@ -135,10 +139,18 @@ class ImgAnnoBase(ImgBase, AnnoBase):
         self.__scaled_rt_anno = value
 
     def scale_geom(
-        self, gdf, scale_settings=None, scale=None, bb=None, bb_px_offset=None, **_
+        self,
+        gdf,
+        scale_settings=None,
+        scale=None,
+        bb=None,
+        bb_px_offset=None,
+        **_
     ):
         #
-        scale_settings = BoundingBox(scale=scale, bb=bb, bb_px_offset=bb_px_offset)
+        scale_settings = BoundingBox(
+            scale=scale, bb=bb, bb_px_offset=bb_px_offset
+        )
         #
         if scale_settings.scale is None:
             scale_settings.scale = self.scale

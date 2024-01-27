@@ -19,8 +19,8 @@
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="astropathdb.geoms.celltools.cellBase" href="astropathdb.geoms.celltools.cellBase.html" />
-    <link rel="prev" title="astropathdb.geoms.annotools.annoBase" href="astropathdb.geoms.annotools.annoBase.html" /> 
+    <link rel="next" title="astropathdb.img" href="astropathdb.img.html" />
+    <link rel="prev" title="astropathdb.geoms.annotools" href="astropathdb.geoms.annotools.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -44,24 +44,37 @@
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
               <p class="caption" role="heading"><span class="caption-text">Introduction:</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../intro/introduction.html">Installation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../intro/introduction.html#getting-started">Getting Started</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../intro/BaseClasses.html">BaseClasses</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../intro/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../intro/creating_containers.html">Getting Started with SciServer Containers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../intro/astropathdbpy_install.html">Getting Started With astropathdb-py</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">AstroPathdb API:</span></p>
+<p class="caption" role="heading"><span class="caption-text">Database Schema:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../database_schema/schema.html">AstroPath Database Schema</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples and Tutorials:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../pkg_examples_tutorials/base_classes.html">BaseClasses</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">astropathdb API:</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="astropathdb.annos.html">astropathdb.annos</a></li>
 <li class="toctree-l1"><a class="reference internal" href="astropathdb.dbutils.html">astropathdb.dbutils</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="astropathdb.geoms.html">astropathdb.geoms</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="astropathdb.geoms.annotools.html">astropathdb.geoms.annotools</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">astropathdb.geoms.celltools</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="astropathdb.geoms.celltools.cellBase.html">astropathdb.geoms.celltools.cellBase</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#astropathdb.geoms.celltools.CellBase"><code class="docutils literal notranslate"><span class="pre">CellBase</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.geoms.celltools.CellBase.cell_geom"><code class="docutils literal notranslate"><span class="pre">CellBase.cell_geom()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.geoms.celltools.CellBase.cell_2d_mesh"><code class="docutils literal notranslate"><span class="pre">CellBase.cell_2d_mesh()</span></code></a></li>
+</ul>
+</li>
 </ul>
 </li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="astropathdb.img.html">astropathdb.img</a></li>
 <li class="toctree-l1"><a class="reference internal" href="astropathdb.sample.html">astropathdb.sample</a></li>
+<li class="toctree-l1"><a class="reference internal" href="astropathdb.wsi.html">astropathdb.wsi</a></li>
 </ul>
 
         </div>
@@ -92,22 +105,51 @@
   <section id="module-astropathdb.geoms.celltools">
 <span id="astropathdb-geoms-celltools"></span><h1>astropathdb.geoms.celltools<a class="headerlink" href="#module-astropathdb.geoms.celltools" title="Permalink to this heading"></a></h1>
 <p>tools for interacting with and retriving cell geometry objects from the database</p>
-<p class="rubric">Classes</p>
-<table class="autosummary longtable docutils align-default">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="astropathdb.geoms.celltools.cellBase.html#astropathdb.geoms.celltools.cellBase" title="astropathdb.geoms.celltools.cellBase"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cellBase</span></code></a>(*args, **kwargs)</p></td>
-<td><p>class to retrieve the cell geom data from the database</p></td>
-</tr>
-</tbody>
-</table>
+<dl class="py class">
+<dt class="sig sig-object py" id="astropathdb.geoms.celltools.CellBase">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.geoms.celltools.</span></span><span class="sig-name descname"><span class="pre">CellBase</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sampleid</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.geoms.celltools.CellBase" title="Permalink to this definition"></a></dt>
+<dd><p>class to retrieve the cell geom data from the database</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="astropathdb.geoms.celltools.CellBase.cell_geom">
+<span class="sig-name descname"><span class="pre">cell_geom</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">anno</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">columns</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">btype</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">long</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.geoms.celltools.CellBase.cell_geom" title="Permalink to this definition"></a></dt>
+<dd><p>the cell geometries for a particular region</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>xmin</strong> – the xmin position for the image (UL) in pixels</p></li>
+<li><p><strong>xmax</strong> – the xmax position for the image (UL) in pixels</p></li>
+<li><p><strong>ymin</strong> – the ymin position for the image (UL) in pixels</p></li>
+<li><p><strong>ymax</strong> – the ymax position for the image (UL) in pixels</p></li>
+<li><p><strong>btype</strong> – the boundary type (0:nucleus, 1:membrane)</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="astropathdb.geoms.celltools.CellBase.cell_2d_mesh">
+<span class="sig-name descname"><span class="pre">cell_2d_mesh</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">phenotype</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'Other'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sc</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">64</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.geoms.celltools.CellBase.cell_2d_mesh" title="Permalink to this definition"></a></dt>
+<dd><p>get a 2D mesh for the sample with the variables defined</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>phenotype</strong> – the phenotype to capture (tuple or int)</p></li>
+<li><p><strong>**kwargs</strong> – arguments that the cells in sample use</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
 </section>
 
 
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="astropathdb.geoms.annotools.annoBase.html" class="btn btn-neutral float-left" title="astropathdb.geoms.annotools.annoBase" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="astropathdb.geoms.celltools.cellBase.html" class="btn btn-neutral float-right" title="astropathdb.geoms.celltools.cellBase" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="astropathdb.geoms.annotools.html" class="btn btn-neutral float-left" title="astropathdb.geoms.annotools" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="astropathdb.img.html" class="btn btn-neutral float-right" title="astropathdb.img" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

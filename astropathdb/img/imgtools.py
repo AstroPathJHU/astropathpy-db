@@ -350,7 +350,9 @@ class ImgBase(SampleBase, ImageUtils):
             tile_edges[0] : tile_edges[2], tile_edges[1] : tile_edges[3], :
         ]
 
-    def get_large_image_cube_region(self, xmin_tile, xmax_tile, ymin_tile, ymax_tile):
+    def get_large_image_cube_region(
+        self, xmin_tile, xmax_tile, ymin_tile, ymax_tile
+    ):
         """
         get a large set of image tiles and
         arrange them in the correct orientation
@@ -366,7 +368,9 @@ class ImgBase(SampleBase, ImageUtils):
             xmin_tile, xmax_tile, ymin_tile, ymax_tile
         )
         #
-        tiles = self.query_img_cube_region(xmin_tile, ymin_tile, xmax_tile, ymax_tile)
+        tiles = self.query_img_cube_region(
+            xmin_tile, ymin_tile, xmax_tile, ymax_tile
+        )
         #
         # organize the tiles in the grid and covert each tile to bytes
         #
@@ -380,7 +384,9 @@ class ImgBase(SampleBase, ImageUtils):
         #
         t_tiled_image = tiled_image.transpose(0, 2, 1, 3, 4)
         tshape = t_tiled_image.shape
-        return t_tiled_image.reshape((tshape[0] * 256, tshape[2] * 256, self.nlayers))
+        return t_tiled_image.reshape(
+            (tshape[0] * 256, tshape[2] * 256, self.nlayers)
+        )
 
     def create_tile_grid(self, xmin_tile, xmax_tile, ymin_tile, ymax_tile):
         """
@@ -506,12 +512,16 @@ class ImgBase(SampleBase, ImageUtils):
         """
         if edge == "max":
             return (
-                math.ceil(self.__tile_size * fractional_tile_position * self.__scale)
+                math.ceil(
+                    self.__tile_size * fractional_tile_position * self.__scale
+                )
                 / self.__scale
             )
         #
         return (
-            math.floor(self.__tile_size * fractional_tile_position * self.__scale)
+            math.floor(
+                self.__tile_size * fractional_tile_position * self.__scale
+            )
             / self.__scale
         )
 
