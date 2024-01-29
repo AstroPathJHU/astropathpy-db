@@ -21,7 +21,7 @@ jump straight into downloading and installing the *astropathdb* package with som
 on the :ref:`installation page<install py package>`.
 
 
-.. image:: https://img.shields.io/badge/Python-3.8-3776AB.svg?style=flat&logo=python&logoColor=ffdd54)](https://www.python.org
+.. image:: (https://img.shields.io/badge/Python-3.8-3776AB.svg?style=flat&logo=python&logoColor=ffdd54)](https://www.python.org)
    :alt: Python Version 
 
 .. toctree::
