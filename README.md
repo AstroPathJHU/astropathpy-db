@@ -4,9 +4,11 @@
 <br>
 Data analysis package which provides user friendly access to the AstroPath databases in the SciServer using the CasJobs API.
 
-### documentation note:
-  A full `sphinx` generated API can be found in the html document located at: *./docs/.source/_build/html/index.html* (the
-  repo will need to be checked out to open it). Below is a short description copied from the `sphinx` documentation on installing and getting started but will not always contain the lastest documentation. 
+### Contributing
+See the [Contributing Page](./docs/CONTRIBUTING.md#welcome-to-the-astropathdb-contributing-guide) for details on how to contribute.
+
+### Documentation Note
+  A full Sphinx generated API can be found in the html document located at: *./docs/.source/_build/html/index.html* (the repo will need to be checked out/downloaded to open it). Below is a short description copied from the Sphinx documentation on installing and getting started but will not always contain the lastest documentation. 
 
 # Installation
 clone the repository with: <br>
