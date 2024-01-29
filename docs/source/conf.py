@@ -50,4 +50,8 @@ html_static_path = ["_static"]
 html_theme_options = {"sticky_navigation": False}
 autodoc_member_order = "bysource"
 
+html_css_files = [
+    "custom.css",
+]
+
 # autoclass_content = "init"
