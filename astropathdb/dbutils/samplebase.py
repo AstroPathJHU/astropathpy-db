@@ -42,7 +42,8 @@ class SampleBase(QueriesBase):
     @property
     def sample_clinical(self):
         """
-        the sample level clincial information, from the dbo.ExtendedClinical table
+        the sample level clincial information, from the dbo.ExtendedClinical
+        table
         """
         if not self.checkattr("SampleBase", "sample_clinical"):
             self.sample_clinical = self.__sampleid
