@@ -3,7 +3,7 @@ AstroPathdb
 
 .. image:: ./_figs/astropath_logo.png
    :alt: AstroPath
-   :scale: 80 %
+   :scale: 150 %
 
 =========================================================
 
@@ -21,7 +21,8 @@ jump straight into downloading and installing the *astropathdb* package with som
 on the :ref:`installation page<install py package>`.
 
 
-.. image:: (https://img.shields.io/badge/Python-3.8-3776AB.svg?style=flat&logo=python&logoColor=ffdd54)](https://www.python.org)
+.. image:: https://img.shields.io/badge/Python-3.11-3776AB?style=plastic&logo=python&logoColor=ffdd54
+   :target: https://www.python.org
    :alt: Python Version 
 
 .. toctree::
@@ -31,6 +32,7 @@ on the :ref:`installation page<install py package>`.
    intro/introduction
    intro/creating_containers   
    intro/astropathdbpy_install
+   intro/setting_up_code_env
 
 .. toctree::
    :maxdepth: 1

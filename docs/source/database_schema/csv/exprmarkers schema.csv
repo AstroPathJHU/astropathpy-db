@@ -1,0 +1,7 @@
+\ |table_name|,\ |table_type|,\ |table_length|,\ |table_description|
+\ |merge_config_layer_name|,\ |merge_config_layer_type|,\ |merge_config_layer_length|,\ |merge_config_layer_description|
+\ |target_name|,\ |target_type|,\ |target_length|,\ |target_description|
+\ |opal_str_name|,\ |opal_str_type|,\ |opal_str_length|,\ |opal_str_description|
+\ |comp_name|,\ |comp_type|,\ |comp_length|,\ |comp_description|
+\ |val_name|,\ |val_type|,\ |val_length|,\ |val_description|
+\ |color_00_name|,\ |color_00_type|,\ |color_00_length|,\ |color_00_description|

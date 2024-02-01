@@ -23,6 +23,7 @@ def sci_login(username, password, credential_filename):
     if username is not None and password is not None:
         cj.Authentication.login(username, password)
     if credential_filename is not None:
+        credential_filename = pathlib.Path(credential_filename)
         if not credential_filename.is_file():
             print("credential file name added but file does not exist")
             return

@@ -2,6 +2,7 @@
 basic utilities classes
 """
 from dataclasses import dataclass
+import re
 import cv2
 import geopandas
 import numpy
@@ -501,7 +502,18 @@ class ClassUtils:
         """
         return f"_{self.get_classname(cl)}__{attr}"
 
-    def checkattr(self, cl, attr):
+    def attr_isnone(self, cl, attr):
+        """
+        check if an attribute is none, returns logical
+        value. True if not None and False if None
+
+        Args:
+            cl: the class for the attribute
+            attr: the attribute
+        """
+        return getattr(self, self.get_attrname(cl, attr)) is None
+
+    def attr_isnotnone(self, cl, attr):
         """
         check if an attribute is none, returns logical
         value. True if not None and False if None
@@ -531,11 +543,9 @@ class ClassUtils:
         Args:
             cl: the class to clear attributes from
         """
-        classname = self.get_classname(cl)
         #
-        matching = [s for s in dir(self) if classname in s]
-        #
-        for match in matching:
-            if getattr(self, match) is not None:
-                setattr(self, match, None)
+        for key, value in vars(cl).items():
+            if re.search("^<property object at .*>$", str(value)):
+                if self.attr_isnotnone(cl, key):
+                    self.setattr_byname(cl, key, None)
             # delattr(self, match)

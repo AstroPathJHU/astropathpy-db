@@ -24,6 +24,9 @@ requirements = [
     "numba",
     "sqlalchemy",
     "dataclasses",
+    "torch",
+    "torchvision",
+    "segment.anything",
 ]
 
 #
@@ -48,9 +51,8 @@ setup(
             "black",
             "pyflakes",
             "pylint",
-            "torch",
-            "segment.anything",
         ],
+        "docs": ["sphinx", "sphinx_rtd_theme"],
     },
 )
 #

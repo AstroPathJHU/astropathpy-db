@@ -1,14 +1,16 @@
 :orphan:
 
 .. _cell_schema:
+.. include:: ./../defs/short_description.txt
+.. include:: ./../defs/terms.txt
 
 Cell Schema
 =======================
 
-Contains the cell data in the 'good tissue' region before batch corrections.
+\ |cell_short_description|
 
 .. csv-table:: Cell Schema
    :file: ./../csv/cell schema.csv
-   :widths: 30, 5, 5, 60
+   :widths: 10, 10, 5, 70
    :header-rows: 1
    :class: longtable

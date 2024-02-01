@@ -1,12 +1,12 @@
- name,type,length,description 
- Project,int,4,The project identifier unique to each set of batches. Patients can be in multiple projects but slides are typically in a single project. 
- Cohort,int,4,The cohort identifier. Unique to each of slides. Patients can be in multiple projects but not typically multiple cohorts. 
- BatchID,int,4,The id for the batch of slides that was scanned and stained together. Each project has it's own set of batch ids (typically starting at 1)
- OpalLot,varchar,32,The lot number for the Opal 
- Opal,int,4,The numeric value of the Opal stained
- OpalDiltuion,varchar,32,The dilution used when staining the Opal (should be in the format 1to:)
- Target,varchar,32,name of the antigen the applied antibody is targeting
- Compartment,varchar,32,The cell compartment from the inForm tables to use when loading in the database. Options include ``EntireCell``; ``Membrane``; ``Nucleus``; ``Cytoplasm```
- AbClone,varchar,32,The antibody clone
- AbLot,varchar,32,The lot number of the antibody
- AbDiltuion,varchar,32,The dilution of the antibody used when staining
+\ |table_name|,\ |table_type|,\ |table_length|,\ |table_description|
+\ |projectid_name|,\ |projectid_type|,\ |projectid_length|,\ |projectid_description|
+\ |cohortid_name|,\ |cohortid_type|,\ |cohortid_length|,\ |cohortid_description|
+\ |batchid_name|,\ |batchid_type|,\ |batchid_length|,\ |batchid_description|
+\ |opallot_name|,\ |opallot_type|,\ |opallot_length|,\ |opallot_description|
+\ |opal_name|,\ |opal_type|,\ |opal_length|,\ |opal_description|
+\ |opaldilution_name|,\ |opaldilution_type|,\ |opaldilution_length|,\ |opaldilution_description|
+\ |target_name|,\ |target_type|,\ |target_length|,\ |target_description|
+\ |compartment_name|,\ |compartment_type|,\ |compartment_length|,\ |compartment_description|
+\ |abclone_name|,\ |abclone_type|,\ |abclone_length|,\ |abclone_description|
+\ |ablot_name|,\ |ablot_type|,\ |ablot_length|,\ |ablot_description|
+\ |abdilution_name|,\ |abdilution_type|,\ |abdilution_length|,\ |abdilution_description|

@@ -34,7 +34,7 @@ class WsiMirrorBase(SciBase, APQueryUtils, ClassUtils):
         Args:
             table: the name of the table/property
         """
-        if self.checkattr(cl, table):
+        if self.attr_isnone(cl, table):
             self.set_table(cl, table)
 
     def set_table(self, cl, table):

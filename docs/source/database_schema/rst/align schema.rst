@@ -1,14 +1,16 @@
 :orphan:
 
 .. _align_schema:
+.. include:: ./../defs/short_description.txt
+.. include:: ./../defs/terms.txt
 
 Align Schema
 =======================
 
-The alignment shifts and error estimators for HPF alignment
+\ |align_short_description|
 
 .. csv-table:: Align Schema
    :file: ./../csv/align schema.csv
-   :widths: 30, 5, 5, 60
+   :widths: 10, 10, 5, 70
    :header-rows: 1
    :class: longtable

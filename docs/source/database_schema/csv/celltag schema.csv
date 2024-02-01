@@ -1,17 +1,12 @@
- name,type,length,description 
- cellid,bigint,8,The id used in the database for this cell's data
- SampleID,int,4,The id used in the database for this slide's data
- hpfid,int,4,The id used in the database for this high powered field's (hpf) data
- px,float,8,The cell center x position
- py,float,8,The cell center y position
- ptype,tinyint,1,The lineage phenotype for the cell (use the phenotype table for the translation)
- C\[Compartment\]520,float,8,The intensity of the compartment of interest set in the merge config table for Opal 520 fluorophone 
- C\[Compartment\]540,float,8,The intensity of the compartment of interest set in the merge config table for Opal 540 fluorophone 
- C\[Compartment\]570,float,8,The intensity of the compartment of interest set in the merge config table for Opal 570 fluorophone 
- C\[Compartment\]620,float,8,The intensity of the compartment of interest set in the merge config table for Opal 620 fluorophone 
- C\[Compartment\]650,float,8,The intensity of the compartment of interest set in the merge config table for Opal 650 fluorophone 
- C\[Compartment\]690,float,8,The intensity of the compartment of interest set in the merge config table for Opal 690 fluorophone 
- ExprPhenotype,int,4,The expression marker decimal value indicating what expression markers this cell is positive for. (use with the exprphenotype table to determine which bit \ value pairs correspond to which opal expressions)
- tdist,float,8,The distance to the nearest tumor boundary (+ for outside; - for inside)
- rdist,float,8,The distance to the nearest regression boundary (+ for outside; - for inside)
- pos,geometry :: point,4,The cell center position in geometry format
+\ |table_name|,\ |table_type|,\ |table_length|,\ |table_description|
+\ |cellid_name|,\ |cellid_type|,\ |cellid_length|,\ |cellid_description|
+\ |sampleid_name|,\ |sampleid_type|,\ |sampleid_length|,\ |sampleid_description|
+\ |hpfid_name|,\ |hpfid_type|,\ |hpfid_length|,\ |hpfid_description|
+\ |px_name|,\ |px_type|,\ |px_length|,\ |px_description|
+\ |py_name|,\ |py_type|,\ |py_length|,\ |py_description|
+\ |ptype_name|,\ |ptype_type|,\ |ptype_length|,\ |ptype_description|
+\ |cexpression_name|,\ |cexpression_type|,\ |cexpression_length|,\ |cexpression_description|
+\ |exprphenotype_name|,\ |exprphenotype_type|,\ |exprphenotype_length|,\ |exprphenotype_description|
+\ |tdist_name|,\ |tdist_type|,\ |tdist_length|,\ |tdist_description|
+\ |rdist_name|,\ |rdist_type|,\ |rdist_length|,\ |rdist_description|
+\ |pos_name|,\ |pos_type|,\ |pos_length|,\ |pos_description|

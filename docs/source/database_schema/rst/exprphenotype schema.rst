@@ -1,14 +1,16 @@
 :orphan:
 
 .. _exprphenotype_schema:
+.. include:: ./../defs/short_description.txt
+.. include:: ./../defs/terms.txt
 
-ExprPhenotype Schema
+Exprphenotype Schema
 =======================
 
-The expression marker bit value translation for each Opal
+\ |exprphenotype_short_description|
 
-.. csv-table:: ExprPhenotype Schema
+.. csv-table:: Exprphenotype Schema
    :file: ./../csv/exprphenotype schema.csv
-   :widths: 30, 5, 5, 60
+   :widths: 10, 10, 5, 70
    :header-rows: 1
    :class: longtable

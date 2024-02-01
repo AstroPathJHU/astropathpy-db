@@ -1,14 +1,16 @@
 :orphan:
 
 .. _cellzindex_schema:
+.. include:: ./../defs/short_description.txt
+.. include:: ./../defs/terms.txt
 
-CellZindex Schema
+Cellzindex Schema
 =======================
 
+\ |cellzindex_short_description|
 
-
-.. csv-table:: CellZindex Schema
+.. csv-table:: Cellzindex Schema
    :file: ./../csv/cellzindex schema.csv
-   :widths: 30, 5, 5, 60
+   :widths: 10, 10, 5, 70
    :header-rows: 1
    :class: longtable

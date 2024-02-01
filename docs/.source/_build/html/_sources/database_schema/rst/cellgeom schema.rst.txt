@@ -1,14 +1,16 @@
 :orphan:
 
 .. _cellgeom_schema:
+.. include:: ./../defs/short_description.txt
+.. include:: ./../defs/terms.txt
 
-CellGeom Schema
+Cellgeom Schema
 =======================
 
-The membrane and nuclear geometries of each cell
+\ |cellgeom_short_description|
 
-.. csv-table:: CellGeom Schema
+.. csv-table:: Cellgeom Schema
    :file: ./../csv/cellgeom schema.csv
-   :widths: 30, 5, 5, 60
+   :widths: 10, 10, 5, 70
    :header-rows: 1
    :class: longtable

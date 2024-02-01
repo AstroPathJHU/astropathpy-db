@@ -1,47 +1,54 @@
-Table Name, Description
-:ref:`Affine<affine schema>`,The affine transformation of the slides ?????
-:ref:`Align<align schema>`,The alignment shifts and error estimators for HPF alignment
-:ref:`Annotations<annotations schema>`,This table contains the tissue annotations for each sampleid. 
-:ref:`Batch<batch schema>`,The batch tables describe the regeants' lot and concentrations stained on each batch of slides
-:ref:`Calibration<calibration schema>`,The calibration shift factors used to calibrate the cell intensity from batch to batch
-:ref:`Cell<cell schema>`,Contains the cell data in the 'good tissue' region before batch corrections.
-:ref:`CellAll<cellall schema>`,Contains all the cell data before batch corrections.
-:ref:`CellGeom<cellgeom schema>`,The membrane and nuclear geometries of each cell
-:ref:`CellPos<cellpos schema>`,The centroids and tumor distances of each cell
-:ref:`CellPosZIndex<cellposzindex schema>`,
-:ref:`CellTag<celltag schema>`,Contains the calibrated cell data for cells within the 'good tissue' region (primary data source).
-:ref:`CellZindex<cellzindex schema>`,
-:ref:`Clinical<clinical schema>`,"The clinical data for each sample. Note, not all clinical tables contain the sampleid, use the Samples table to pair the slideids to their sampleids."
-:ref:`Cohort<cohort schema>`,The project cohort pair for the database
-:ref:`Constants<constants schema>`,A table of constants from the images
-:ref:`CrtrlCores<crtrlcores schema>`,The control cores used for the calibrations
-:ref:`CtrlFluxes<ctrlfluxes schema>`,The intensity measured for each core in the controls
-:ref:`CtrlSamples<ctrlsamples schema>`,A table for identifying information from each control
-:ref:`Duplicates<duplicates schema>`,A table of duplicate cells in the overlap regions
-:ref:`Exposures<exposures schema>`,A table of the exposures used to capture the images
-:ref:`ExprPhenotype<exprphenotype schema>`,The expression marker bit value translation for each Opal
-:ref:`FieldGeometry<fieldgeometry schema>`,"Contains the full field geometries as well as the geometries of the field in the primary area, the tumor, and in the good tissue. Also contains information on the fractional area in each region."
-:ref:`Field Overlaps<field overlaps schema>`,table that defines the primary and secondary areas of the HPFs
-:ref:`HPF<hpf schema>`,The high powered fields (hpf) table for fields in the good tissue region. This table contains a row for each of the high powered fields or tiles imaged and interesting information on the field shifts.
-:ref:`HPFAll<hpfall schema>`,The high powered fields (hpf) table for all fields in each sample. This table contains a row for each of the high powered fields or tiles imaged and interesting information on the field shifts.
-:ref:`MergeConfig<mergeconfig schema>`,The table which indicates how the markers were merged after inform segmentation and phenotype was performed on each antibody using the single pass phenotype approach.
-:ref:`Neighbors<neighbors schema>`,"The table showing the neighboring pairs of cells within 50 pixels and their respective ptypes, tdists, and exprphenotypes."
-:ref:`NeighborsDR<neighborsdr schema>`,table of neighbors similar to 'neighbors' but with data - random pairs
-:ref:`NeighborsRR<neighborsrr schema>`,table of neighbors similar to 'neighbors' but with random - random pairs
-:ref:`OverlapGeometry<overlapgeometry schema>`,
-:ref:`OverlapLayers<overlaplayers schema>`,
-:ref:`Overlaps<overlaps schema>`,
-:ref:`Phenotye<phenotye schema>`,The phenotype to ptype translation
-:ref:`QPtiff<qptiff schema>`,
-:ref:`RandomCells<randomcells schema>`,A random field of cells for each sample across the wsi databases. Because we know the cells / area of the random field we can use this random field to approximate areas of interest.
-:ref:`Rect<rect schema>`,
-:ref:`Responders<responders schema>`,A table of the sampleids and their response to therapy status
-:ref:`Samples<samples schema>`,The samples table contains the sampleid and slideid pairing. This table also contains project and cohort information on the table. Slides are distigished throughout the database by the sampleid. The slideid is what is used during preprocessing. 
-:ref:`Sigma<sigma schema>`,
-:ref:`Slides<slides schema>`,
-:ref:`TumorAreas<tumorareas schema>`,
-:ref:`TumorGeometry<tumorgeometry schema>`,
-:ref:`Xform<xform schema>`,
-:ref:`Xwarp <xwarp  schema>`,
-:ref:`ZIndexLookup<zindexlookup schema>`,
-:ref:`ZoomC<zoomc schema>`,
+Table Name, Description 
+:ref:`Affine<affine schema>`,\ |affine_short_description| 
+:ref:`Align<align schema>`,\ |align_short_description| 
+:ref:`Annotations<annotations schema>`,\ |annotations_short_description| 
+:ref:`Annotationsinfo<annotationsinfo schema>`,\ |annotationsinfo_short_description| 
+:ref:`Batch<batch schema>`,\ |batch_short_description| 
+:ref:`Boundarytype<boundarytype schema>`,\ |boundarytype_short_description| 
+:ref:`Calibration<calibration schema>`,\ |calibration_short_description| 
+:ref:`Cell<cell schema>`,\ |cell_short_description| 
+:ref:`Cellall<cellall schema>`,\ |cellall_short_description| 
+:ref:`Cellgeom<cellgeom schema>`,\ |cellgeom_short_description| 
+:ref:`Cellpos<cellpos schema>`,\ |cellpos_short_description| 
+:ref:`Cellposzindex<cellposzindex schema>`,\ |cellposzindex_short_description| 
+:ref:`Celltag<celltag schema>`,\ |celltag_short_description| 
+:ref:`Cellzindex<cellzindex schema>`,\ |cellzindex_short_description| 
+:ref:`Clinical<clinical schema>`,\ |clinical_short_description| 
+:ref:`Cohort<cohort schema>`,\ |cohort_short_description| 
+:ref:`Constants<constants schema>`,\ |constants_short_description| 
+:ref:`Ctrlcores<ctrlcores schema>`,\ |ctrlcores_short_description| 
+:ref:`Ctrlfluxes<ctrlfluxes schema>`,\ |ctrlfluxes_short_description| 
+:ref:`Ctrlsamples<ctrlsamples schema>`,\ |ctrlsamples_short_description| 
+:ref:`Duplicates<duplicates schema>`,\ |duplicates_short_description| 
+:ref:`Exposures<exposures schema>`,\ |exposures_short_description| 
+:ref:`Exprmarkers<exprmarkers schema>`,\ |exprmarkers_short_description| 
+:ref:`Exprphenotype<exprphenotype schema>`,\ |exprphenotype_short_description| 
+:ref:`Extendedclinical<extendedclinical schema>`,\ |extendedclinical_short_description| 
+:ref:`Fieldgeometry<fieldgeometry schema>`,\ |fieldgeometry_short_description| 
+:ref:`Fieldoverlaps<fieldoverlaps schema>`,\ |fieldoverlaps_short_description| 
+:ref:`Gridarea<gridarea schema>`,\ |gridarea_short_description| 
+:ref:`Griddefinition<griddefinition schema>`,\ |griddefinition_short_description| 
+:ref:`Gridgeometry<gridgeometry schema>`,\ |gridgeometry_short_description| 
+:ref:`Hpf<hpf schema>`,\ |hpf_short_description| 
+:ref:`Hpfall<hpfall schema>`,\ |hpfall_short_description| 
+:ref:`Imstat<imstat schema>`,\ |imstat_short_description| 
+:ref:`Loadfiles<loadfiles schema>`,\ |loadfiles_short_description| 
+:ref:`Loadfilesp<loadfilesp schema>`,\ |loadfilesp_short_description| 
+:ref:`Mergeconfig<mergeconfig schema>`,\ |mergeconfig_short_description| 
+:ref:`Neighbors<neighbors schema>`,\ |neighbors_short_description| 
+:ref:`Neighborsdr<neighborsdr schema>`,\ |neighborsdr_short_description| 
+:ref:`Neighborsrr<neighborsrr schema>`,\ |neighborsrr_short_description| 
+:ref:`Overlapgeometry<overlapgeometry schema>`,\ |overlapgeometry_short_description| 
+:ref:`Overlaplayers<overlaplayers schema>`,\ |overlaplayers_short_description| 
+:ref:`Overlaps<overlaps schema>`,\ |overlaps_short_description| 
+:ref:`Phenotype<phenotype schema>`,\ |phenotype_short_description| 
+:ref:`Qptiff<qptiff schema>`,\ |qptiff_short_description| 
+:ref:`Randomcell<randomcell schema>`,\ |randomcell_short_description| 
+:ref:`Rect<rect schema>`,\ |rect_short_description| 
+:ref:`Responders<responders schema>`,\ |responders_short_description| 
+:ref:`Samples<samples schema>`,\ |samples_short_description| 
+:ref:`Slides<slides schema>`,\ |slides_short_description| 
+:ref:`Xform<xform schema>`,\ |xform_short_description| 
+:ref:`Xwarp<xwarp schema>`,\ |xwarp_short_description| 
+:ref:`Zindexlookup<zindexlookup schema>`,\ |zindexlookup_short_description| 
+:ref:`Zoomc<zoomc schema>`,\ |zoomc_short_description| 

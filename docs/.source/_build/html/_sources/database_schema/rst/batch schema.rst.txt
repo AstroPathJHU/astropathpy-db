@@ -1,14 +1,16 @@
 :orphan:
 
 .. _batch_schema:
+.. include:: ./../defs/short_description.txt
+.. include:: ./../defs/terms.txt
 
 Batch Schema
 =======================
 
-The batch tables describe the regeants' lot and concentrations stained on each batch of slides
+\ |batch_short_description|
 
 .. csv-table:: Batch Schema
    :file: ./../csv/batch schema.csv
-   :widths: 30, 5, 5, 60
+   :widths: 10, 10, 5, 70
    :header-rows: 1
    :class: longtable

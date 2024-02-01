@@ -1,21 +1,24 @@
 <!DOCTYPE html>
-<html class="writer-html5" lang="en" >
+<html class="writer-html5" lang="en" data-content_root="../">
 <head>
-  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>astropathdb.wsi.wsitools &mdash; AstroPathdb 0.00.0001 documentation</title>
-      <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
-      <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=46bbebfe" />
+
+  
   <!--[if lt IE 9]>
     <script src="../_static/js/html5shiv.min.js"></script>
   <![endif]-->
   
-        <script src="../_static/jquery.js"></script>
-        <script src="../_static/_sphinx_javascript_frameworks_compat.js"></script>
-        <script data-url_root="../" id="documentation_options" src="../_static/documentation_options.js"></script>
-        <script src="../_static/doctools.js"></script>
-        <script src="../_static/sphinx_highlight.js"></script>
+        <script src="../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../_static/documentation_options.js?v=934e519f"></script>
+        <script src="../_static/doctools.js?v=888ff710"></script>
+        <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
@@ -30,8 +33,9 @@
 
           
           
-          <a href="../index.html" class="icon icon-home">
-            AstroPathdb
+          <a href="../index.html">
+            
+              <img src="../_static/astropath_logo.png" class="logo" alt="Logo"/>
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
@@ -46,8 +50,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../intro/introduction.html">Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../intro/creating_containers.html">Getting Started with SciServer Containers</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../intro/astropathdbpy_install.html">Getting Started With astropathdb-py</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../intro/setting_up_code_env.html">Setting up Code Environment</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Database Schema:</span></p>
+<p class="caption" role="heading"><span class="caption-text">Schema:</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../database_schema/schema.html">AstroPath Database Schema</a></li>
 </ul>
@@ -104,17 +109,17 @@
            <div itemprop="articleBody">
              
   <section id="module-astropathdb.wsi.wsitools">
-<span id="astropathdb-wsi-wsitools"></span><h1>astropathdb.wsi.wsitools<a class="headerlink" href="#module-astropathdb.wsi.wsitools" title="Permalink to this heading"></a></h1>
+<span id="astropathdb-wsi-wsitools"></span><h1>astropathdb.wsi.wsitools<a class="headerlink" href="#module-astropathdb.wsi.wsitools" title="Link to this heading"></a></h1>
 <p>Basic database utilities for setting a wsi access point</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="astropathdb.wsi.wsitools.WsiMirrorBase">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.wsi.wsitools.</span></span><span class="sig-name descname"><span class="pre">WsiMirrorBase</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">database</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'wsi01'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">username</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">password</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">credential_filename</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.wsi.wsitools.WsiMirrorBase" title="Permalink to this definition"></a></dt>
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.wsi.wsitools.</span></span><span class="sig-name descname"><span class="pre">WsiMirrorBase</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">database</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'wsi01'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">username</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">password</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">credential_filename</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.wsi.wsitools.WsiMirrorBase" title="Link to this definition"></a></dt>
 <dd><p>class to mirror the database tables as
 properties. We can get subsets of the
 table using the set_table method.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.wsi.wsitools.WsiMirrorBase.get_sql_table">
-<span class="sig-name descname"><span class="pre">get_sql_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">table_name</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.wsi.wsitools.WsiMirrorBase.get_sql_table" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">get_sql_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">table_name</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.wsi.wsitools.WsiMirrorBase.get_sql_table" title="Link to this definition"></a></dt>
 <dd><p>Selects a specified table from a database, optionally selecting
 only the topn rows or a specified set of columns</p>
 <dl class="field-list simple">
@@ -130,7 +135,7 @@ only the topn rows or a specified set of columns</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.wsi.wsitools.WsiMirrorBase.init_table">
-<span class="sig-name descname"><span class="pre">init_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cl</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">table</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.wsi.wsitools.WsiMirrorBase.init_table" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">init_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cl</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">table</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.wsi.wsitools.WsiMirrorBase.init_table" title="Link to this definition"></a></dt>
 <dd><p>initialize a table property if
 it does not exist</p>
 <dl class="field-list simple">
@@ -142,7 +147,7 @@ it does not exist</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.wsi.wsitools.WsiMirrorBase.set_table">
-<span class="sig-name descname"><span class="pre">set_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cl</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">table</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.wsi.wsitools.WsiMirrorBase.set_table" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">set_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cl</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">table</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.wsi.wsitools.WsiMirrorBase.set_table" title="Link to this definition"></a></dt>
 <dd><p>set a table property</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -153,7 +158,7 @@ it does not exist</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.wsi.wsitools.WsiMirrorBase.subset_table">
-<span class="sig-name descname"><span class="pre">subset_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cl</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">table</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.wsi.wsitools.WsiMirrorBase.subset_table" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">subset_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cl</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">table</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.wsi.wsitools.WsiMirrorBase.subset_table" title="Link to this definition"></a></dt>
 <dd><p>subset a table property with provided args</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>

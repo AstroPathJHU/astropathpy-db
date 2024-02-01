@@ -1,0 +1,5 @@
+\ |table_name|,\ |table_type|,\ |table_length|,\ |table_description|
+\ |sampleid_name|,\ |sampleid_type|,\ |sampleid_length|,\ |sampleid_description|
+\ |neighbors_c1_name|,\ |neighbors_c1_type|,\ |neighbors_c1_length|,\ |neighbors_c1_description|
+\ |neighbors_c2_name|,\ |neighbors_c2_type|,\ |neighbors_c2_length|,\ |neighbors_c2_description|
+\ |neighbors_dist_name|,\ |neighbors_dist_type|,\ |neighbors_dist_length|,\ |neighbors_dist_description|

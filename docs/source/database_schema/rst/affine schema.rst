@@ -1,14 +1,16 @@
 :orphan:
 
 .. _affine_schema:
+.. include:: ./../defs/short_description.txt
+.. include:: ./../defs/terms.txt
 
 Affine Schema
 =======================
 
-The affine transformation of the slides ?????
+\ |affine_short_description|
 
 .. csv-table:: Affine Schema
    :file: ./../csv/affine schema.csv
-   :widths: 30, 5, 5, 60
+   :widths: 10, 10, 5, 70
    :header-rows: 1
    :class: longtable

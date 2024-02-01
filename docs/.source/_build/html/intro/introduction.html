@@ -1,21 +1,24 @@
 <!DOCTYPE html>
-<html class="writer-html5" lang="en" >
+<html class="writer-html5" lang="en" data-content_root="../">
 <head>
-  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Introduction &mdash; AstroPathdb 0.00.0001 documentation</title>
-      <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
-      <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=46bbebfe" />
+
+  
   <!--[if lt IE 9]>
     <script src="../_static/js/html5shiv.min.js"></script>
   <![endif]-->
   
-        <script src="../_static/jquery.js"></script>
-        <script src="../_static/_sphinx_javascript_frameworks_compat.js"></script>
-        <script data-url_root="../" id="documentation_options" src="../_static/documentation_options.js"></script>
-        <script src="../_static/doctools.js"></script>
-        <script src="../_static/sphinx_highlight.js"></script>
+        <script src="../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../_static/documentation_options.js?v=934e519f"></script>
+        <script src="../_static/doctools.js?v=888ff710"></script>
+        <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
@@ -31,8 +34,9 @@
 
           
           
-          <a href="../index.html" class="icon icon-home">
-            AstroPathdb
+          <a href="../index.html">
+            
+              <img src="../_static/astropath_logo.png" class="logo" alt="Logo"/>
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
@@ -51,8 +55,9 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="creating_containers.html">Getting Started with SciServer Containers</a></li>
 <li class="toctree-l1"><a class="reference internal" href="astropathdbpy_install.html">Getting Started With astropathdb-py</a></li>
+<li class="toctree-l1"><a class="reference internal" href="setting_up_code_env.html">Setting up Code Environment</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Database Schema:</span></p>
+<p class="caption" role="heading"><span class="caption-text">Schema:</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../database_schema/schema.html">AstroPath Database Schema</a></li>
 </ul>
@@ -60,7 +65,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../pkg_examples_tutorials/base_classes.html">BaseClasses</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">astropathdb API</span></p>
+<p class="caption" role="heading"><span class="caption-text">astropathdb API:</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../_autosummary/astropathdb.annos.html">astropathdb.annos</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../_autosummary/astropathdb.dbutils.html">astropathdb.dbutils</a></li>
@@ -95,7 +100,7 @@
            <div itemprop="articleBody">
              
   <section id="introduction">
-<h1>Introduction<a class="headerlink" href="#introduction" title="Permalink to this heading"></a></h1>
+<h1>Introduction<a class="headerlink" href="#introduction" title="Link to this heading"></a></h1>
 <p>The AstroPath databases are Microsoft SQL databases, each project is typically contained in a
 separate database <cite>context</cite>, specified in SQL by a unqiue prefix. The format is typically: <cite>wsiXX</cite>,
 where <cite>XX</cite> indicates some number representing the unique project identifiers (e.g. ‘wsi01’, ‘wsi02’).</p>
@@ -105,18 +110,24 @@ on SciServer. The SciServer creators have developed <cite>CasJobs</cite> to allo
 SciServer through both <cite>R</cite> and <cite>python</cite>. Using <cite>CasJobs</cite> we have developed <em>astropathdb</em> an API more
 specialized for users to query the AstroPath databases.</p>
 <section id="where-to-start">
-<h2>Where to Start?<a class="headerlink" href="#where-to-start" title="Permalink to this heading"></a></h2>
-<p>The <a class="reference internal" href="../database_schema/schema.html#database-schema"><span class="std std-ref">Schema</span></a> details each table and their respective columns and is
+<h2>Where to Start?<a class="headerlink" href="#where-to-start" title="Link to this heading"></a></h2>
+<p>If you haven’t requested access to the databases, head over to the
+<a class="reference external" href="https://sciserver.org/">SciServer website</a> and create a new username and
+password. Then send that username and password to Benjamin Green (<a class="reference external" href="mailto:bgreen42&#37;&#52;&#48;jhu&#46;edu">bgreen42<span>&#64;</span>jhu<span>&#46;</span>edu</a>)
+to request access to our data group.</p>
+<p>Next, the <a class="reference internal" href="../database_schema/schema.html#database-schema"><span class="std std-ref">Schema</span></a> details each table and their respective columns and is
 a great place for new users to start so that they can familarize themselves with the database.
 The <a class="reference internal" href="../database_schema/schema.html#database-schema"><span class="std std-ref">Schema</span></a> also contains a dictionary of functions and stored procedures
 installed in most if not all of the databases.</p>
 <p>To start analyzing the SciServer data, head over to create a SciServer container and install
 the <em>astropathdb</em> package (<a class="reference internal" href="creating_containers.html#create-containers"><span class="std std-ref">directions</span></a>) or open the package locally and
 jump right in (<a class="reference internal" href="astropathdbpy_install.html#install-py-package"><span class="std std-ref">directions</span></a>). Since the data is all held in a database
-hosted through the SciServer, most queries can be run from a normal laptop or computer.</p>
+hosted through the SciServer, most queries can be run from a normal laptop or computer. If
+you are new to coding or are back from a long time away, head over to (<a class="reference internal" href="setting_up_code_env.html#intro-for-dummies"><span class="std std-ref">Setting up Code Environment</span></a>)
+for some tips on getting started.</p>
 </section>
 <section id="helpful-resources">
-<h2>Helpful Resources<a class="headerlink" href="#helpful-resources" title="Permalink to this heading"></a></h2>
+<h2>Helpful Resources<a class="headerlink" href="#helpful-resources" title="Link to this heading"></a></h2>
 <p>The <cite>CasJobs</cite> <a class="reference external" href="https://www.sciserver.org/support/documentation/">API documentation</a>
 and additional details on how to use <cite>CasJobs</cite> to query data can be found in this
 <a class="reference external" href="https://skyserver.sdss.org/CasJobs/Guide.aspx">CasJobs guide</a> on the SciServer website.</p>

@@ -1,14 +1,16 @@
 :orphan:
 
 .. _cellpos_schema:
+.. include:: ./../defs/short_description.txt
+.. include:: ./../defs/terms.txt
 
-CellPos Schema
+Cellpos Schema
 =======================
 
-The centroids and tumor distances of each cell
+\ |cellpos_short_description|
 
-.. csv-table:: CellPos Schema
+.. csv-table:: Cellpos Schema
    :file: ./../csv/cellpos schema.csv
-   :widths: 30, 5, 5, 60
+   :widths: 10, 10, 5, 70
    :header-rows: 1
    :class: longtable

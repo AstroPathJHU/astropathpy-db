@@ -1,12 +1,11 @@
-name,type,length,description
-SampleID,int,4,The id used in the database for this slide's data
-c1,bigint,8,The cellid for cell 1 in the pair
-c2,bigint,8,The cellid for cell 2 in the pair 
-ptype1,tinyint,1,The lineage phenotype for cell 1 in the pair (use the phenotype table for the translation)
-ptype2,tinyint,1,The lineage phenotype for cell 2 in the pair (use the phenotype table for the translation)
-pexp1,int,4,The expression marker decimal value indicating what expression markers cell 1 is positive for. (use with the exprphenotype table to determine which bit \ value pairs correspond to which opal expressions)
-pexp2,int,4,The expression marker decimal value indicating what expression markers cell 2 is positive for. (use with the exprphenotype table to determine which bit \ value pairs correspond to which opal expressions)
-dist,float,8,The distance between the two cell centers
-tdist1,float,8,"The distance to the nearest tumor boundary for cell 1 (+ for outside, - for inside)"
-tdist2,float,8,"The distance to the nearest tumor boundary for cell 2 (+ for outside, - for inside)"
-r,float,8,The ranking of the cells within 50 pixels of c1 where 1 is the closest pair for a particular cell
+\ |table_name|,\ |table_type|,\ |table_length|,\ |table_description|
+\ |sampleid_name|,\ |sampleid_type|,\ |sampleid_length|,\ |sampleid_description|
+\ |neighbors_c1_name|,\ |neighbors_c1_type|,\ |neighbors_c1_length|,\ |neighbors_c1_description|
+\ |neighbors_c2_name|,\ |neighbors_c2_type|,\ |neighbors_c2_length|,\ |neighbors_c2_description|
+\ |neighbors_ptype1_name|,\ |neighbors_ptype1_type|,\ |neighbors_ptype1_length|,\ |neighbors_ptype1_description|
+\ |neighbors_ptype2_name|,\ |neighbors_ptype2_type|,\ |neighbors_ptype2_length|,\ |neighbors_ptype2_description|
+\ |neighbors_pexp1_name|,\ |neighbors_pexp1_type|,\ |neighbors_pexp1_length|,\ |neighbors_pexp1_description|
+\ |neighbors_pexp2_name|,\ |neighbors_pexp2_type|,\ |neighbors_pexp2_length|,\ |neighbors_pexp2_description|
+\ |neighbors_dist_name|,\ |neighbors_dist_type|,\ |neighbors_dist_length|,\ |neighbors_dist_description|
+\ |neighbors_tdist1_name|,\ |neighbors_tdist1_type|,\ |neighbors_tdist1_length|,\ |neighbors_tdist1_description|
+\ |neighbors_tdist2_name|,\ |neighbors_tdist2_type|,\ |neighbors_tdist2_length|,\ |neighbors_tdist2_description|

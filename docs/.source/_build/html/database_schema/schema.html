@@ -1,26 +1,29 @@
 <!DOCTYPE html>
-<html class="writer-html5" lang="en" >
+<html class="writer-html5" lang="en" data-content_root="../">
 <head>
-  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AstroPath Database Schema &mdash; AstroPathdb 0.00.0001 documentation</title>
-      <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
-      <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=46bbebfe" />
+
+  
   <!--[if lt IE 9]>
     <script src="../_static/js/html5shiv.min.js"></script>
   <![endif]-->
   
-        <script src="../_static/jquery.js"></script>
-        <script src="../_static/_sphinx_javascript_frameworks_compat.js"></script>
-        <script data-url_root="../" id="documentation_options" src="../_static/documentation_options.js"></script>
-        <script src="../_static/doctools.js"></script>
-        <script src="../_static/sphinx_highlight.js"></script>
+        <script src="../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../_static/documentation_options.js?v=934e519f"></script>
+        <script src="../_static/doctools.js?v=888ff710"></script>
+        <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="BaseClasses" href="../pkg_examples_tutorials/base_classes.html" />
-    <link rel="prev" title="Getting Started With astropathdb-py" href="../intro/astropathdbpy_install.html" /> 
+    <link rel="prev" title="Setting up Code Environment" href="../intro/setting_up_code_env.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -31,8 +34,9 @@
 
           
           
-          <a href="../index.html" class="icon icon-home">
-            AstroPathdb
+          <a href="../index.html">
+            
+              <img src="../_static/astropath_logo.png" class="logo" alt="Logo"/>
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
@@ -47,8 +51,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../intro/introduction.html">Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../intro/creating_containers.html">Getting Started with SciServer Containers</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../intro/astropathdbpy_install.html">Getting Started With astropathdb-py</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../intro/setting_up_code_env.html">Setting up Code Environment</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Database Schema:</span></p>
+<p class="caption" role="heading"><span class="caption-text">Schema:</span></p>
 <ul class="current">
 <li class="toctree-l1 current"><a class="current reference internal" href="#">AstroPath Database Schema</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#description">Description</a></li>
@@ -66,6 +71,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../_autosummary/astropathdb.geoms.html">astropathdb.geoms</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../_autosummary/astropathdb.img.html">astropathdb.img</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../_autosummary/astropathdb.sample.html">astropathdb.sample</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../_autosummary/astropathdb.wsi.html">astropathdb.wsi</a></li>
 </ul>
 
         </div>
@@ -92,20 +98,23 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section id="astropath-database-schema">
-<span id="database-schema"></span><h1>AstroPath Database Schema<a class="headerlink" href="#astropath-database-schema" title="Permalink to this heading"></a></h1>
-<p>This page describes the AstroPath database tables and provide links to more detailed schema tables.</p>
+  <span class="target" id="database-schema"></span><section id="astropath-database-schema">
+<h1>AstroPath Database Schema<a class="headerlink" href="#astropath-database-schema" title="Link to this heading"></a></h1>
+<p>This page describes the AstroPath database tables and provide links to more
+detailed schema tables. Those tables have 4 columns: <code class="docutils literal notranslate"><span class="pre">name</span></code>, <code class="docutils literal notranslate"><span class="pre">type</span></code>
+(a.k.a. datatype), <code class="docutils literal notranslate"><span class="pre">length</span></code> (a.k.a. number of bytes), and <code class="docutils literal notranslate"><span class="pre">description</span></code>.</p>
 <section id="description">
-<h2>Description<a class="headerlink" href="#description" title="Permalink to this heading"></a></h2>
-<p>The AstroPath data is housed in a Microsoft SQL database. Data is stored in a number of tables enumerated below.
-The most important tables being the celltag table (where the corrected cell by cell data is stored),
-the annotations table (where the tissue annotation data is stored), and the clinical table
-(where the clinical data is stored).</p>
+<h2>Description<a class="headerlink" href="#description" title="Link to this heading"></a></h2>
+<p>The AstroPath data is housed in a Microsoft SQL database. Data is stored in a
+number of tables enumerated below. The most important tables being the celltag
+table (where the corrected cell by cell data is stored), the annotations table
+(where the tissue annotation data is stored), and the clinical table (where the
+clinical data is stored).</p>
 <table class="longtable docutils align-default" id="id1">
-<caption><span class="caption-text">AstroPath Database Schema</span><a class="headerlink" href="#id1" title="Permalink to this table"></a></caption>
+<caption><span class="caption-text">AstroPath Database Schema</span><a class="headerlink" href="#id1" title="Link to this table"></a></caption>
 <colgroup>
-<col style="width: 30%" />
-<col style="width: 70%" />
+<col style="width: 30.0%" />
+<col style="width: 70.0%" />
 </colgroup>
 <thead>
 <tr class="row-odd"><th class="head"><p>Table Name</p></th>
@@ -113,143 +122,164 @@ the annotations table (where the tissue annotation data is stored), and the clin
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><a class="reference internal" href="rst/affine%20schema.html#affine-schema"><span class="std std-ref">Affine</span></a></p></td>
-<td><p>The affine transformation of the slides ?????</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="rst/affine%20schema.html#id1"><span class="std std-ref">Affine</span></a></p></td>
+<td><p>The affine transformation of the slides for HPF to QPtiff  coordinates.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="rst/align%20schema.html#align-schema"><span class="std std-ref">Align</span></a></p></td>
-<td><p>The alignment shifts and error estimators for HPF alignment</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="rst/align%20schema.html#id1"><span class="std std-ref">Align</span></a></p></td>
+<td><p>The alignment shifts and error estimators for HPF alignment.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="rst/annotations%20schema.html#annotations-schema"><span class="std std-ref">Annotations</span></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="rst/annotations%20schema.html#id1"><span class="std std-ref">Annotations</span></a></p></td>
 <td><p>This table contains the tissue annotations for each sampleid.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="rst/batch%20schema.html#batch-schema"><span class="std std-ref">Batch</span></a></p></td>
-<td><p>The batch tables describe the regeants’ lot and concentrations stained on each batch of slides</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="rst/annotationsinfo%20schema.html#id1"><span class="std std-ref">Annotationsinfo</span></a></p></td>
+<td><p>This table contains metadata information about annotations.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="rst/calibration%20schema.html#calibration-schema"><span class="std std-ref">Calibration</span></a></p></td>
-<td><p>The calibration shift factors used to calibrate the cell intensity from batch to batch</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="rst/batch%20schema.html#id1"><span class="std std-ref">Batch</span></a></p></td>
+<td><p>The batch tables describe the regeants’ lot and  concentrations stained on each batch of slides.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="rst/cell%20schema.html#cell-schema"><span class="std std-ref">Cell</span></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="rst/boundarytype%20schema.html#id1"><span class="std std-ref">Boundarytype</span></a></p></td>
+<td><p>A table specifying the boundary name (<code class="docutils literal notranslate"><span class="pre">bname</span></code>) to boundary name (<code class="docutils literal notranslate"><span class="pre">btype</span></code>)  translation (<code class="docutils literal notranslate"><span class="pre">btype</span></code> is used in the <code class="docutils literal notranslate"><span class="pre">cellgeom</span></code> table).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="rst/calibration%20schema.html#id1"><span class="std std-ref">Calibration</span></a></p></td>
+<td><p>The calibration shift factors used to calibrate the cell intensity between batches.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="rst/cell%20schema.html#id1"><span class="std std-ref">Cell</span></a></p></td>
 <td><p>Contains the cell data in the ‘good tissue’ region before batch corrections.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="rst/cellall%20schema.html#cellall-schema"><span class="std std-ref">CellAll</span></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="rst/cellall%20schema.html#id1"><span class="std std-ref">Cellall</span></a></p></td>
 <td><p>Contains all the cell data before batch corrections.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="rst/cellgeom%20schema.html#cellgeom-schema"><span class="std std-ref">CellGeom</span></a></p></td>
-<td><p>The membrane and nuclear geometries of each cell</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="rst/cellgeom%20schema.html#id1"><span class="std std-ref">Cellgeom</span></a></p></td>
+<td><p>The membrane and nuclear geometries of each cell.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="rst/cellpos%20schema.html#cellpos-schema"><span class="std std-ref">CellPos</span></a></p></td>
-<td><p>The centroids and tumor distances of each cell</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="rst/cellpos%20schema.html#id1"><span class="std std-ref">Cellpos</span></a></p></td>
+<td><p>The centroids and tumor distances of each cell.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="rst/cellposzindex%20schema.html#cellposzindex-schema"><span class="std std-ref">CellPosZIndex</span></a></p></td>
-<td></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="rst/cellposzindex%20schema.html#id1"><span class="std std-ref">Cellposzindex</span></a></p></td>
+<td><p>NA</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="rst/celltag%20schema.html#celltag-schema"><span class="std std-ref">CellTag</span></a></p></td>
-<td><p>Contains the calibrated cell data for cells within the ‘good tissue’ region (primary data source).</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="rst/celltag%20schema.html#id1"><span class="std std-ref">Celltag</span></a></p></td>
+<td><p>Contains the calibrated cell data for cells within the  ‘good tissue’ region (<strong>primary cell data source</strong>).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="rst/cellzindex%20schema.html#cellzindex-schema"><span class="std std-ref">CellZindex</span></a></p></td>
-<td></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="rst/cellzindex%20schema.html#id1"><span class="std std-ref">Cellzindex</span></a></p></td>
+<td><p>NA</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="rst/clinical%20schema.html#clinical-schema"><span class="std std-ref">Clinical</span></a></p></td>
-<td><p>The clinical data for each sample. Note, not all clinical tables contain the sampleid, use the Samples table to pair the slideids to their sampleids.</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="rst/clinical%20schema.html#id1"><span class="std std-ref">Clinical</span></a></p></td>
+<td><p>The clinical data for each sample in the project.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="rst/cohort%20schema.html#cohort-schema"><span class="std std-ref">Cohort</span></a></p></td>
-<td><p>The project cohort pair for the database</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="rst/cohort%20schema.html#id1"><span class="std std-ref">Cohort</span></a></p></td>
+<td><p>The <code class="docutils literal notranslate"><span class="pre">project</span></code> <code class="docutils literal notranslate"><span class="pre">cohort</span></code> ids for the database.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="rst/constants%20schema.html#constants-schema"><span class="std std-ref">Constants</span></a></p></td>
-<td><p>A table of constants from the images</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="rst/constants%20schema.html#id1"><span class="std std-ref">Constants</span></a></p></td>
+<td><p>A table of constants from the samples.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="rst/crtrlcores%20schema.html#crtrlcores-schema"><span class="std std-ref">CrtrlCores</span></a></p></td>
-<td><p>The control cores used for the calibrations</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="rst/ctrlcores%20schema.html#id1"><span class="std std-ref">Ctrlcores</span></a></p></td>
+<td><p>The control cores used for the calibrations.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="rst/ctrlfluxes%20schema.html#ctrlfluxes-schema"><span class="std std-ref">CtrlFluxes</span></a></p></td>
-<td><p>The intensity measured for each core in the controls</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="rst/ctrlfluxes%20schema.html#id1"><span class="std std-ref">Ctrlfluxes</span></a></p></td>
+<td><p>The intensity measured for each core in the controls.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="rst/ctrlsamples%20schema.html#ctrlsamples-schema"><span class="std std-ref">CtrlSamples</span></a></p></td>
-<td><p>A table for identifying information from each control</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="rst/ctrlsamples%20schema.html#id1"><span class="std std-ref">Ctrlsamples</span></a></p></td>
+<td><p>A table for identifying information from each control.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="rst/duplicates%20schema.html#duplicates-schema"><span class="std std-ref">Duplicates</span></a></p></td>
-<td><p>A table of duplicate cells in the overlap regions</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="rst/duplicates%20schema.html#id1"><span class="std std-ref">Duplicates</span></a></p></td>
+<td><p>A table of duplicate cells in the overlap regions.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="rst/exposures%20schema.html#exposures-schema"><span class="std std-ref">Exposures</span></a></p></td>
-<td><p>A table of the exposures used to capture the images</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="rst/exposures%20schema.html#id1"><span class="std std-ref">Exposures</span></a></p></td>
+<td><p>A table of the exposures used to capture the images.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="rst/exprphenotype%20schema.html#exprphenotype-schema"><span class="std std-ref">ExprPhenotype</span></a></p></td>
-<td><p>The expression marker bit value translation for each Opal</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="rst/exprmarkers%20schema.html#id1"><span class="std std-ref">Exprmarkers</span></a></p></td>
+<td><p>A table with extended information related to the expression markers.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="rst/fieldgeometry%20schema.html#fieldgeometry-schema"><span class="std std-ref">FieldGeometry</span></a></p></td>
-<td><p>Contains the full field geometries as well as the geometries of the field in the primary area, the tumor, and in the good tissue. Also contains information on the fractional area in each region.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="rst/exprphenotype%20schema.html#id1"><span class="std std-ref">Exprphenotype</span></a></p></td>
+<td><p>The expression marker to bit value translation for each Opal.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="rst/field%20overlaps%20schema.html#field-overlaps-schema"><span class="std std-ref">Field Overlaps</span></a></p></td>
-<td><p>table that defines the primary and secondary areas of the HPFs</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="rst/extendedclinical%20schema.html#id1"><span class="std std-ref">Extendedclinical</span></a></p></td>
+<td><p>A clinical table with some additional info (such as the <code class="docutils literal notranslate"><span class="pre">sampleid</span></code>).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="rst/hpf%20schema.html#hpf-schema"><span class="std std-ref">HPF</span></a></p></td>
-<td><p>The high powered fields (hpf) table for fields in the good tissue region. This table contains a row for each of the high powered fields or tiles imaged and interesting information on the field shifts.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="rst/fieldgeometry%20schema.html#id1"><span class="std std-ref">Fieldgeometry</span></a></p></td>
+<td><p>Contains the full field geometries.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="rst/hpfall%20schema.html#hpfall-schema"><span class="std std-ref">HPFAll</span></a></p></td>
-<td><p>The high powered fields (hpf) table for all fields in each sample. This table contains a row for each of the high powered fields or tiles imaged and interesting information on the field shifts.</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="rst/fieldoverlaps%20schema.html#id1"><span class="std std-ref">Fieldoverlaps</span></a></p></td>
+<td><p>Table that defines the primary and secondary areas of the HPFs.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="rst/mergeconfig%20schema.html#mergeconfig-schema"><span class="std std-ref">MergeConfig</span></a></p></td>
-<td><p>The table which indicates how the markers were merged after inform segmentation and phenotype was performed on each antibody using the single pass phenotype approach.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="rst/gridarea%20schema.html#id1"><span class="std std-ref">Gridarea</span></a></p></td>
+<td><p>Areas of the <code class="docutils literal notranslate"><span class="pre">zoomC</span></code> grid in different annotations.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="rst/neighbors%20schema.html#neighbors-schema"><span class="std std-ref">Neighbors</span></a></p></td>
-<td><p>The table showing the neighboring pairs of cells within 50 pixels and their respective ptypes, tdists, and exprphenotypes.</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="rst/griddefinition%20schema.html#id1"><span class="std std-ref">Griddefinition</span></a></p></td>
+<td><p>The pixel and maximum image size for different image resolution layers.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="rst/neighborsdr%20schema.html#neighborsdr-schema"><span class="std std-ref">NeighborsDR</span></a></p></td>
-<td><p>table of neighbors similar to ‘neighbors’ but with data - random pairs</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="rst/gridgeometry%20schema.html#id1"><span class="std std-ref">Gridgeometry</span></a></p></td>
+<td><p>The tissue annotations in a specified <code class="docutils literal notranslate"><span class="pre">zoomC</span></code> grid.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="rst/neighborsrr%20schema.html#neighborsrr-schema"><span class="std std-ref">NeighborsRR</span></a></p></td>
-<td><p>table of neighbors similar to ‘neighbors’ but with random - random pairs</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="rst/hpf%20schema.html#id1"><span class="std std-ref">Hpf</span></a></p></td>
+<td><p>The high powered fields (hpf) table for fields in the good tissue region.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="rst/overlapgeometry%20schema.html#overlapgeometry-schema"><span class="std std-ref">OverlapGeometry</span></a></p></td>
-<td></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="rst/hpfall%20schema.html#id1"><span class="std std-ref">Hpfall</span></a></p></td>
+<td><p>The high powered fields (hpf) table for all fields in each sample.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="rst/overlaplayers%20schema.html#overlaplayers-schema"><span class="std std-ref">OverlapLayers</span></a></p></td>
-<td></td>
+<tr class="row-even"><td><p><a class="reference internal" href="rst/imstat%20schema.html#id1"><span class="std std-ref">Imstat</span></a></p></td>
+<td><p>NA</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="rst/overlaps%20schema.html#overlaps-schema"><span class="std std-ref">Overlaps</span></a></p></td>
-<td></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="rst/loadfiles%20schema.html#id1"><span class="std std-ref">Loadfiles</span></a></p></td>
+<td><p>Locations and information for files loaded from a specified sample.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="rst/phenotye%20schema.html#phenotye-schema"><span class="std std-ref">Phenotye</span></a></p></td>
-<td><p>The phenotype to ptype translation</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="rst/loadfilesp%20schema.html#id1"><span class="std std-ref">Loadfilesp</span></a></p></td>
+<td><p>Locations and information for files loaded from a specified project.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="rst/qptiff%20schema.html#qptiff-schema"><span class="std std-ref">QPtiff</span></a></p></td>
-<td></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="rst/mergeconfig%20schema.html#id1"><span class="std std-ref">Mergeconfig</span></a></p></td>
+<td><p>Indicates each target antibody and some preprocessing settings.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="rst/randomcells%20schema.html#randomcells-schema"><span class="std std-ref">RandomCells</span></a></p></td>
-<td><p>A random field of cells for each sample across the wsi databases. Because we know the cells / area of the random field we can use this random field to approximate areas of interest.</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="rst/neighbors%20schema.html#id1"><span class="std std-ref">Neighbors</span></a></p></td>
+<td><p>The table showing the neighboring pairs of cells within 50 pixels.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="rst/rect%20schema.html#rect-schema"><span class="std std-ref">Rect</span></a></p></td>
-<td></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="rst/neighborsdr%20schema.html#id1"><span class="std std-ref">Neighborsdr</span></a></p></td>
+<td><p>Neighbors table similar to <code class="docutils literal notranslate"><span class="pre">neighbors</span></code> but with data - random pairs.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="rst/responders%20schema.html#responders-schema"><span class="std std-ref">Responders</span></a></p></td>
-<td><p>A table of the sampleids and their response to therapy status</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="rst/neighborsrr%20schema.html#id1"><span class="std std-ref">Neighborsrr</span></a></p></td>
+<td><p>Neighbors table similar to <code class="docutils literal notranslate"><span class="pre">neighbors</span></code> but with random - random pairs.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="rst/samples%20schema.html#samples-schema"><span class="std std-ref">Samples</span></a></p></td>
-<td><p>The samples table contains the sampleid and slideid pairing. This table also contains project and cohort information on the table. Slides are distigished throughout the database by the sampleid. The slideid is what is used during preprocessing.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="rst/overlapgeometry%20schema.html#id1"><span class="std std-ref">Overlapgeometry</span></a></p></td>
+<td><p>Geometry objects for the HPF overlap regions.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="rst/sigma%20schema.html#sigma-schema"><span class="std std-ref">Sigma</span></a></p></td>
-<td></td>
+<tr class="row-even"><td><p><a class="reference internal" href="rst/overlaplayers%20schema.html#id1"><span class="std std-ref">Overlaplayers</span></a></p></td>
+<td><p>Specifies the which overlaps correspond to a given HPF and the location of the overlap.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="rst/slides%20schema.html#slides-schema"><span class="std std-ref">Slides</span></a></p></td>
-<td></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="rst/overlaps%20schema.html#id1"><span class="std std-ref">Overlaps</span></a></p></td>
+<td><p>Each overlapping pair of HPFs and the x and y positions of the HPFs.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="rst/tumorareas%20schema.html#tumorareas-schema"><span class="std std-ref">TumorAreas</span></a></p></td>
-<td></td>
+<tr class="row-even"><td><p><a class="reference internal" href="rst/phenotype%20schema.html#id1"><span class="std std-ref">Phenotype</span></a></p></td>
+<td><p>The phenotype to ptype translation.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="rst/tumorgeometry%20schema.html#tumorgeometry-schema"><span class="std std-ref">TumorGeometry</span></a></p></td>
-<td></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="rst/qptiff%20schema.html#id1"><span class="std std-ref">Qptiff</span></a></p></td>
+<td><p>A table of the QPTiffs, including the images themselves and some metadata.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="rst/xform%20schema.html#xform-schema"><span class="std std-ref">Xform</span></a></p></td>
-<td></td>
+<tr class="row-even"><td><p><a class="reference internal" href="rst/randomcell%20schema.html#id1"><span class="std std-ref">Randomcell</span></a></p></td>
+<td><p>A random field of cells for each sample across the <code class="docutils literal notranslate"><span class="pre">wsi</span></code> databases.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="rst/xwarp%20%20schema.html#xwarp-schema"><span class="std std-ref">Xwarp</span></a></p></td>
-<td></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="rst/rect%20schema.html#id1"><span class="std std-ref">Rect</span></a></p></td>
+<td><p>NA</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="rst/zindexlookup%20schema.html#zindexlookup-schema"><span class="std std-ref">ZIndexLookup</span></a></p></td>
-<td></td>
+<tr class="row-even"><td><p><a class="reference internal" href="rst/responders%20schema.html#id1"><span class="std std-ref">Responders</span></a></p></td>
+<td><p>A table of the <code class="docutils literal notranslate"><span class="pre">sampleids</span></code> and their response to therapy status.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="rst/zoomc%20schema.html#zoomc-schema"><span class="std std-ref">ZoomC</span></a></p></td>
-<td></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="rst/samples%20schema.html#id1"><span class="std std-ref">Samples</span></a></p></td>
+<td><p>The samples table contains the <code class="docutils literal notranslate"><span class="pre">sampleid</span></code> and <code class="docutils literal notranslate"><span class="pre">slideid</span></code> pairing.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="rst/slides%20schema.html#id1"><span class="std std-ref">Slides</span></a></p></td>
+<td><p>A table that includes the <code class="docutils literal notranslate"><span class="pre">sampleid</span></code>, <code class="docutils literal notranslate"><span class="pre">slideid</span></code> and <code class="docutils literal notranslate"><span class="pre">redcap</span></code> translation.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="rst/xform%20schema.html#id1"><span class="std std-ref">Xform</span></a></p></td>
+<td><p>A table that holds a transformation to register between slides from adjacent cuts.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="rst/xwarp%20schema.html#id1"><span class="std std-ref">Xwarp</span></a></p></td>
+<td><p>A table that holds a warping to register between slides from adjacent cuts.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="rst/zindexlookup%20schema.html#id1"><span class="std std-ref">Zindexlookup</span></a></p></td>
+<td><p>NA</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="rst/zoomc%20schema.html#id1"><span class="std std-ref">Zoomc</span></a></p></td>
+<td><p>A table with all of the image data for the whole slide images.</p></td>
 </tr>
 </tbody>
 </table>
@@ -260,7 +290,7 @@ the annotations table (where the tissue annotation data is stored), and the clin
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="../intro/astropathdbpy_install.html" class="btn btn-neutral float-left" title="Getting Started With astropathdb-py" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../intro/setting_up_code_env.html" class="btn btn-neutral float-left" title="Setting up Code Environment" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="../pkg_examples_tutorials/base_classes.html" class="btn btn-neutral float-right" title="BaseClasses" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 

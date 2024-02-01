@@ -1,7 +1,22 @@
-name,type,length,description 
-hpfid,int,4,The id used in the database for this high powered field's (hpf) data
-isGood,tinyint,1,Whether or not the cell is in the good tissue region or not
-SampleID,int,4,The id used in the database for this slide's data
-field,int,4,The field number for this hpf (unqiue to each slide)
-px,float,8,The field center x position
-py,float,8,The field center y position
+\ |table_name|,\ |table_type|,\ |table_length|,\ |table_description|
+\ |hpfid_name|,\ |hpfid_type|,\ |hpfid_length|,\ |hpfid_description|
+\ |isgood_name|,\ |isgood_type|,\ |isgood_length|,\ |isgood_description|
+\ |sampleid_name|,\ |sampleid_type|,\ |sampleid_length|,\ |sampleid_description|
+\ |field_name|,\ |field_type|,\ |field_length|,\ |field_description|
+\ |px_name|,\ |px_type|,\ |px_length|,\ |px_description|
+\ |py_name|,\ |py_type|,\ |py_length|,\ |py_description|
+\ |gc_name|,\ |gc_type|,\ |gc_length|,\ |gc_description|
+\ |gx_name|,\ |gx_type|,\ |gx_length|,\ |gx_description|
+\ |gy_name|,\ |gy_type|,\ |gy_length|,\ |gy_description|
+\ |mx1_name|,\ |mx1_type|,\ |mx1_length|,\ |mx1_description|
+\ |my1_name|,\ |my1_type|,\ |my1_length|,\ |my1_description|
+\ |mx2_name|,\ |mx2_type|,\ |mx2_length|,\ |mx2_description|
+\ |my2_name|,\ |my2_type|,\ |my2_length|,\ |my2_description|
+\ |cx_name|,\ |cx_type|,\ |cx_length|,\ |cx_description|
+\ |cy_name|,\ |cy_type|,\ |cy_length|,\ |cy_description|
+\ |cov_xx_name|,\ |cov_xx_type|,\ |cov_xx_length|,\ |cov_xx_description|
+\ |cov_xy_name|,\ |cov_xy_type|,\ |cov_xy_length|,\ |cov_xy_description|
+\ |cov_yy_name|,\ |cov_yy_type|,\ |cov_yy_length|,\ |cov_yy_description|
+\ |ncells_name|,\ |ncells_type|,\ |ncells_length|,\ |ncells_description|
+\ |tstamp_name|,\ |tstamp_type|,\ |tstamp_length|,\ |tstamp_description|
+\ |fname_name|,\ |fname_type|,\ |fname_length|,\ |fname_description|

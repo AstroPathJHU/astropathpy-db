@@ -1,21 +1,24 @@
 <!DOCTYPE html>
-<html class="writer-html5" lang="en" >
+<html class="writer-html5" lang="en" data-content_root="../">
 <head>
-  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>astropathdb.dbutils.vistools &mdash; AstroPathdb 0.00.0001 documentation</title>
-      <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
-      <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=46bbebfe" />
+
+  
   <!--[if lt IE 9]>
     <script src="../_static/js/html5shiv.min.js"></script>
   <![endif]-->
   
-        <script src="../_static/jquery.js"></script>
-        <script src="../_static/_sphinx_javascript_frameworks_compat.js"></script>
-        <script data-url_root="../" id="documentation_options" src="../_static/documentation_options.js"></script>
-        <script src="../_static/doctools.js"></script>
-        <script src="../_static/sphinx_highlight.js"></script>
+        <script src="../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../_static/documentation_options.js?v=934e519f"></script>
+        <script src="../_static/doctools.js?v=888ff710"></script>
+        <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
@@ -31,8 +34,9 @@
 
           
           
-          <a href="../index.html" class="icon icon-home">
-            AstroPathdb
+          <a href="../index.html">
+            
+              <img src="../_static/astropath_logo.png" class="logo" alt="Logo"/>
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
@@ -47,8 +51,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../intro/introduction.html">Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../intro/creating_containers.html">Getting Started with SciServer Containers</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../intro/astropathdbpy_install.html">Getting Started With astropathdb-py</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../intro/setting_up_code_env.html">Setting up Code Environment</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Database Schema:</span></p>
+<p class="caption" role="heading"><span class="caption-text">Schema:</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../database_schema/schema.html">AstroPath Database Schema</a></li>
 </ul>
@@ -122,48 +127,48 @@
            <div itemprop="articleBody">
              
   <section id="module-astropathdb.dbutils.vistools">
-<span id="astropathdb-dbutils-vistools"></span><h1>astropathdb.dbutils.vistools<a class="headerlink" href="#module-astropathdb.dbutils.vistools" title="Permalink to this heading"></a></h1>
+<span id="astropathdb-dbutils-vistools"></span><h1>astropathdb.dbutils.vistools<a class="headerlink" href="#module-astropathdb.dbutils.vistools" title="Link to this heading"></a></h1>
 <p>basic class for graphing and visualizing things</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="astropathdb.dbutils.vistools.ShowAnnos">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.dbutils.vistools.</span></span><span class="sig-name descname"><span class="pre">ShowAnnos</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">annos</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.vistools.ShowAnnos" title="Permalink to this definition"></a></dt>
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.dbutils.vistools.</span></span><span class="sig-name descname"><span class="pre">ShowAnnos</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">annos</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.vistools.ShowAnnos" title="Link to this definition"></a></dt>
 <dd><p>Method to show annotations on an axis with some built in defaults.</p>
 </dd></dl>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="astropathdb.dbutils.vistools.ShowGeoms">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.dbutils.vistools.</span></span><span class="sig-name descname"><span class="pre">ShowGeoms</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">geoms</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.vistools.ShowGeoms" title="Permalink to this definition"></a></dt>
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.dbutils.vistools.</span></span><span class="sig-name descname"><span class="pre">ShowGeoms</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">geoms</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.vistools.ShowGeoms" title="Link to this definition"></a></dt>
 <dd><p>Show a geometery on a provided axis.</p>
 </dd></dl>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="astropathdb.dbutils.vistools.ShowImage">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.dbutils.vistools.</span></span><span class="sig-name descname"><span class="pre">ShowImage</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.vistools.ShowImage" title="Permalink to this definition"></a></dt>
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.dbutils.vistools.</span></span><span class="sig-name descname"><span class="pre">ShowImage</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.vistools.ShowImage" title="Link to this definition"></a></dt>
 <dd><p>class to hold image visualization methods</p>
 </dd></dl>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="astropathdb.dbutils.vistools.ShowRegionMaps">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.dbutils.vistools.</span></span><span class="sig-name descname"><span class="pre">ShowRegionMaps</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">X</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">N</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.vistools.ShowRegionMaps" title="Permalink to this definition"></a></dt>
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.dbutils.vistools.</span></span><span class="sig-name descname"><span class="pre">ShowRegionMaps</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">X</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">N</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.vistools.ShowRegionMaps" title="Link to this definition"></a></dt>
 <dd><p>show spatial heatmap over an image</p>
 </dd></dl>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="astropathdb.dbutils.vistools.ShowSamMask">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.dbutils.vistools.</span></span><span class="sig-name descname"><span class="pre">ShowSamMask</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">masks</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.vistools.ShowSamMask" title="Permalink to this definition"></a></dt>
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.dbutils.vistools.</span></span><span class="sig-name descname"><span class="pre">ShowSamMask</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">masks</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.vistools.ShowSamMask" title="Link to this definition"></a></dt>
 <dd><p>From SAM model github
 <a class="reference external" href="https://github.com/facebookresearch/segment-anything/blob/main/notebooks/predictor_example.ipynb">https://github.com/facebookresearch/segment-anything/blob/main/notebooks/predictor_example.ipynb</a></p>
 </dd></dl>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="astropathdb.dbutils.vistools.ShowSpatialHeatmap">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.dbutils.vistools.</span></span><span class="sig-name descname"><span class="pre">ShowSpatialHeatmap</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">X</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">N</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.vistools.ShowSpatialHeatmap" title="Permalink to this definition"></a></dt>
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.dbutils.vistools.</span></span><span class="sig-name descname"><span class="pre">ShowSpatialHeatmap</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">X</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">N</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.vistools.ShowSpatialHeatmap" title="Link to this definition"></a></dt>
 <dd><p>show spatial heatmap over an image</p>
 </dd></dl>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="astropathdb.dbutils.vistools.VisBase">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.dbutils.vistools.</span></span><span class="sig-name descname"><span class="pre">VisBase</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.vistools.VisBase" title="Permalink to this definition"></a></dt>
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.dbutils.vistools.</span></span><span class="sig-name descname"><span class="pre">VisBase</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.vistools.VisBase" title="Link to this definition"></a></dt>
 <dd><p>class to hold visualization methods</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -187,19 +192,19 @@ will default to use the colorblind seaborn pallete</p></li>
 </dl>
 <dl class="py property">
 <dt class="sig sig-object py" id="astropathdb.dbutils.vistools.VisBase.colors">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">colors</span></span><a class="headerlink" href="#astropathdb.dbutils.vistools.VisBase.colors" title="Permalink to this definition"></a></dt>
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">colors</span></span><a class="headerlink" href="#astropathdb.dbutils.vistools.VisBase.colors" title="Link to this definition"></a></dt>
 <dd><p>a general color pallete to use for plots</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="astropathdb.dbutils.vistools.VisBase.fig_title">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">fig_title</span></span><a class="headerlink" href="#astropathdb.dbutils.vistools.VisBase.fig_title" title="Permalink to this definition"></a></dt>
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">fig_title</span></span><a class="headerlink" href="#astropathdb.dbutils.vistools.VisBase.fig_title" title="Link to this definition"></a></dt>
 <dd><p>the image used for display</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.dbutils.vistools.VisBase.scale_bar">
-<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">scale_bar</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">image_size</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scale_in</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.vistools.VisBase.scale_bar" title="Permalink to this definition"></a></dt>
+<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">scale_bar</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">image_size</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scale_in</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.vistools.VisBase.scale_bar" title="Link to this definition"></a></dt>
 <dd><p>create / add a scale bar
 :param image_size: the size of the image
 :param scale_in: the scale of the image</p>
@@ -207,43 +212,43 @@ will default to use the colorblind seaborn pallete</p></li>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.dbutils.vistools.VisBase.validate_args">
-<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">validate_args</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.vistools.VisBase.validate_args" title="Permalink to this definition"></a></dt>
+<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">validate_args</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.vistools.VisBase.validate_args" title="Link to this definition"></a></dt>
 <dd><p>check that all input args are in the parameter set</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.dbutils.vistools.VisBase.parse_generic_args">
-<span class="sig-name descname"><span class="pre">parse_generic_args</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fig</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">im</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">main_display_object</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'image'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">_</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.vistools.VisBase.parse_generic_args" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">parse_generic_args</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fig</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">im</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">main_display_object</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'image'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">_</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.vistools.VisBase.parse_generic_args" title="Link to this definition"></a></dt>
 <dd><p>parsing generic arguments</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.dbutils.vistools.VisBase.parse_aesthetic_args">
-<span class="sig-name descname"><span class="pre">parse_aesthetic_args</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">random_color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">edgecolor</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'grey'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">colors</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_colors</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">_</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.vistools.VisBase.parse_aesthetic_args" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">parse_aesthetic_args</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">random_color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">edgecolor</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'grey'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">colors</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_colors</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">_</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.vistools.VisBase.parse_aesthetic_args" title="Link to this definition"></a></dt>
 <dd><p>parsing aesthetic arguments and determining the graph type</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.dbutils.vistools.VisBase.parse_fig_args">
-<span class="sig-name descname"><span class="pre">parse_fig_args</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fig_title</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fig_width</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fig_height</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">axis_off</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">with_image</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">_</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.vistools.VisBase.parse_fig_args" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">parse_fig_args</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fig_title</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fig_width</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fig_height</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">axis_off</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">with_image</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">_</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.vistools.VisBase.parse_fig_args" title="Link to this definition"></a></dt>
 <dd><p>parsing fig arguments and determining the graph type</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.dbutils.vistools.VisBase.create_fig">
-<span class="sig-name descname"><span class="pre">create_fig</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.vistools.VisBase.create_fig" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">create_fig</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.vistools.VisBase.create_fig" title="Link to this definition"></a></dt>
 <dd><p>create a figure if it does not exist</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.dbutils.vistools.VisBase.handle_axis">
-<span class="sig-name descname"><span class="pre">handle_axis</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.vistools.VisBase.handle_axis" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">handle_axis</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.vistools.VisBase.handle_axis" title="Link to this definition"></a></dt>
 <dd><p>handle some default axis settings</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.dbutils.vistools.VisBase.flip_y_axis">
-<span class="sig-name descname"><span class="pre">flip_y_axis</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.vistools.VisBase.flip_y_axis" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">flip_y_axis</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.vistools.VisBase.flip_y_axis" title="Link to this definition"></a></dt>
 <dd><p>flip the y axis (useful for images to annos plotting)</p>
 </dd></dl>
 

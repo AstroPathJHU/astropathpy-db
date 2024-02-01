@@ -1,14 +1,16 @@
 :orphan:
 
 .. _calibration_schema:
+.. include:: ./../defs/short_description.txt
+.. include:: ./../defs/terms.txt
 
 Calibration Schema
 =======================
 
-The calibration shift factors used to calibrate the cell intensity from batch to batch
+\ |calibration_short_description|
 
 .. csv-table:: Calibration Schema
    :file: ./../csv/calibration schema.csv
-   :widths: 30, 5, 5, 60
+   :widths: 10, 10, 5, 70
    :header-rows: 1
    :class: longtable

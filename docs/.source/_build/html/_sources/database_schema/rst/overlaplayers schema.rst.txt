@@ -1,14 +1,16 @@
 :orphan:
 
 .. _overlaplayers_schema:
+.. include:: ./../defs/short_description.txt
+.. include:: ./../defs/terms.txt
 
-OverlapLayers Schema
+Overlaplayers Schema
 =======================
 
+\ |overlaplayers_short_description|
 
-
-.. csv-table:: OverlapLayers Schema
+.. csv-table:: Overlaplayers Schema
    :file: ./../csv/overlaplayers schema.csv
-   :widths: 30, 5, 5, 60
+   :widths: 10, 10, 5, 70
    :header-rows: 1
    :class: longtable

@@ -1,0 +1,1229 @@
+table:
+  name: name
+  description: description
+  dtype: table
+  
+abclone:
+  name: AbClone
+  description: >- 
+    The antibody clone.
+  dtype: varchar
+
+abdilution:
+  name: AbDilution
+  description: >- 
+    The dilution of the antibody used when staining.
+  dtype: varchar
+  
+ablot:
+  name: AbLot
+  description: >- 
+    The lot number of antibody reagents.
+  dtype: varchar
+
+affine_description: 
+  name: description
+  description:  NA 
+  dtype: varchar
+
+affine_n:
+  name: n
+  description: NA
+  dtype: int
+
+affine_value:
+  name: value 
+  description: NA
+  dtype: int
+
+align_code:
+  name: code
+  description: NA
+  dtype: int
+
+align_covxx:
+  name: covxx
+  description: NA
+  dtype: float
+
+align_covyy:
+  name: covyy
+  description: NA
+  dtype: float
+
+align_covxy:
+  name: covxy
+  description: NA
+  dtype: float
+
+align_dx:
+  name: dx
+  description: NA
+  dtype: float
+
+align_dy:
+  name: dy
+  description: NA
+  dtype: float
+
+align_exit:
+  name: exit
+  description: NA
+  dtype: int
+
+align_layer:
+  name: layer
+  description: NA 
+  dtype: int
+
+align_mse1:
+  name: mse1
+  description: NA
+  dtype: float
+
+align_mse2:
+  name: mse2
+  description: NA
+  dtype: float
+
+align_mse3:
+  name: mse3
+  description: NA
+  dtype: float
+
+align_n:
+  name: n
+  description: NA
+  dtype: int
+
+align_p1:
+  name: p1
+  description: NA
+  dtype: int
+
+align_p2:
+  name: p2
+  description: NA
+  dtype: int
+
+align_sc:
+  name: sc
+  description: NA
+  dtype: float
+
+annoid:
+    name: AnnoID 
+    description: >- 
+      The unique annotation id.
+    dtype: int
+
+annofrac:
+  name: annofrac
+  description: >- 
+    The fractional area of an HPFs primarea in the 'good tissue' annotation.
+  dtype: float
+
+annos_dbname:
+  name: dbname
+  description: >- 
+    The name used in the database to specify this annotation layer. This
+    was added to handle spelling/formatting errors in the original names.
+  dtype: varchar
+
+annos_layer:
+  name: layer
+  description: >- 
+    A numeric id for the tissue annotation which is unique for each 
+    lname.
+  dtype: int
+
+annos_originalname:
+  name: originalname
+  description: >- 
+    The original layer name from the annotations file.
+  dtype: varchar
+
+annos_xposition:
+  name: xposition
+  description: >- 
+    An x position offset for the annotation.
+  dtype: float
+
+annos_xml:
+  name: xml
+  description: >- 
+    The name of the xml file for the annotation.
+  dtype: long_varchar
+
+annos_xmlsha:
+  name: xmlsha
+  description: >- 
+    A hash string for the annotation file.
+  dtype: long_varchar
+
+annos_yposition:
+  name: yposition
+  description: >- 
+    A y position offset for the annotation.
+  dtype: float
+
+annos_source:
+  name: annotationSource
+  description: >- 
+    The source of the annotation (i.e. 'mask', 'qptiff', 'testing').
+  dtype: varchar
+
+batchid:
+  name: BatchID
+  description: >- 
+    The id for the batch of slides that was scanned and 
+    stained together. Each project has it's own set of 
+    batch ids (typically starting at 1).
+  dtype: int
+
+bit:
+  name: bit
+  description: >- 
+    Which bit that indicates that a cell is positive for
+    the antibody in the particular opal.
+  dtype: tinyint
+
+bname:
+  name: bname
+  description: >- 
+    The cell boundary layer name in text format.
+  dtype: varchar
+
+btype:
+  name: btype 
+  description: >- 
+    A unique integer specifying the boundary type 
+    (used in the cellgeom table to specify which boundary 
+    a particular row specifies).
+  dtype: int
+
+cellid:
+  name: cellid
+  description: >- 
+    The id used in the database for this cell's data.
+  dtype: bigint
+
+cellnum:
+  name: CellNum
+  description: >-
+    The cell identifying number from inForm.
+  dtype: int
+
+cellxpos:
+  name: CellXPos
+  description: >-
+    The cell center x position relative to the HPF.
+  dtype: int
+
+cellypos:
+  name: CellYPos
+  description: >-
+    The cell center y position relative to the HPF.
+  dtype: int
+
+cellzindex_n:
+  name: "n"
+  description: NA
+  dtype: int
+
+cexpression:
+  name: C\[Compartment\]X
+  description: >-
+    The intensity of the compartment of interest set in the merge config 
+    table for Opal X fluorophore.
+  opal_superset: true
+  dtype: float
+
+clinical_misc:
+  name: Miscellaneous Variables
+  description: >- 
+    Other variables included by the user who created the
+    clinical table before upload, these vary by project.
+  dtype: unknown
+
+coexpressionstatus:
+  name: CoexpressionStatus
+  description: >- 
+    This column is different for 'expression' and 'lineage' phenotypes.
+    For 'exrpression' markers the input is the opal dyes of the 'lineage' 
+    marker(s) it predominately co-expresses with e.g. PD1(650) may 
+    co-expresses predominantly with CD8 (540) and FoxP3 (570), add 540,570
+    to this input for PD1. For 'lineage' markers the input is the opal dyes
+    of other 'lineage' marker(s) that will be allowed to co-express with 
+    the specified marker e.g. if CD8+ (540) - FoxP3+ (570) cells are 
+    accepted; in the CD8 row add (570) for FoxP3 and in the FoxP3 row add 
+    (540) for CD8.
+  dtype: varchar
+
+cohortid:
+  name: Cohort
+  description: >- 
+    A numeric cohort identifier. Patients can be in multiple 
+    projects but not typically multiple cohorts. 
+  dtype: int
+
+color:
+  name: Color
+  description: >- 
+    Hex color value, used in visualizations and the AstroPath interactive 
+    viewer.   
+  dtype: short_varchar
+
+color_00:
+  name: Color
+  description: >- 
+    Hex color value with 00 instead of a #, used in visualizations and 
+    the AstroPath interactive viewer.
+  dtype: short_varchar
+
+comp:
+  name: Comp
+  description: >- 
+    A single letter indicating the cell compartment from the merge congif 
+    tables. Options include ``M``, ``N``, ``C```.
+  dtype: varchar
+
+compartment:
+  name: Compartment
+  description: >- 
+    The cell compartment from the inForm tables to use when loading in the 
+    database. Options include ``EntireCell``, ``Membrane``, ``Nucleus``, 
+    ``Cytoplasm``.
+  dtype: varchar
+
+constants_description: 
+  name: Description
+  description: >- 
+    A description of the indicated constant.
+  dtype: long_varchar
+
+constants_name:
+  name: Name
+  description: >- 
+    The name of the constant (ex: fwidth, fheight, flayers).
+  dtype: varchar
+
+constants_units:
+  name: Units
+  description: >- 
+    The units for the indicated constant (typically: NULL, pixels, microns).  
+  dtype: varchar
+
+constants_value:
+  name: Value
+  description: >- 
+    The value for the indicated image/sample constant. 
+  dtype: float
+
+cov_xx:
+  name: cov_xx
+  description: NA
+  dtype: float
+
+cov_xy:
+  name: cov_xy
+  description: NA
+  dtype: float
+
+cov_yy:
+  name: cov_yy
+  description: NA
+  dtype: float
+
+ctrl_date:
+  name: Date
+  description: >-
+    The scan date from the image name for the control TMA.
+  dtype: varchar
+
+ctrl_id:
+  name: CtrlID
+  description: >-
+    A unique ID specified in the database for the control
+  dtype: int
+
+ctrl_id_string:
+  name: Ctrl
+  description: >-
+    The control id from the image name for the control TMA.
+  dtype: varchar
+
+ctrl_marker:
+  name: marker
+  description: >-
+    The marker layer from the component tiff images that this row corresponds 
+    to.
+  dtype: int
+
+ctrl_m1:
+  name: m1
+  description: NA
+  dtype: float
+
+ctrl_m2:
+  name: m2
+  description: NA
+  dtype: float
+
+ctrl_opalX:
+  name: opalX
+  description: >-
+    The batch shift value for the Opal X fluorophore.
+  opal_superset: true
+  dtype: float
+
+ctrl_tma_id:
+  name: TMA
+  description: >-
+    A unique identifier for the control TMA.
+  dtype: varchar
+
+ctrl_tma_cx:
+  name: cx
+  description: >-
+    The x grid coordinate for the control TMA.
+  dtype: int
+
+ctrl_tma_cy:
+  name: cy
+  description: >-
+    The y grid coordinate for the control TMA.
+  dtype: int
+
+ctrl_tma_core_id:
+  name: ncore
+  description: >-
+    A core id defined in the database
+  dtype: varchar
+
+ctrl_tma_core_id_string:
+  name: Core
+  description: >-
+    The core id from the image name for the control TMA.
+  dtype: varchar
+
+ctrl_tma_tissue:
+  name: Tissue
+  description: >-
+    The tissue type for the control TMA core.
+  dtype: varchar
+
+cx:
+  name: cx
+  description: >-
+    The hpf center x position.
+  dtype: int
+
+cy:
+  name: cy
+  description: >-
+    The hpf center y position.
+  dtype: int
+
+duplicates_tag:
+  name: tag
+  description: NA
+  dtype: int
+
+duplicates_mux:
+  name: mux
+  description: NA
+  dtype: int
+
+entirecellarea:
+  name: EntireCellArea
+  description: >-
+    The cell area in pixels.
+  dtype: float
+
+exposures_cx:
+  name: cx
+  description: The x coordinate from the image name for the entry.
+  dtype: int
+
+exposures_cy:
+  name: cy
+  description: The y coordinate from the image name for the entry.
+  dtype: int
+
+exposures_layer:
+  name: layer
+  description: The layer from the im3 image for the entry.
+  dtype: int
+
+exposures_exp:
+  name: exp
+  description: The exposure time (ms).
+  dtype: float
+
+expr:
+  name: Expr
+  description: >- 
+    The numeric value of the Opal stained prepended with 'Opal'.  
+  dtype: varchar
+
+exprphenotype:
+  name: ExprPhenotype
+  description: >-
+    The expression marker decimal value indicating what expression 
+    markers this cell is positive for, use with the exprphenotype 
+    table to determine which bit/value pairs correspond to which 
+    opal expressions.
+  dtype: int
+
+field:
+  name: field
+  description: >-
+    The field number for this hpf (unqiue to each slide).
+  dtype: int
+
+fileid:
+  name: fileid
+  description: >-
+    A unique numeric value provided to a file necessary for database loading.
+  dtype: int
+
+fname:
+  name: fname
+  description: >-
+    The file name of the image.
+  dtype: long_varchar
+
+ganno:
+  name: ganno
+  description: >- 
+    The full resolution tissue annotation in a geometry format.
+  dtype: geometry_poly
+
+ganno_field:
+  name: ganno
+  description: A polygon for the field in the 'good tissue' annotation.
+  dtype: geometry_poly  
+
+ganno2:
+  name: ganno2
+  description: >- 
+    A reduced resolution tissue annotation in a geometry format.
+  dtype: geometry_poly
+
+ganno3:
+  name: ganno3
+  description: >- 
+    A further reduced resolution tissue annotation in a 
+    geometry format.
+  dtype: geometry_poly
+
+gc: 
+  name:  gc
+  description: NA
+  dtype: int
+
+gfull:
+  name: gfull
+  description: A polygon for the field.
+  dtype: geometry_poly  
+
+goverlaps:
+  name: geom 
+  description: >-
+    A geometry of the image overlaps.
+  dtype: geometry_poly
+
+gpos:
+  name: pos
+  description: The cell feature shape in geometry format.
+  dtype: geometry_poly  
+
+gprim:
+  name: gprim
+  description: A polygon for the primary area of the field.
+  dtype: geometry_poly  
+
+gtanno_field:
+  name: gtanno
+  description: A polygon for the field in the 'tumor' annotation.
+  dtype: geometry_poly  
+
+gtfull_field:
+  name: gtfull
+  description: A polygon for the field in the 'good tissue' annotation.
+  dtype: geometry_poly  
+
+gtprim_field:
+  name: gtprim
+  description: A polygon for the field in the 'good tissue' annotation.
+  dtype: geometry_poly  
+
+grid_area:
+  name: area
+  description: >-
+    The area of the grid region.
+  dtype: bigint
+
+grid_garea:
+  name: garea
+  description: >-
+    The area of the grid region in the 'good tissue' annotation.
+  dtype: float
+
+grid_geom:
+  name: geom
+  description: >-
+    A polygon of the grid region.
+  dtype: geometry_poly
+
+grid_good:
+  name: good
+  description: >-
+    A polygon of the grid region in the 'good tissue' annotation.
+  dtype: geometry_poly
+
+grid_tarea:
+  name: tarea
+  description: >-
+    The area of the grid region in the 'tumor' annotation.
+  dtype: float
+
+grid_tumor:
+  name: tumor
+  description: >-
+    A polygon of the grid region in the 'tumor' annotation.
+  dtype: geometry_poly
+
+gx:
+  name: gx
+  description: >-
+    The x coordinate of the hpf (in gridded units defined in 
+    ``griddefinitions``).
+  dtype: int
+
+gy:
+  name: gy
+  description: >-
+    The y coordinate of the hpf (in gridded units defined in 
+    ``griddefinitions``).
+  dtype: int
+
+hpfid:
+  name: hpfid
+  description: >-
+    The id used in the database for this high powered field's (hpf) data.
+  dtype: int
+
+imstat_max:
+  name: max
+  description: NA
+  dtype: float
+
+imstat_mean:
+  name: mean
+  description: NA
+  dtype: float
+
+imstat_min:
+  name: min
+  description: NA
+  dtype: float
+
+imstat_std:
+  name: std
+  description: NA
+  dtype: float
+
+isgood:
+  name: isGood
+  description: >- 
+    Whether or not the cell is in the good tissue region or not.
+  dtype: tinyint
+
+isprimary:
+  name: isPrimary
+  description: >- 
+    Whether or not the cell is in the primary region of the hpf.
+  dtype: tinyint
+
+isvisible:
+  name: isVisible
+  description: >- 
+    Whether or not the annotation layer is visible in 
+    the AstroPath interactive viewer.
+  dtype: tinyint
+
+imageqa:
+  name: ImageQA
+  description: >- 
+    A setting used to determine which images are selected for quality 
+    checks during the multipass inform processing.   
+  dtype: varchar
+
+img:
+  name: img
+  description: >- 
+    An image in bytes.  
+  dtype: long_varchar
+
+lname:
+  name: lname
+  description: >- 
+    The string label/identifier for the annotation layer. (Ex: 'tumor' or
+    'good tissue')
+  dtype: varchar
+
+loadfile:
+  name: loadfile
+  description: >-
+    The full path to a file to be loaded for the database.
+  dtype: long_varchar
+
+loadfilesp_slideid:
+  name: SlideID
+  description: >-
+    A variable indicating the project to be read in. This is used for loading
+    in project level files.
+  dtype: varchar
+
+meanexpression:
+  name: meanexpression
+  description: >-
+    The mean intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+  opal_superset: true
+  compartment_superset: true
+  dtype: float
+
+merge_config_layer:
+  name: layer
+  description: >- 
+    The image layer in the component tiff images.  
+  dtype: int
+
+mx1:
+  name: mx1
+  description: NA
+  dtype: float
+
+mx2:
+  name: mx2
+  description: NA
+  dtype: float
+
+my1:
+  name: my1
+  description: NA
+  dtype: float
+
+my2:
+  name: my2
+  description: NA
+  dtype: float
+
+ncells:
+  name: ncells
+  description: >-
+    Number of cells in an hpf.
+  dtype: int
+
+neighbors_c1:
+  name: c1
+  description: >-
+    The cellid for cell 1 in the pair.
+  dtype: bigint
+  
+neighbors_c2:
+  name: c2
+  description: >-
+    The cellid for cell 2 in the pair.
+  dtype: bigint
+
+neighbors_dist:
+  name: dist
+  description: >-
+    The distance between the two cell centers.
+  dtype: float
+
+neighbors_pexp1:
+  name: pexp1
+  description: >-
+    The expression marker decimal value indicating what expression 
+    markers cell 1 is positive for. (use with the exprphenotype 
+    table to determine which bit/value pairs correspond to which 
+    opal expressions).
+  dtype: int
+
+neighbors_pexp2:
+  name: pexp2
+  description: >-
+    The expression marker decimal value indicating what expression 
+    markers cell 2 is positive for. (use with the exprphenotype 
+    table to determine which bit/value pairs correspond to which 
+    opal expressions).
+  dtype: int
+
+neighbors_ptype1:
+  name: ptype1
+  description: >-
+    The lineage phenotype for cell 1 in the pair (use the 
+    phenotype table for the translation).
+  dtype: tinyint
+
+neighbors_ptype2:
+  name: ptype2
+  description: >-
+    The lineage phenotype for cell 2 in the pair (use the 
+    phenotype table for the translation).
+  dtype: tinyint
+
+neighbors_tdist1:
+  name: tdist1
+  description: >-
+     The distance to the nearest tumor boundary for cell 1 (+ for outside, - 
+     for inside).
+  dtype: float
+
+neighbors_tdist2:
+  name: tdist2
+  description: >-
+    The distance to the nearest tumor boundary for cell 2 (+ for outside, - 
+    for inside).
+  dtype: float
+
+nlines:
+  name: nLines
+  description: >-
+    The number of lines in an input file. 
+  dtype: int
+
+nload:
+  name: nLoad
+  description: >-
+    The number of lines loaded from the input file.
+  dtype: int
+
+numberofsegmentations:
+  name: NumberofSegmentations
+  description: >- 
+    The number of segmentation algorithms applied to a 
+    particular marker.
+  dtype: int
+
+oid:
+  name: oid
+  description: >- 
+    The overlap id defined by the ``overlaps`` table.
+  dtype: bigint
+
+opal:
+  name: Opal
+  description: >- 
+    The numeric value of the Opal stained.
+  dtype: int
+
+opaldilution:
+  name: OpalDilution
+  description: >- 
+    The dilution used when staining the Opal (should be in the format 1to:).
+  dtype: varchar
+
+opallot:
+  name: OpalLot
+  description: >- 
+    The lot number for the Opal reagents.
+  dtype: varchar
+
+opal_str:
+  name: Opal
+  description: >- 
+    The numeric value of the Opal stained prepended with 'Opal'.
+  dtype: varchar
+
+overlaps_cov_x1x2:
+  name: cov_x1x2
+  description: NA
+  dtype: float
+
+overlaps_cov_x1y2:
+  name: cov_x1y2
+  description: NA
+  dtype: float
+
+overlaps_cov_y1x2:
+  name: cov_y1x2
+  description: NA
+  dtype: float
+
+overlaps_cov_y1y2:
+  name: cov_y1y2
+  description: NA
+  dtype: float
+
+overlaps_hpf1:
+  name: hpf1
+  description: >- 
+    The hpfid of the first hpf for the overlap. 
+  dtype: int
+
+overlaps_hpf2:
+  name: hpf2
+  description: >- 
+    The hpfid of the second hpf for the overlap. 
+  dtype: int
+
+overlaps_mux:
+  name: mux
+  description: NA
+  dtype: int
+
+overlaps_tag:
+  name: tag
+  description: NA
+  dtype: int
+
+overlaps_x1:
+  name: x1
+  description: >- 
+    The x position in pixels of the first hpf for the overlap.
+  dtype: float
+
+overlaps_x2:
+  name: x2
+  description: >- 
+    The x position in pixels of the second hpf for the overlap.
+  dtype: float
+
+overlaps_y1:
+  name: y1
+  description: >- 
+    The y position in pixels of the first hpf for the overlap.
+  dtype: float
+
+overlaps_y2:
+  name: y2
+  description: >- 
+    The y position in pixels of the second hpf for the overlap.
+  dtype: float
+
+phenotype:
+  name: Phenotype
+  description: >- 
+    The name of the phenotype in text format.
+  dtype: varchar
+
+pos:
+  name: pos
+  description: The cell feature shape in geometry format.
+  dtype: geometry_point
+
+primarea:
+  name: primarea
+  description: >- 
+    The primary area of an HPF in the 'good tissue' annotation.
+  dtype: bigint
+
+projectid:
+  name: Project
+  description: >- 
+    A numeric project identifier unique to each set of batches. 
+    Patients can be in multiple projects but slides are typically 
+    in a single project.
+  dtype: int
+
+ptype:
+  name: ptype
+  description: >-
+    The numeric value indicating a particular phenotype 
+    positivity for a cell.
+  dtype: tinyint
+
+px:
+  name: px
+  description: >-
+    The x position in pixels.
+  dtype: float
+
+pxsize:  
+  name: pxsize 
+  description: >-
+    The size of the image layer in pixels.
+  dtype: int
+
+py:
+  name: py
+  description: >-
+    The y position in pixels.
+  dtype: float
+
+pzindex:  
+  name: pzindex 
+  description: >-
+    NA
+  dtype: int
+
+qptiff_apscale:
+  name: apscale
+  description: >-
+    The scale determined in the astropath pipeline.
+  dtype: float
+  
+qptiff_qpscale:
+  name: qpscale
+  description: >-
+    The scale specified in the qptiff metadata header.
+  dtype: float
+
+qptiff_resolution_unit:
+  name: ResolutionUnit
+  description: >-
+    The resolution unit of the qptiff (pixels or microns)
+  dtype: varchar
+
+qptiff_x_position:
+  name: XPosition
+  description: >-
+    The starting x position of the qptiff for the im3 coordinates. 
+  dtype: float
+
+qptiff_x_resolution:
+  name: XResolution
+  description: >-
+    The x resolution of the qptiff. 
+  dtype: float
+
+qptiff_y_position:
+  name: YPosition
+  description: >-
+    The starting y position of the qptiff for the im3 coordinates. 
+  dtype: float
+
+qptiff_y_resolution:
+  name: YResolution
+  description: >-
+    The y resolution of the qptiff. 
+  dtype: float
+
+r:
+  name: r
+  description: A rank assigned to a unique set.
+  dtype: int
+
+random:
+  name: random 
+  description: NA 
+  dtype: bigint
+
+rdist:
+  name: rdist
+  description: >- 
+    The distance to the nearest regression boundary 
+    (+ for outside; - for inside)
+  dtype: float
+
+rect_h:
+  name: h
+  description: >-
+    The height of the HPF primary area.
+  dtype: int
+
+rect_t:
+  name: t
+  description: >-
+        The time stamp of the image in long format.
+  dtype: bigint
+
+rect_w:
+  name: w
+  description: >-
+    The width of the HPF primary area.
+  dtype: int
+
+rect_x:
+  name: "x"
+  description: >-
+    The x coordinate in pixels for the HPF.
+  dtype: float
+
+rect_y:
+  name: "y"
+  description: >-
+    The y coordinate in pixels for the HPF.
+  dtype: float
+
+redcapid:
+  name: REDcapID
+  description: >- 
+    A unique patient ID specifier that is defined in the REDCap 
+    clinical database for the project. These patient IDs should 
+    be unique across projects.
+  dtype: int
+
+responders:
+  name: responders
+  description: >- 
+    The response status of the patient (Responder=1; Non-Responder=0)
+  dtype: int
+
+sampleid:
+  name: SampleID
+  description: >- 
+    The id used in the database for this sample's data.
+  dtype: int
+
+scan:
+  name: Scan
+  description: >- 
+    The scan try that was used from the microscope for processing.
+  dtype: int
+
+scan_string:
+  name: Scan
+  description: >- 
+    The scan try that was used from the microscope for processing 
+    (in the format Scan[N])
+  dtype: varchar
+
+segmentationhierarchy:
+  name: SegmentationHierarchy
+  description: >- 
+    A setting applied during the segmentation merge, higher values
+    took precedence when determining the optimal phenotype call.
+  dtype: int
+
+segmentationstatus:
+  name: SegmentationStatus
+  description: >- 
+    This is a numeric value, 1-X for the different types of 
+    segmentation that may exist, each marker with the same number 
+    should be processed with the same cell segmentation algorithm 
+    in inform. e.g. for a specified panel all markers may have the 
+    same segmentation and would have (1)s except Tumor which would 
+    have (2)s. The primary segmentation (1) should be the more 
+    reliable algorithm and usually correspond to smaller cells. 
+    (Other) cells will be defined by the primary segmentation (1).
+  dtype: int
+
+slideid:
+  name: SlideID
+  description: >- 
+    The slideid is a unique string used during preprocessing.
+  dtype: varchar
+
+tannofrac:
+  name: tannofrac
+  description: >- 
+    The fractional area of an HPFs primarea in the 'tumor' and 'good tissue'
+    annotations.
+  dtype: float
+
+target:
+  name: Target
+  description: >- 
+    The name of the antigen the applied antibody is targeting.
+  dtype: varchar
+
+targettable:
+  name: targetTable
+  description: >-
+    The target table in the database for an input file.
+  dtype: long_varchar
+
+targettype:
+  name: TargetType
+  description: >- 
+    Expression' or 'lineage' marker. 'Lineage' is used to denote markers 
+    that define the cell type/function (e.g. Macrophages, TCells, Tumor 
+    cells, Tregs). 'Expression' is used to denote markers that may be 
+    expressed at varying levels on many given cell types (e.g. PD1, PDL1) 
+    and will not affect the phenotype call of other cells. Positivity for 
+    the 'lineage' type targets will be identified in the ptype column and 
+    the 'expression' type targets in the exprphenotype columns of the 
+    celltag table.
+  dtype: varchar
+
+tdist:
+  name: tdist
+  description: >- 
+    The distance to the nearest tumor boundary (+ for outside; - for inside)
+  dtype: float
+
+tileindex:
+  name: tileIndex
+  description: NA
+  dtype: int
+
+totalexpression:
+  name: totalexpression
+  description: >-
+    The total intensity of the <compartment> for Opal <X>
+    fluorophore for this cell.
+  opal_superset: true
+  compartment_superset: true
+  dtype: float
+
+tstamp:
+  name: tstamp
+  description: >-
+    The time stamp of the image in long format.
+  dtype: bigint
+
+tumorfrac:
+  name: tumorfrac
+  description: >- 
+    The fractional area of an HPFs primarea in the 'tumor' annotation.
+  dtype: float
+
+val:
+  name: val
+  description: >- 
+    The decimal value that indicates that a cell is positive for the 
+    antibody in the particular opal.
+  dtype: int
+
+zindex:  
+  name: zindex 
+  description: >-
+    references an x and y image tile of the image from the zoomC table. 
+    Tiles are specified in the `zindexlookup` table.
+  dtype: int
+
+zindex_level:  
+  name: level
+  description: >-
+    The resolution level for the image (1-9 with 9 being the highest 
+    resolution of .5 px/um2)
+  dtype: int
+
+zindex_x:  
+  name: x 
+  description: >-
+    The x grid coordinate for an image tile
+  dtype: int
+
+zindex_y:  
+  name: y 
+  description: >-
+    The y grid coordinate for an image tile
+  dtype: int
+
+zoom:  
+  name: zoom 
+  description: >-
+    The resolution level for the image (1-9 with 9 being the highest 
+    resolution of .5 px/um2)
+  dtype: int
+
+zsize:  
+  name: zsize 
+  description: >-
+    The size of the image layer in real world units.
+  dtype: int
+
+ztype:  
+  name: ztype 
+  description: >-
+    The component layer for the current image, specified by the merge config 
+    table
+  dtype: int

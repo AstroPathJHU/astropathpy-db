@@ -1,21 +1,24 @@
 <!DOCTYPE html>
-<html class="writer-html5" lang="en" >
+<html class="writer-html5" lang="en" data-content_root="../">
 <head>
-  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>astropathdb.img.imgtools &mdash; AstroPathdb 0.00.0001 documentation</title>
-      <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
-      <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=46bbebfe" />
+
+  
   <!--[if lt IE 9]>
     <script src="../_static/js/html5shiv.min.js"></script>
   <![endif]-->
   
-        <script src="../_static/jquery.js"></script>
-        <script src="../_static/_sphinx_javascript_frameworks_compat.js"></script>
-        <script data-url_root="../" id="documentation_options" src="../_static/documentation_options.js"></script>
-        <script src="../_static/doctools.js"></script>
-        <script src="../_static/sphinx_highlight.js"></script>
+        <script src="../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../_static/documentation_options.js?v=934e519f"></script>
+        <script src="../_static/doctools.js?v=888ff710"></script>
+        <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
@@ -31,8 +34,9 @@
 
           
           
-          <a href="../index.html" class="icon icon-home">
-            AstroPathdb
+          <a href="../index.html">
+            
+              <img src="../_static/astropath_logo.png" class="logo" alt="Logo"/>
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
@@ -47,8 +51,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../intro/introduction.html">Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../intro/creating_containers.html">Getting Started with SciServer Containers</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../intro/astropathdbpy_install.html">Getting Started With astropathdb-py</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../intro/setting_up_code_env.html">Setting up Code Environment</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Database Schema:</span></p>
+<p class="caption" role="heading"><span class="caption-text">Schema:</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../database_schema/schema.html">AstroPath Database Schema</a></li>
 </ul>
@@ -133,11 +138,11 @@
            <div itemprop="articleBody">
              
   <section id="module-astropathdb.img.imgtools">
-<span id="astropathdb-img-imgtools"></span><h1>astropathdb.img.imgtools<a class="headerlink" href="#module-astropathdb.img.imgtools" title="Permalink to this heading"></a></h1>
+<span id="astropathdb-img-imgtools"></span><h1>astropathdb.img.imgtools<a class="headerlink" href="#module-astropathdb.img.imgtools" title="Link to this heading"></a></h1>
 <p>tools for interacting with and retriving images from the database</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="astropathdb.img.imgtools.ImgBase">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.img.imgtools.</span></span><span class="sig-name descname"><span class="pre">ImgBase</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">level</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase" title="Permalink to this definition"></a></dt>
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.img.imgtools.</span></span><span class="sig-name descname"><span class="pre">ImgBase</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">level</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase" title="Link to this definition"></a></dt>
 <dd><p>Class to retrieve the image data from the database.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -146,37 +151,37 @@
 </dl>
 <dl class="py property">
 <dt class="sig sig-object py" id="astropathdb.img.imgtools.ImgBase.im">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">im</span></span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.im" title="Permalink to this definition"></a></dt>
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">im</span></span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.im" title="Link to this definition"></a></dt>
 <dd><p>the image used for display</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.img.imgtools.ImgBase.im_setter">
-<span class="sig-name descname"><span class="pre">im_setter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.im_setter" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">im_setter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.im_setter" title="Link to this definition"></a></dt>
 <dd><p>set the image</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="astropathdb.img.imgtools.ImgBase.im_cube">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">im_cube</span></span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.im_cube" title="Permalink to this definition"></a></dt>
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">im_cube</span></span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.im_cube" title="Link to this definition"></a></dt>
 <dd><p>the image cube of the im used for display</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.img.imgtools.ImgBase.im_cube_setter">
-<span class="sig-name descname"><span class="pre">im_cube_setter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.im_cube_setter" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">im_cube_setter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.im_cube_setter" title="Link to this definition"></a></dt>
 <dd><p>set the image cube</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.img.imgtools.ImgBase.sampleid_setter">
-<span class="sig-name descname"><span class="pre">sampleid_setter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.sampleid_setter" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">sampleid_setter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.sampleid_setter" title="Link to this definition"></a></dt>
 <dd><p>sets the sampleid; uses a separate method to allow for child overrides</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="astropathdb.img.imgtools.ImgBase.level">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">level</span></span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.level" title="Permalink to this definition"></a></dt>
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">level</span></span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.level" title="Link to this definition"></a></dt>
 <dd><p>min res).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
@@ -190,55 +195,55 @@
 
 <dl class="py property">
 <dt class="sig sig-object py" id="astropathdb.img.imgtools.ImgBase.scale">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">scale</span></span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.scale" title="Permalink to this definition"></a></dt>
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">scale</span></span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.scale" title="Link to this definition"></a></dt>
 <dd><p>Gets the current scale for an image. changed by the
 &#64;level.setter.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="astropathdb.img.imgtools.ImgBase.tile_size">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">tile_size</span></span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.tile_size" title="Permalink to this definition"></a></dt>
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">tile_size</span></span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.tile_size" title="Link to this definition"></a></dt>
 <dd><p>Gets the current tile size of the images. changed by the
 &#64;level.setter.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="astropathdb.img.imgtools.ImgBase.bb">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">bb</span></span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.bb" title="Permalink to this definition"></a></dt>
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">bb</span></span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.bb" title="Link to this definition"></a></dt>
 <dd><p>Bounding box of the sample to view (xmin, xmax, ymax, ymin),
 default is set to the entire resolution view at default &#64;level.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.img.imgtools.ImgBase.bb_setter">
-<span class="sig-name descname"><span class="pre">bb_setter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.bb_setter" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">bb_setter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.bb_setter" title="Link to this definition"></a></dt>
 <dd><p>edit the BB string using a list of ‘attribute’, ‘value’ pairs
 (valid attributes are xmin, ymin, xmax, ymax).</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.img.imgtools.ImgBase.get_tile_bb">
-<span class="sig-name descname"><span class="pre">get_tile_bb</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.get_tile_bb" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">get_tile_bb</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.get_tile_bb" title="Link to this definition"></a></dt>
 <dd><p>”
 get the bounding box of tiles for the image level</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.img.imgtools.ImgBase.get_pixel_bb">
-<span class="sig-name descname"><span class="pre">get_pixel_bb</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.get_pixel_bb" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">get_pixel_bb</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.get_pixel_bb" title="Link to this definition"></a></dt>
 <dd><p>”
 get the bounding box of pixels for the image level</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.img.imgtools.ImgBase.reset_bb">
-<span class="sig-name descname"><span class="pre">reset_bb</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.reset_bb" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">reset_bb</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.reset_bb" title="Link to this definition"></a></dt>
 <dd><p>reset the bounding box for a sample to the max size</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.img.imgtools.ImgBase.reset_bb_px_offset">
-<span class="sig-name descname"><span class="pre">reset_bb_px_offset</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.reset_bb_px_offset" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">reset_bb_px_offset</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.reset_bb_px_offset" title="Link to this definition"></a></dt>
 <dd><p>reset the BB pixel offset from requested and
 actual coordinates. Difference occurs when
 coordinates requested lie in the center of a
@@ -247,7 +252,7 @@ pixel at a high resolution</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.img.imgtools.ImgBase.pixel_to_tile">
-<span class="sig-name descname"><span class="pre">pixel_to_tile</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.pixel_to_tile" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">pixel_to_tile</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.pixel_to_tile" title="Link to this definition"></a></dt>
 <dd><p>Converts the image pixel coordinates to the
 corresponding tile coordinates in the zoomC table.</p>
 <dl class="field-list simple">
@@ -262,7 +267,7 @@ corresponding tile coordinates in the zoomC table.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.img.imgtools.ImgBase.tile_to_pixel">
-<span class="sig-name descname"><span class="pre">tile_to_pixel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x_tile</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y_tile</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.tile_to_pixel" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">tile_to_pixel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x_tile</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y_tile</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.tile_to_pixel" title="Link to this definition"></a></dt>
 <dd><p>Converts the image tile coordinates in the zoomC table
 to the corresponding pixel coordinates.</p>
 <dl class="field-list simple">
@@ -277,7 +282,7 @@ to the corresponding pixel coordinates.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.img.imgtools.ImgBase.get_img_layer">
-<span class="sig-name descname"><span class="pre">get_img_layer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ztype</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tile_ii</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.get_img_layer" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">get_img_layer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ztype</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tile_ii</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.get_img_layer" title="Link to this definition"></a></dt>
 <dd><p>Gets the image hex values from a particular region from the
 database. Convert the hex values to a png image array,
 select only one component layer.</p>
@@ -299,7 +304,7 @@ pixel type. (default: True)</p></li>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.img.imgtools.ImgBase.cube_hex_to_bytes">
-<span class="sig-name descname"><span class="pre">cube_hex_to_bytes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">img_tile</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.cube_hex_to_bytes" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">cube_hex_to_bytes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">img_tile</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.cube_hex_to_bytes" title="Link to this definition"></a></dt>
 <dd><p>convert the hex values of an image into bytes</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -312,7 +317,7 @@ and ‘img’ (the hex value for the 256x256 image)</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.img.imgtools.ImgBase.get_cube_img">
-<span class="sig-name descname"><span class="pre">get_cube_img</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tile_ii</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.get_cube_img" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">get_cube_img</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tile_ii</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.get_cube_img" title="Link to this definition"></a></dt>
 <dd><p>Gets a image hex values from a particular region from the
 database. Convert the hex values to a png image array,
 select ALL component layers.</p>
@@ -333,7 +338,7 @@ pixel type. (default: True)</p></li>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.img.imgtools.ImgBase.set_cube_img_region">
-<span class="sig-name descname"><span class="pre">set_cube_img_region</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">xmax</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ymin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ymax</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.set_cube_img_region" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">set_cube_img_region</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">xmax</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ymin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ymax</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.set_cube_img_region" title="Link to this definition"></a></dt>
 <dd><p>Gets the full image for an image region
 specified by x and y min/max values.</p>
 <dl class="field-list simple">
@@ -350,7 +355,7 @@ specified by x and y min/max values.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.img.imgtools.ImgBase.get_large_image_cube_region">
-<span class="sig-name descname"><span class="pre">get_large_image_cube_region</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xmin_tile</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">xmax_tile</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ymin_tile</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ymax_tile</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.get_large_image_cube_region" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">get_large_image_cube_region</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xmin_tile</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">xmax_tile</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ymin_tile</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ymax_tile</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.get_large_image_cube_region" title="Link to this definition"></a></dt>
 <dd><p>get a large set of image tiles and
 arrange them in the correct orientation</p>
 <dl class="field-list simple">
@@ -367,7 +372,7 @@ arrange them in the correct orientation</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.img.imgtools.ImgBase.create_tile_grid">
-<span class="sig-name descname"><span class="pre">create_tile_grid</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xmin_tile</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">xmax_tile</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ymin_tile</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ymax_tile</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.create_tile_grid" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">create_tile_grid</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xmin_tile</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">xmax_tile</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ymin_tile</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ymax_tile</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.create_tile_grid" title="Link to this definition"></a></dt>
 <dd><p>create a uniform grid to add the image tiles</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -383,7 +388,7 @@ arrange them in the correct orientation</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.img.imgtools.ImgBase.query_img_cube_region">
-<span class="sig-name descname"><span class="pre">query_img_cube_region</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xmin_tile</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ymin_tile</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">xmax_tile</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ymax_tile</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.query_img_cube_region" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">query_img_cube_region</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xmin_tile</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ymin_tile</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">xmax_tile</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ymax_tile</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.query_img_cube_region" title="Link to this definition"></a></dt>
 <dd><p>Gets a image hex values from a particular region from the
 database. Convert the hex values to a png image array,
 select ALL component layers.</p>
@@ -404,7 +409,7 @@ pixel type. (default: True)</p></li>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.img.imgtools.ImgBase.get_fractional_tile_edges">
-<span class="sig-name descname"><span class="pre">get_fractional_tile_edges</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xmin_f</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ymin_f</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">xmax_f</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ymax_f</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">xmin_tile</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ymin_tile</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.get_fractional_tile_edges" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">get_fractional_tile_edges</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xmin_f</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ymin_f</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">xmax_f</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ymax_f</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">xmin_tile</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ymin_tile</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.get_fractional_tile_edges" title="Link to this definition"></a></dt>
 <dd><p>get the exact bb for the image using the fractional tile
 estimations</p>
 <dl class="field-list simple">
@@ -423,7 +428,7 @@ estimations</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.img.imgtools.ImgBase.get_fractional_min">
-<span class="sig-name descname"><span class="pre">get_fractional_min</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">min_f</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.get_fractional_min" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">get_fractional_min</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">min_f</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.get_fractional_min" title="Link to this definition"></a></dt>
 <dd><p>get the floor pixel of image relative to the
 region of tiles extracted from the database</p>
 <dl class="field-list simple">
@@ -435,7 +440,7 @@ region of tiles extracted from the database</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.img.imgtools.ImgBase.get_fractional_max">
-<span class="sig-name descname"><span class="pre">get_fractional_max</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">max_f</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_tile</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.get_fractional_max" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">get_fractional_max</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">max_f</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_tile</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.get_fractional_max" title="Link to this definition"></a></dt>
 <dd><p>get the ceil pixel of image relative to the
 region of tiles extracted from the database.</p>
 <dl class="field-list simple">
@@ -450,7 +455,7 @@ region of tiles extracted from the database.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.img.imgtools.ImgBase.get_bb_px_offset">
-<span class="sig-name descname"><span class="pre">get_bb_px_offset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xmin_f</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ymin_f</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.get_bb_px_offset" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">get_bb_px_offset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xmin_f</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ymin_f</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.get_bb_px_offset" title="Link to this definition"></a></dt>
 <dd><p>when the requested coordinates line in the middle of a pixel
 we need to get the difference between the requested locations
 and the true locations to reference later on. This gets the x
@@ -469,7 +474,7 @@ and y offsets.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.img.imgtools.ImgBase.get_region_pixel_location">
-<span class="sig-name descname"><span class="pre">get_region_pixel_location</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fractional_tile_position</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">edge</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'min'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.get_region_pixel_location" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">get_region_pixel_location</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fractional_tile_position</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">edge</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'min'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.get_region_pixel_location" title="Link to this definition"></a></dt>
 <dd><p>since the images are in pixels, when coordinates are provided
 they won’t line up on the exact coorindates extracted. We need
 to extract the new coordinates.</p>
@@ -486,14 +491,14 @@ of the edge</p></li>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.img.imgtools.ImgBase.set_cube_img_full">
-<span class="sig-name descname"><span class="pre">set_cube_img_full</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.set_cube_img_full" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">set_cube_img_full</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.set_cube_img_full" title="Link to this definition"></a></dt>
 <dd><p>get the full image cube at the image &#64;level
 (separate layers)</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.img.imgtools.ImgBase.set_color_img_region">
-<span class="sig-name descname"><span class="pre">set_color_img_region</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">xmax</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ymin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ymax</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.set_color_img_region" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">set_color_img_region</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">xmax</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ymin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ymax</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.set_color_img_region" title="Link to this definition"></a></dt>
 <dd><p>get a region of the image at the image &#64;level</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -510,7 +515,7 @@ of the edge</p></li>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.img.imgtools.ImgBase.set_color_img_full">
-<span class="sig-name descname"><span class="pre">set_color_img_full</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.set_color_img_full" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">set_color_img_full</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.set_color_img_full" title="Link to this definition"></a></dt>
 <dd><p>get the full image at the image &#64;level</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -521,7 +526,7 @@ of the edge</p></li>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.img.imgtools.ImgBase.color_transformation">
-<span class="sig-name descname"><span class="pre">color_transformation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">imga</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">contrast</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scaling</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">40</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">_</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.color_transformation" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">color_transformation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">imga</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">contrast</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scaling</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">40</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">_</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.imgtools.ImgBase.color_transformation" title="Link to this definition"></a></dt>
 <dd><p>Returns an image after a color transformation.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
