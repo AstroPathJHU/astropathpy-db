@@ -1,14 +1,17 @@
 :orphan:
 
 .. _samples_schema:
+.. include:: ./../defs/short_description.txt
+.. include:: ./../defs/long_description.txt
+.. include:: ./../defs/terms.txt
 
 Samples Schema
 =======================
 
-The samples table contains the sampleid and slideid pairing. This table also contains project and cohort information on the table. Slides are distigished throughout the database by the sampleid. The slideid is what is used during preprocessing. 
+\ |samples_short_description| \ |samples_long_description|
 
 .. csv-table:: Samples Schema
    :file: ./../csv/samples schema.csv
-   :widths: 30, 5, 5, 60
+   :widths: 10, 10, 5, 70
    :header-rows: 1
    :class: longtable

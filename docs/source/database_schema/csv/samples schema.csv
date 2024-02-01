@@ -1,7 +1,7 @@
-name,type,length,description
-SampleID,int,4,The id used in the database for this slide's data
-SlideID,varchar,32,The id used when processing the slide for preparation in the AstroPath Pipeline. This id is also used in the clinical table. 
-Project,int,4,The project identifier unique to each set of batches. Patients can be in multiple projects but slides are typically in a single project. 
-Cohort,int,4,The cohort identifier. Unique to each of slides. Patients can be in multiple projects but not typically multiple cohorts. 
-Scan ,int,4,The scan try that was used from the microscope 
-BatchID,int,4,The id for the batch of slides that was scanned and stained together. Each project has it's own set of batch ids (typically starting at 1)
+\ |table_name|,\ |table_type|,\ |table_length|,\ |table_description|
+\ |sampleid_name|,\ |sampleid_type|,\ |sampleid_length|,\ |sampleid_description|
+\ |slideid_name|,\ |slideid_type|,\ |slideid_length|,\ |slideid_description|
+\ |projectid_name|,\ |projectid_type|,\ |projectid_length|,\ |projectid_description|
+\ |cohortid_name|,\ |cohortid_type|,\ |cohortid_length|,\ |cohortid_description|
+\ |scan_name|,\ |scan_type|,\ |scan_length|,\ |scan_description|
+\ |batchid_name|,\ |batchid_type|,\ |batchid_length|,\ |batchid_description|

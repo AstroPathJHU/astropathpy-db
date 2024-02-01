@@ -1,3 +1,14 @@
 {
     "pylint.args": ["--rcfile=${workspaceFolder}/.pylintrc"],
+    "editor.tokenColorCustomizations": {
+        "textMateRules": [
+            {
+                "scope": "string.quoted.docstring.multi.python",
+                "settings": {
+                    "foreground": "#5C9148" // Change this to your preferred colour for docstrings and block comments
+                }
+            }
+        ],
+        "comments": "#5C9148" // Change this to your preferred colour for single-line comments
+    },
 }

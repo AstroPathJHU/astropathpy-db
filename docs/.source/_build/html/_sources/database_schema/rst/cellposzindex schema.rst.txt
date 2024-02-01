@@ -1,14 +1,16 @@
 :orphan:
 
 .. _cellposzindex_schema:
+.. include:: ./../defs/short_description.txt
+.. include:: ./../defs/terms.txt
 
-CellPosZIndex Schema
+Cellposzindex Schema
 =======================
 
+\ |cellposzindex_short_description|
 
-
-.. csv-table:: CellPosZIndex Schema
+.. csv-table:: Cellposzindex Schema
    :file: ./../csv/cellposzindex schema.csv
-   :widths: 30, 5, 5, 60
+   :widths: 10, 10, 5, 70
    :header-rows: 1
    :class: longtable

@@ -1,14 +1,17 @@
 :orphan:
 
 .. _clinical_schema:
+.. include:: ./../defs/short_description.txt
+.. include:: ./../defs/long_description.txt
+.. include:: ./../defs/terms.txt
 
 Clinical Schema
 =======================
 
-The clinical data for each sample. Note, not all clinical tables contain the sampleid, use the Samples table to pair the slideids to their sampleids.
+\ |clinical_short_description| \ |clinical_long_description|
 
 .. csv-table:: Clinical Schema
    :file: ./../csv/clinical schema.csv
-   :widths: 30, 5, 5, 60
+   :widths: 10, 10, 5, 70
    :header-rows: 1
    :class: longtable

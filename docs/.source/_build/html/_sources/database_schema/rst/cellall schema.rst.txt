@@ -1,14 +1,16 @@
 :orphan:
 
 .. _cellall_schema:
+.. include:: ./../defs/short_description.txt
+.. include:: ./../defs/terms.txt
 
-CellAll Schema
+Cellall Schema
 =======================
 
-Contains all the cell data before batch corrections.
+\ |cellall_short_description|
 
-.. csv-table:: CellAll Schema
+.. csv-table:: Cellall Schema
    :file: ./../csv/cellall schema.csv
-   :widths: 30, 5, 5, 60
+   :widths: 10, 10, 5, 70
    :header-rows: 1
    :class: longtable

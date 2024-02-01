@@ -1,14 +1,17 @@
 :orphan:
 
 .. _neighbors_schema:
+.. include:: ./../defs/short_description.txt
+.. include:: ./../defs/long_description.txt
+.. include:: ./../defs/terms.txt
 
 Neighbors Schema
 =======================
 
-The table showing the neighboring pairs of cells within 50 pixels and their respective ptypes, tdists, and exprphenotypes.
+\ |neighbors_short_description| \ |neighbors_long_description|
 
 .. csv-table:: Neighbors Schema
    :file: ./../csv/neighbors schema.csv
-   :widths: 30, 5, 5, 60
+   :widths: 10, 10, 5, 70
    :header-rows: 1
    :class: longtable

@@ -1,0 +1,6 @@
+\ |table_name|,\ |table_type|,\ |table_length|,\ |table_description|
+\ |sampleid_name|,\ |sampleid_type|,\ |sampleid_length|,\ |sampleid_description|
+\ |cellid_name|,\ |cellid_type|,\ |cellid_length|,\ |cellid_description|
+\ |zindex_name|,\ |zindex_type|,\ |zindex_length|,\ |zindex_description|
+\ |ptype_name|,\ |ptype_type|,\ |ptype_length|,\ |ptype_description|
+\ |random_name|,\ |random_type|,\ |random_length|,\ |random_description|

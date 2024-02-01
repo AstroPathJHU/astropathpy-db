@@ -1,0 +1,43 @@
+table:
+  type: type
+  length: length
+
+tinyint:
+  type: tinyint
+  length: 1
+
+bigint:
+  type: bigint
+  length: 8
+
+geometry_poly:
+  type: "geometry :: polygon"
+  length: 4
+
+geometry_point:
+  type: "geometry :: point"
+  length: 4
+
+float:
+  type: float
+  length: 8
+
+int:
+  type: int
+  length: 4
+
+unknown:
+  type: NA
+  length: NA
+
+varchar:
+  type: varchar
+  length: 32
+
+long_varchar:
+  type: varchar
+  length: 2044
+
+short_varchar:
+  type: varchar
+  length: 8

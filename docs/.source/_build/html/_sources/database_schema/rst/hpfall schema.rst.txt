@@ -1,14 +1,17 @@
 :orphan:
 
 .. _hpfall_schema:
+.. include:: ./../defs/short_description.txt
+.. include:: ./../defs/long_description.txt
+.. include:: ./../defs/terms.txt
 
-HPFAll Schema
+Hpfall Schema
 =======================
 
-The high powered fields (hpf) table for all fields in each sample. This table contains a row for each of the high powered fields or tiles imaged and interesting information on the field shifts.
+\ |hpfall_short_description| \ |hpfall_long_description|
 
-.. csv-table:: HPFAll Schema
+.. csv-table:: Hpfall Schema
    :file: ./../csv/hpfall schema.csv
-   :widths: 30, 5, 5, 60
+   :widths: 10, 10, 5, 70
    :header-rows: 1
    :class: longtable

@@ -1,21 +1,24 @@
 <!DOCTYPE html>
-<html class="writer-html5" lang="en" >
+<html class="writer-html5" lang="en" data-content_root="../">
 <head>
-  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BaseClasses &mdash; AstroPathdb 0.00.0001 documentation</title>
-      <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
-      <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=46bbebfe" />
+
+  
   <!--[if lt IE 9]>
     <script src="../_static/js/html5shiv.min.js"></script>
   <![endif]-->
   
-        <script src="../_static/jquery.js"></script>
-        <script src="../_static/_sphinx_javascript_frameworks_compat.js"></script>
-        <script data-url_root="../" id="documentation_options" src="../_static/documentation_options.js"></script>
-        <script src="../_static/doctools.js"></script>
-        <script src="../_static/sphinx_highlight.js"></script>
+        <script src="../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../_static/documentation_options.js?v=934e519f"></script>
+        <script src="../_static/doctools.js?v=888ff710"></script>
+        <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
@@ -31,8 +34,9 @@
 
           
           
-          <a href="../index.html" class="icon icon-home">
-            AstroPathdb
+          <a href="../index.html">
+            
+              <img src="../_static/astropath_logo.png" class="logo" alt="Logo"/>
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
@@ -47,8 +51,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../intro/introduction.html">Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../intro/creating_containers.html">Getting Started with SciServer Containers</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../intro/astropathdbpy_install.html">Getting Started With astropathdb-py</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../intro/setting_up_code_env.html">Setting up Code Environment</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Database Schema:</span></p>
+<p class="caption" role="heading"><span class="caption-text">Schema:</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../database_schema/schema.html">AstroPath Database Schema</a></li>
 </ul>
@@ -68,6 +73,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../_autosummary/astropathdb.geoms.html">astropathdb.geoms</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../_autosummary/astropathdb.img.html">astropathdb.img</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../_autosummary/astropathdb.sample.html">astropathdb.sample</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../_autosummary/astropathdb.wsi.html">astropathdb.wsi</a></li>
 </ul>
 
         </div>
@@ -95,11 +101,11 @@
            <div itemprop="articleBody">
              
   <section id="baseclasses">
-<h1>BaseClasses<a class="headerlink" href="#baseclasses" title="Permalink to this heading"></a></h1>
+<h1>BaseClasses<a class="headerlink" href="#baseclasses" title="Link to this heading"></a></h1>
 <p>Here we provided an introduction to some of the base classes. Note the descriptions herein are not holtistic,
 rather they are meant to be a starter guide, full descriptions can be found in the API section of the documentation.</p>
 <section id="scibase-intro">
-<h2>sciBase Intro<a class="headerlink" href="#scibase-intro" title="Permalink to this heading"></a></h2>
+<h2>sciBase Intro<a class="headerlink" href="#scibase-intro" title="Link to this heading"></a></h2>
 <p>The most basic class is the <code class="docutils literal notranslate"><span class="pre">sciBase</span></code>, though most users will find that the <code class="docutils literal notranslate"><span class="pre">queriesBase</span></code> and the <code class="docutils literal notranslate"><span class="pre">sampleObj</span></code>
 entry points much more useful.</p>
 <p>An instance of the <code class="docutils literal notranslate"><span class="pre">sciBase</span></code> class can be created using one of the following commands, as described in the <em>Introduction</em>.
@@ -143,7 +149,7 @@ astropathdb.dbutils.scitools.sciBase(credential_filename = [credential_filename]
 </ul>
 </section>
 <section id="queriesbase-intro">
-<h2>queriesBase Intro<a class="headerlink" href="#queriesbase-intro" title="Permalink to this heading"></a></h2>
+<h2>queriesBase Intro<a class="headerlink" href="#queriesbase-intro" title="Link to this heading"></a></h2>
 <p>On top of the sciBase we build the <code class="docutils literal notranslate"><span class="pre">queriesBase</span></code> (<code class="docutils literal notranslate"><span class="pre">astropathdb.dbutils.queries.queriesBase</span></code>).
 This is the first entry point for most users. The unique class inputs are as follows
 (all of which save as public properties in the class):</p>
@@ -167,7 +173,7 @@ This is the first entry point for most users. The unique class inputs are as fol
 </ul>
 </section>
 <section id="sampleobj-intro">
-<h2>sampleObj Intro<a class="headerlink" href="#sampleobj-intro" title="Permalink to this heading"></a></h2>
+<h2>sampleObj Intro<a class="headerlink" href="#sampleobj-intro" title="Link to this heading"></a></h2>
 <p>The last class denoted here is the <code class="docutils literal notranslate"><span class="pre">sampleObj</span></code> class (all other class definitions can be found in the full documentation.</p>
 <p>The <code class="docutils literal notranslate"><span class="pre">astropathdb.sample.sampleObj</span></code> class is awesome, try it out.</p>
 </section>

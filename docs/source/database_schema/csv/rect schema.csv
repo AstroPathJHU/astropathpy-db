@@ -1,0 +1,11 @@
+\ |table_name|,\ |table_type|,\ |table_length|,\ |table_description|
+\ |sampleid_name|,\ |sampleid_type|,\ |sampleid_length|,\ |sampleid_description|
+\ |field_name|,\ |field_type|,\ |field_length|,\ |field_description|
+\ |rect_x_name|,\ |rect_x_type|,\ |rect_x_length|,\ |rect_x_description|
+\ |rect_y_name|,\ |rect_y_type|,\ |rect_y_length|,\ |rect_y_description|
+\ |rect_w_name|,\ |rect_w_type|,\ |rect_w_length|,\ |rect_w_description|
+\ |rect_h_name|,\ |rect_h_type|,\ |rect_h_length|,\ |rect_h_description|
+\ |cx_name|,\ |cx_type|,\ |cx_length|,\ |cx_description|
+\ |cy_name|,\ |cy_type|,\ |cy_length|,\ |cy_description|
+\ |rect_t_name|,\ |rect_t_type|,\ |rect_t_length|,\ |rect_t_description|
+\ |fname_name|,\ |fname_type|,\ |fname_length|,\ |fname_description|

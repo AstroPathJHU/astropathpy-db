@@ -1,14 +1,16 @@
 :orphan:
 
 .. _qptiff_schema:
+.. include:: ./../defs/short_description.txt
+.. include:: ./../defs/terms.txt
 
-QPtiff Schema
+Qptiff Schema
 =======================
 
+\ |qptiff_short_description|
 
-
-.. csv-table:: QPtiff Schema
+.. csv-table:: Qptiff Schema
    :file: ./../csv/qptiff schema.csv
-   :widths: 30, 5, 5, 60
+   :widths: 10, 10, 5, 70
    :header-rows: 1
    :class: longtable

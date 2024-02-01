@@ -1,81 +1,19 @@
- name,type,length,description 
- cellid,bigint,8,The id used in the database for this cell's data
- SampleID,int,4,The id used in the database for this slide's data
- hpfid,int,4,The id used in the database for this high powered field's (hpf) data
- px,float,8,The cell center x position
- py,float,8,The cell center y position
- isPrimary,tinyint,1,Whether or not the cell is in the primary region of the hpf
- isGood,tinyint,1,Whether or not the cell is in the good tissue region or not
- cx,int,4,The hpf center x position
- cy,int,4,The hpf center y position
- CellNum,int,4,The cell identifying number from inForm. 
- Phenotype,varchar,32,The cell phenotype (in text format)
- ptype,tinyint,1,The lineage phenotype for the cell (use the phenotype table for the translation)
- CellXPos,int,4,The cell center x position relative to the HPF
- CellYPos,int,4,The cell center y position relative to the HPF
- EntireCellArea,float,8,The cell area in pixels
- MeanNucleus480,float,8,The mean intensity of the nuclear compartment for Opal 480 fluorophone for this cell
- MeanNucleus520,float,8,The mean intensity of the nuclear compartment for Opal 520 fluorophone for this cell
- MeanNucleus540,float,8,The mean intensity of the nuclear compartment for Opal 540 fluorophone for this cell 
- MeanNucleus570,float,8,The mean intensity of the nuclear compartment for Opal 570 fluorophone for this cell 
- MeanNucleus620,float,8,The mean intensity of the nuclear compartment for Opal 620 fluorophone for this cell 
- MeanNucleus650,float,8,The mean intensity of the nuclear compartment forOpal 650 fluorophone for this cell 
- MeanNucleus690,float,8,The mean intensity of the nuclear compartment for Opal 690 fluorophone for this cell 
- MeanNucleus780,float,8,The mean intensity of the nuclear compartment for Opal 780 fluorophone for this cell 
- MeanMembrane480,float,8,The mean intensity of the membrane compartment for Opal 480 fluorophone for this cell 
- MeanMembrane520,float,8,The mean intensity of the membrane compartment for Opal 520 fluorophone for this cell 
- MeanMembrane540,float,8,The mean intensity of the membrane compartment for Opal 540 fluorophone for this cell 
- MeanMembrane570,float,8,The mean intensity of the membrane compartment for Opal 570 fluorophone for this cell 
- MeanMembrane620,float,8,The mean intensity of the membrane compartment for Opal 620 fluorophone for this cell 
- MeanMembrane650,float,8,The mean intensity of the membrane compartment for Opal 650 fluorophone for this cell 
- MeanMembrane690,float,8,The mean intensity of the membrane compartment for Opal 690 fluorophone for this cell 
- MeanMembrane780,float,8,The mean intensity of the membrane compartment for Opal 780 fluorophone for this cell 
- MeanCytoplasm480,float,8,The mean intensity of the cytoplasm compartment for Opal 480 fluorophone for this cell 
- MeanCytoplasm520,float,8,The mean intensity of the cytoplasm compartment for Opal 520 fluorophone for this cell 
- MeanCytoplasm540,float,8,The mean intensity of the cytoplasm compartment for Opal 540 fluorophone for this cell 
- MeanCytoplasm570,float,8,The mean intensity of the cytoplasm compartment for Opal 570 fluorophone for this cell 
- MeanCytoplasm620,float,8,The mean intensity of the cytoplasm compartment for Opal 620 fluorophone for this cell 
- MeanCytoplasm650,float,8,The mean intensity of the cytoplasm compartment for Opal 650 fluorophone for this cell 
- MeanCytoplasm690,float,8,The mean intensity of the cytoplasm compartment for Opal 690 fluorophone for this cell 
- MeanCytoplasm780,float,8,The mean intensity of the cytoplasm compartment for Opal 780 fluorophone for this cell 
- MeanEntireCell480,float,8,The mean intensity of the cytoplasm compartment for Opal 480 fluorophone for this cell 
- MeanEntireCell520,float,8,The mean intensity of the cytoplasm compartment for Opal 520 fluorophone for this cell 
- MeanEntireCell540,float,8,The mean intensity of the cytoplasm compartment for Opal 540 fluorophone for this cell 
- MeanEntireCell570,float,8,The mean intensity of the cytoplasm compartment for Opal 570 fluorophone for this cell 
- MeanEntireCell620,float,8,The mean intensity of the cytoplasm compartment for Opal 620 fluorophone for this cell 
- MeanEntireCell650,float,8,The mean intensity of the cytoplasm compartment for Opal 650 fluorophone for this cell 
- MeanEntireCell690,float,8,The mean intensity of the cytoplasm compartment for Opal 690 fluorophone for this cell 
- MeanEntireCell780,float,8,The mean intensity of the cytoplasm compartment for Opal 780 fluorophone for this cell 
- TotalNucleus480,float,8,The total intensity of the nuclear compartment for Opal 480 fluorophone for this cell 
- TotalNucleus520,float,8,The total intensity of the nuclear compartment for Opal 520 fluorophone for this cell
- TotalNucleus540,float,8,The total intensity of the nuclear compartment for Opal 540 fluorophone for this cell 
- TotalNucleus570,float,8,The total intensity of the nuclear compartment for Opal 570 fluorophone for this cell 
- TotalNucleus620,float,8,The total intensity of the nuclear compartment for Opal 620 fluorophone for this cell 
- TotalNucleus650,float,8,The total intensity of the nuclear compartment forOpal 650 fluorophone for this cell 
- TotalNucleus690,float,8,The total intensity of the nuclear compartment for Opal 690 fluorophone for this cell 
- TotalNucleus780,float,8,The total intensity of the nuclear compartment for Opal 780 fluorophone for this cell 
- TotalMembrane480,float,8,The total intensity of the membrane compartment for Opal 480 fluorophone for this cell 
- TotalMembrane520,float,8,The total intensity of the membrane compartment for Opal 520 fluorophone for this cell 
- TotalMembrane540,float,8,The total intensity of the membrane compartment for Opal 540 fluorophone for this cell 
- TotalMembrane570,float,8,The total intensity of the membrane compartment for Opal 570 fluorophone for this cell 
- TotalMembrane620,float,8,The total intensity of the membrane compartment for Opal 620 fluorophone for this cell 
- TotalMembrane650,float,8,The total intensity of the membrane compartment for Opal 650 fluorophone for this cell 
- TotalMembrane690,float,8,The total intensity of the membrane compartment for Opal 690 fluorophone for this cell 
- TotalMembrane780,float,8,The total intensity of the membrane compartment for Opal 780 fluorophone for this cell 
- TotalCytoplasm480,float,8,The total intensity of the cytoplasm compartment for Opal 480 fluorophone for this cell 
- TotalCytoplasm520,float,8,The total intensity of the cytoplasm compartment for Opal 520 fluorophone for this cell 
- TotalCytoplasm540,float,8,The total intensity of the cytoplasm compartment for Opal 540 fluorophone for this cell 
- TotalCytoplasm570,float,8,The total intensity of the cytoplasm compartment for Opal 570 fluorophone for this cell 
- TotalCytoplasm620,float,8,The total intensity of the cytoplasm compartment for Opal 620 fluorophone for this cell 
- TotalCytoplasm650,float,8,The total intensity of the cytoplasm compartment for Opal 650 fluorophone for this cell 
- TotalCytoplasm690,float,8,The total intensity of the cytoplasm compartment for Opal 690 fluorophone for this cell 
- TotalCytoplasm780,float,8,The total intensity of the cytoplasm compartment for Opal 780 fluorophone for this cell 
- TotalEntireCell480,float,8,The total intensity of the cytoplasm compartment for Opal 480 fluorophone for this cell 
- TotalEntireCell520,float,8,The total intensity of the cytoplasm compartment for Opal 520 fluorophone for this cell 
- TotalEntireCell540,float,8,The total intensity of the cytoplasm compartment for Opal 540 fluorophone for this cell 
- TotalEntireCell570,float,8,The total intensity of the cytoplasm compartment for Opal 570 fluorophone for this cell 
- TotalEntireCell620,float,8,The total intensity of the cytoplasm compartment for Opal 620 fluorophone for this cell 
- TotalEntireCell650,float,8,The total intensity of the cytoplasm compartment for Opal 650 fluorophone for this cell 
- TotalEntireCell690,float,8,The total intensity of the cytoplasm compartment for Opal 690 fluorophone for this cell 
- TotalEntireCell780,float,8,The total intensity of the cytoplasm compartment for Opal 780 fluorophone for this cell 
- ExprPhenotype,int,4,The expression marker decimal value indicating what expression markers this cell is positive for. (use with the exprphenotype table to determine which bit \ value pairs correspond to which opal expressions)
+\ |table_name|,\ |table_type|,\ |table_length|,\ |table_description|
+\ |cellid_name|,\ |cellid_type|,\ |cellid_length|,\ |cellid_description|
+\ |sampleid_name|,\ |sampleid_type|,\ |sampleid_length|,\ |sampleid_description|
+\ |hpfid_name|,\ |hpfid_type|,\ |hpfid_length|,\ |hpfid_description|
+\ |px_name|,\ |px_type|,\ |px_length|,\ |px_description|
+\ |py_name|,\ |py_type|,\ |py_length|,\ |py_description|
+\ |isprimary_name|,\ |isprimary_type|,\ |isprimary_length|,\ |isprimary_description|
+\ |isgood_name|,\ |isgood_type|,\ |isgood_length|,\ |isgood_description|
+\ |cx_name|,\ |cx_type|,\ |cx_length|,\ |cx_description|
+\ |cy_name|,\ |cy_type|,\ |cy_length|,\ |cy_description|
+\ |cellnum_name|,\ |cellnum_type|,\ |cellnum_length|,\ |cellnum_description|
+\ |phenotype_name|,\ |phenotype_type|,\ |phenotype_length|,\ |phenotype_description|
+\ |ptype_name|,\ |ptype_type|,\ |ptype_length|,\ |ptype_description|
+\ |cellxpos_name|,\ |cellxpos_type|,\ |cellxpos_length|,\ |cellxpos_description|
+\ |cellypos_name|,\ |cellypos_type|,\ |cellypos_length|,\ |cellypos_description|
+\ |entirecellarea_name|,\ |entirecellarea_type|,\ |entirecellarea_length|,\ |entirecellarea_description|
+\ |meanexpression_name|,\ |meanexpression_type|,\ |meanexpression_length|,\ |meanexpression_description|
+\ |totalexpression_name|,\ |totalexpression_type|,\ |totalexpression_length|,\ |totalexpression_description|
+\ |exprphenotype_name|,\ |exprphenotype_type|,\ |exprphenotype_length|,\ |exprphenotype_description|

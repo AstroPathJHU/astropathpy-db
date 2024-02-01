@@ -1,0 +1,18 @@
+:orphan:
+
+.. _annotationinfo_schema:
+.. include:: ./../defs/short_descriptions.txt
+.. include:: ./../defs/common_varnames.txt
+
+Annotationinfo Schema
+=======================
+
+\ |annotationinfo_short_desc|. This includes things like file names, 
+annotation source, and original vs. database naming of the annotation 
+layers.
+
+.. csv-table:: AnnotationInfo Schema
+   :file: ./../csv/annotationinfo schema.csv
+   :widths: 30, 5, 5, 60
+   :header-rows: 1
+   :class: longtable

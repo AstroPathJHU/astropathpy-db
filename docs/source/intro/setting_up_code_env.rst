@@ -1,7 +1,7 @@
 .. _intro for dummies:
 
-"No really I've never done this before!"
-=======================================
+Setting up Code Environment
+============================================
 
 The aim of this documentation is for someone without coding experience to get
 started analyzing datasets. To that end this section details what you need to 
@@ -10,7 +10,7 @@ road blocks or issues so if something new comes up or you think additional
 documentation would be helpful in a certain area head over to the github page 
 and open an `issue <https://github.com/AstroPathJHU/astropathpy-db/issues>`_. 
 
-Setting up the code environment
+Setting up VSCode
 ----------------------------------
 
 To get started we recommend installing an IDE such as Visual Studio Code. 
@@ -19,15 +19,14 @@ efficiently. Here is a link to the install page for
 `VSCode <https://code.visualstudio.com/>`_. 
 
 Once VSCode is downloaded and installed, head over to the python website and 
-download and install that as well (`python install<https://www.python.org/downloads/>`_).
+download and install that as well (`python install <https://www.python.org/downloads/>`_).
 
 Next, open VSCode. It will start by asking you to configure the user interface display,
 the defaults are usually fine in most cases. Once set up, it is important to install
 a few extensions. On the left hand panel select the 'extensions' icon:
 
-.. image:: ./../_figs/extensions_marketplace.png
-   :alt: AstroPath
-   :scale: 80 %
+.. image:: ./../_figs/extension_marketplace_icon.png
+   :alt: extensions
 
 Search for and install the following extenstions:
 
@@ -37,7 +36,7 @@ Search for and install the following extenstions:
 - Pylint
 
 If you want to further help to configure the formatting extensions head 
-to the :ref:`developer tips<developer tips>` section, these settings 
+to the `CONTRIBUTE` section of the github repo, these settings 
 are usually unecessary unless you are writing a lot of code or want to
 edit the *astropathdb* package. 
 

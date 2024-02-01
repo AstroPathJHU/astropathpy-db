@@ -1,14 +1,17 @@
 :orphan:
 
 .. _mergeconfig_schema:
+.. include:: ./../defs/short_description.txt
+.. include:: ./../defs/long_description.txt
+.. include:: ./../defs/terms.txt
 
-MergeConfig Schema
+Mergeconfig Schema
 =======================
 
-The table which indicates how the markers were merged after inform segmentation and phenotype was performed on each antibody using the single pass phenotype approach.
+\ |mergeconfig_short_description| \ |mergeconfig_long_description|
 
-.. csv-table:: MergeConfig Schema
+.. csv-table:: Mergeconfig Schema
    :file: ./../csv/mergeconfig schema.csv
-   :widths: 30, 5, 5, 60
+   :widths: 10, 10, 5, 70
    :header-rows: 1
    :class: longtable

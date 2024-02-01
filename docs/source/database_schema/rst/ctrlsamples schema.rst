@@ -1,14 +1,16 @@
 :orphan:
 
 .. _ctrlsamples_schema:
+.. include:: ./../defs/short_description.txt
+.. include:: ./../defs/terms.txt
 
-CtrlSamples Schema
+Ctrlsamples Schema
 =======================
 
-A table for identifying information from each control
+\ |ctrlsamples_short_description|
 
-.. csv-table:: CtrlSamples Schema
+.. csv-table:: Ctrlsamples Schema
    :file: ./../csv/ctrlsamples schema.csv
-   :widths: 30, 5, 5, 60
+   :widths: 10, 10, 5, 70
    :header-rows: 1
    :class: longtable

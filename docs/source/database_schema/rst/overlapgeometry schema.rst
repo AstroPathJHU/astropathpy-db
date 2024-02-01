@@ -1,14 +1,16 @@
 :orphan:
 
 .. _overlapgeometry_schema:
+.. include:: ./../defs/short_description.txt
+.. include:: ./../defs/terms.txt
 
-OverlapGeometry Schema
+Overlapgeometry Schema
 =======================
 
+\ |overlapgeometry_short_description|
 
-
-.. csv-table:: OverlapGeometry Schema
+.. csv-table:: Overlapgeometry Schema
    :file: ./../csv/overlapgeometry schema.csv
-   :widths: 30, 5, 5, 60
+   :widths: 10, 10, 5, 70
    :header-rows: 1
    :class: longtable

@@ -1,14 +1,16 @@
 :orphan:
 
 .. _celltag_schema:
+.. include:: ./../defs/short_description.txt
+.. include:: ./../defs/terms.txt
 
-CellTag Schema
+Celltag Schema
 =======================
 
-Contains the calibrated cell data for cells within the 'good tissue' region (primary data source).
+\ |celltag_short_description|
 
-.. csv-table:: CellTag Schema
+.. csv-table:: Celltag Schema
    :file: ./../csv/celltag schema.csv
-   :widths: 30, 5, 5, 60
+   :widths: 10, 10, 5, 70
    :header-rows: 1
    :class: longtable

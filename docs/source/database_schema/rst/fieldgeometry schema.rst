@@ -1,14 +1,17 @@
 :orphan:
 
 .. _fieldgeometry_schema:
+.. include:: ./../defs/short_description.txt
+.. include:: ./../defs/long_description.txt
+.. include:: ./../defs/terms.txt
 
-FieldGeometry Schema
+Fieldgeometry Schema
 =======================
 
-Contains the full field geometries as well as the geometries of the field in the primary area, the tumor, and in the good tissue. Also contains information on the fractional area in each region.
+\ |fieldgeometry_short_description| \ |fieldgeometry_long_description|
 
-.. csv-table:: FieldGeometry Schema
+.. csv-table:: Fieldgeometry Schema
    :file: ./../csv/fieldgeometry schema.csv
-   :widths: 30, 5, 5, 60
+   :widths: 10, 10, 5, 70
    :header-rows: 1
    :class: longtable

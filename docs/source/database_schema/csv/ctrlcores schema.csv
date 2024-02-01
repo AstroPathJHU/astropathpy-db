@@ -1,0 +1,8 @@
+\ |table_name|,\ |table_type|,\ |table_length|,\ |table_description|
+\ |projectid_name|,\ |projectid_type|,\ |projectid_length|,\ |projectid_description|
+\ |cohortid_name|,\ |cohortid_type|,\ |cohortid_length|,\ |cohortid_description|
+\ |ctrl_tma_id_name|,\ |ctrl_tma_id_type|,\ |ctrl_tma_id_length|,\ |ctrl_tma_id_description|
+\ |ctrl_tma_cx_name|,\ |ctrl_tma_cx_type|,\ |ctrl_tma_cx_length|,\ |ctrl_tma_cx_description|
+\ |ctrl_tma_cy_name|,\ |ctrl_tma_cy_type|,\ |ctrl_tma_cy_length|,\ |ctrl_tma_cy_description|
+\ |ctrl_tma_core_id_string_name|,\ |ctrl_tma_core_id_string_type|,\ |ctrl_tma_core_id_string_length|,\ |ctrl_tma_core_id_string_description|
+\ |ctrl_tma_tissue_name|,\ |ctrl_tma_tissue_type|,\ |ctrl_tma_tissue_length|,\ |ctrl_tma_tissue_description|

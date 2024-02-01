@@ -1,4 +1,4 @@
- name,type,length,description 
- Expr,varchar,32,The Opal or fluor stained
- bit,tinyint,1,Which bit that indicates that a cell is positive for the antibody in the particular opal
- val,int,4,The decimal value that indicates that a cell is positive for the antibody in the particular opal
+\ |table_name|,\ |table_type|,\ |table_length|,\ |table_description|
+\ |expr_name|,\ |expr_type|,\ |expr_length|,\ |expr_description|
+\ |bit_name|,\ |bit_type|,\ |bit_length|,\ |bit_description|
+\ |val_name|,\ |val_type|,\ |val_length|,\ |val_description|

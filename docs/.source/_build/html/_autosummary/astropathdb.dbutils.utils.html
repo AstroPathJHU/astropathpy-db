@@ -1,21 +1,24 @@
 <!DOCTYPE html>
-<html class="writer-html5" lang="en" >
+<html class="writer-html5" lang="en" data-content_root="../">
 <head>
-  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>astropathdb.dbutils.utils &mdash; AstroPathdb 0.00.0001 documentation</title>
-      <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
-      <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=46bbebfe" />
+
+  
   <!--[if lt IE 9]>
     <script src="../_static/js/html5shiv.min.js"></script>
   <![endif]-->
   
-        <script src="../_static/jquery.js"></script>
-        <script src="../_static/_sphinx_javascript_frameworks_compat.js"></script>
-        <script data-url_root="../" id="documentation_options" src="../_static/documentation_options.js"></script>
-        <script src="../_static/doctools.js"></script>
-        <script src="../_static/sphinx_highlight.js"></script>
+        <script src="../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../_static/documentation_options.js?v=934e519f"></script>
+        <script src="../_static/doctools.js?v=888ff710"></script>
+        <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
@@ -31,8 +34,9 @@
 
           
           
-          <a href="../index.html" class="icon icon-home">
-            AstroPathdb
+          <a href="../index.html">
+            
+              <img src="../_static/astropath_logo.png" class="logo" alt="Logo"/>
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
@@ -47,8 +51,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../intro/introduction.html">Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../intro/creating_containers.html">Getting Started with SciServer Containers</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../intro/astropathdbpy_install.html">Getting Started With astropathdb-py</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../intro/setting_up_code_env.html">Setting up Code Environment</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Database Schema:</span></p>
+<p class="caption" role="heading"><span class="caption-text">Schema:</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../database_schema/schema.html">AstroPath Database Schema</a></li>
 </ul>
@@ -141,11 +146,11 @@
            <div itemprop="articleBody">
              
   <section id="module-astropathdb.dbutils.utils">
-<span id="astropathdb-dbutils-utils"></span><h1>astropathdb.dbutils.utils<a class="headerlink" href="#module-astropathdb.dbutils.utils" title="Permalink to this heading"></a></h1>
+<span id="astropathdb-dbutils-utils"></span><h1>astropathdb.dbutils.utils<a class="headerlink" href="#module-astropathdb.dbutils.utils" title="Link to this heading"></a></h1>
 <p>basic utilities classes</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="astropathdb.dbutils.utils.BoundingBox">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.dbutils.utils.</span></span><span class="sig-name descname"><span class="pre">BoundingBox</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scale</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bb</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">tuple</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bb_px_offset</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">tuple</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">clip</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shift</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.BoundingBox" title="Permalink to this definition"></a></dt>
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.dbutils.utils.</span></span><span class="sig-name descname"><span class="pre">BoundingBox</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scale</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bb</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">tuple</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bb_px_offset</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">tuple</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">clip</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shift</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.BoundingBox" title="Link to this definition"></a></dt>
 <dd><p>data class for a BoundingBox</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -164,11 +169,11 @@ line up to the edge of the image</p></li>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="astropathdb.dbutils.utils.ClassUtils">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.dbutils.utils.</span></span><span class="sig-name descname"><span class="pre">ClassUtils</span></span><a class="headerlink" href="#astropathdb.dbutils.utils.ClassUtils" title="Permalink to this definition"></a></dt>
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.dbutils.utils.</span></span><span class="sig-name descname"><span class="pre">ClassUtils</span></span><a class="headerlink" href="#astropathdb.dbutils.utils.ClassUtils" title="Link to this definition"></a></dt>
 <dd><p>useful functions to help manage classes</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.dbutils.utils.ClassUtils.get_classname">
-<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">get_classname</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cl</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.ClassUtils.get_classname" title="Permalink to this definition"></a></dt>
+<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">get_classname</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cl</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.ClassUtils.get_classname" title="Link to this definition"></a></dt>
 <dd><p>get the name of a class as a string.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -179,7 +184,7 @@ line up to the edge of the image</p></li>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.dbutils.utils.ClassUtils.get_attrname">
-<span class="sig-name descname"><span class="pre">get_attrname</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cl</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">attr</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.ClassUtils.get_attrname" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">get_attrname</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cl</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">attr</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.ClassUtils.get_attrname" title="Link to this definition"></a></dt>
 <dd><p>get the name of a hidden attribute as a string
 (i.e. “_cl__attr”)</p>
 <dl class="field-list simple">
@@ -194,7 +199,7 @@ line up to the edge of the image</p></li>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.dbutils.utils.ClassUtils.checkattr">
-<span class="sig-name descname"><span class="pre">checkattr</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cl</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">attr</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.ClassUtils.checkattr" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">checkattr</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cl</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">attr</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.ClassUtils.checkattr" title="Link to this definition"></a></dt>
 <dd><p>check if an attribute is none, returns logical
 value. True if not None and False if None</p>
 <dl class="field-list simple">
@@ -209,7 +214,7 @@ value. True if not None and False if None</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.dbutils.utils.ClassUtils.setattr_byname">
-<span class="sig-name descname"><span class="pre">setattr_byname</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cl</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">attr</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.ClassUtils.setattr_byname" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">setattr_byname</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cl</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">attr</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.ClassUtils.setattr_byname" title="Link to this definition"></a></dt>
 <dd><p>set an attribute using its full name</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -224,7 +229,7 @@ value. True if not None and False if None</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.dbutils.utils.ClassUtils.clear_class_attr">
-<span class="sig-name descname"><span class="pre">clear_class_attr</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cl</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.ClassUtils.clear_class_attr" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">clear_class_attr</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cl</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.ClassUtils.clear_class_attr" title="Link to this definition"></a></dt>
 <dd><p>clear all attributes associated with a
 particular class (set to None)</p>
 <dl class="field-list simple">
@@ -238,13 +243,13 @@ particular class (set to None)</p>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="astropathdb.dbutils.utils.DBUtils">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.dbutils.utils.</span></span><span class="sig-name descname"><span class="pre">DBUtils</span></span><a class="headerlink" href="#astropathdb.dbutils.utils.DBUtils" title="Permalink to this definition"></a></dt>
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.dbutils.utils.</span></span><span class="sig-name descname"><span class="pre">DBUtils</span></span><a class="headerlink" href="#astropathdb.dbutils.utils.DBUtils" title="Link to this definition"></a></dt>
 <dd><p>create a direct connection to the database. specifically
 helpful when we need to write a table to the database.
 More advanced permissions are needed for this.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.dbutils.utils.DBUtils.open_connection">
-<span class="sig-name descname"><span class="pre">open_connection</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">database</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'test'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.DBUtils.open_connection" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">open_connection</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">database</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'test'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.DBUtils.open_connection" title="Link to this definition"></a></dt>
 <dd><p>create a direct database connection and return
 the engine as well as the meta data object
 for that database.</p>
@@ -261,7 +266,7 @@ IP and port for the connection.</p></li>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.dbutils.utils.DBUtils.write_to_database">
-<span class="sig-name descname"><span class="pre">write_to_database</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">table_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">if_exists</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'append'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">index</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.DBUtils.write_to_database" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">write_to_database</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">table_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">if_exists</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'append'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">index</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.DBUtils.write_to_database" title="Link to this definition"></a></dt>
 <dd><p>write data to the database</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -280,7 +285,7 @@ already exists</p></li>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="astropathdb.dbutils.utils.ImageOperationParams">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.dbutils.utils.</span></span><span class="sig-name descname"><span class="pre">ImageOperationParams</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">min_size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dilate_size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">9</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">erode_size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">9</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">open_size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">close_size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filter_before</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.ImageOperationParams" title="Permalink to this definition"></a></dt>
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.dbutils.utils.</span></span><span class="sig-name descname"><span class="pre">ImageOperationParams</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">min_size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dilate_size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">9</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">erode_size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">9</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">open_size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">close_size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filter_before</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.ImageOperationParams" title="Link to this definition"></a></dt>
 <dd><p>dataclass for a grouped image operation</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -297,11 +302,11 @@ already exists</p></li>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="astropathdb.dbutils.utils.ImageUtils">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.dbutils.utils.</span></span><span class="sig-name descname"><span class="pre">ImageUtils</span></span><a class="headerlink" href="#astropathdb.dbutils.utils.ImageUtils" title="Permalink to this definition"></a></dt>
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.dbutils.utils.</span></span><span class="sig-name descname"><span class="pre">ImageUtils</span></span><a class="headerlink" href="#astropathdb.dbutils.utils.ImageUtils" title="Link to this definition"></a></dt>
 <dd><p>basic image utilities class</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.dbutils.utils.ImageUtils.imsize_filter">
-<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">imsize_filter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">im</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">500</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.ImageUtils.imsize_filter" title="Permalink to this definition"></a></dt>
+<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">imsize_filter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">im</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">500</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.ImageUtils.imsize_filter" title="Link to this definition"></a></dt>
 <dd><p>perform a size filter on an image
 <a class="reference external" href="https://www.geeksforgeeks.org/python-opencv-connected-component-labeling-and-analysis/">https://www.geeksforgeeks.org/python-opencv-connected-component-labeling-and-analysis/</a></p>
 <dl class="field-list simple">
@@ -316,7 +321,7 @@ already exists</p></li>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.dbutils.utils.ImageUtils.structuring_element">
-<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">structuring_element</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">element_size_1</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">9</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">element_size_2</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.ImageUtils.structuring_element" title="Permalink to this definition"></a></dt>
+<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">structuring_element</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">element_size_1</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">9</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">element_size_2</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.ImageUtils.structuring_element" title="Link to this definition"></a></dt>
 <dd><p>get a cv structuring ellipse element</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -330,7 +335,7 @@ already exists</p></li>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.dbutils.utils.ImageUtils.get_ellipse_kernel">
-<span class="sig-name descname"><span class="pre">get_ellipse_kernel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">kernel</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">element_size_1</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">element_size_2</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.ImageUtils.get_ellipse_kernel" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">get_ellipse_kernel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">kernel</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">element_size_1</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">element_size_2</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.ImageUtils.get_ellipse_kernel" title="Link to this definition"></a></dt>
 <dd><p>get an ellipse kernel, useful for optionally providing a kernel
 to other functions</p>
 <dl class="field-list simple">
@@ -346,7 +351,7 @@ to other functions</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.dbutils.utils.ImageUtils.imdilate">
-<span class="sig-name descname"><span class="pre">imdilate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">image</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kernel</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">element_size_1</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">element_size_2</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.ImageUtils.imdilate" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">imdilate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">image</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kernel</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">element_size_1</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">element_size_2</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.ImageUtils.imdilate" title="Link to this definition"></a></dt>
 <dd><p>performs a dilate operation on an image</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -362,7 +367,7 @@ to other functions</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.dbutils.utils.ImageUtils.imerode">
-<span class="sig-name descname"><span class="pre">imerode</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">image</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kernel</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">element_size_1</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">element_size_2</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.ImageUtils.imerode" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">imerode</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">image</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kernel</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">element_size_1</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">element_size_2</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.ImageUtils.imerode" title="Link to this definition"></a></dt>
 <dd><p>performs an erode operation on an image</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -378,7 +383,7 @@ to other functions</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.dbutils.utils.ImageUtils.imopen">
-<span class="sig-name descname"><span class="pre">imopen</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">image</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kernel</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">element_size_1</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">element_size_2</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.ImageUtils.imopen" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">imopen</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">image</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kernel</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">element_size_1</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">element_size_2</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.ImageUtils.imopen" title="Link to this definition"></a></dt>
 <dd><p>performs an open operation on an image, an
 erosion followed by a dilation of the same size</p>
 <dl class="field-list simple">
@@ -395,7 +400,7 @@ erosion followed by a dilation of the same size</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.dbutils.utils.ImageUtils.imclose">
-<span class="sig-name descname"><span class="pre">imclose</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">image</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kernel</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">element_size_1</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">element_size_2</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.ImageUtils.imclose" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">imclose</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">image</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kernel</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">element_size_1</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">element_size_2</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.ImageUtils.imclose" title="Link to this definition"></a></dt>
 <dd><p>performs a close operation on an image, a
 dilation followed by an erosion of the same size</p>
 <dl class="field-list simple">
@@ -412,7 +417,7 @@ dilation followed by an erosion of the same size</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.dbutils.utils.ImageUtils.im_grouped_noise_reduction">
-<span class="sig-name descname"><span class="pre">im_grouped_noise_reduction</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mask</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">params=&lt;class</span> <span class="pre">'astropathdb.dbutils.utils.ImageOperationParams'&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">**_</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.ImageUtils.im_grouped_noise_reduction" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">im_grouped_noise_reduction</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mask</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">params=&lt;class</span> <span class="pre">'astropathdb.dbutils.utils.ImageOperationParams'&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">**_</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.ImageUtils.im_grouped_noise_reduction" title="Link to this definition"></a></dt>
 <dd><p>performing some basic image noise reduction techniques.
 Use a value of None to skip an operation, the operation order is
 dilate (9), erode (9), open (None), close (None) – defaults in parens</p>
@@ -428,7 +433,7 @@ dilate (9), erode (9), open (None), close (None) – defaults in parens</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.dbutils.utils.ImageUtils.imthreshold_max">
-<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">imthreshold_max</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">image</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">threshold</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.ImageUtils.imthreshold_max" title="Permalink to this definition"></a></dt>
+<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">imthreshold_max</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">image</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">threshold</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.ImageUtils.imthreshold_max" title="Link to this definition"></a></dt>
 <dd><p>return an image thresholded by a value of
 0 to 1 relative to the max</p>
 <dl class="field-list simple">
@@ -443,7 +448,7 @@ dilate (9), erode (9), open (None), close (None) – defaults in parens</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.dbutils.utils.ImageUtils.imthreshold_median">
-<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">imthreshold_median</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">image</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">threshold</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.ImageUtils.imthreshold_median" title="Permalink to this definition"></a></dt>
+<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">imthreshold_median</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">image</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">threshold</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.ImageUtils.imthreshold_median" title="Link to this definition"></a></dt>
 <dd><p>return an image thresholded by a value
 relative to the median</p>
 <dl class="field-list simple">
@@ -458,7 +463,7 @@ relative to the median</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.dbutils.utils.ImageUtils.imthreshold_image">
-<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">imthreshold_image</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">image</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">threshold</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.ImageUtils.imthreshold_image" title="Permalink to this definition"></a></dt>
+<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">imthreshold_image</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">image</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">threshold</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.ImageUtils.imthreshold_image" title="Link to this definition"></a></dt>
 <dd><p>return an image thresholded by a value
 relative to the image itself</p>
 <dl class="field-list simple">
@@ -473,7 +478,7 @@ relative to the image itself</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.dbutils.utils.ImageUtils.immask">
-<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">immask</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">image</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.ImageUtils.immask" title="Permalink to this definition"></a></dt>
+<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">immask</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">image</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.ImageUtils.immask" title="Link to this definition"></a></dt>
 <dd><p>convert an image to a mask, where image is &gt; 0</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -484,7 +489,7 @@ relative to the image itself</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.dbutils.utils.ImageUtils.threshold_mask">
-<span class="sig-name descname"><span class="pre">threshold_mask</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">image</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">threshold</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">threshold_method</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'max'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">_</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.ImageUtils.threshold_mask" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">threshold_mask</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">image</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">threshold</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">threshold_method</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'max'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">_</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.ImageUtils.threshold_mask" title="Link to this definition"></a></dt>
 <dd><p>build a threholded mask from an image</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -503,25 +508,25 @@ relative to the ‘max’, ‘median’, or the
 
 <dl class="py class">
 <dt class="sig sig-object py" id="astropathdb.dbutils.utils.SpatialUtils">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.dbutils.utils.</span></span><span class="sig-name descname"><span class="pre">SpatialUtils</span></span><a class="headerlink" href="#astropathdb.dbutils.utils.SpatialUtils" title="Permalink to this definition"></a></dt>
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.dbutils.utils.</span></span><span class="sig-name descname"><span class="pre">SpatialUtils</span></span><a class="headerlink" href="#astropathdb.dbutils.utils.SpatialUtils" title="Link to this definition"></a></dt>
 <dd><p>basic spatial utilities class</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.dbutils.utils.SpatialUtils.mask_to_geom">
-<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">mask_to_geom</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_mask</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.SpatialUtils.mask_to_geom" title="Permalink to this definition"></a></dt>
+<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">mask_to_geom</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_mask</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.SpatialUtils.mask_to_geom" title="Link to this definition"></a></dt>
 <dd><p>Convert an image mask (0s, and 1s) to a geopandas
 object</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.dbutils.utils.SpatialUtils.overlap_stats">
-<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">overlap_stats</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">b</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.SpatialUtils.overlap_stats" title="Permalink to this definition"></a></dt>
+<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">overlap_stats</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">b</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.SpatialUtils.overlap_stats" title="Link to this definition"></a></dt>
 <dd><p>define some overlap statistics of two geometeries
 and return them as an array (HD, JI, DSC)</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.dbutils.utils.SpatialUtils.create_2d_mesh">
-<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">create_2d_mesh</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sc</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">64</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.SpatialUtils.create_2d_mesh" title="Permalink to this definition"></a></dt>
+<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">create_2d_mesh</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sc</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">64</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.SpatialUtils.create_2d_mesh" title="Link to this definition"></a></dt>
 <dd><p>create a square 2d mesh of the provided data space</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -536,7 +541,7 @@ and return them as an array (HD, JI, DSC)</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.dbutils.utils.SpatialUtils.scale_geom">
-<span class="sig-name descname"><span class="pre">scale_geom</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">gdf</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scale_settings=&lt;class</span> <span class="pre">'astropathdb.dbutils.utils.BoundingBox'&gt;</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.SpatialUtils.scale_geom" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">scale_geom</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">gdf</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scale_settings=&lt;class</span> <span class="pre">'astropathdb.dbutils.utils.BoundingBox'&gt;</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.SpatialUtils.scale_geom" title="Link to this definition"></a></dt>
 <dd><p>scale a geometry object, if xmin and ymin are
 included, will also shift the annotation to
 that origin. If xmax and ymax are also included

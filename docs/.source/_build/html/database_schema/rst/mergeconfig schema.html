@@ -1,21 +1,24 @@
 <!DOCTYPE html>
-<html class="writer-html5" lang="en" >
+<html class="writer-html5" lang="en" data-content_root="../../">
 <head>
-  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MergeConfig Schema &mdash; AstroPathdb 0.00.0001 documentation</title>
-      <link rel="stylesheet" href="../../_static/pygments.css" type="text/css" />
-      <link rel="stylesheet" href="../../_static/css/theme.css" type="text/css" />
+  <title>Mergeconfig Schema &mdash; AstroPathdb 0.00.0001 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=46bbebfe" />
+
+  
   <!--[if lt IE 9]>
     <script src="../../_static/js/html5shiv.min.js"></script>
   <![endif]-->
   
-        <script src="../../_static/jquery.js"></script>
-        <script src="../../_static/_sphinx_javascript_frameworks_compat.js"></script>
-        <script data-url_root="../../" id="documentation_options" src="../../_static/documentation_options.js"></script>
-        <script src="../../_static/doctools.js"></script>
-        <script src="../../_static/sphinx_highlight.js"></script>
+        <script src="../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=934e519f"></script>
+        <script src="../../_static/doctools.js?v=888ff710"></script>
+        <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" /> 
@@ -29,8 +32,9 @@
 
           
           
-          <a href="../../index.html" class="icon icon-home">
-            AstroPathdb
+          <a href="../../index.html">
+            
+              <img src="../../_static/astropath_logo.png" class="logo" alt="Logo"/>
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
@@ -45,8 +49,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../intro/introduction.html">Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../intro/creating_containers.html">Getting Started with SciServer Containers</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../intro/astropathdbpy_install.html">Getting Started With astropathdb-py</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../intro/setting_up_code_env.html">Setting up Code Environment</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Database Schema:</span></p>
+<p class="caption" role="heading"><span class="caption-text">Schema:</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../schema.html">AstroPath Database Schema</a></li>
 </ul>
@@ -61,6 +66,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../_autosummary/astropathdb.geoms.html">astropathdb.geoms</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../_autosummary/astropathdb.img.html">astropathdb.img</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../_autosummary/astropathdb.sample.html">astropathdb.sample</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../_autosummary/astropathdb.wsi.html">astropathdb.wsi</a></li>
 </ul>
 
         </div>
@@ -77,7 +83,7 @@
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
       <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
-      <li class="breadcrumb-item active">MergeConfig Schema</li>
+      <li class="breadcrumb-item active">Mergeconfig Schema</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../../_sources/database_schema/rst/mergeconfig schema.rst.txt" rel="nofollow"> View page source</a>
       </li>
@@ -87,16 +93,16 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section id="mergeconfig-schema">
-<span id="id1"></span><h1>MergeConfig Schema<a class="headerlink" href="#mergeconfig-schema" title="Permalink to this heading"></a></h1>
-<p>The table which indicates how the markers were merged after inform segmentation and phenotype was performed on each antibody using the single pass phenotype approach.</p>
+  <span class="target" id="mergeconfig-schema"></span><section id="id1">
+<h1>Mergeconfig Schema<a class="headerlink" href="#id1" title="Link to this heading"></a></h1>
+<p>Indicates each target antibody and some preprocessing settings. It includes the settings for which columns are added to the <code class="docutils literal notranslate"><span class="pre">CellTag</span></code> table, colors, and how markers were merged after inform segmentation  and phenotype was performed on each antibody using the multi pass  phenotype approach.</p>
 <table class="longtable docutils align-default" id="id2">
-<caption><span class="caption-text">MergeConfig Schema</span><a class="headerlink" href="#id2" title="Permalink to this table"></a></caption>
+<caption><span class="caption-text">Mergeconfig Schema</span><a class="headerlink" href="#id2" title="Link to this table"></a></caption>
 <colgroup>
-<col style="width: 30%" />
-<col style="width: 5%" />
-<col style="width: 5%" />
-<col style="width: 60%" />
+<col style="width: 10.5%" />
+<col style="width: 10.5%" />
+<col style="width: 5.3%" />
+<col style="width: 73.7%" />
 </colgroup>
 <thead>
 <tr class="row-odd"><th class="head"><p>name</p></th>
@@ -109,72 +115,72 @@
 <tr class="row-even"><td><p>Project</p></td>
 <td><p>int</p></td>
 <td><p>4</p></td>
-<td><p>The project identifier unique to each set of batches. Patients can be in multiple projects but slides are typically in a single project.</p></td>
+<td><p>A numeric project identifier unique to each set of batches.  Patients can be in multiple projects but slides are typically  in a single project.</p></td>
 </tr>
 <tr class="row-odd"><td><p>Cohort</p></td>
 <td><p>int</p></td>
 <td><p>4</p></td>
-<td><p>The cohort identifier. Unique to each of slides. Patients can be in multiple projects but not typically multiple cohorts.</p></td>
+<td><p>A numeric cohort identifier. Patients can be in multiple  projects but not typically multiple cohorts.</p></td>
 </tr>
 <tr class="row-even"><td><p>BatchID</p></td>
 <td><p>int</p></td>
 <td><p>4</p></td>
-<td><p>The id for the batch of slides that was scanned and stained together. Each project has it’s own set of batch ids, typically starting at 1.</p></td>
+<td><p>The id for the batch of slides that was scanned and  stained together. Each project has it’s own set of  batch ids (typically starting at 1).</p></td>
 </tr>
 <tr class="row-odd"><td><p>layer</p></td>
 <td><p>int</p></td>
 <td><p>4</p></td>
-<td><p>the image layer in the component tiffs</p></td>
+<td><p>The image layer in the component tiff images.</p></td>
 </tr>
 <tr class="row-even"><td><p>Opal</p></td>
-<td><p>varchar</p></td>
-<td><p>32</p></td>
-<td><p>The opal stained in this layer</p></td>
+<td><p>int</p></td>
+<td><p>4</p></td>
+<td><p>The numeric value of the Opal stained.</p></td>
 </tr>
 <tr class="row-odd"><td><p>Target</p></td>
 <td><p>varchar</p></td>
 <td><p>32</p></td>
-<td><p>name of the antigen the applied antibody is targeting</p></td>
+<td><p>The name of the antigen the applied antibody is targeting.</p></td>
 </tr>
 <tr class="row-even"><td><p>Compartment</p></td>
 <td><p>varchar</p></td>
 <td><p>32</p></td>
-<td><p>The compartment that should be used in analysis (will be populated into the celltag tables)</p></td>
+<td><p>The cell compartment from the inForm tables to use when loading in the  database. Options include <code class="docutils literal notranslate"><span class="pre">EntireCell</span></code>, <code class="docutils literal notranslate"><span class="pre">Membrane</span></code>, <code class="docutils literal notranslate"><span class="pre">Nucleus</span></code>,  <code class="docutils literal notranslate"><span class="pre">Cytoplasm</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p>TargetType</p></td>
 <td><p>varchar</p></td>
 <td><p>32</p></td>
-<td><p>Expression’ or ‘lineage’ marker. ‘Lineage’ is used to denote markers that define the cell typefunction (e.g. Macrophages, TCells, Tumor cells, Tregs). ‘Expression’ is used to denote markers that may be expressed at varying levels on many given cell types (e.g. PD1, PDL1) and will not affect the phenotype call of other cells. Positivity for the ‘lineage’ type targets will be identified in the ptype column and the ‘expression’ type targets in the exprphenotype columns of the celltag table.</p></td>
+<td><p>Expression’ or ‘lineage’ marker. ‘Lineage’ is used to denote markers  that define the cell type/function (e.g. Macrophages, TCells, Tumor  cells, Tregs). ‘Expression’ is used to denote markers that may be  expressed at varying levels on many given cell types (e.g. PD1, PDL1)  and will not affect the phenotype call of other cells. Positivity for  the ‘lineage’ type targets will be identified in the ptype column and  the ‘expression’ type targets in the exprphenotype columns of the  celltag table.</p></td>
 </tr>
 <tr class="row-even"><td><p>CoexpressionStatus</p></td>
 <td><p>varchar</p></td>
 <td><p>32</p></td>
-<td><p>This column is different for ‘expression’ and ‘lineage’ phenotypes. For ‘exrpression’ markers the input is the opal dyes of the ‘lineage’ marker(s) it predominately co-expresses with e.g. PD1(650) may co-expresses predominantly with CD8 (540) and FoxP3 (570), add 540,570 to this input for PD1. For ‘lineage’ markers the input is the opal dyes of other ‘lineage’ marker(s) that will be allowed to co-express with the specified marker e.g. if CD8+ (540) - FoxP3+ (570) cells are accepted; in the CD8 row add (570) for FoxP3 and in the FoxP3 row add (540) for CD8.</p></td>
+<td><p>This column is different for ‘expression’ and ‘lineage’ phenotypes. For ‘exrpression’ markers the input is the opal dyes of the ‘lineage’  marker(s) it predominately co-expresses with e.g. PD1(650) may  co-expresses predominantly with CD8 (540) and FoxP3 (570), add 540,570 to this input for PD1. For ‘lineage’ markers the input is the opal dyes of other ‘lineage’ marker(s) that will be allowed to co-express with  the specified marker e.g. if CD8+ (540) - FoxP3+ (570) cells are  accepted; in the CD8 row add (570) for FoxP3 and in the FoxP3 row add  (540) for CD8.</p></td>
 </tr>
 <tr class="row-odd"><td><p>SegmentationStatus</p></td>
 <td><p>int</p></td>
 <td><p>4</p></td>
-<td><p>This is a numeric value; 1-X for the different types of segmentation that may exist, each marker with the same number should be processed with the same cell segmentation algorithm in inform. e.g. for a specified panel all markers may have the same segmentation and would have (1)s except Tumor which would have (2)s. The primary segmentation (1) should be the more reliable algorithm and usually correspond to smaller cells. (Other) cells will be defined by the primary segmentation (1).</p></td>
+<td><p>This is a numeric value, 1-X for the different types of  segmentation that may exist, each marker with the same number  should be processed with the same cell segmentation algorithm  in inform. e.g. for a specified panel all markers may have the  same segmentation and would have (1)s except Tumor which would  have (2)s. The primary segmentation (1) should be the more  reliable algorithm and usually correspond to smaller cells.  (Other) cells will be defined by the primary segmentation (1).</p></td>
 </tr>
 <tr class="row-even"><td><p>SegmentationHierarchy</p></td>
 <td><p>int</p></td>
 <td><p>4</p></td>
-<td></td>
+<td><p>A setting applied during the segmentation merge, higher values took precedence when determining the optimal phenotype call.</p></td>
 </tr>
 <tr class="row-odd"><td><p>NumberofSegmentations</p></td>
 <td><p>int</p></td>
 <td><p>4</p></td>
-<td></td>
+<td><p>The number of segmentation algorithms applied to a  particular marker.</p></td>
 </tr>
 <tr class="row-even"><td><p>ImageQA</p></td>
 <td><p>varchar</p></td>
 <td><p>32</p></td>
-<td></td>
+<td><p>A setting used to determine which images are selected for quality  checks during the multipass inform processing.</p></td>
 </tr>
-<tr class="row-odd"><td><p>Colors</p></td>
+<tr class="row-odd"><td><p>Color</p></td>
 <td><p>varchar</p></td>
-<td><p>10</p></td>
-<td><p>Hex color value for the target, used in visualizations and cell view</p></td>
+<td><p>8</p></td>
+<td><p>Hex color value, used in visualizations and the AstroPath interactive  viewer.</p></td>
 </tr>
 </tbody>
 </table>

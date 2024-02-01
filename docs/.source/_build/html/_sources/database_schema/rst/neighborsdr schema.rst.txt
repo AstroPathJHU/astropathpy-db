@@ -1,14 +1,16 @@
 :orphan:
 
 .. _neighborsdr_schema:
+.. include:: ./../defs/short_description.txt
+.. include:: ./../defs/terms.txt
 
-NeighborsDR Schema
+Neighborsdr Schema
 =======================
 
-table of neighbors similar to 'neighbors' but with data - random pairs
+\ |neighborsdr_short_description|
 
-.. csv-table:: NeighborsDR Schema
+.. csv-table:: Neighborsdr Schema
    :file: ./../csv/neighborsdr schema.csv
-   :widths: 30, 5, 5, 60
+   :widths: 10, 10, 5, 70
    :header-rows: 1
    :class: longtable

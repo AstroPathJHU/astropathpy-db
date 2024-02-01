@@ -1,14 +1,16 @@
 :orphan:
 
 .. _zindexlookup_schema:
+.. include:: ./../defs/short_description.txt
+.. include:: ./../defs/terms.txt
 
-ZIndexLookup Schema
+Zindexlookup Schema
 =======================
 
+\ |zindexlookup_short_description|
 
-
-.. csv-table:: ZIndexLookup Schema
+.. csv-table:: Zindexlookup Schema
    :file: ./../csv/zindexlookup schema.csv
-   :widths: 30, 5, 5, 60
+   :widths: 10, 10, 5, 70
    :header-rows: 1
    :class: longtable
