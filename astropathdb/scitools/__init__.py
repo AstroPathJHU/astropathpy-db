@@ -1,9 +1,12 @@
 """
 Basic database utilities for setting up and launching queries.
 """
+
+import pathlib
 import geopandas
 import shapely
-from . import scifuncs as scf
+import sqlalchemy
+import SciServer.CasJobs as cj
 
 
 class SciBase:
@@ -37,6 +40,7 @@ class SciBase:
         self.__sci_login(username, password, credential_filename)
         self.__database = database
         self.sql = ""
+        self.sql_alchemy_contruct = None
 
     @property
     def database(self):
@@ -74,8 +78,7 @@ class SciBase:
         """
         self.__database = value
 
-    @staticmethod
-    def __sci_login(username, password, credential_filename):
+    def __sci_login(self, username, password, credential_filename):
         """
         private method to login to the SciServer. See the base
         function at sci_login for more details.
@@ -86,15 +89,49 @@ class SciBase:
             credential_filename: the full path to a txt file with the
                 username and password on two lines of the file.
         """
-        scf.sci_login(username, password, credential_filename)
+        if self.check_authentication():
+            return
+        #
+        if username is not None and password is not None:
+            cj.Authentication.login(username, password)
+            return
+        #
+        if credential_filename is not None:
+            if isinstance(credential_filename, str):
+                credential_filename = pathlib.Path(credential_filename)
+            if not credential_filename.is_file():
+                print("[credential_filename] added but file does not exist")
+                return
+        else:
+            here = pathlib.Path(__file__).parent
+            credential_filename = here / "../creds/sciserver_creds.txt"
+        #
+        if credential_filename.is_file():
+            with open(credential_filename, "r", encoding="utf-8") as f:
+                username = f.readline()
+                password = f.readline()
+            cj.Authentication.login(
+                username.replace("/n", "").strip(),
+                password.replace("/n", "").strip(),
+            )
+        else:
+            print(
+                """
+                credentials file not attached to package, please use 
+                input a username AND password or a credential_filename
+                """
+            )
 
-    @staticmethod
-    def check_authentication():
+    def check_authentication(self):
         """
         Checks for access to the sciserver and throws and error
         if there is no access token.
         """
-        scf.check_authentication()
+        #
+        if cj.Authentication.token.value is None:
+            return False
+        #
+        return True
 
     def query(self, sql=None, long=False):
         """
@@ -105,12 +142,92 @@ class SciBase:
             sql: the sql statement to use
             long: logical to use a long cas jobs query or not (default = FALSE)
         """
+        self.__handle_sql(sql)
+        #
+        if long:
+            if self.__database is None:
+                job_id = cj.submitJob(self.sql)
+            else:
+                job_id = cj.submitJob(self.sql, context=self.__database)
+            #
+            df = cj.waitForJob(job_id, verbose=False)
+            #
+        else:
+            if self.__database is None:
+                df = cj.executeQuery(self.sql)
+            else:
+                df = cj.executeQuery(self.sql, context=self.__database)
+
+        return df
+
+    def __handle_sql(self, sql=None):
+        """
+        handle the sql argument for the 'query' method.
+        Will get the sql statement from 'self.sql' if no
+        statment is applied. If the statement is not a string,
+        we assume that it is an SQLAlchemy object, we extract
+        the string and return it.
+
+        Args:
+            sql: the sql statement to use as a string or sqlalchemy
+                construct
+        """
         if sql is None:
             sql = self.sql
-        else:
-            self.sql = sql
         #
-        return scf.query(self.__database, sql, long)
+        if not isinstance(sql, str):
+            self.sql_alchemy_contruct = sql
+            sql = str(
+                sql.compile(
+                    dialect=sqlalchemy.dialects.mssql.dialect(),
+                    compile_kwargs={"literal_binds": True},
+                )
+            )
+        #
+        self.sql = sql
+
+    def print_sql_from_construct(self, sql=None):
+        """
+        handle the sql argument for the 'query' method.
+        Will get the sql statement from 'self.sql' if no
+        statment is applied. If the statement is not a string,
+        we assume that it is an SQLAlchemy object, we extract
+        the string and return it.
+
+        Args:
+            sql: the sql statement to use as a string or sqlalchemy
+                construct
+        """
+        if sql is None:
+            sql = self.sql_alchemy_contruct
+        #
+        print(
+            str(
+                sql.compile(
+                    dialect=sqlalchemy.dialects.mssql.dialect(),
+                    compile_kwargs={"literal_binds": True},
+                )
+            )
+        )
+        #
+
+    def print_sql_alchemy_construct(self, sql=None):
+        """
+        handle the sql argument for the 'query' method.
+        Will get the sql statement from 'self.sql' if no
+        statment is applied. If the statement is not a string,
+        we assume that it is an SQLAlchemy object, we extract
+        the string and return it.
+
+        Args:
+            sql: the sql statement to use as a string or sqlalchemy
+                construct
+        """
+        if sql is None:
+            sql = self.sql_alchemy_contruct
+        #
+        print(str(sql))
+        #
 
     @staticmethod
     def dbstring(sql_str):
@@ -122,7 +239,7 @@ class SciBase:
             sql_str: a string to add quotes to when building a
                 database query
         """
-        return scf.dbstring(sql_str)
+        return f"'{sql_str}'"
 
     @staticmethod
     def convert_to_geom(df, column):

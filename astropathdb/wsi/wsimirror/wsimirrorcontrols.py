@@ -39,3 +39,11 @@ class WsiMirrorControls(WsiMirrorBase):
         """
         self.init_table(WsiMirrorControls, "ctrlsamples")
         return self.__ctrlsamples
+
+    def database_setter(self, value):
+        """
+        remove all table properties when
+        switching to a new database
+        """
+        super().database_setter(value)
+        self.clear_class_attr(WsiMirrorControls)

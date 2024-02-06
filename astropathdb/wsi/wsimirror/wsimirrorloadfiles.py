@@ -39,3 +39,11 @@ class WsiMirrorLoadFiles(WsiMirrorBase):
         """
         self.init_table(WsiMirrorLoadFiles, "loadfilesp")
         return self.__loadfilesp
+
+    def database_setter(self, value):
+        """
+        remove all table properties when
+        switching to a new database
+        """
+        super().database_setter(value)
+        self.clear_class_attr(WsiMirrorLoadFiles)

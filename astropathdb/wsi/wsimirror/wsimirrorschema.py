@@ -41,6 +41,14 @@ class WsiMirrorSchema(WsiMirrorBase):
         self.__init_wsibase_table("functions")
         return self.__wsi_functions
 
+    def database_setter(self, value):
+        """
+        remove all table properties when
+        switching to a new database
+        """
+        super().database_setter(value)
+        self.clear_class_attr(WsiMirrorSchema)
+
     def __init_wsibase_table(self, table_type):
         """
         initialize a table property if
@@ -71,8 +79,8 @@ class WsiMirrorSchema(WsiMirrorBase):
         """
         sql = """
             SELECT *
-            FROM information_schema.tables
-            order by 3
+            FROM INFORMATION_SCHEMA.TABLES
+            ORDER by 3
             """
         #
         return self.query(sql)
@@ -83,9 +91,9 @@ class WsiMirrorSchema(WsiMirrorBase):
         dataframe
         """
         sql = """
-            select SPECIFIC_NAME, ROUTINE_NAME
-            from INFORMATION_SCHEMA.ROUTINES
-            where ROUTINE_TYPE = 'PROCEDURE'
+            SELECT SPECIFIC_NAME, ROUTINE_NAME
+            FROM INFORMATION_SCHEMA.ROUTINES
+            WHERE ROUTINE_TYPE = 'PROCEDURE'
             """
         #
         return self.query(sql)
@@ -96,9 +104,9 @@ class WsiMirrorSchema(WsiMirrorBase):
         dataframe
         """
         sql = """
-            select SPECIFIC_NAME, ROUTINE_NAME
-            from INFORMATION_SCHEMA.ROUTINES
-            where ROUTINE_TYPE = 'FUNCTION'
+            SELECT SPECIFIC_NAME, ROUTINE_NAME
+            FROM INFORMATION_SCHEMA.ROUTINES
+            WHERE ROUTINE_TYPE = 'FUNCTION'
             """
         #
         return self.query(sql)
@@ -109,19 +117,19 @@ class WsiMirrorSchema(WsiMirrorBase):
         function from the data base
         """
         sql = f"""
-            select  
+            SELECT  
             'Parameter_name' = name,  
             'Type' = type_name(user_type_id),  
             'Length' = max_length,  
-            'Prec' = case when type_name(system_type_id) = 'uniqueidentifier' 
-                then precision  
-                else OdbcPrec(system_type_id, max_length, precision) end,  
+            'Prec' = CASE WHEN type_name(system_type_id) = 'uniqueidentifier' 
+                THEN precision  
+                ELSE OdbcPrec(system_type_id, max_length, precision) END,  
             'Scale' = OdbcScale(system_type_id, scale),  
             'Param_order' = parameter_id,  
             'Collation' = convert(sysname, 
-                case when system_type_id in (35, 99, 167, 175, 231, 239)  
-                then ServerProperty('collation') end)  
-            from sys.parameters where object_id = object_id('{procedure}')
+                CASE WHEN system_type_id in (35, 99, 167, 175, 231, 239)  
+                THEN ServerProperty('collation') END)  
+            FROM sys.parameters WHERE object_id = object_id('{procedure}')
             """
         #
         return self.query(sql)

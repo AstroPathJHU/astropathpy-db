@@ -35,8 +35,16 @@ class WsiMirrorCorrections(WsiMirrorBase):
     @property
     def calibrations(self):
         """
-        The calibration shift factors used to calibrate the cell intensity between
-        batches.
+        The calibration shift factors used to calibrate the cell intensity
+        between batches.
         """
         self.init_table(WsiMirrorCorrections, "calibrations")
         return self.__calibrations
+
+    def database_setter(self, value):
+        """
+        remove all table properties when
+        switching to a new database
+        """
+        super().database_setter(value)
+        self.clear_class_attr(WsiMirrorCorrections)

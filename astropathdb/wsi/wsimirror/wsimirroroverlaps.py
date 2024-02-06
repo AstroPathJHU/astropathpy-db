@@ -59,3 +59,11 @@ class WsiMirrorOverlaps(WsiMirrorBase):
         """
         self.init_table(WsiMirrorOverlaps, "fieldoverlaps")
         return self.__fieldoverlaps
+
+    def database_setter(self, value):
+        """
+        remove all table properties when
+        switching to a new database
+        """
+        super().database_setter(value)
+        self.clear_class_attr(WsiMirrorOverlaps)

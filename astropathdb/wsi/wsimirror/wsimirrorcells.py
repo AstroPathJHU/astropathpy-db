@@ -78,3 +78,11 @@ class WsiMirrorCells(WsiMirrorBase):
     #    self.init_table("hotspotcd8")
     #    return self.__hotspotcd8
     #
+
+    def database_setter(self, value):
+        """
+        remove all table properties when
+        switching to a new database
+        """
+        super().database_setter(value)
+        self.clear_class_attr(WsiMirrorCells)
