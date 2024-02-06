@@ -76,3 +76,11 @@ class WsiMirrorMeta(WsiMirrorBase):
         """
         self.init_table(WsiMirrorMeta, "slides")
         return self.__slides
+
+    def database_setter(self, value):
+        """
+        remove all table properties when
+        switching to a new database
+        """
+        super().database_setter(value)
+        self.clear_class_attr(WsiMirrorMeta)

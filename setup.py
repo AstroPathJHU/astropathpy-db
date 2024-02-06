@@ -27,13 +27,14 @@ requirements = [
     "torch",
     "torchvision",
     "segment.anything",
+    "geoalchemy2 @ git+https://github.com/beng1290/geoalchemy2.git ",
 ]
 
 #
 setup(
     # Metadata
     name="astropathdb",
-    version="0.00.0001",
+    version="0.00.0002",
     author="AstroPath",
     author_email="bgreen42@jh.edu",
     license="MIT",

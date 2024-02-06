@@ -67,3 +67,11 @@ class WsiMirrorGrids(WsiMirrorBase):
         """
         self.init_table(WsiMirrorGrids, "zindexlookup ")
         return self.__zindexlookup
+
+    def database_setter(self, value):
+        """
+        remove all table properties when
+        switching to a new database
+        """
+        super().database_setter(value)
+        self.clear_class_attr(WsiMirrorGrids)

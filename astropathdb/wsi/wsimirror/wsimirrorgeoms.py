@@ -68,3 +68,11 @@ class WsiMirrorGeoms(WsiMirrorBase):
         """
         self.init_table(WsiMirrorGeoms, "rtanno_b")
         return self.__rtanno_b
+
+    def database_setter(self, value):
+        """
+        remove all table properties when
+        switching to a new database
+        """
+        super().database_setter(value)
+        self.clear_class_attr(WsiMirrorGeoms)

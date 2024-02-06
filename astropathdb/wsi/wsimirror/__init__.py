@@ -1,34 +1,16 @@
 """
-mirrors the wsi database tables
+This builds a wsi mirror where the table data is reflected
+as properties of the classes.
 """
 import numpy as np
 import pandas as pd
+
 from .wsimirrorcellmeta import WsiMirrorCellMeta
-from .wsimirrorcells import WsiMirrorCells
-from .wsimirrorcontrols import WsiMirrorControls
-from .wsimirrorcorrections import WsiMirrorCorrections
-from .wsimirrorgeoms import WsiMirrorGeoms
-from .wsimirrorgrids import WsiMirrorGrids
-from .wsimirrorhpfs import WsiMirrorHPFs
-from .wsimirrorimages import WsiMirrorImages
 from .wsimirrormeta import WsiMirrorMeta
-from .wsimirroroverlaps import WsiMirrorOverlaps
 from .wsimirrorschema import WsiMirrorSchema
 
 
-class WsiMirror(
-    WsiMirrorCellMeta,
-    WsiMirrorCells,
-    WsiMirrorControls,
-    WsiMirrorCorrections,
-    WsiMirrorGeoms,
-    WsiMirrorGrids,
-    WsiMirrorHPFs,
-    WsiMirrorImages,
-    WsiMirrorMeta,
-    WsiMirrorOverlaps,
-    WsiMirrorSchema,
-):
+class WsiMirror(WsiMirrorCellMeta, WsiMirrorMeta, WsiMirrorSchema):
     """
     Class to change/modify things at the wsi/database
     level
@@ -59,17 +41,8 @@ class WsiMirror(
         """
         super().database_setter(value)
         self.setattr_byname(WsiMirror, "mixing_matrix", None)
-        self.clear_class_attr(WsiMirrorCellMeta)
-        self.clear_class_attr(WsiMirrorCells)
-        self.clear_class_attr(WsiMirrorControls)
-        self.clear_class_attr(WsiMirrorCorrections)
-        self.clear_class_attr(WsiMirrorGeoms)
-        self.clear_class_attr(WsiMirrorGrids)
-        self.clear_class_attr(WsiMirrorHPFs)
-        self.clear_class_attr(WsiMirrorImages)
-        self.clear_class_attr(WsiMirrorMeta)
-        self.clear_class_attr(WsiMirrorOverlaps)
-        self.clear_class_attr(WsiMirrorSchema)
+        self.setattr_byname(WsiMirror, "phenotype_i", None)
+        self.setattr_byname(WsiMirror, "ptype_i", None)
 
     @property
     def default_mixing_matrix(self):
@@ -95,9 +68,9 @@ class WsiMirror(
         the mixing matrix in the database choosen
         """
         sql = """
-            select layer, Color 
-            from dbo.MergeConfig 
-            where BatchID = (select min(BatchID) from dbo.MergeConfig)
+            SELECT layer, Color 
+            FROM dbo.MergeConfig 
+            WHERE BatchID = (SELECT min(BatchID) FROM dbo.MergeConfig)
             """
         return self.query(sql)
 
@@ -131,3 +104,45 @@ class WsiMirror(
                 idx = 2 * a
                 m[n, a] = 16 * int(c1[idx], 16) + int(c1[idx + 1], 16)
         self.__mixing_matrix = m / 256
+
+    @property
+    def ptype_i(self):
+        """
+        phenotype table from the database with the
+        ptype as the index
+        """
+        if self.attr_isnone(WsiMirror, "ptype_i"):
+            self.__ptype_i = self.phenotype.set_index("ptype", inplace=False)
+        return self.__ptype_i
+
+    @property
+    def phenotype_i(self):
+        """
+        phenotype table from the database with the
+        phenotype as the index
+        """
+        if self.attr_isnone(WsiMirror, "phenotype_i"):
+            self.__phenotype_i = self.phenotype.set_index(
+                "Phenotype", inplace=False
+            )
+        return self.__phenotype_i
+
+    def get_phenotype(self, ptype):
+        """
+        select a phenotype string
+        from a ptype
+
+        Args:
+            ptype: a single ptype
+        """
+        return self.ptype_i.loc[ptype].Phenotype
+
+    def get_ptype(self, phenotype):
+        """
+        select the ptype number
+        from a phenotype input
+
+        Args:
+            phenotype: a single phenotype
+        """
+        return self.phenotype_i.loc[phenotype].ptype

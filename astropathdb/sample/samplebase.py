@@ -1,11 +1,11 @@
 """
 basic sample class
 """
-from .queries import QueriesBase
+from astropathdb.wsi import WSI
 
 
 #
-class SampleBase(QueriesBase):
+class SampleBase(WSI):
     """
     class to hold sample level info
     """

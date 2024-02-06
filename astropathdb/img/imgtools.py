@@ -6,7 +6,7 @@ import io
 import math
 import numpy
 from PIL import Image
-from ..dbutils.samplebase import SampleBase
+from ..sample.samplebase import SampleBase
 from ..dbutils.utils import ImageUtils
 
 

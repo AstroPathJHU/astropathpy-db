@@ -31,3 +31,11 @@ class WsiMirrorImages(WsiMirrorBase):
         """
         self.init_table(WsiMirrorImages, "zoomc")
         return self.__zoomc
+
+    def database_setter(self, value):
+        """
+        remove all table properties when
+        switching to a new database
+        """
+        super().database_setter(value)
+        self.clear_class_attr(WsiMirrorImages)
