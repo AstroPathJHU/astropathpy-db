@@ -117,7 +117,7 @@ class SciBase:
         else:
             print(
                 """
-                credentials file not attached to package, please use 
+                credentials file not attached to package, please use
                 input a username AND password or a credential_filename
                 """
             )

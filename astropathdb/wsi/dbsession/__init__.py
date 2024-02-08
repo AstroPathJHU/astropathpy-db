@@ -23,6 +23,7 @@ class SchemaColumnNames:
             database information schema will be renamed to.
         data_type: the string the `data_type`s from the
             database information schema will be renamed to.
+
     """
 
     column_name = "COLUMN_NAME"
@@ -51,10 +52,9 @@ class LoadDBSession(SciBase):
         autobuild: logical value on whether or not to autobuild the sqlalchemy
             mappings
 
-    Todo:
-        separate columns and tables into their own unique classes.
     """
 
+    # todo: separate columns and tables into their own unique classes.
     def __init__(self, *args, autobuild=True, **kwargs):
         #
         super().__init__(*args, **kwargs)
@@ -122,12 +122,12 @@ class LoadDBSession(SciBase):
         """
         return self.query(
             f"""
-            SELECT LOWER(KU.table_name) as {SchemaColumnNames.table_name}, 
+            SELECT LOWER(KU.table_name) as {SchemaColumnNames.table_name},
                 LOWER(column_name) as {SchemaColumnNames.primary_key}
-            FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS AS TC 
+            FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS AS TC
                 INNER JOIN INFORMATION_SCHEMA.KEY_COLUMN_USAGE AS KU
-                    ON TC.CONSTRAINT_TYPE = 'PRIMARY KEY' 
-                    AND TC.CONSTRAINT_NAME = KU.CONSTRAINT_NAME 
+                    ON TC.CONSTRAINT_TYPE = 'PRIMARY KEY'
+                    AND TC.CONSTRAINT_NAME = KU.CONSTRAINT_NAME
             ORDER BY KU.TABLE_NAME,KU.ORDINAL_POSITION
             """
         )
@@ -140,8 +140,8 @@ class LoadDBSession(SciBase):
         """
         return self.query(
             f"""
-            SELECT LOWER(TABLE_NAME) as {SchemaColumnNames.table_name}, 
-                LOWER(COLUMN_NAME) as {SchemaColumnNames.column_name}, 
+            SELECT LOWER(TABLE_NAME) as {SchemaColumnNames.table_name},
+                LOWER(COLUMN_NAME) as {SchemaColumnNames.column_name},
                 DATA_TYPE as {SchemaColumnNames.data_type}
             FROM INFORMATION_SCHEMA.COLUMNS
             """

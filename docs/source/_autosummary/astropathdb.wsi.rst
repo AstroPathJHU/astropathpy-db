@@ -13,6 +13,14 @@
 
    
    
+   .. rubric:: Classes
+
+   .. autosummary::
+      :toctree:
+      :template: custom-class-template.rst
+   
+      WSI
+   
    
 
    
@@ -28,6 +36,6 @@
    :template: custom-module-template_2.rst
    :recursive:
 
+   astropathdb.wsi.dbsession
    astropathdb.wsi.wsimirror
-   astropathdb.wsi.wsitools
 

@@ -1,6 +1,6 @@
 """
-This module was designed to build the csv and rst files for the database schema
-documentation
+This module was designed to build the csv and rst files for the database
+schema documentation
 """
 
 from dataclasses import dataclass

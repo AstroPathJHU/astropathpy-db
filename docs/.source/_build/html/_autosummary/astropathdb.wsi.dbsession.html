@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>astropathdb.wsi.dbsession &mdash; AstroPathdb 0.00.0001 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=9bc0e520" />
+
+  
+  <!--[if lt IE 9]>
+    <script src="../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../_static/documentation_options.js?v=934e519f"></script>
+        <script src="../_static/doctools.js?v=888ff710"></script>
+        <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="astropathdb.wsi.wsimirror" href="astropathdb.wsi.wsimirror.html" />
+    <link rel="prev" title="astropathdb.wsi.WSI" href="astropathdb.wsi.WSI.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html">
+            
+              <img src="../_static/astropath_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Introduction:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../intro/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../intro/creating_containers.html">Getting Started with SciServer Containers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../intro/astropathdbpy_install.html">Getting Started With astropathdb-py</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../intro/setting_up_code_env.html">Setting up Code Environment</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Schema:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../database_schema/schema.html">AstroPath Database Schema</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples and Tutorials:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../pkg_examples_tutorials/base_classes.html">BaseClasses</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">astropathdb API:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="astropathdb.annos.html">astropathdb.annos</a></li>
+<li class="toctree-l1"><a class="reference internal" href="astropathdb.dbutils.html">astropathdb.dbutils</a></li>
+<li class="toctree-l1"><a class="reference internal" href="astropathdb.geoms.html">astropathdb.geoms</a></li>
+<li class="toctree-l1"><a class="reference internal" href="astropathdb.img.html">astropathdb.img</a></li>
+<li class="toctree-l1"><a class="reference internal" href="astropathdb.sample.html">astropathdb.sample</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="astropathdb.wsi.html">astropathdb.wsi</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="astropathdb.wsi.WSI.html">astropathdb.wsi.WSI</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">astropathdb.wsi.dbsession</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#astropathdb.wsi.dbsession.LoadDBSession"><code class="docutils literal notranslate"><span class="pre">LoadDBSession</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.dbsession.LoadDBSession.primary_keys"><code class="docutils literal notranslate"><span class="pre">LoadDBSession.primary_keys</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.dbsession.LoadDBSession.dbcolumns"><code class="docutils literal notranslate"><span class="pre">LoadDBSession.dbcolumns</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.dbsession.LoadDBSession.table_name"><code class="docutils literal notranslate"><span class="pre">LoadDBSession.table_name</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.dbsession.LoadDBSession.table_columns"><code class="docutils literal notranslate"><span class="pre">LoadDBSession.table_columns</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.dbsession.LoadDBSession.primary_key"><code class="docutils literal notranslate"><span class="pre">LoadDBSession.primary_key</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.dbsession.LoadDBSession.define_all_tables"><code class="docutils literal notranslate"><span class="pre">LoadDBSession.define_all_tables()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.dbsession.LoadDBSession.define_generic_table"><code class="docutils literal notranslate"><span class="pre">LoadDBSession.define_generic_table()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#astropathdb.wsi.dbsession.SchemaColumnNames"><code class="docutils literal notranslate"><span class="pre">SchemaColumnNames</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="astropathdb.wsi.wsimirror.html">astropathdb.wsi.wsimirror</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">AstroPathdb</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="astropathdb.wsi.html">astropathdb.wsi</a></li>
+      <li class="breadcrumb-item active">astropathdb.wsi.dbsession</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/_autosummary/astropathdb.wsi.dbsession.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-astropathdb.wsi.dbsession">
+<span id="astropathdb-wsi-dbsession"></span><h1>astropathdb.wsi.dbsession<a class="headerlink" href="#module-astropathdb.wsi.dbsession" title="Link to this heading"></a></h1>
+<p>class to build the sqlalchemy database mappings</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="astropathdb.wsi.dbsession.LoadDBSession">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.wsi.dbsession.</span></span><span class="sig-name descname"><span class="pre">LoadDBSession</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">autobuild</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.wsi.dbsession.LoadDBSession" title="Link to this definition"></a></dt>
+<dd><p>This class creates a database model for sqlalchemy by looping through
+all possible tables and defining the datatype of each column. <cite>Geometry</cite>
+datatypes are defined using a fork of the <cite>geoalchemy2</cite> package. Since
+SQL Server is not case senstive for tables and columns, we convert all to
+lower case.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="astropathdb.wsi.dbsession.LoadDBSession.primary_keys">
+<span class="sig-name descname"><span class="pre">primary_keys</span></span><a class="headerlink" href="#astropathdb.wsi.dbsession.LoadDBSession.primary_keys" title="Link to this definition"></a></dt>
+<dd><p>dataframe of the primary keys for all tables in the
+database</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="astropathdb.wsi.dbsession.LoadDBSession.dbcolumns">
+<span class="sig-name descname"><span class="pre">dbcolumns</span></span><a class="headerlink" href="#astropathdb.wsi.dbsession.LoadDBSession.dbcolumns" title="Link to this definition"></a></dt>
+<dd><p>dataframe of columns and table names in the database</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="astropathdb.wsi.dbsession.LoadDBSession.table_name">
+<span class="sig-name descname"><span class="pre">table_name</span></span><a class="headerlink" href="#astropathdb.wsi.dbsession.LoadDBSession.table_name" title="Link to this definition"></a></dt>
+<dd><p>the current table to work on</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="astropathdb.wsi.dbsession.LoadDBSession.table_columns">
+<span class="sig-name descname"><span class="pre">table_columns</span></span><a class="headerlink" href="#astropathdb.wsi.dbsession.LoadDBSession.table_columns" title="Link to this definition"></a></dt>
+<dd><p>the current column to work on</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="astropathdb.wsi.dbsession.LoadDBSession.primary_key">
+<span class="sig-name descname"><span class="pre">primary_key</span></span><a class="headerlink" href="#astropathdb.wsi.dbsession.LoadDBSession.primary_key" title="Link to this definition"></a></dt>
+<dd><p>the primary key of the current table.</p>
+</dd></dl>
+
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>autobuild</strong> – logical value on whether or not to autobuild the sqlalchemy
+mappings</p>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="astropathdb.wsi.dbsession.LoadDBSession.define_all_tables">
+<span class="sig-name descname"><span class="pre">define_all_tables</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.wsi.dbsession.LoadDBSession.define_all_tables" title="Link to this definition"></a></dt>
+<dd><p>Loop for the tables in the schema.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="astropathdb.wsi.dbsession.LoadDBSession.define_generic_table">
+<span class="sig-name descname"><span class="pre">define_generic_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">table_name</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.wsi.dbsession.LoadDBSession.define_generic_table" title="Link to this definition"></a></dt>
+<dd><p>Defines a single generic table model for sql as an
+attribute of the class.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>table_name</strong> – the table name to create a model for.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="astropathdb.wsi.dbsession.SchemaColumnNames">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.wsi.dbsession.</span></span><span class="sig-name descname"><span class="pre">SchemaColumnNames</span></span><a class="headerlink" href="#astropathdb.wsi.dbsession.SchemaColumnNames" title="Link to this definition"></a></dt>
+<dd><p>This class defines the output table names from the information
+schema used when building the sqlalchemy database mappings.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>column_name</strong> – the string the <a href="#id1"><span class="problematic" id="id2">`</span></a>column_name`s from the
+database information schema will be renamed to.</p></li>
+<li><p><strong>table_name</strong> – the string the <a href="#id3"><span class="problematic" id="id4">`</span></a>table_name`s from the
+database information schema will be renamed to.</p></li>
+<li><p><strong>primary_key</strong> – the string the <a href="#id5"><span class="problematic" id="id6">`</span></a>primary_key`s from the
+database information schema will be renamed to.</p></li>
+<li><p><strong>data_type</strong> – the string the <a href="#id7"><span class="problematic" id="id8">`</span></a>data_type`s from the
+database information schema will be renamed to.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="astropathdb.wsi.WSI.html" class="btn btn-neutral float-left" title="astropathdb.wsi.WSI" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="astropathdb.wsi.wsimirror.html" class="btn btn-neutral float-right" title="astropathdb.wsi.wsimirror" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024, AstroPath.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(false);
+      });
+  </script> 
+
+</body>
+</html>

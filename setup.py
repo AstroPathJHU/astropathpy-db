@@ -11,7 +11,7 @@ here = pathlib.Path(__file__).parent
 requirements = [
     "scikit-image",
     "dask",
-    "SciServer @ git+https://github.com/sciserver/SciScript-Python.git/#egg=pkg&subdirectory=py3",
+    "SciServer @ git+https://github.com/sciserver/SciScript-Python.git/#egg=pkg&subdirectory=py3",  # noqa: E501
     "numpy",
     "Pillow",
     "requests",

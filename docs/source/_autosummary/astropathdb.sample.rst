@@ -29,5 +29,6 @@
    :recursive:
 
    astropathdb.sample.imgannos
+   astropathdb.sample.samplebase
    astropathdb.sample.sampletools
 

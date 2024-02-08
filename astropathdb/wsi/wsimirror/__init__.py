@@ -75,8 +75,8 @@ class WsiMirror(CellMeta, MetaData, Schema):
         the mixing matrix in the database choosen
         """
         sql = """
-            SELECT layer, Color 
-            FROM dbo.MergeConfig 
+            SELECT layer, Color
+            FROM dbo.MergeConfig
             WHERE BatchID = (SELECT min(BatchID) FROM dbo.MergeConfig)
             """
         return self.query(sql)

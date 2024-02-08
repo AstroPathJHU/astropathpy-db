@@ -7,7 +7,7 @@
   <title>astropathdb.wsi.wsitools &mdash; AstroPathdb 0.00.0001 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=80d5e7a1" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=19f00094" />
-      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=46bbebfe" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=9bc0e520" />
 
   
   <!--[if lt IE 9]>
@@ -21,8 +21,7 @@
         <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
-    <link rel="search" title="Search" href="../search.html" />
-    <link rel="prev" title="astropathdb.wsi.wsimirror" href="astropathdb.wsi.wsimirror.html" /> 
+    <link rel="search" title="Search" href="../search.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -61,26 +60,13 @@
 <li class="toctree-l1"><a class="reference internal" href="../pkg_examples_tutorials/base_classes.html">BaseClasses</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">astropathdb API:</span></p>
-<ul class="current">
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="astropathdb.annos.html">astropathdb.annos</a></li>
 <li class="toctree-l1"><a class="reference internal" href="astropathdb.dbutils.html">astropathdb.dbutils</a></li>
 <li class="toctree-l1"><a class="reference internal" href="astropathdb.geoms.html">astropathdb.geoms</a></li>
 <li class="toctree-l1"><a class="reference internal" href="astropathdb.img.html">astropathdb.img</a></li>
 <li class="toctree-l1"><a class="reference internal" href="astropathdb.sample.html">astropathdb.sample</a></li>
-<li class="toctree-l1 current"><a class="reference internal" href="astropathdb.wsi.html">astropathdb.wsi</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="astropathdb.wsi.wsimirror.html">astropathdb.wsi.wsimirror</a></li>
-<li class="toctree-l2 current"><a class="current reference internal" href="#">astropathdb.wsi.wsitools</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#astropathdb.wsi.wsitools.WsiMirrorBase"><code class="docutils literal notranslate"><span class="pre">WsiMirrorBase</span></code></a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsitools.WsiMirrorBase.get_sql_table"><code class="docutils literal notranslate"><span class="pre">WsiMirrorBase.get_sql_table()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsitools.WsiMirrorBase.init_table"><code class="docutils literal notranslate"><span class="pre">WsiMirrorBase.init_table()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsitools.WsiMirrorBase.set_table"><code class="docutils literal notranslate"><span class="pre">WsiMirrorBase.set_table()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsitools.WsiMirrorBase.subset_table"><code class="docutils literal notranslate"><span class="pre">WsiMirrorBase.subset_table()</span></code></a></li>
-</ul>
-</li>
-</ul>
-</li>
-</ul>
-</li>
+<li class="toctree-l1"><a class="reference internal" href="astropathdb.wsi.html">astropathdb.wsi</a></li>
 </ul>
 
         </div>
@@ -97,7 +83,6 @@
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
       <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
-          <li class="breadcrumb-item"><a href="astropathdb.wsi.html">astropathdb.wsi</a></li>
       <li class="breadcrumb-item active">astropathdb.wsi.wsitools</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../_sources/_autosummary/astropathdb.wsi.wsitools.rst.txt" rel="nofollow"> View page source</a>
@@ -108,79 +93,14 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section id="module-astropathdb.wsi.wsitools">
-<span id="astropathdb-wsi-wsitools"></span><h1>astropathdb.wsi.wsitools<a class="headerlink" href="#module-astropathdb.wsi.wsitools" title="Link to this heading"></a></h1>
-<p>Basic database utilities for setting a wsi access point</p>
-<dl class="py class">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsitools.WsiMirrorBase">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.wsi.wsitools.</span></span><span class="sig-name descname"><span class="pre">WsiMirrorBase</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">database</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'wsi01'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">username</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">password</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">credential_filename</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.wsi.wsitools.WsiMirrorBase" title="Link to this definition"></a></dt>
-<dd><p>class to mirror the database tables as
-properties. We can get subsets of the
-table using the set_table method.</p>
-<dl class="py method">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsitools.WsiMirrorBase.get_sql_table">
-<span class="sig-name descname"><span class="pre">get_sql_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">table_name</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.wsi.wsitools.WsiMirrorBase.get_sql_table" title="Link to this definition"></a></dt>
-<dd><p>Selects a specified table from a database, optionally selecting
-only the topn rows or a specified set of columns</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>table_name</strong> – the name of the table to pull</p></li>
-<li><p><strong>top_n</strong> – number of top lines to gather</p></li>
-<li><p><strong>col_names</strong> – optional comma separated list of columns to include</p></li>
-</ul>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsitools.WsiMirrorBase.init_table">
-<span class="sig-name descname"><span class="pre">init_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cl</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">table</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.wsi.wsitools.WsiMirrorBase.init_table" title="Link to this definition"></a></dt>
-<dd><p>initialize a table property if
-it does not exist</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>table</strong> – the name of the table/property</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsitools.WsiMirrorBase.set_table">
-<span class="sig-name descname"><span class="pre">set_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cl</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">table</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.wsi.wsitools.WsiMirrorBase.set_table" title="Link to this definition"></a></dt>
-<dd><p>set a table property</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>table</strong> – the name of the table/property</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsitools.WsiMirrorBase.subset_table">
-<span class="sig-name descname"><span class="pre">subset_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cl</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">table</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.wsi.wsitools.WsiMirrorBase.subset_table" title="Link to this definition"></a></dt>
-<dd><p>subset a table property with provided args</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>table</strong> – the name of the table/property</p></li>
-<li><p><strong>*args</strong> – the filter criteria added without clauses</p></li>
-<li><p><strong>**kwargs</strong> – the key word args for get_sql_table</p></li>
-</ul>
-</dd>
-</dl>
-</dd></dl>
-
-</dd></dl>
-
+  <section id="astropathdb-wsi-wsitools">
+<h1>astropathdb.wsi.wsitools<a class="headerlink" href="#astropathdb-wsi-wsitools" title="Link to this heading"></a></h1>
 </section>
 
 
            </div>
           </div>
-          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="astropathdb.wsi.wsimirror.html" class="btn btn-neutral float-left" title="astropathdb.wsi.wsimirror" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-    </div>
+          <footer>
 
   <hr/>
 
