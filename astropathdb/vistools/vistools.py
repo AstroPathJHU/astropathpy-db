@@ -1,6 +1,7 @@
 """
 basic class for graphing and visualizing things
 """
+
 import matplotlib
 import seaborn
 import geopandas
