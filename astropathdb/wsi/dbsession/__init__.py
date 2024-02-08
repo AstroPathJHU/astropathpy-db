@@ -1,7 +1,9 @@
-"""class to build the database models"""
+"""class to build the sqlalchemy database mappings"""
 
 from dataclasses import dataclass
 import sqlalchemy
+from sqlalchemy.orm import declarative_base
+from sqlalchemy.dialects import mssql
 import geoalchemy2
 from ...scitools import SciBase
 
@@ -9,8 +11,18 @@ from ...scitools import SciBase
 @dataclass
 class SchemaColumnNames:
     """
-    The names for the Schema Columns of interest
+    This class defines the output table names from the information
+    schema used when building the sqlalchemy database mappings.
+
     Args:
+        column_name: the string the `column_name`s from the
+            database information schema will be renamed to.
+        table_name: the string the `table_name`s from the
+            database information schema will be renamed to.
+        primary_key: the string the `primary_key`s from the
+            database information schema will be renamed to.
+        data_type: the string the `data_type`s from the
+            database information schema will be renamed to.
     """
 
     column_name = "COLUMN_NAME"
@@ -21,18 +33,36 @@ class SchemaColumnNames:
 
 class LoadDBSession(SciBase):
     """
-    create a database model for sqlalchemy by looping through
-    all possible tables
+    This class creates a database model for sqlalchemy by looping through
+    all possible tables and defining the datatype of each column. `Geometry`
+    datatypes are defined using a fork of the `geoalchemy2` package. Since
+    SQL Server is not case senstive for tables and columns, we convert all to
+    lower case.
+
+    Attributes:
+        primary_keys: dataframe of the primary keys for all tables in the
+            database
+        dbcolumns: dataframe of columns and table names in the database
+        table_name: the current table to work on
+        table_columns: the current column to work on
+        primary_key: the primary key of the current table.
+
+    Args:
+        autobuild: logical value on whether or not to autobuild the sqlalchemy
+            mappings
+
+    Todo:
+        separate columns and tables into their own unique classes.
     """
 
-    def __init__(self, *args, auto_build=True, **kwargs):
+    def __init__(self, *args, autobuild=True, **kwargs):
         #
         super().__init__(*args, **kwargs)
         #
         self.primary_keys = self.__get_primary_keys()
         self.dbcolumns = self.__get_all_columns()
         #
-        if auto_build:
+        if autobuild:
             self.define_all_tables()
         #
         self.table_name = None
@@ -41,7 +71,7 @@ class LoadDBSession(SciBase):
 
     def define_all_tables(self):
         """
-        loops through all tables in the schema
+        Loop for the tables in the schema.
         """
         table_names = self.dbcolumns[SchemaColumnNames.table_name].unique()
         #
@@ -57,8 +87,11 @@ class LoadDBSession(SciBase):
 
     def define_generic_table(self, table_name):
         """
-        defines a single generic table model for sql as an
-        attribute of the class
+        Defines a single generic table model for sql as an
+        attribute of the class.
+
+        Args:
+            table_name: the table name to create a model for.
         """
         self.table_name = table_name
         self.table_columns = self.__get_table_columns()
@@ -76,7 +109,7 @@ class LoadDBSession(SciBase):
             table_name,
             type(
                 self.table_name.capitalize(),
-                (sqlalchemy.orm.declarative_base(),),
+                (declarative_base(),),
                 class_attrs,
             ),
         )
@@ -101,7 +134,10 @@ class LoadDBSession(SciBase):
 
     #
     def __get_all_columns(self):
-        #
+        """
+        Get all the columns from the information schema and the tables they
+        belong to.
+        """
         return self.query(
             f"""
             SELECT LOWER(TABLE_NAME) as {SchemaColumnNames.table_name}, 
@@ -113,7 +149,11 @@ class LoadDBSession(SciBase):
 
     #
     def __get_primary_key(self):
-        """ """
+        """
+        get the primary key of a table (defined by `self.table_name`). If no keys
+        are present we use the first column, if multiple keys are present we use
+        the first one.
+        """
         keys = self.primary_keys.loc[
             self.primary_keys[SchemaColumnNames.table_name] == self.table_name
         ]
@@ -124,20 +164,16 @@ class LoadDBSession(SciBase):
 
     #
     def __get_table_columns(self):
-        """ """
+        """
+        subset the table columns for a `self.table_name`.
+        """
         return self.dbcolumns[
             self.dbcolumns[SchemaColumnNames.table_name] == self.table_name
         ]
 
     def __define_generic_table_columns(self):
         """
-        define a generic table for the sql schema provided
-
-        Args:
-            table_name: the name of the table
-            primary_key: the primary key column for the table
-            table_columns: a data frame with the column_name and data_type
-                columns from the information schema
+        define all columns for the `self.table_name`.
         """
         #
         class_attrs = {"__tablename__": self.table_name}
@@ -158,7 +194,7 @@ class LoadDBSession(SciBase):
     def __define_generic_column(self, column_data, is_key=False):
         """
         define a generic sql column, returns an error if data type
-        was not found
+        was not found.
         """
         #
         dtype = column_data[SchemaColumnNames.data_type].values[0]
@@ -202,7 +238,7 @@ class LoadDBSession(SciBase):
         if dtype in mssql_datatypes:
             return {
                 f"{column}": sqlalchemy.Column(
-                    getattr(sqlalchemy.dialects.mssql, dtype.upper()),
+                    getattr(mssql, dtype.upper()),
                     primary_key=is_key,
                 )
             }

@@ -2,15 +2,17 @@
 This builds a wsi mirror where the table data is reflected
 as properties of the classes.
 """
+
 import numpy as np
 import pandas as pd
 
-from .wsimirrorcellmeta import WsiMirrorCellMeta
-from .wsimirrormeta import WsiMirrorMeta
-from .wsimirrorschema import WsiMirrorSchema
+from .cellmeta import CellMeta
+from .metadata import MetaData
+from .schema import Schema
+from ...dbutils.utils import ClassUtils
 
 
-class WsiMirror(WsiMirrorCellMeta, WsiMirrorMeta, WsiMirrorSchema):
+class WsiMirror(CellMeta, MetaData, Schema):
     """
     Class to change/modify things at the wsi/database
     level
@@ -33,6 +35,11 @@ class WsiMirror(WsiMirrorCellMeta, WsiMirrorMeta, WsiMirrorSchema):
         self.__use_default_colors = use_default_colors
         self.__input_mixing_matrix = input_mixing_matrix
         self.__mixing_matrix = None
+        self.__ptype_i = None
+        self.__phenotype_i = None
+        self.__mirror_clutils = ClassUtils(
+            cl=self, classname=WsiMirror.__name__
+        )
 
     def database_setter(self, value):
         """
@@ -40,9 +47,9 @@ class WsiMirror(WsiMirrorCellMeta, WsiMirrorMeta, WsiMirrorSchema):
         switching to a new database
         """
         super().database_setter(value)
-        self.setattr_byname(WsiMirror, "mixing_matrix", None)
-        self.setattr_byname(WsiMirror, "phenotype_i", None)
-        self.setattr_byname(WsiMirror, "ptype_i", None)
+        self.__mirror_clutils.setattr_byname("mixing_matrix", None)
+        self.__mirror_clutils.setattr_byname("phenotype_i", None)
+        self.__mirror_clutils.setattr_byname("ptype_i", None)
 
     @property
     def default_mixing_matrix(self):
@@ -83,7 +90,7 @@ class WsiMirror(WsiMirrorCellMeta, WsiMirrorMeta, WsiMirrorSchema):
         color for each layer.
         """
         #
-        if self.attr_isnone(WsiMirror, "mixing_matrix"):
+        if self.__mirror_clutils.attr_isnone("mixing_matrix"):
             if self.__use_default_colors:
                 self.mixing_matrix = self.default_mixing_matrix
             elif self.__input_mixing_matrix is not None:
@@ -111,7 +118,7 @@ class WsiMirror(WsiMirrorCellMeta, WsiMirrorMeta, WsiMirrorSchema):
         phenotype table from the database with the
         ptype as the index
         """
-        if self.attr_isnone(WsiMirror, "ptype_i"):
+        if self.__mirror_clutils.attr_isnone("ptype_i"):
             self.__ptype_i = self.phenotype.set_index("ptype", inplace=False)
         return self.__ptype_i
 
@@ -121,7 +128,7 @@ class WsiMirror(WsiMirrorCellMeta, WsiMirrorMeta, WsiMirrorSchema):
         phenotype table from the database with the
         phenotype as the index
         """
-        if self.attr_isnone(WsiMirror, "phenotype_i"):
+        if self.__mirror_clutils.attr_isnone("phenotype_i"):
             self.__phenotype_i = self.phenotype.set_index(
                 "Phenotype", inplace=False
             )

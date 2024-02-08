@@ -1,23 +1,31 @@
 """
 basic sample class
 """
-from astropathdb.wsi import WSI
+
+from .. import WSI
+from ..dbutils import ClassUtils
 
 
 #
 class SampleBase(WSI):
     """
-    class to hold sample level info
+    Class that holds sample level information.
     """
 
     def __init__(self, *args, sampleid=1, **kwargs):
+        #
         super().__init__(*args, **kwargs)
+        #
         self.__sampleid = sampleid
         self.__sample_clinical = None
+        #
+        self.__mirror_clutils = ClassUtils(
+            cl=self, classname=SampleBase.__name__
+        )
 
     def database_setter(self, value):
         super().database_setter(value)
-        self.clear_class_attr("SampleBase")
+        self.__mirror_clutils.clear_class_attr()
         self.sampleid = 0
 
     @property
@@ -36,7 +44,7 @@ class SampleBase(WSI):
         sets the sampleid; uses a separate method to allow for child overrides
         """
         self.__sampleid = value
-        if self.checkattr("SampleBase", "sample_clinical"):
+        if self.__mirror_clutils.attr_isnotnone("sample_clinical"):
             self.sample_clinical = value
 
     @property
@@ -45,7 +53,7 @@ class SampleBase(WSI):
         the sample level clincial information, from the dbo.ExtendedClinical
         table
         """
-        if not self.checkattr("SampleBase", "sample_clinical"):
+        if self.__mirror_clutils.attr_isnone("sample_clinical"):
             self.sample_clinical = self.__sampleid
         #
         return self.__sample_clinical
@@ -53,7 +61,7 @@ class SampleBase(WSI):
     @sample_clinical.setter
     def sample_clinical(self, value):
         self.__sample_clinical = self.query(
-            f"select * from dbo.ExtendedClinical where sampleid = {value}"
+            f"SELECT * FROM dbo.ExtendedClinical WHERE sampleid = {value}"
         )
         if "SlideID" in list(self.__sample_clinical.columns):
             self.__slideid = self.__sample_clinical["SlideID"][0]
@@ -67,7 +75,7 @@ class SampleBase(WSI):
         """
         the slideID for a particular sampleid
         """
-        if not self.checkattr("SampleBase", "slideid"):
+        if self.__mirror_clutils.attr_isnone("slideid"):
             self.sample_clinical = self.__sampleid
         #
         return self.__slideid
@@ -77,7 +85,7 @@ class SampleBase(WSI):
         """
         the Response for a particular sampleid
         """
-        if not self.checkattr("SampleBase", "response"):
+        if self.__mirror_clutils.attr_isnone("response"):
             self.sample_clinical = self.__sampleid
         #
         return self.__response
@@ -87,7 +95,7 @@ class SampleBase(WSI):
         """
         the LiveStatus for a particular sampleid
         """
-        if not self.checkattr("SampleBase", "live_status"):
+        if self.__mirror_clutils.attr_isnone("live_status"):
             self.sample_clinical = self.__sampleid
         #
         return self.__live_status
@@ -97,9 +105,9 @@ class SampleBase(WSI):
         get hpf count for a sample
         """
         dbquerystring = f"""
-        select count(*) c 
-        from dbo.hpf 
-        where sampleid = {self.sampleid}
+        SELECT count(*) c 
+        FROM dbo.hpf 
+        WHERE sampleid = {self.sampleid}
         """
         #
         df = self.query(dbquerystring)
@@ -110,9 +118,9 @@ class SampleBase(WSI):
         get cell count for a sample
         """
         dbquerystring = f"""
-        select count(*) c 
-        from dbo.celltag 
-        where sampleid = {self.sampleid}
+        SELECT count(*) c 
+        FROM dbo.celltag 
+        WHERE sampleid = {self.sampleid}
         """
         #
         df = self.query(dbquerystring)
@@ -123,11 +131,11 @@ class SampleBase(WSI):
         get cell counts for a sample of each phenotypes
         """
         dbquerystring = f"""
-        select p.phenotype, count(*) c
-        from dbo.celltag t, dbo.phenotype p
-        where sampleid = {self.sampleid}
-        and p.ptype = t.ptype
-        group by t.ptype, p.phenotype, p.ptype
+        SELECT p.phenotype, count(*) c
+        FROM dbo.celltag t, dbo.phenotype p
+        WHERE sampleid = {self.sampleid}
+        AND p.ptype = t.ptype
+        GROUP BY t.ptype, p.phenotype, p.ptype
         """
         #
         df = self.query(dbquerystring)

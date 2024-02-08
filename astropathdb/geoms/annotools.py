@@ -1,11 +1,13 @@
 """
 tools for interacting with and retriving annotation geometry objects from the database
 """
+
 import geopandas
 import pandas
-from ..dbutils.utils import SpatialUtils
-from ..dbutils.samplebase import SampleBase
+from ..dbutils import SpatialUtils
+from ..sample import SampleBase
 from ..img import image_masking as imgmask
+from ..dbutils import ClassUtils
 
 
 class AnnoBase(SampleBase, SpatialUtils):
@@ -21,10 +23,11 @@ class AnnoBase(SampleBase, SpatialUtils):
         self.__all_annos = None
         self.__regression_anno = None
         self.__rt_anno = None
+        self.__mirror_clutils = ClassUtils(cl=self, classname=AnnoBase.__name__)
 
     def sampleid_setter(self, value):
         super().sampleid_setter(value)
-        self.clear_class_attr("AnnoBase")
+        self.__mirror_clutils.clear_class_attr()
 
     @property
     def all_annos(self):

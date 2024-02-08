@@ -2,14 +2,17 @@
 References general upkeeping things about the databases including what 
 tables, functions, and/or procedures exist.
 """
-from .wsitools import WsiMirrorBase
+
+from .common import WsiMirrorBase
 
 
-class WsiMirrorSchema(WsiMirrorBase):
+class Schema(WsiMirrorBase):
     """
     References general upkeeping things about the databases, allowing
     reference to them as class properties.
     """
+
+    mirror_name = "Schema"
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -41,14 +44,6 @@ class WsiMirrorSchema(WsiMirrorBase):
         self.__init_wsibase_table("functions")
         return self.__wsi_functions
 
-    def database_setter(self, value):
-        """
-        remove all table properties when
-        switching to a new database
-        """
-        super().database_setter(value)
-        self.clear_class_attr(WsiMirrorSchema)
-
     def __init_wsibase_table(self, table_type):
         """
         initialize a table property if
@@ -58,7 +53,7 @@ class WsiMirrorSchema(WsiMirrorBase):
             table_type: 'table', 'procedures', or 'functions' to get the table
             for
         """
-        if self.attr_isnone(WsiMirrorSchema, f"wsi_{table_type}"):
+        if self._mirror_clutils.attr_isnone(f"wsi_{table_type}"):
             self.__set_wsibase_table(table_type)
 
     def __set_wsibase_table(self, table):
@@ -69,8 +64,8 @@ class WsiMirrorSchema(WsiMirrorBase):
             table_type: 'table', 'procedures', or 'functions' to get the table
             for
         """
-        self.setattr_byname(
-            WsiMirrorSchema, f"wsi_{table}", getattr(self, f"list_{table}")()
+        self._mirror_clutils.setattr_byname(
+            f"wsi_{table}", getattr(self, f"list_{table}")()
         )
 
     def list_tables(self):
