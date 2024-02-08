@@ -1,5 +1,5 @@
 """
-basic utilities classes for images 
+basic utilities classes for images
 """
 
 from dataclasses import dataclass
@@ -139,7 +139,11 @@ class ImageUtils:
             element_size_1: the first dimension for the kernel
             element_size_2: the second dimension for the kernel
         """
-        kernel = self.get_ellipse_kernel(kernel, element_size_1, element_size_2)
+        kernel = self.get_ellipse_kernel(
+            kernel,
+            element_size_1,
+            element_size_2,
+        )
         #
         return cv2.morphologyEx(
             image,
@@ -162,7 +166,11 @@ class ImageUtils:
             element_size_1: the first dimension for the kernel
             element_size_2: the second dimension for the kernel
         """
-        kernel = self.get_ellipse_kernel(kernel, element_size_1, element_size_2)
+        kernel = self.get_ellipse_kernel(
+            kernel,
+            element_size_1,
+            element_size_2,
+        )
         #
         return cv2.morphologyEx(
             image,
@@ -252,7 +260,13 @@ class ImageUtils:
         #
         return output
 
-    def threshold_mask(self, image, threshold=0.2, threshold_method="max", **_):
+    def threshold_mask(
+        self,
+        image,
+        threshold=0.2,
+        threshold_method="max",
+        **_,
+    ):
         """
         build a threholded mask from an image
 

@@ -1,6 +1,6 @@
 """
 creates subclasses of sqlalchemy selectable constructs
-so that we can create our own default methods. 
+so that we can create our own default methods.
 """
 
 import sqlalchemy

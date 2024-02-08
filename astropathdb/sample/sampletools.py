@@ -32,8 +32,10 @@ class SampleObj(ImgAnnoBase, CellBase, DBUtils):
                 the 'max', 'median', or the 'image'
             dilate_size: the size of the mask dilation
             erode_size: the size of the mask erosion (after dilation)
-            open_size: the size of the open operation (dilation/erosion same size)
-            close_size: the size of the close operation (erosion/dilation same size)
+            open_size: the size of the open operation (dilation/erosion same
+                size)
+            close_size: the size of the close operation (erosion/dilation same
+                size)
             filter_before: filter before the mask operations
         """
         #

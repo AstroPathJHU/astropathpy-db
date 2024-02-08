@@ -1,5 +1,6 @@
 """
-tools for interacting with and retriving annotation geometry objects from the database
+tools for interacting with and retriving annotation geometry objects from the
+database
 """
 
 import geopandas
@@ -23,7 +24,10 @@ class AnnoBase(SampleBase, SpatialUtils):
         self.__all_annos = None
         self.__regression_anno = None
         self.__rt_anno = None
-        self.__mirror_clutils = ClassUtils(cl=self, classname=AnnoBase.__name__)
+        self.__mirror_clutils = ClassUtils(
+            cl=self,
+            classname=AnnoBase.__name__,
+        )
 
     def sampleid_setter(self, value):
         super().sampleid_setter(value)
@@ -164,8 +168,8 @@ class AnnoBase(SampleBase, SpatialUtils):
 
     def get_rt_anno(self):
         """
-        Returns the tumor annotation with a reduced resolution. The resolution can
-        be modified.
+        Returns the tumor annotation with a reduced resolution. The resolution
+        can be modified.
         """
         #
         self.sql = f"""
@@ -213,7 +217,8 @@ class AnnoBase(SampleBase, SpatialUtils):
     #    convert the sam output mask to a geometry
     #    """
     #    #
-    #    g_table = geopandas.GeoDataFrame(columns=["geometry"], geometry="geometry")
+    #    g_table = geopandas.GeoDataFrame(columns=["geometry"],
+    #    geometry="geometry")
     #    for mask in masks:
     #        output = self.size_filter(mask.cpu().numpy()[0], 500)
     #        b = self.mask_to_geom(output)

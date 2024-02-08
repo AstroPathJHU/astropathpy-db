@@ -105,8 +105,8 @@ class SampleBase(WSI):
         get hpf count for a sample
         """
         dbquerystring = f"""
-        SELECT count(*) c 
-        FROM dbo.hpf 
+        SELECT count(*) c
+        FROM dbo.hpf
         WHERE sampleid = {self.sampleid}
         """
         #
@@ -118,8 +118,8 @@ class SampleBase(WSI):
         get cell count for a sample
         """
         dbquerystring = f"""
-        SELECT count(*) c 
-        FROM dbo.celltag 
+        SELECT count(*) c
+        FROM dbo.celltag
         WHERE sampleid = {self.sampleid}
         """
         #

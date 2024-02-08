@@ -1,5 +1,6 @@
 """
-tools for interacting with and retriving cell geometry objects from the database
+tools for interacting with and retriving cell geometry objects from the
+database
 """
 
 from ..dbutils import SpatialUtils
@@ -24,13 +25,13 @@ class CellBase(SampleBase, SpatialUtils):
         """
         if anno is not None:
             celltag = f"""(
-                select ct.cellid, ct.sampleid, px, py 
-                from dbo.celltag ct join dbo.annotations a 
+                select ct.cellid, ct.sampleid, px, py
+                from dbo.celltag ct join dbo.annotations a
                     on a.ganno.STContains(ct.pos) = 1
                 where a.sampleid = ct.sampleid
                 and ct.sampleid = {self.sampleid}
                 {self.sql_location_filter(**kwargs)}
-                {self.sql_cell_type_filters(**kwargs)} 
+                {self.sql_cell_type_filters(**kwargs)}
                 and a.lname = '{anno}' ) ct
                 """
         else:
@@ -58,7 +59,7 @@ class CellBase(SampleBase, SpatialUtils):
             **kwargs: arguments that the cells in sample use
         """
         #
-        ptype = self.get_ptype(phenotype)
+        # ptype = self.get_ptype(phenotype)
         df = (
             []
         )  # self.cells_in_sample("px,py", ptype=ptype, **kwargs).to_numpy()

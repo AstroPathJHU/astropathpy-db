@@ -156,7 +156,7 @@ class ImgAnnoBase(ImgBase, AnnoBase):
         if scale_settings.scale is None:
             scale_settings.scale = self.scale
         if scale_settings.bb is None:
-            scale_settings.bb = self.bb  ############ ERROR?? was bb_px_offset
+            scale_settings.bb = self.bb  # ########### ERROR?? was bb_px_offset
         if scale_settings.bb_px_offset is None:
             scale_settings.bb_px_offset = self.bb_px_offset
         #
