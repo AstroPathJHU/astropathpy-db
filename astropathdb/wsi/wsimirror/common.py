@@ -1,0 +1,94 @@
+"""
+Basic database utilities for setting a wsi access point
+"""
+
+from ...scitools import SciBase
+from ...dbutils.utils import ClassUtils
+
+
+class WsiMirrorBase(SciBase):
+    """
+    class to mirror the database tables as
+    properties. We can get subsets of the
+    table using the set_table method.
+    """
+
+    mirror_name = None
+
+    def __init__(self, *args, **kwargs):
+        #
+        super().__init__(*args, **kwargs)
+        self.__mirror_clutils = ClassUtils(cl=self, classname=self.mirror_name)
+        self.__mirror_clutils._init_set_attr()
+        #
+
+    def database_setter(self, value):
+        """
+        remove all table properties when
+        switching to a new database
+        """
+        super().database_setter(value)
+        self.__mirror_clutils.clear_class_attr()
+
+    def get_sql_table(self, table_name):
+        """
+        Selects a specified table from a database, optionally selecting
+        only the topn rows or a specified set of columns
+
+        Args:
+            table_name: the name of the table to pull
+            top_n: number of top lines to gather
+            col_names: optional comma separated list of columns to include
+        """
+        #
+        return self.query(f"SELECT * FROM {table_name}")
+
+    def tbl_attr_getter(self, table_name):
+        """
+        special method to get a table attribute
+
+        Args:
+            table_name: the name of the table/property
+        """
+        self.init_table(table_name)
+        return getattr(self, self.__mirror_clutils.get_attrname(table_name))
+
+    def init_table(self, table_name):
+        """
+        initialize a table property if
+        it does not exist
+
+        Args:
+            table_name: the name of the table/property
+        """
+        if self.__mirror_clutils.attr_isnone(table_name):
+            self.tbl_attr_setter(table_name, self.get_sql_table(table_name))
+
+    def tbl_attr_setter(self, table_name, value):
+        """
+        set a table property to the
+
+        Args:
+            table_name: the name of the table/property
+            value the value to set the tbl attr to
+        """
+        self.__mirror_clutils.setattr_byname(table_name, value)
+
+
+def sql_tbl_property(table_name):
+    """
+    create an sql table property for the database mirroring
+
+    Args:
+        table_name: the name of the table to mirror
+    """
+
+    @property
+    def tbl(self):
+        return self.tbl_attr_getter(table_name)
+
+    @tbl.setter
+    def tbl(self, value):
+        self.tbl_attr_setter(table_name, value)
+
+    return tbl

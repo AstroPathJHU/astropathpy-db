@@ -1,8 +1,9 @@
 """
 tools for interacting with and retriving cell geometry objects from the database
 """
-from ..dbutils.utils import SpatialUtils
-from ..dbutils.samplebase import SampleBase
+
+from ..dbutils import SpatialUtils
+from ..sample import SampleBase
 
 
 class CellBase(SampleBase, SpatialUtils):
@@ -58,7 +59,9 @@ class CellBase(SampleBase, SpatialUtils):
         """
         #
         ptype = self.get_ptype(phenotype)
-        df = self.cells_in_sample("px,py", ptype=ptype, **kwargs).to_numpy()
+        df = (
+            []
+        )  # self.cells_in_sample("px,py", ptype=ptype, **kwargs).to_numpy()
         #
         _, _, num = self.create_2d_mesh(df[:, 0], df[:, 1], sc)
 

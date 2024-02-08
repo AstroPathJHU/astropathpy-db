@@ -2,9 +2,10 @@
 operations to scale the images and the annotations to each
 other
 """
-from ..dbutils.utils import BoundingBox
-from ..img.imgtools import ImgBase
-from ..geoms.annotools import AnnoBase
+
+from ..dbutils import BoundingBox
+from ..img import ImgBase
+from ..geoms import AnnoBase
 
 
 class ImgAnnoBase(ImgBase, AnnoBase):

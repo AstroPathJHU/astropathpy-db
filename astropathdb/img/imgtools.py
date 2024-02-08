@@ -6,16 +6,18 @@ import io
 import math
 import numpy
 from PIL import Image
-from ..sample.samplebase import SampleBase
-from ..dbutils.utils import ImageUtils
+from ..sample import SampleBase
+from ..dbutils import ImageUtils
+from ..dbutils import ClassUtils
 
 
 class ImgBase(SampleBase, ImageUtils):
     """
-    Class to retrieve the image data from the database.
+    Class to retrieve the image data from the database for a paritcular sample.
+    This class offers a number of unique ways to interact with the images.
 
     Args:
-        level: the iamge resolution plane to use (9: max res, 1:min res)
+        level: the image resolution plane to use (9: max res, 1:min res)
     """
 
     def __init__(self, *args, level=4, **kwargs):
@@ -26,6 +28,7 @@ class ImgBase(SampleBase, ImageUtils):
         self.__bb = None
         self.bb_px_offset = [0, 0]
         self.nlayers = 8
+        self.__mirror_clutils = ClassUtils(cl=self, classname=ImgBase.__name__)
 
     @property
     def im(self):
@@ -46,7 +49,7 @@ class ImgBase(SampleBase, ImageUtils):
         set the image
         """
         self.__im = value
-        if self.checkattr("ImgBase", "bb") and value is None:
+        if self.__mirror_clutils.attr_isnotnone("bb") and value is None:
             self.reset_bb()
             self.__im_cube = value
 
@@ -69,7 +72,7 @@ class ImgBase(SampleBase, ImageUtils):
         set the image cube
         """
         self.__im_cube = value
-        if self.checkattr("ImgBase", "bb") and value is None:
+        if self.__mirror_clutils.attr_isnotnone("bb") and value is None:
             self.reset_bb()
             self.__im = value
 
@@ -112,7 +115,7 @@ class ImgBase(SampleBase, ImageUtils):
         Bounding box of the sample to view (xmin, xmax, ymax, ymin),
         default is set to the entire resolution view at default @level.
         """
-        if not self.checkattr("ImageBase", "bb"):
+        if self.__mirror_clutils.attr_isnone("bb"):
             xmin, xmax, ymin, ymax = self.get_pixel_bb()
             self.bb = ("xmin", xmin, "xmax", xmax, "ymin", ymin, "ymax", ymax)
             self.reset_bb_px_offset()
@@ -133,7 +136,7 @@ class ImgBase(SampleBase, ImageUtils):
         # some of the dimensions, the other dimensions will be the
         # true edges by default
         #
-        if not self.checkattr("ImageBase", "bb"):
+        if self.__mirror_clutils.attr_isnone("bb"):
             xmin, xmax, ymin, ymax = self.get_pixel_bb()
             self.__bb = [xmin, xmax, ymin, ymax]
         #
@@ -378,9 +381,9 @@ class ImgBase(SampleBase, ImageUtils):
             x = grid[0][im]
             y = grid[1][im]
             tile = tiles.loc[(tiles["x"] == x) & (tiles["y"] == y)]
-            tiled_image[
-                y - grid_min[1], x - grid_min[0], :, :, :
-            ] = self.cube_hex_to_bytes(tile)
+            tiled_image[y - grid_min[1], x - grid_min[0], :, :, :] = (
+                self.cube_hex_to_bytes(tile)
+            )
         #
         t_tiled_image = tiled_image.transpose(0, 2, 1, 3, 4)
         tshape = t_tiled_image.shape
@@ -427,7 +430,11 @@ class ImgBase(SampleBase, ImageUtils):
         sql = f"""
         select ztype, x, y, img from dbo.ZoomC
         where sampleid in ({self.sampleid})
-        and level={self.level} and x >= {xmin_tile} and x <= {ymin_tile} and y >= {xmax_tile} and y <={ymax_tile}
+        and level={self.level} 
+        and x >= {xmin_tile} 
+        and x <= {ymin_tile}
+        and y >= {xmax_tile} 
+        and y <={ymax_tile}
         order by ztype asc
         """
         #
