@@ -1,6 +1,7 @@
 """
 this is the setup settings for astropathdb-py
 """
+
 import pathlib
 from setuptools import find_packages, setup
 
@@ -50,7 +51,7 @@ setup(
         "scipy": ["scipy"],
         "test": [
             "black",
-            "pyflakes",
+            "flake8",
             "pylint",
         ],
         "docs": ["sphinx", "sphinx_rtd_theme"],

@@ -411,7 +411,13 @@ class ImgBase(SampleBase, ImageUtils):
         #
         return grid, tiled_image, grid_min
 
-    def query_img_cube_region(self, xmin_tile, ymin_tile, xmax_tile, ymax_tile):
+    def query_img_cube_region(
+        self,
+        xmin_tile,
+        ymin_tile,
+        xmax_tile,
+        ymax_tile,
+    ):
         """
         Gets a image hex values from a particular region from the
         database. Convert the hex values to a png image array,
@@ -430,10 +436,10 @@ class ImgBase(SampleBase, ImageUtils):
         sql = f"""
         select ztype, x, y, img from dbo.ZoomC
         where sampleid in ({self.sampleid})
-        and level={self.level} 
-        and x >= {xmin_tile} 
+        and level={self.level}
+        and x >= {xmin_tile}
         and x <= {ymin_tile}
-        and y >= {xmax_tile} 
+        and y >= {xmax_tile}
         and y <={ymax_tile}
         order by ztype asc
         """

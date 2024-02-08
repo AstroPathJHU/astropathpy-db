@@ -1,8 +1,8 @@
 """
 Tissue Masking
-get tissue masks on images. Some code is added here 
-in development so we don't need the full AstroPath Pipeline 
-as a dependency just yet. 
+get tissue masks on images. Some code is added here
+in development so we don't need the full AstroPath Pipeline
+as a dependency just yet.
 """
 
 import math
@@ -82,13 +82,15 @@ def get_image_tissue_mask(im_array, use_gpu=True):
     final_mask = np.zeros_like(layer_masks[0]) + 2
     final_mask[overall_tissue_mask == 1] = 1
     final_mask[overall_background_mask == 1] = 0
-    # anything left over is signal if it's stacked in at least 60% of the total number of layers
+    # anything left over is signal if it's stacked in at least 60% of the
+    #    total number of layers
     thresholded_stacked_masks = get_thresholded_image_compiled(
         total_stacked_masks, 0.6 * im_array.shape[-1]
     )
     final_mask[final_mask == 2] = thresholded_stacked_masks[final_mask == 2]
     if np.min(final_mask) != np.max(final_mask):
-        # filter the tissue and background portions to get rid of the small islands
+        # filter the tissue and background portions to get rid of the small
+        #   islands
         final_mask = get_size_filtered_mask(
             final_mask, min_size=CONST.TISSUE_MIN_SIZE
         )
@@ -126,9 +128,11 @@ def get_otsu_threshold(pixel_hist):
     in development so we don't need the full AstroPath Pipeline
     as a dependency just yet.
 
-    helper function to determine the Otsu threshold given a histogram of pixel values
-    algorithm from python code at https://docs.opencv.org/3.4/d7/d4d/tutorial_py_thresholding.html
-    reimplemented here compiled with numba/njit for speed and to increase resolution to 16bit
+    helper function to determine the Otsu threshold given a histogram of pixel
+    values algorithm from python code at
+    https://docs.opencv.org/3.4/d7/d4d/tutorial_py_thresholding.html
+    reimplemented here compiled with numba/njit for speed and to increase
+    resolution to 16bit
     """
     # normalize histogram
     hist_norm = pixel_hist / pixel_hist.sum()
@@ -188,7 +192,8 @@ def moment(hist, n, standardized=True):
         mom += p * ((k - mean) ** n)
     var /= norm
     mom /= norm
-    # if the moment is zero, then the histogram was just one bin and the moment is undefined
+    # if the moment is zero, then the histogram was just one bin and the
+    #   moment is undefined
     if mom == 0:
         return float("NaN")
     if standardized:
@@ -198,7 +203,8 @@ def moment(hist, n, standardized=True):
 
 def get_layer_otsu_thresholds_and_weights(hist):
     """
-    # helper function to get a list of all the Otsu thresholds for a single layer's pixel histogram
+    # helper function to get a list of all the Otsu thresholds for a single
+    #   layer's pixel histogram
     # and a corresponding list of weights for which is the best
     """
     next_it_pixels = hist
@@ -211,7 +217,8 @@ def get_layer_otsu_thresholds_and_weights(hist):
     while not math.isnan(skew):
         # get the threshold from OpenCV's Otsu thresholding procedure
         test_threshold = get_otsu_threshold(next_it_pixels)
-        # calculate the skew and kurtosis of the pixels that would be background at this threshold
+        # calculate the skew and kurtosis of the pixels that would be
+        #   background at this threshold
         bg_pixels = hist[: test_threshold + 1]
         skew = moment(bg_pixels, 3)
         if not math.isnan(skew):
@@ -238,7 +245,8 @@ def get_layer_otsu_thresholds_and_weights(hist):
 #
 def find_layer_thresholds(layer_hists):
     """
-    a helper function to take a list of layer histograms and return the list of optimal thresholds
+    a helper function to take a list of layer histograms and return the list
+    of optimal thresholds
     """
     # first figure out how many layers there are
     nlayers = layer_hists.shape[-1] if len(layer_hists.shape) > 1 else 1
@@ -270,7 +278,8 @@ def get_background_thresholds_and_pixel_hists_for_rectangle_image(rimg):
     """
     Return the optimal background thresholds and pixel histograms by
     layer for a given rectangle image (this function is in utilities and not
-    a function of a rectangle so several iterations of it can be run in parallel)
+    a function of a rectangle so several iterations of it can be run in
+    parallel)
     """
     smoothed_im = smooth_image_worker(
         rimg, CONST.TISSUE_MASK_SMOOTHING_SIGMA, gpu=True
@@ -293,7 +302,8 @@ def smooth_image_worker(im_array, smoothsigma, gpu=False):
     as a dependency just yet.
 
     # smooth an image with a Gaussian filter of the specified size
-    # runs on the CPU by default, but can try to be run on the GPU by passing gpu=True
+    # runs on the CPU by default, but can try to be run on the GPU by passing
+    gpu=True
     """
     if gpu:
         try:
@@ -316,21 +326,23 @@ def smooth_image_worker(im_array, smoothsigma, gpu=False):
 
 class Const:
     """
-    From Maggie Eminizer & AstroPathPipeline, constants defined for image masking
+    From Maggie Eminizer & AstroPathPipeline, constants defined for image
+    masking
     """
 
     @property
     def TISSUE_MASK_SMOOTHING_SIGMA(self):
         """
-        the sigma, in pixels, of the gaussian smoothing applied to images before
-        thresholding/masking masking morphology transformations
+        the sigma, in pixels, of the gaussian smoothing applied to images
+        before thresholding/masking masking morphology transformations
         """
         return 5
 
     @property
     def TISSUE_MIN_SIZE(self):
         """
-        minimum size in pixels of individual structure elements allowed in tissue masks
+        minimum size in pixels of individual structure elements allowed in
+        tissue masks
         """
         return 2500
 
