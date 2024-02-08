@@ -1,6 +1,6 @@
 """
-builds a WSI object, mirroring some of the objects 
-from the database and 
+builds a WSI object, mirroring some of the objects
+from the database and
 """
 
 from .wsimirror import WsiMirror

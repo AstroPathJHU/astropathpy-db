@@ -1,5 +1,5 @@
 """
-References general upkeeping things about the databases including what 
+References general upkeeping things about the databases including what
 tables, functions, and/or procedures exist.
 """
 
@@ -112,18 +112,18 @@ class Schema(WsiMirrorBase):
         function from the data base
         """
         sql = f"""
-            SELECT  
-            'Parameter_name' = name,  
-            'Type' = type_name(user_type_id),  
-            'Length' = max_length,  
-            'Prec' = CASE WHEN type_name(system_type_id) = 'uniqueidentifier' 
-                THEN precision  
-                ELSE OdbcPrec(system_type_id, max_length, precision) END,  
-            'Scale' = OdbcScale(system_type_id, scale),  
-            'Param_order' = parameter_id,  
-            'Collation' = convert(sysname, 
-                CASE WHEN system_type_id in (35, 99, 167, 175, 231, 239)  
-                THEN ServerProperty('collation') END)  
+            SELECT
+            'Parameter_name' = name,
+            'Type' = type_name(user_type_id),
+            'Length' = max_length,
+            'Prec' = CASE WHEN type_name(system_type_id) = 'uniqueidentifier'
+                THEN precision
+                ELSE OdbcPrec(system_type_id, max_length, precision) END,
+            'Scale' = OdbcScale(system_type_id, scale),
+            'Param_order' = parameter_id,
+            'Collation' = convert(sysname,
+                CASE WHEN system_type_id in (35, 99, 167, 175, 231, 239)
+                THEN ServerProperty('collation') END)
             FROM sys.parameters WHERE object_id = object_id('{procedure}')
             """
         #

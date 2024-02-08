@@ -7,7 +7,7 @@
   <title>astropathdb.wsi.wsimirror &mdash; AstroPathdb 0.00.0001 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=80d5e7a1" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=19f00094" />
-      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=46bbebfe" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=9bc0e520" />
 
   
   <!--[if lt IE 9]>
@@ -22,8 +22,7 @@
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="astropathdb.wsi.wsitools" href="astropathdb.wsi.wsitools.html" />
-    <link rel="prev" title="astropathdb.wsi" href="astropathdb.wsi.html" /> 
+    <link rel="prev" title="astropathdb.wsi.dbsession" href="astropathdb.wsi.dbsession.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -69,113 +68,22 @@
 <li class="toctree-l1"><a class="reference internal" href="astropathdb.img.html">astropathdb.img</a></li>
 <li class="toctree-l1"><a class="reference internal" href="astropathdb.sample.html">astropathdb.sample</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="astropathdb.wsi.html">astropathdb.wsi</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="astropathdb.wsi.WSI.html">astropathdb.wsi.WSI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astropathdb.wsi.dbsession.html">astropathdb.wsi.dbsession</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">astropathdb.wsi.wsimirror</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirror"><code class="docutils literal notranslate"><span class="pre">WsiMirror</span></code></a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirror.database_setter"><code class="docutils literal notranslate"><span class="pre">WsiMirror.database_setter()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirror.default_mixing_matrix"><code class="docutils literal notranslate"><span class="pre">WsiMirror.default_mixing_matrix</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirror.db_mixing_matrix"><code class="docutils literal notranslate"><span class="pre">WsiMirror.db_mixing_matrix</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirror.mixing_matrix"><code class="docutils literal notranslate"><span class="pre">WsiMirror.mixing_matrix</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorCellTables"><code class="docutils literal notranslate"><span class="pre">WsiMirrorCellTables</span></code></a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorCellTables.cellall"><code class="docutils literal notranslate"><span class="pre">WsiMirrorCellTables.cellall</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorCellTables.celltag"><code class="docutils literal notranslate"><span class="pre">WsiMirrorCellTables.celltag</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorCellTables.randomcell"><code class="docutils literal notranslate"><span class="pre">WsiMirrorCellTables.randomcell</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorCellTables.neighbors"><code class="docutils literal notranslate"><span class="pre">WsiMirrorCellTables.neighbors</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorCellTables.neighborsdr"><code class="docutils literal notranslate"><span class="pre">WsiMirrorCellTables.neighborsdr</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorCellTables.neighborsrr"><code class="docutils literal notranslate"><span class="pre">WsiMirrorCellTables.neighborsrr</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorCellTypeMeta"><code class="docutils literal notranslate"><span class="pre">WsiMirrorCellTypeMeta</span></code></a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorCellTypeMeta.batch"><code class="docutils literal notranslate"><span class="pre">WsiMirrorCellTypeMeta.batch</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorCellTypeMeta.exprmarkers"><code class="docutils literal notranslate"><span class="pre">WsiMirrorCellTypeMeta.exprmarkers</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorCellTypeMeta.exprphenotype"><code class="docutils literal notranslate"><span class="pre">WsiMirrorCellTypeMeta.exprphenotype</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorCellTypeMeta.mergeconfig"><code class="docutils literal notranslate"><span class="pre">WsiMirrorCellTypeMeta.mergeconfig</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorCellTypeMeta.phenotype"><code class="docutils literal notranslate"><span class="pre">WsiMirrorCellTypeMeta.phenotype</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorControls"><code class="docutils literal notranslate"><span class="pre">WsiMirrorControls</span></code></a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorControls.ctrlcores"><code class="docutils literal notranslate"><span class="pre">WsiMirrorControls.ctrlcores</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorControls.ctrlfluxes"><code class="docutils literal notranslate"><span class="pre">WsiMirrorControls.ctrlfluxes</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorControls.ctrlsamples"><code class="docutils literal notranslate"><span class="pre">WsiMirrorControls.ctrlsamples</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorCorrections"><code class="docutils literal notranslate"><span class="pre">WsiMirrorCorrections</span></code></a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorCorrections.affine"><code class="docutils literal notranslate"><span class="pre">WsiMirrorCorrections.affine</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorCorrections.align"><code class="docutils literal notranslate"><span class="pre">WsiMirrorCorrections.align</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorCorrections.calibrations"><code class="docutils literal notranslate"><span class="pre">WsiMirrorCorrections.calibrations</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorCorrections.duplicates"><code class="docutils literal notranslate"><span class="pre">WsiMirrorCorrections.duplicates</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorGeoms"><code class="docutils literal notranslate"><span class="pre">WsiMirrorGeoms</span></code></a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorGeoms.annotations"><code class="docutils literal notranslate"><span class="pre">WsiMirrorGeoms.annotations</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorGeoms.cellgeom"><code class="docutils literal notranslate"><span class="pre">WsiMirrorGeoms.cellgeom</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorGeoms.cellpos"><code class="docutils literal notranslate"><span class="pre">WsiMirrorGeoms.cellpos</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorGeoms.cellposwithgtdist"><code class="docutils literal notranslate"><span class="pre">WsiMirrorGeoms.cellposwithgtdist</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorGeoms.fieldgeometry"><code class="docutils literal notranslate"><span class="pre">WsiMirrorGeoms.fieldgeometry</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorGeoms.rtanno_b"><code class="docutils literal notranslate"><span class="pre">WsiMirrorGeoms.rtanno_b</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorGrid"><code class="docutils literal notranslate"><span class="pre">WsiMirrorGrid</span></code></a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorGrid.gridarea"><code class="docutils literal notranslate"><span class="pre">WsiMirrorGrid.gridarea</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorGrid.griddefinition"><code class="docutils literal notranslate"><span class="pre">WsiMirrorGrid.griddefinition</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorGrid.gridgeometry"><code class="docutils literal notranslate"><span class="pre">WsiMirrorGrid.gridgeometry</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorHPFs"><code class="docutils literal notranslate"><span class="pre">WsiMirrorHPFs</span></code></a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorHPFs.exposures"><code class="docutils literal notranslate"><span class="pre">WsiMirrorHPFs.exposures</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorHPFs.hpf"><code class="docutils literal notranslate"><span class="pre">WsiMirrorHPFs.hpf</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorHPFs.hpfall"><code class="docutils literal notranslate"><span class="pre">WsiMirrorHPFs.hpfall</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorImages"><code class="docutils literal notranslate"><span class="pre">WsiMirrorImages</span></code></a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorImages.qptiff"><code class="docutils literal notranslate"><span class="pre">WsiMirrorImages.qptiff</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorImages.zoomc"><code class="docutils literal notranslate"><span class="pre">WsiMirrorImages.zoomc</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorLoadFiles"><code class="docutils literal notranslate"><span class="pre">WsiMirrorLoadFiles</span></code></a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorLoadFiles.imstat"><code class="docutils literal notranslate"><span class="pre">WsiMirrorLoadFiles.imstat</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorLoadFiles.loadfiles"><code class="docutils literal notranslate"><span class="pre">WsiMirrorLoadFiles.loadfiles</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorLoadFiles.loadfilesp"><code class="docutils literal notranslate"><span class="pre">WsiMirrorLoadFiles.loadfilesp</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorMeta"><code class="docutils literal notranslate"><span class="pre">WsiMirrorMeta</span></code></a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorMeta.annotationinfo"><code class="docutils literal notranslate"><span class="pre">WsiMirrorMeta.annotationinfo</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorMeta.boundarytype"><code class="docutils literal notranslate"><span class="pre">WsiMirrorMeta.boundarytype</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorMeta.clinical"><code class="docutils literal notranslate"><span class="pre">WsiMirrorMeta.clinical</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorMeta.cohort"><code class="docutils literal notranslate"><span class="pre">WsiMirrorMeta.cohort</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorMeta.constants"><code class="docutils literal notranslate"><span class="pre">WsiMirrorMeta.constants</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorMeta.extendedclinical"><code class="docutils literal notranslate"><span class="pre">WsiMirrorMeta.extendedclinical</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorMeta.samples"><code class="docutils literal notranslate"><span class="pre">WsiMirrorMeta.samples</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorMeta.slides"><code class="docutils literal notranslate"><span class="pre">WsiMirrorMeta.slides</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorOverlaps"><code class="docutils literal notranslate"><span class="pre">WsiMirrorOverlaps</span></code></a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorOverlaps.overlapgeometry"><code class="docutils literal notranslate"><span class="pre">WsiMirrorOverlaps.overlapgeometry</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorOverlaps.overlaplayers"><code class="docutils literal notranslate"><span class="pre">WsiMirrorOverlaps.overlaplayers</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorOverlaps.overlaps"><code class="docutils literal notranslate"><span class="pre">WsiMirrorOverlaps.overlaps</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorOverlaps.fieldoverlaps"><code class="docutils literal notranslate"><span class="pre">WsiMirrorOverlaps.fieldoverlaps</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorSchema"><code class="docutils literal notranslate"><span class="pre">WsiMirrorSchema</span></code></a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorSchema.wsi_tables"><code class="docutils literal notranslate"><span class="pre">WsiMirrorSchema.wsi_tables</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorSchema.wsi_procedures"><code class="docutils literal notranslate"><span class="pre">WsiMirrorSchema.wsi_procedures</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorSchema.wsi_functions"><code class="docutils literal notranslate"><span class="pre">WsiMirrorSchema.wsi_functions</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorSchema.list_tables"><code class="docutils literal notranslate"><span class="pre">WsiMirrorSchema.list_tables()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorSchema.list_procedures"><code class="docutils literal notranslate"><span class="pre">WsiMirrorSchema.list_procedures()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorSchema.list_functions"><code class="docutils literal notranslate"><span class="pre">WsiMirrorSchema.list_functions()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorSchema.get_params"><code class="docutils literal notranslate"><span class="pre">WsiMirrorSchema.get_params()</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorZIndex"><code class="docutils literal notranslate"><span class="pre">WsiMirrorZIndex</span></code></a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorZIndex.cellposzindex"><code class="docutils literal notranslate"><span class="pre">WsiMirrorZIndex.cellposzindex</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorZIndex.cellzindex"><code class="docutils literal notranslate"><span class="pre">WsiMirrorZIndex.cellzindex</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirrorZIndex.zindexlookup"><code class="docutils literal notranslate"><span class="pre">WsiMirrorZIndex.zindexlookup</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirror.ptype_i"><code class="docutils literal notranslate"><span class="pre">WsiMirror.ptype_i</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirror.phenotype_i"><code class="docutils literal notranslate"><span class="pre">WsiMirror.phenotype_i</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirror.get_phenotype"><code class="docutils literal notranslate"><span class="pre">WsiMirror.get_phenotype()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.wsimirror.WsiMirror.get_ptype"><code class="docutils literal notranslate"><span class="pre">WsiMirror.get_ptype()</span></code></a></li>
 </ul>
 </li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="astropathdb.wsi.wsitools.html">astropathdb.wsi.wsitools</a></li>
 </ul>
 </li>
 </ul>
@@ -207,7 +115,8 @@
              
   <section id="module-astropathdb.wsi.wsimirror">
 <span id="astropathdb-wsi-wsimirror"></span><h1>astropathdb.wsi.wsimirror<a class="headerlink" href="#module-astropathdb.wsi.wsimirror" title="Link to this heading"></a></h1>
-<p>mirrors the wsi database tables</p>
+<p>This builds a wsi mirror where the table data is reflected
+as properties of the classes.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirror">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.wsi.wsimirror.</span></span><span class="sig-name descname"><span class="pre">WsiMirror</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_default_colors</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">input_mixing_matrix</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirror" title="Link to this definition"></a></dt>
@@ -253,463 +162,42 @@ optionally supply a pandas dataframe with a color field and
 color for each layer.</p>
 </dd></dl>
 
-</dd></dl>
-
-<dl class="py class">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorCellTables">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.wsi.wsimirror.</span></span><span class="sig-name descname"><span class="pre">WsiMirrorCellTables</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorCellTables" title="Link to this definition"></a></dt>
-<dd><p>class to mirror the database tables as
-properties. We can get subsets of the
-table using the set_table method.</p>
 <dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorCellTables.cellall">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">cellall</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorCellTables.cellall" title="Link to this definition"></a></dt>
-<dd><p>Contains all the cell data before batch corrections.</p>
+<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirror.ptype_i">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">ptype_i</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirror.ptype_i" title="Link to this definition"></a></dt>
+<dd><p>phenotype table from the database with the
+ptype as the index</p>
 </dd></dl>
 
 <dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorCellTables.celltag">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">celltag</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorCellTables.celltag" title="Link to this definition"></a></dt>
-<dd><p>Contains the calibrated cell data for cells within the ‘good tissue’
-region (primary data source).</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorCellTables.randomcell">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">randomcell</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorCellTables.randomcell" title="Link to this definition"></a></dt>
-<dd><p>A random field of cells for each sample across the wsi databases.</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorCellTables.neighbors">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">neighbors</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorCellTables.neighbors" title="Link to this definition"></a></dt>
-<dd><p>The table showing the neighboring pairs of cells within 50 pixels.</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorCellTables.neighborsdr">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">neighborsdr</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorCellTables.neighborsdr" title="Link to this definition"></a></dt>
-<dd><p>Neighbors table similar to <code class="docutils literal notranslate"><span class="pre">neighbors</span></code> but with data - random pairs.</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorCellTables.neighborsrr">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">neighborsrr</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorCellTables.neighborsrr" title="Link to this definition"></a></dt>
-<dd><p>Neighbors table similar to <code class="docutils literal notranslate"><span class="pre">neighbors</span></code> but with random - random pairs.</p>
-</dd></dl>
-
-</dd></dl>
-
-<dl class="py class">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorCellTypeMeta">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.wsi.wsimirror.</span></span><span class="sig-name descname"><span class="pre">WsiMirrorCellTypeMeta</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorCellTypeMeta" title="Link to this definition"></a></dt>
-<dd><p>class to mirror the database tables as
-properties. We can get subsets of the
-table using the set_table method.</p>
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorCellTypeMeta.batch">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">batch</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorCellTypeMeta.batch" title="Link to this definition"></a></dt>
-<dd><p>The batch tables describe the regeants’ lot and concentrations stained
-on each batch of slides.</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorCellTypeMeta.exprmarkers">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">exprmarkers</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorCellTypeMeta.exprmarkers" title="Link to this definition"></a></dt>
-<dd><p>A table with extended information related to the expression markers.</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorCellTypeMeta.exprphenotype">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">exprphenotype</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorCellTypeMeta.exprphenotype" title="Link to this definition"></a></dt>
-<dd><p>The expression marker to bit value translation for each Opal.</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorCellTypeMeta.mergeconfig">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">mergeconfig</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorCellTypeMeta.mergeconfig" title="Link to this definition"></a></dt>
-<dd><p>Indicates each target antibody and some preprocessing settings.</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorCellTypeMeta.phenotype">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">phenotype</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorCellTypeMeta.phenotype" title="Link to this definition"></a></dt>
-<dd><p>The phenotype to ptype translation.</p>
-</dd></dl>
-
-</dd></dl>
-
-<dl class="py class">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorControls">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.wsi.wsimirror.</span></span><span class="sig-name descname"><span class="pre">WsiMirrorControls</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorControls" title="Link to this definition"></a></dt>
-<dd><p>class to mirror the database tables as
-properties. We can get subsets of the
-table using the set_table method.</p>
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorControls.ctrlcores">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">ctrlcores</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorControls.ctrlcores" title="Link to this definition"></a></dt>
-<dd><p>The control cores used for the calibrations.</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorControls.ctrlfluxes">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">ctrlfluxes</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorControls.ctrlfluxes" title="Link to this definition"></a></dt>
-<dd><p>The intensity measured for each core in the controls.</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorControls.ctrlsamples">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">ctrlsamples</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorControls.ctrlsamples" title="Link to this definition"></a></dt>
-<dd><p>A table for identifying information from each control.</p>
-</dd></dl>
-
-</dd></dl>
-
-<dl class="py class">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorCorrections">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.wsi.wsimirror.</span></span><span class="sig-name descname"><span class="pre">WsiMirrorCorrections</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorCorrections" title="Link to this definition"></a></dt>
-<dd><p>class to mirror the database tables as
-properties. We can get subsets of the
-table using the set_table method.</p>
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorCorrections.affine">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">affine</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorCorrections.affine" title="Link to this definition"></a></dt>
-<dd><p>The affine transformation of the slides for HPF to QPtiff coordinates.</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorCorrections.align">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">align</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorCorrections.align" title="Link to this definition"></a></dt>
-<dd><p>The alignment shifts and error estimators for HPF alignment.</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorCorrections.calibrations">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">calibrations</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorCorrections.calibrations" title="Link to this definition"></a></dt>
-<dd><p>The calibration shift factors used to calibrate the cell intensity between
-batches.</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorCorrections.duplicates">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">duplicates</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorCorrections.duplicates" title="Link to this definition"></a></dt>
-<dd><p>A table of duplicate cells in the overlap regions.</p>
-</dd></dl>
-
-</dd></dl>
-
-<dl class="py class">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorGeoms">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.wsi.wsimirror.</span></span><span class="sig-name descname"><span class="pre">WsiMirrorGeoms</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorGeoms" title="Link to this definition"></a></dt>
-<dd><p>class to mirror the database tables as
-properties. We can get subsets of the
-table using the set_table method.</p>
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorGeoms.annotations">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">annotations</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorGeoms.annotations" title="Link to this definition"></a></dt>
-<dd><p>This table contains the tissue annotations for each sampleid.</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorGeoms.cellgeom">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">cellgeom</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorGeoms.cellgeom" title="Link to this definition"></a></dt>
-<dd><p>The membrane and nuclear geometries of each cell.</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorGeoms.cellpos">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">cellpos</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorGeoms.cellpos" title="Link to this definition"></a></dt>
-<dd><p>The centroids and tumor distances of each cell.</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorGeoms.cellposwithgtdist">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">cellposwithgtdist</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorGeoms.cellposwithgtdist" title="Link to this definition"></a></dt>
-<dd><p>the positions of every cell with distances to boundaries
-* not in the schema</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorGeoms.fieldgeometry">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">fieldgeometry</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorGeoms.fieldgeometry" title="Link to this definition"></a></dt>
-<dd><p>Contains the full field geometries.</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorGeoms.rtanno_b">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">rtanno_b</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorGeoms.rtanno_b" title="Link to this definition"></a></dt>
-<dd><p>The ‘reduced’ tumor annotations.
-* not in the schema</p>
-</dd></dl>
-
-</dd></dl>
-
-<dl class="py class">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorGrid">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.wsi.wsimirror.</span></span><span class="sig-name descname"><span class="pre">WsiMirrorGrid</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorGrid" title="Link to this definition"></a></dt>
-<dd><p>class to mirror the database tables as
-properties. We can get subsets of the
-table using the set_table method.</p>
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorGrid.gridarea">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">gridarea</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorGrid.gridarea" title="Link to this definition"></a></dt>
-<dd><p>Areas of the <code class="docutils literal notranslate"><span class="pre">zoomC</span></code> grid in different annotations.</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorGrid.griddefinition">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">griddefinition</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorGrid.griddefinition" title="Link to this definition"></a></dt>
-<dd><p>The pixel and maximum image size for different image resolution layers.</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorGrid.gridgeometry">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">gridgeometry</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorGrid.gridgeometry" title="Link to this definition"></a></dt>
-<dd><p>The tissue annotations in a specified <code class="docutils literal notranslate"><span class="pre">zoomC</span></code> grid.</p>
-</dd></dl>
-
-</dd></dl>
-
-<dl class="py class">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorHPFs">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.wsi.wsimirror.</span></span><span class="sig-name descname"><span class="pre">WsiMirrorHPFs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorHPFs" title="Link to this definition"></a></dt>
-<dd><p>class to mirror the database tables as
-properties. We can get subsets of the
-table using the set_table method.</p>
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorHPFs.exposures">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">exposures</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorHPFs.exposures" title="Link to this definition"></a></dt>
-<dd><p>A table of the exposures used to capture the images.</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorHPFs.hpf">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">hpf</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorHPFs.hpf" title="Link to this definition"></a></dt>
-<dd><p>The high powered fields (hpf) table for fields in the good tissue
-region.</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorHPFs.hpfall">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">hpfall</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorHPFs.hpfall" title="Link to this definition"></a></dt>
-<dd><p>The high powered fields (hpf) table for all fields in each sample.</p>
-</dd></dl>
-
-</dd></dl>
-
-<dl class="py class">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorImages">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.wsi.wsimirror.</span></span><span class="sig-name descname"><span class="pre">WsiMirrorImages</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorImages" title="Link to this definition"></a></dt>
-<dd><p>class to mirror the database tables as
-properties. We can get subsets of the
-table using the set_table method.</p>
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorImages.qptiff">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">qptiff</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorImages.qptiff" title="Link to this definition"></a></dt>
-<dd><p>A table of the QPTiffs, including the images themselves and some
-metadata.</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorImages.zoomc">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">zoomc</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorImages.zoomc" title="Link to this definition"></a></dt>
-<dd><p>A table with all of the image data for the whole slide images.</p>
-</dd></dl>
-
-</dd></dl>
-
-<dl class="py class">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorLoadFiles">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.wsi.wsimirror.</span></span><span class="sig-name descname"><span class="pre">WsiMirrorLoadFiles</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorLoadFiles" title="Link to this definition"></a></dt>
-<dd><p>class to mirror the database tables as
-properties. We can get subsets of the
-table using the set_table method.</p>
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorLoadFiles.imstat">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">imstat</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorLoadFiles.imstat" title="Link to this definition"></a></dt>
-<dd><p>NA</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorLoadFiles.loadfiles">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">loadfiles</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorLoadFiles.loadfiles" title="Link to this definition"></a></dt>
-<dd><p>Locations and information for files loaded from a specified sample.</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorLoadFiles.loadfilesp">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">loadfilesp</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorLoadFiles.loadfilesp" title="Link to this definition"></a></dt>
-<dd><p>Locations and information for files loaded from a specified project.</p>
-</dd></dl>
-
-</dd></dl>
-
-<dl class="py class">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorMeta">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.wsi.wsimirror.</span></span><span class="sig-name descname"><span class="pre">WsiMirrorMeta</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorMeta" title="Link to this definition"></a></dt>
-<dd><p>class to mirror the database tables as
-properties. We can get subsets of the
-table using the set_table method.</p>
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorMeta.annotationinfo">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">annotationinfo</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorMeta.annotationinfo" title="Link to this definition"></a></dt>
-<dd><p>This table contains metadata information about
-annotations.</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorMeta.boundarytype">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">boundarytype</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorMeta.boundarytype" title="Link to this definition"></a></dt>
-<dd><p>A table specifying the boundary name (bname) to boundary
-name (btype) translation (btype is used in the cellgeom table).</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorMeta.clinical">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">clinical</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorMeta.clinical" title="Link to this definition"></a></dt>
-<dd><p>The clinical data for each sample in the project.</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorMeta.cohort">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">cohort</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorMeta.cohort" title="Link to this definition"></a></dt>
-<dd><p>The project cohort pair ids for the database.</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorMeta.constants">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">constants</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorMeta.constants" title="Link to this definition"></a></dt>
-<dd><p>A table of constants from the images.</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorMeta.extendedclinical">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">extendedclinical</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorMeta.extendedclinical" title="Link to this definition"></a></dt>
-<dd><p>A clinical table with some additional info (such as the ‘sampleid’).</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorMeta.samples">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">samples</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorMeta.samples" title="Link to this definition"></a></dt>
-<dd><p>The samples table contains the sampleid and slideid pairing.</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorMeta.slides">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">slides</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorMeta.slides" title="Link to this definition"></a></dt>
-<dd><p>A table that includes the sampleid, slideid and redcap translation.</p>
-</dd></dl>
-
-</dd></dl>
-
-<dl class="py class">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorOverlaps">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.wsi.wsimirror.</span></span><span class="sig-name descname"><span class="pre">WsiMirrorOverlaps</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorOverlaps" title="Link to this definition"></a></dt>
-<dd><p>class to mirror the database tables as
-properties. We can get subsets of the
-table using the set_table method.</p>
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorOverlaps.overlapgeometry">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">overlapgeometry</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorOverlaps.overlapgeometry" title="Link to this definition"></a></dt>
-<dd><p>Geometry objects for the HPF overlap regions.</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorOverlaps.overlaplayers">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">overlaplayers</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorOverlaps.overlaplayers" title="Link to this definition"></a></dt>
-<dd><p>Specifies the which overlaps correspond to a given HPF and the location
-of the overlap.</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorOverlaps.overlaps">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">overlaps</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorOverlaps.overlaps" title="Link to this definition"></a></dt>
-<dd><p>Each overlapping pair of HPFs and the x and y positions of the HPFs.</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorOverlaps.fieldoverlaps">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">fieldoverlaps</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorOverlaps.fieldoverlaps" title="Link to this definition"></a></dt>
-<dd><p>Contains the full field geometries.</p>
-</dd></dl>
-
-</dd></dl>
-
-<dl class="py class">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorSchema">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.wsi.wsimirror.</span></span><span class="sig-name descname"><span class="pre">WsiMirrorSchema</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorSchema" title="Link to this definition"></a></dt>
-<dd><p>Class to change/modify things at the wsi/database
-with methods for generic database upkeep
-protocols such as checking sql function arguments</p>
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorSchema.wsi_tables">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">wsi_tables</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorSchema.wsi_tables" title="Link to this definition"></a></dt>
-<dd><p>a dataframe of tables in the database</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorSchema.wsi_procedures">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">wsi_procedures</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorSchema.wsi_procedures" title="Link to this definition"></a></dt>
-<dd><p>a dataframe of procedures in the database</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorSchema.wsi_functions">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">wsi_functions</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorSchema.wsi_functions" title="Link to this definition"></a></dt>
-<dd><p>a dataframe of functions in the database</p>
+<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirror.phenotype_i">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">phenotype_i</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirror.phenotype_i" title="Link to this definition"></a></dt>
+<dd><p>phenotype table from the database with the
+phenotype as the index</p>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorSchema.list_tables">
-<span class="sig-name descname"><span class="pre">list_tables</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorSchema.list_tables" title="Link to this definition"></a></dt>
-<dd><p>list all tables in the current database and return as a dataframe</p>
+<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirror.get_phenotype">
+<span class="sig-name descname"><span class="pre">get_phenotype</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ptype</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirror.get_phenotype" title="Link to this definition"></a></dt>
+<dd><p>select a phenotype string
+from a ptype</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ptype</strong> – a single ptype</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorSchema.list_procedures">
-<span class="sig-name descname"><span class="pre">list_procedures</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorSchema.list_procedures" title="Link to this definition"></a></dt>
-<dd><p>Lists the stored procedures in the current database and return as a
-dataframe</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorSchema.list_functions">
-<span class="sig-name descname"><span class="pre">list_functions</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorSchema.list_functions" title="Link to this definition"></a></dt>
-<dd><p>Lists the stored functions in the current database and return as a
-dataframe</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorSchema.get_params">
-<span class="sig-name descname"><span class="pre">get_params</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">procedure</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorSchema.get_params" title="Link to this definition"></a></dt>
-<dd><p>Gets the input parameters for a stored procedure or
-function from the data base</p>
-</dd></dl>
-
-</dd></dl>
-
-<dl class="py class">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorZIndex">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.wsi.wsimirror.</span></span><span class="sig-name descname"><span class="pre">WsiMirrorZIndex</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorZIndex" title="Link to this definition"></a></dt>
-<dd><p>class to mirror the database tables as
-properties. We can get subsets of the
-table using the set_table method.</p>
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorZIndex.cellposzindex">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">cellposzindex</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorZIndex.cellposzindex" title="Link to this definition"></a></dt>
-<dd><p>NA</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorZIndex.cellzindex">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">cellzindex</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorZIndex.cellzindex" title="Link to this definition"></a></dt>
-<dd><p>NA</p>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirrorZIndex.zindexlookup">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">zindexlookup</span></span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirrorZIndex.zindexlookup" title="Link to this definition"></a></dt>
-<dd><p>NA</p>
+<dt class="sig sig-object py" id="astropathdb.wsi.wsimirror.WsiMirror.get_ptype">
+<span class="sig-name descname"><span class="pre">get_ptype</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">phenotype</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.wsi.wsimirror.WsiMirror.get_ptype" title="Link to this definition"></a></dt>
+<dd><p>select the ptype number
+from a phenotype input</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>phenotype</strong> – a single phenotype</p>
+</dd>
+</dl>
 </dd></dl>
 
 </dd></dl>
@@ -720,8 +208,7 @@ table using the set_table method.</p>
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="astropathdb.wsi.html" class="btn btn-neutral float-left" title="astropathdb.wsi" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="astropathdb.wsi.wsitools.html" class="btn btn-neutral float-right" title="astropathdb.wsi.wsitools" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="astropathdb.wsi.dbsession.html" class="btn btn-neutral float-left" title="astropathdb.wsi.dbsession" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
     </div>
 
   <hr/>
