@@ -4,7 +4,7 @@
   <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>astropathdb.dbutils.utils.imageUtils &mdash; AstroPathdb 0.00.0001 documentation</title>
+  <title>astropathdb.dbutils.utils.ImageUtils &mdash; AstroPathdb 0.00.0001 documentation</title>
       <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
       <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
   <!--[if lt IE 9]>
@@ -19,8 +19,8 @@
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="astropathdb.dbutils.utils.spatialUtils" href="astropathdb.dbutils.utils.spatialUtils.html" />
-    <link rel="prev" title="astropathdb.dbutils.utils.dbUtils" href="astropathdb.dbutils.utils.dbUtils.html" /> 
+    <link rel="next" title="astropathdb.dbutils.utils.SpatialUtils" href="astropathdb.dbutils.utils.SpatialUtils.html" />
+    <link rel="prev" title="astropathdb.dbutils.utils.ImageOperationParams" href="astropathdb.dbutils.utils.ImageOperationParams.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -61,12 +61,11 @@
 <li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.sciservertools.html">astropathdb.dbutils.sciservertools</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.scitools.html">astropathdb.dbutils.scitools</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="astropathdb.dbutils.utils.html">astropathdb.dbutils.utils</a><ul class="current">
-<li class="toctree-l3"><a class="reference internal" href="astropathdb.dbutils.utils.dbUtils.html">astropathdb.dbutils.utils.dbUtils</a></li>
-<li class="toctree-l3 current"><a class="current reference internal" href="#">astropathdb.dbutils.utils.imageUtils</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.dbutils.utils.imageUtils"><code class="docutils literal notranslate"><span class="pre">imageUtils</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="astropathdb.dbutils.utils.spatialUtils.html">astropathdb.dbutils.utils.spatialUtils</a></li>
+<li class="toctree-l3"><a class="reference internal" href="astropathdb.dbutils.utils.BoundingBox.html">astropathdb.dbutils.utils.BoundingBox</a></li>
+<li class="toctree-l3"><a class="reference internal" href="astropathdb.dbutils.utils.DBUtils.html">astropathdb.dbutils.utils.DBUtils</a></li>
+<li class="toctree-l3"><a class="reference internal" href="astropathdb.dbutils.utils.ImageOperationParams.html">astropathdb.dbutils.utils.ImageOperationParams</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">astropathdb.dbutils.utils.ImageUtils</a></li>
+<li class="toctree-l3"><a class="reference internal" href="astropathdb.dbutils.utils.SpatialUtils.html">astropathdb.dbutils.utils.SpatialUtils</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.vistools.html">astropathdb.dbutils.vistools</a></li>
@@ -95,9 +94,9 @@
       <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
           <li class="breadcrumb-item"><a href="astropathdb.dbutils.html">astropathdb.dbutils</a></li>
           <li class="breadcrumb-item"><a href="astropathdb.dbutils.utils.html">astropathdb.dbutils.utils</a></li>
-      <li class="breadcrumb-item active">astropathdb.dbutils.utils.imageUtils</li>
+      <li class="breadcrumb-item active">astropathdb.dbutils.utils.ImageUtils</li>
       <li class="wy-breadcrumbs-aside">
-            <a href="../_sources/_autosummary/astropathdb.dbutils.utils.imageUtils.rst.txt" rel="nofollow"> View page source</a>
+            <a href="../_sources/_autosummary/astropathdb.dbutils.utils.ImageUtils.rst.txt" rel="nofollow"> View page source</a>
       </li>
   </ul>
   <hr/>
@@ -106,73 +105,15 @@
            <div itemprop="articleBody">
              
   <section id="astropathdb-dbutils-utils-imageutils">
-<h1>astropathdb.dbutils.utils.imageUtils<a class="headerlink" href="#astropathdb-dbutils-utils-imageutils" title="Permalink to this heading"></a></h1>
-<dl class="py class">
-<dt class="sig sig-object py" id="astropathdb.dbutils.utils.imageUtils">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.dbutils.utils.</span></span><span class="sig-name descname"><span class="pre">imageUtils</span></span><a class="headerlink" href="#astropathdb.dbutils.utils.imageUtils" title="Permalink to this definition"></a></dt>
-<dd><p>basic image utilities class</p>
-<dl class="py method">
-<dt class="sig sig-object py" id="astropathdb.dbutils.utils.imageUtils.__init__">
-<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.imageUtils.__init__" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
-
-<p class="rubric">Methods</p>
-<table class="autosummary longtable docutils align-default">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#astropathdb.dbutils.utils.imageUtils.__init__" title="astropathdb.dbutils.utils.imageUtils.__init__"><code class="xref py py-obj docutils literal notranslate"><span class="pre">__init__</span></code></a>()</p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_ellipse_kernel</span></code>([kernel, element_size_1, ...])</p></td>
-<td><p>get an ellipse kernel, useful for optionally providing a kernel to other functions</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">im_grouped_noise_reduction</span></code>(mask[, min_size, ...])</p></td>
-<td><p>performing some basic image noise reduction techniques.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">imclose</span></code>(image[, kernel, element_size_1, ...])</p></td>
-<td><p>performs a close operation on an image, a dilation followed by an erosion of the same size</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">imdilate</span></code>(image[, kernel, element_size_1, ...])</p></td>
-<td><p>performs a dilate operation on an image</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">imerode</span></code>(image[, kernel, element_size_1, ...])</p></td>
-<td><p>performs an erode operation on an image</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">immask</span></code>(image)</p></td>
-<td><p>convert an image to a mask, where image is &gt; 0</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">imopen</span></code>(image[, kernel, element_size_1, ...])</p></td>
-<td><p>performs an open operation on an image, an erosion followed by a dilation of the same size</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">imsize_filter</span></code>(im[, size])</p></td>
-<td><p>perform a size filter on an image <a class="reference external" href="https://www.geeksforgeeks.org/python-opencv-connected-component-labeling-and-analysis/">https://www.geeksforgeeks.org/python-opencv-connected-component-labeling-and-analysis/</a></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">imthreshold_image</span></code>(image, threshold)</p></td>
-<td><p>return an image thresholded by a value relative to the image itself</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">imthreshold_max</span></code>(image, threshold)</p></td>
-<td><p>return an image thresholded by a value of 0 to 1 relative to the max</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">imthreshold_median</span></code>(image, threshold)</p></td>
-<td><p>return an image thresholded by a value relative to the median</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">structuring_element</span></code>([element_size_1, ...])</p></td>
-<td><p>get a cv structuring ellipse element</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">threshold_mask</span></code>(image[, threshold, ...])</p></td>
-<td><p>build a threholded mask from an image</p></td>
-</tr>
-</tbody>
-</table>
-</dd></dl>
-
+<h1>astropathdb.dbutils.utils.ImageUtils<a class="headerlink" href="#astropathdb-dbutils-utils-imageutils" title="Permalink to this heading"></a></h1>
 </section>
 
 
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="astropathdb.dbutils.utils.dbUtils.html" class="btn btn-neutral float-left" title="astropathdb.dbutils.utils.dbUtils" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="astropathdb.dbutils.utils.spatialUtils.html" class="btn btn-neutral float-right" title="astropathdb.dbutils.utils.spatialUtils" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="astropathdb.dbutils.utils.ImageOperationParams.html" class="btn btn-neutral float-left" title="astropathdb.dbutils.utils.ImageOperationParams" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="astropathdb.dbutils.utils.SpatialUtils.html" class="btn btn-neutral float-right" title="astropathdb.dbutils.utils.SpatialUtils" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

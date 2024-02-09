@@ -1,0 +1,9 @@
+\ |table_name|,\ |table_type|,\ |table_length|,\ |table_description|
+\ |sampleid_name|,\ |sampleid_type|,\ |sampleid_length|,\ |sampleid_description|
+\ |annos_originalname_name|,\ |annos_originalname_type|,\ |annos_originalname_length|,\ |annos_originalname_description|
+\ |annos_dbname_name|,\ |annos_dbname_type|,\ |annos_dbname_length|,\ |annos_dbname_description|
+\ |annos_source_name|,\ |annos_source_type|,\ |annos_source_length|,\ |annos_source_description|
+\ |annos_xposition_name|,\ |annos_xposition_type|,\ |annos_xposition_length|,\ |annos_xposition_description|
+\ |annos_yposition_name|,\ |annos_yposition_type|,\ |annos_yposition_length|,\ |annos_yposition_description|
+\ |annos_xml_name|,\ |annos_xml_type|,\ |annos_xml_length|,\ |annos_xml_description|
+\ |annos_xmlsha_name|,\ |annos_xmlsha_type|,\ |annos_xmlsha_length|,\ |annos_xmlsha_description|

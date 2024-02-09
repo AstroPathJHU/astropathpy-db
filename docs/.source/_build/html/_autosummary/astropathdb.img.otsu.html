@@ -55,7 +55,6 @@
 <li class="toctree-l1"><a class="reference internal" href="astropathdb.geoms.html">astropathdb.geoms</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="astropathdb.img.html">astropathdb.img</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="astropathdb.img.image_masking.html">astropathdb.img.image_masking</a></li>
-<li class="toctree-l2"><a class="reference internal" href="astropathdb.img.imgtools.html">astropathdb.img.imgtools</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astropathdb.img.ostuthresholding.html">astropathdb.img.ostuthresholding</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">astropathdb.img.otsu</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astropathdb.img.utils.html">astropathdb.img.utils</a></li>
@@ -95,26 +94,6 @@
 From Maggie Emninzer get otsu thresholds on images. Added here
 in development so we don’t need the full AstroPath Pipeline
 as a dependency just yet.</p>
-<p class="rubric">Functions</p>
-<table class="autosummary longtable docutils align-default">
-<tbody>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">find_layer_thresholds</span></code>(layer_hists)</p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_background_thresholds_and_pixel_hists_for_rectangle_image</span></code>(rimg)</p></td>
-<td><p>Return the optimal background thresholds and pixel histograms by layer for a given rectangle image (this function is in utilities and not a function of a rectangle so several iterations of it can be run in parallel)</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_layer_otsu_thresholds_and_weights</span></code>(hist)</p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_otsu_threshold</span></code>(pixel_hist)</p></td>
-<td><p>helper function to determine the Otsu threshold given a histogram of pixel values algorithm from python code at <a class="reference external" href="https://docs.opencv.org/3.4/d7/d4d/tutorial_py_thresholding.html">https://docs.opencv.org/3.4/d7/d4d/tutorial_py_thresholding.html</a> reimplemented here compiled with numba/njit for speed and to increase resolution to 16bit</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">moment</span></code>(hist, n[, standardized])</p></td>
-<td><p></p></td>
-</tr>
-</tbody>
-</table>
 </section>
 
 

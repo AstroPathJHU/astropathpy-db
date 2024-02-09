@@ -1,0 +1,10 @@
+\ |table_name|,\ |table_type|,\ |table_length|,\ |table_description|
+\ |annoid_name|,\ |annoid_type|,\ |annoid_length|,\ |annoid_description|
+\ |sampleid_name|,\ |sampleid_type|,\ |sampleid_length|,\ |sampleid_description|
+\ |annos_layer_name|,\ |annos_layer_type|,\ |annos_layer_length|,\ |annos_layer_description|
+\ |lname_name|,\ |lname_type|,\ |lname_length|,\ |lname_description|
+\ |color_name|,\ |color_type|,\ |color_length|,\ |color_description|
+\ |isvisible_name|,\ |isvisible_type|,\ |isvisible_length|,\ |isvisible_description|
+\ |ganno_name|,\ |ganno_type|,\ |ganno_length|,\ |ganno_description|
+\ |ganno2_name|,\ |ganno2_type|,\ |ganno2_length|,\ |ganno2_description|
+\ |ganno3_name|,\ |ganno3_type|,\ |ganno3_length|,\ |ganno3_description|

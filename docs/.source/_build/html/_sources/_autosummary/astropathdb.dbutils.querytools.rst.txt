@@ -2,31 +2,15 @@ astropathdb.dbutils.querytools
 ==============================
 
 .. automodule:: astropathdb.dbutils.querytools
-   
-   
-   
-   
-
-   
-   
-   
-
-   
-   
-   .. rubric:: Classes
-
-   .. autosummary::
-      :toctree:
-      :template: custom-class-template.rst
-   
-      apQueryUtils
-      queryUtils
-   
-   
-
-   
-   
-   
 
 
+   
 
+.. autoclass:: astropathdb.dbutils.querytools::APQueryUtils
+   :members:
+
+.. autoclass:: astropathdb.dbutils.querytools::QueryUtils
+   :members:
+
+.. autoclass:: astropathdb.dbutils.querytools::SQLClause
+   :members:

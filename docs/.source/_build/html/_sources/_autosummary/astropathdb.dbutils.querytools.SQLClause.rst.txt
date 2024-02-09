@@ -1,0 +1,7 @@
+astropathdb.dbutils.querytools.SQLClause
+========================================
+
+.. currentmodule:: astropathdb.dbutils.querytools
+
+
+

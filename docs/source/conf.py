@@ -28,23 +28,34 @@ release = "0.00.0001"
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
 
 extensions = [
+    "sphinx.ext.napoleon",
     "sphinx.ext.autodoc",  # Core library for html generation from docstrings
     "sphinx.ext.autosummary",  # Create neat summary tables
     "sphinx.ext.intersphinx",
     "sphinx.ext.autosectionlabel",
-    "sphinx.ext.napoleon",
     "sphinx.ext.autosummary",
 ]
 autosummary_generate = True  # Turn on sphinx.ext.autosummary
 
 templates_path = ["_templates"]
-exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
-
+exclude_patterns = [
+    "_build",
+    "Thumbs.db",
+    ".DS_Store",
+]
 
 # -- Options for HTML output -------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
 
 html_theme = "sphinx_rtd_theme"
 html_static_path = ["_static"]
+html_logo = "./_figs/astropath_logo.png"
 
-html_theme_options = {"sticky_navigation": False}
+html_theme_options = {"sticky_navigation": False, "logo_only": True}
+autodoc_member_order = "bysource"
+
+html_css_files = [
+    "custom.css",
+]
+
+# autoclass_content = "init"

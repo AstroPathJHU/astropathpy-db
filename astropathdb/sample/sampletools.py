@@ -1,10 +1,12 @@
 """
 sample level classes
 """
+
 import pandas as pd
 from .imgannos import ImgAnnoBase
-from ..geoms.celltools import CellBase
-from ..dbutils.utils import DBUtils
+from ..geoms import CellBase
+from ..dbutils import DBUtils
+from ..dbutils import ImageUtils
 
 
 class SampleObj(ImgAnnoBase, CellBase, DBUtils):
@@ -17,29 +19,21 @@ class SampleObj(ImgAnnoBase, CellBase, DBUtils):
         """
         gets the heatamps for the regions of interest and creates a mask based
         on thresholds and image noise reduction operations specified.
+
         Args:
-            phenotype: the phenotype to capture
             sc: scale for the histogram (default 64)
-            expr: the expression marker bit integer to capture
             anno: the annotation region to filter on
-            unique: only positive for the
-                specified expression status vs positive for
-                all combinations with that status
-            include: true for phenotype and expr or false
-            threshold: the threshold to use
-            threshold_method: should the threshold be
-                relative to the 'max', 'median', or the
-                'image'
-            dilate_size: the size of the mask dilation
-            erode_size: the size of the mask erosion (after dilation)
-            open_size: the size of the open operation (dilation/erosion same size)
-            close_size: the size of the close operation (erosion/dilation same size)
-            filter_before: filter before the mask operations
+            param: a ImageOperationParams() data class
+            ptype_filter: a CellTypeFilter() data class
+            expr_filter: a CellTypeFilter() data class
+            threshold: a threshold for the image (default at .2)
+            threshold_method: the method for thresholding
+                ('median', 'max', 'image')
         """
         #
         num, sc = self.cell_2d_mesh(*args, **kwargs)
         #
-        mask = self.threshold_mask(num, **kwargs)
+        mask = ImageUtils.threshold_mask(num, **kwargs)
         #
         anno = self.mask_to_annotation(mask, **kwargs)
         #
@@ -52,10 +46,11 @@ class SampleObj(ImgAnnoBase, CellBase, DBUtils):
 
         Args:
             mask: an image mask to turn into an annotation
-            **kwargs: arguments to im_grouped_noise_reduction
+            **kwargs: will pass a ImageOperationParams() data class to
+                do the thing
         """
         #
-        final_mask = self.im_grouped_noise_reduction(mask, **kwargs)
+        final_mask = ImageUtils.im_grouped_noise_reduction(mask, **kwargs)
         #
         return self.mask_to_geom(final_mask)
 
@@ -80,7 +75,9 @@ class SampleObj(ImgAnnoBase, CellBase, DBUtils):
                 threshold=0.25,
             )
             c = c.assign(
-                phenotype=p["Phenotype"][ind],  # pylint: disable=unsubscriptable-object
+                phenotype=p[  # pylint: disable=unsubscriptable-object
+                    "Phenotype"
+                ][ind],
                 sampleid=self.sampleid,
                 maskid=f"{self.sampleid}0{cn}",
             )

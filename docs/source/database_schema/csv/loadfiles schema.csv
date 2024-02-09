@@ -1,0 +1,7 @@
+\ |table_name|,\ |table_type|,\ |table_length|,\ |table_description|
+\ |fileid_name|,\ |fileid_type|,\ |fileid_length|,\ |fileid_description|
+\ |slideid_name|,\ |slideid_type|,\ |slideid_length|,\ |slideid_description|
+\ |loadfile_name|,\ |loadfile_type|,\ |loadfile_length|,\ |loadfile_description|
+\ |targettable_name|,\ |targettable_type|,\ |targettable_length|,\ |targettable_description|
+\ |nlines_name|,\ |nlines_type|,\ |nlines_length|,\ |nlines_description|
+\ |nload_name|,\ |nload_type|,\ |nload_length|,\ |nload_description|

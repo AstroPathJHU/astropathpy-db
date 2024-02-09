@@ -1,11 +1,14 @@
 """
-tools for interacting with and retriving annotation geometry objects from the database
+tools for interacting with and retriving annotation geometry objects from the
+database
 """
+
 import geopandas
 import pandas
-from ..dbutils.utils import SpatialUtils
-from ..dbutils.samplebase import SampleBase
+from ..dbutils import SpatialUtils
+from ..sample import SampleBase
 from ..img import image_masking as imgmask
+from ..dbutils import ClassUtils
 
 
 class AnnoBase(SampleBase, SpatialUtils):
@@ -21,10 +24,14 @@ class AnnoBase(SampleBase, SpatialUtils):
         self.__all_annos = None
         self.__regression_anno = None
         self.__rt_anno = None
+        self.__mirror_clutils = ClassUtils(
+            cl=self,
+            classname=AnnoBase.__name__,
+        )
 
-    def sampleid_setter(self, value):
-        super().sampleid_setter(value)
-        self.clear_class_attr("AnnoBase")
+    def _sampleid_setter(self, value):
+        super()._sampleid_setter(value)
+        self.__mirror_clutils.clear_class_attr()
 
     @property
     def all_annos(self):
@@ -161,8 +168,8 @@ class AnnoBase(SampleBase, SpatialUtils):
 
     def get_rt_anno(self):
         """
-        Returns the tumor annotation with a reduced resolution. The resolution can
-        be modified.
+        Returns the tumor annotation with a reduced resolution. The resolution
+        can be modified.
         """
         #
         self.sql = f"""
@@ -197,7 +204,9 @@ class AnnoBase(SampleBase, SpatialUtils):
             #
             for g in gdf_e.geometry[0]:
                 if g.intersects(ganno)[0]:
-                    g_table = pandas.concat([g_table.geometry, geopandas.GeoSeries(g)])
+                    g_table = pandas.concat(
+                        [g_table.geometry, geopandas.GeoSeries(g)]
+                    )
             #
             gdf_e = g_table
         #
@@ -208,7 +217,8 @@ class AnnoBase(SampleBase, SpatialUtils):
     #    convert the sam output mask to a geometry
     #    """
     #    #
-    #    g_table = geopandas.GeoDataFrame(columns=["geometry"], geometry="geometry")
+    #    g_table = geopandas.GeoDataFrame(columns=["geometry"],
+    #    geometry="geometry")
     #    for mask in masks:
     #        output = self.size_filter(mask.cpu().numpy()[0], 500)
     #        b = self.mask_to_geom(output)

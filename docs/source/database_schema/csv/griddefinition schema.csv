@@ -1,0 +1,4 @@
+\ |table_name|,\ |table_type|,\ |table_length|,\ |table_description|
+\ |zoom_name|,\ |zoom_type|,\ |zoom_length|,\ |zoom_description|
+\ |pxsize_name|,\ |pxsize_type|,\ |pxsize_length|,\ |pxsize_description|
+\ |zsize_name|,\ |zsize_type|,\ |zsize_length|,\ |zsize_description|

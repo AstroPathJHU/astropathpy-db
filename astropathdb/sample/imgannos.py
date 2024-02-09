@@ -2,9 +2,9 @@
 operations to scale the images and the annotations to each
 other
 """
-from ..dbutils.utils import BoundingBox
-from ..img.imgtools import ImgBase
-from ..geoms.annotools import AnnoBase
+
+from ..img import ImgBase
+from ..geoms import AnnoBase
 
 
 class ImgAnnoBase(ImgBase, AnnoBase):
@@ -15,15 +15,9 @@ class ImgAnnoBase(ImgBase, AnnoBase):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.anno_ref_reset()
+        self._anno_ref_reset()
 
-    # @imgBase.sampleid.setter
-    # def sampleid(self, value):
-    #    self.sampleBase_sampleid_setter(value)
-    #    self.imgBase_sampleid_setter(value)
-    #    self.annoBase_sampleid_setter(value)
-
-    def anno_ref_reset(self):
+    def _anno_ref_reset(self):
         """
         reset the image annotations
         """
@@ -32,9 +26,9 @@ class ImgAnnoBase(ImgBase, AnnoBase):
         self.scaled_tissue_outline_anno = None
         self.scaled_all_annos = None
 
-    def bb_setter(self, value):
-        super().bb_setter(value)
-        self.anno_ref_reset()
+    def _bb_setter(self, value):
+        super()._bb_setter(value)
+        self._anno_ref_reset()
 
     @property
     def scaled_all_annos(self):
@@ -74,7 +68,9 @@ class ImgAnnoBase(ImgBase, AnnoBase):
         the stored good tissue annotation for the given sample
         """
         if self.__scaled_good_tissue_anno is None:
-            self.__scaled_good_tissue_anno = self.scale_geom(self.good_tissue_anno)
+            self.__scaled_good_tissue_anno = self.scale_geom(
+                self.good_tissue_anno
+            )
         return self.__scaled_good_tissue_anno
 
     @scaled_good_tissue_anno.setter
@@ -108,7 +104,9 @@ class ImgAnnoBase(ImgBase, AnnoBase):
         the stored good tissue annotation for the given sample
         """
         if self.__scaled_regression_anno is None:
-            self.__scaled_regression_anno = self.scale_geom(self.scaled_regression_anno)
+            self.__scaled_regression_anno = self.scale_geom(
+                self.scaled_regression_anno
+            )
         return self.__scaled_regression_anno
 
     @scaled_regression_anno.setter
@@ -133,21 +131,6 @@ class ImgAnnoBase(ImgBase, AnnoBase):
         update the good tissue annotation
         """
         self.__scaled_rt_anno = value
-
-    def scale_geom(
-        self, gdf, scale_settings=None, scale=None, bb=None, bb_px_offset=None, **_
-    ):
-        #
-        scale_settings = BoundingBox(scale=scale, bb=bb, bb_px_offset=bb_px_offset)
-        #
-        if scale_settings.scale is None:
-            scale_settings.scale = self.scale
-        if scale_settings.bb is None:
-            scale_settings.bb = self.bb  ############ ERROR?? was bb_px_offset
-        if scale_settings.bb_px_offset is None:
-            scale_settings.bb_px_offset = self.bb_px_offset
-        #
-        return super().scale_geom(gdf, scale_settings)
 
     def get_scaled_anno(self, layer, **kwargs):
         """

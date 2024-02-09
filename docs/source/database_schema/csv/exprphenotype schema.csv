@@ -1,0 +1,4 @@
+\ |table_name|,\ |table_type|,\ |table_length|,\ |table_description|
+\ |expr_name|,\ |expr_type|,\ |expr_length|,\ |expr_description|
+\ |bit_name|,\ |bit_type|,\ |bit_length|,\ |bit_description|
+\ |val_name|,\ |val_type|,\ |val_length|,\ |val_description|

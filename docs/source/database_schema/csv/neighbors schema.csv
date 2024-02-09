@@ -1,0 +1,11 @@
+\ |table_name|,\ |table_type|,\ |table_length|,\ |table_description|
+\ |sampleid_name|,\ |sampleid_type|,\ |sampleid_length|,\ |sampleid_description|
+\ |neighbors_c1_name|,\ |neighbors_c1_type|,\ |neighbors_c1_length|,\ |neighbors_c1_description|
+\ |neighbors_c2_name|,\ |neighbors_c2_type|,\ |neighbors_c2_length|,\ |neighbors_c2_description|
+\ |neighbors_ptype1_name|,\ |neighbors_ptype1_type|,\ |neighbors_ptype1_length|,\ |neighbors_ptype1_description|
+\ |neighbors_ptype2_name|,\ |neighbors_ptype2_type|,\ |neighbors_ptype2_length|,\ |neighbors_ptype2_description|
+\ |neighbors_pexp1_name|,\ |neighbors_pexp1_type|,\ |neighbors_pexp1_length|,\ |neighbors_pexp1_description|
+\ |neighbors_pexp2_name|,\ |neighbors_pexp2_type|,\ |neighbors_pexp2_length|,\ |neighbors_pexp2_description|
+\ |neighbors_dist_name|,\ |neighbors_dist_type|,\ |neighbors_dist_length|,\ |neighbors_dist_description|
+\ |neighbors_tdist1_name|,\ |neighbors_tdist1_type|,\ |neighbors_tdist1_length|,\ |neighbors_tdist1_description|
+\ |neighbors_tdist2_name|,\ |neighbors_tdist2_type|,\ |neighbors_tdist2_length|,\ |neighbors_tdist2_description|

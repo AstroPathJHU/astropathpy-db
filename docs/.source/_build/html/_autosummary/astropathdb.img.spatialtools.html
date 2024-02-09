@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>astropathdb.img.spatialtools &mdash; AstroPathdb 0.00.0001 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=9bc0e520" />
+
+  
+  <!--[if lt IE 9]>
+    <script src="../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../_static/documentation_options.js?v=934e519f"></script>
+        <script src="../_static/doctools.js?v=888ff710"></script>
+        <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="astropathdb.sample" href="astropathdb.sample.html" />
+    <link rel="prev" title="astropathdb.img.imgtools" href="astropathdb.img.imgtools.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html">
+            
+              <img src="../_static/astropath_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Introduction:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../intro/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../intro/creating_containers.html">Getting Started with SciServer Containers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../intro/astropathdbpy_install.html">Getting Started With astropathdb-py</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../intro/setting_up_code_env.html">Setting up Code Environment</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Schema:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../database_schema/schema.html">AstroPath Database Schema</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples and Tutorials:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../pkg_examples_tutorials/base_classes.html">BaseClasses</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">astropathdb API:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="astropathdb.annos.html">astropathdb.annos</a></li>
+<li class="toctree-l1"><a class="reference internal" href="astropathdb.dbutils.html">astropathdb.dbutils</a></li>
+<li class="toctree-l1"><a class="reference internal" href="astropathdb.geoms.html">astropathdb.geoms</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="astropathdb.img.html">astropathdb.img</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="astropathdb.img.image_masking.html">astropathdb.img.image_masking</a></li>
+<li class="toctree-l2"><a class="reference internal" href="astropathdb.img.imgtools.html">astropathdb.img.imgtools</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">astropathdb.img.spatialtools</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#astropathdb.img.spatialtools.BoundingBox"><code class="docutils literal notranslate"><span class="pre">BoundingBox</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.img.spatialtools.BoundingBox.bb"><code class="docutils literal notranslate"><span class="pre">BoundingBox.bb</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.img.spatialtools.BoundingBox.pixel_to_tile"><code class="docutils literal notranslate"><span class="pre">BoundingBox.pixel_to_tile()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.img.spatialtools.BoundingBox.tile_to_pixel"><code class="docutils literal notranslate"><span class="pre">BoundingBox.tile_to_pixel()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.img.spatialtools.BoundingBox.get_tile_bb"><code class="docutils literal notranslate"><span class="pre">BoundingBox.get_tile_bb()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.img.spatialtools.BoundingBox.get_pixel_bb"><code class="docutils literal notranslate"><span class="pre">BoundingBox.get_pixel_bb()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.img.spatialtools.BoundingBox.get_region_pixel_location"><code class="docutils literal notranslate"><span class="pre">BoundingBox.get_region_pixel_location()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.img.spatialtools.BoundingBox.get_bb_px_offset"><code class="docutils literal notranslate"><span class="pre">BoundingBox.get_bb_px_offset()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.img.spatialtools.BoundingBox.get_fractional_min"><code class="docutils literal notranslate"><span class="pre">BoundingBox.get_fractional_min()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.img.spatialtools.BoundingBox.get_fractional_max"><code class="docutils literal notranslate"><span class="pre">BoundingBox.get_fractional_max()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.img.spatialtools.BoundingBox.get_fractional_tile_edges"><code class="docutils literal notranslate"><span class="pre">BoundingBox.get_fractional_tile_edges()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.img.spatialtools.BoundingBox.scale_geom"><code class="docutils literal notranslate"><span class="pre">BoundingBox.scale_geom()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#astropathdb.img.spatialtools.SampleResolution"><code class="docutils literal notranslate"><span class="pre">SampleResolution</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.img.spatialtools.SampleResolution.level"><code class="docutils literal notranslate"><span class="pre">SampleResolution.level</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.img.spatialtools.SampleResolution.scale"><code class="docutils literal notranslate"><span class="pre">SampleResolution.scale</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.img.spatialtools.SampleResolution.tile_size"><code class="docutils literal notranslate"><span class="pre">SampleResolution.tile_size</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="astropathdb.sample.html">astropathdb.sample</a></li>
+<li class="toctree-l1"><a class="reference internal" href="astropathdb.wsi.html">astropathdb.wsi</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">AstroPathdb</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="astropathdb.img.html">astropathdb.img</a></li>
+      <li class="breadcrumb-item active">astropathdb.img.spatialtools</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/_autosummary/astropathdb.img.spatialtools.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-astropathdb.img.spatialtools">
+<span id="astropathdb-img-spatialtools"></span><h1>astropathdb.img.spatialtools<a class="headerlink" href="#module-astropathdb.img.spatialtools" title="Link to this heading"></a></h1>
+<p>base classes for defining a spatial region</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="astropathdb.img.spatialtools.BoundingBox">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.img.spatialtools.</span></span><span class="sig-name descname"><span class="pre">BoundingBox</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bb</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bb_px_offset</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.spatialtools.BoundingBox" title="Link to this definition"></a></dt>
+<dd><p>Class for the bounding box associated with a certain sample. When
+a sample is changed the <code class="docutils literal notranslate"><span class="pre">bb</span></code> is set to the pixel size of the
+image at the <code class="docutils literal notranslate"><span class="pre">level</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>bb</strong> – the bounding box for the transformations in pixels
+(default: <code class="docutils literal notranslate"><span class="pre">None</span></code>).</p></li>
+<li><p><strong>bb_px_offset</strong> – the origin offset (default: <code class="docutils literal notranslate"><span class="pre">None</span></code>).</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py property">
+<dt class="sig sig-object py" id="astropathdb.img.spatialtools.BoundingBox.bb">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">bb</span></span><a class="headerlink" href="#astropathdb.img.spatialtools.BoundingBox.bb" title="Link to this definition"></a></dt>
+<dd><p>Bounding box of the sample to view (<code class="docutils literal notranslate"><span class="pre">xmin</span></code>, <code class="docutils literal notranslate"><span class="pre">xmax</span></code>, <code class="docutils literal notranslate"><span class="pre">ymax</span></code>,
+<code class="docutils literal notranslate"><span class="pre">ymin</span></code>), default is set to the entire image size at the <code class="docutils literal notranslate"><span class="pre">level</span></code>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="astropathdb.img.spatialtools.BoundingBox.pixel_to_tile">
+<span class="sig-name descname"><span class="pre">pixel_to_tile</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.spatialtools.BoundingBox.pixel_to_tile" title="Link to this definition"></a></dt>
+<dd><p>Converts the image pixel coordinates to the
+corresponding tile coordinates in the <code class="docutils literal notranslate"><span class="pre">zoomC</span></code> table.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>x</strong> – the x position for the image (UL) in pixels</p></li>
+<li><p><strong>y</strong> – the y position for the image (UL) in pixels</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="astropathdb.img.spatialtools.BoundingBox.tile_to_pixel">
+<span class="sig-name descname"><span class="pre">tile_to_pixel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x_tile</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y_tile</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.spatialtools.BoundingBox.tile_to_pixel" title="Link to this definition"></a></dt>
+<dd><p>Converts the image tile coordinates in the zoomC table
+to the corresponding pixel coordinates.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>x_tile</strong> – the x position for the image (UL) in pixels</p></li>
+<li><p><strong>y_tile</strong> – the y position for the image (UL) in pixels</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="astropathdb.img.spatialtools.BoundingBox.get_tile_bb">
+<span class="sig-name descname"><span class="pre">get_tile_bb</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.spatialtools.BoundingBox.get_tile_bb" title="Link to this definition"></a></dt>
+<dd><p>get the bounding box of the <code class="docutils literal notranslate"><span class="pre">zoomC</span></code> tiles for the image level for
+the entire image at the <code class="docutils literal notranslate"><span class="pre">sampleid</span></code> and <code class="docutils literal notranslate"><span class="pre">level</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>the left most tile of the image.
+xmax: the right most tile of the image.
+ymin: the bottom most tile of the image.
+ymax: the top most tile of the image.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>xmin</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="astropathdb.img.spatialtools.BoundingBox.get_pixel_bb">
+<span class="sig-name descname"><span class="pre">get_pixel_bb</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.spatialtools.BoundingBox.get_pixel_bb" title="Link to this definition"></a></dt>
+<dd><p>get the bounding box, in pixels, for the entire image at the
+<code class="docutils literal notranslate"><span class="pre">level</span></code> and <code class="docutils literal notranslate"><span class="pre">sampleid</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>the left pixel of the image.
+xmax: the right side pixel of the image.
+ymin: the left pixel of the image.
+ymax: the right side pixel of the image.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>xmin</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="astropathdb.img.spatialtools.BoundingBox.get_region_pixel_location">
+<span class="sig-name descname"><span class="pre">get_region_pixel_location</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fractional_tile_position</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">edge</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'min'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.spatialtools.BoundingBox.get_region_pixel_location" title="Link to this definition"></a></dt>
+<dd><p>since the images are in pixels, when px, py coordinates are provided
+they won’t line up on the exact coordinates extracted. We need
+to extract the new coordinates.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>fractional_tile_position</strong> – the fractional tile position
+of the edge</p></li>
+<li><p><strong>edge</strong> – ‘min’ or ‘max’</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="astropathdb.img.spatialtools.BoundingBox.get_bb_px_offset">
+<span class="sig-name descname"><span class="pre">get_bb_px_offset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xmin_f</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ymin_f</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.spatialtools.BoundingBox.get_bb_px_offset" title="Link to this definition"></a></dt>
+<dd><p>when the requested coordinates line in the middle of a pixel
+we need to get the difference between the requested locations
+and the true locations to reference later on. This gets the x
+and y offsets.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>xmin_f</strong> – the x edge in tiles (float)</p></li>
+<li><p><strong>ymin_f</strong> – the y edge in tiles (float)</p></li>
+<li><p><strong>xmax_f</strong> – the x edge in tiles (float)</p></li>
+<li><p><strong>ymax_f</strong> – the y edge in tiles (float)</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="astropathdb.img.spatialtools.BoundingBox.get_fractional_min">
+<span class="sig-name descname"><span class="pre">get_fractional_min</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">min_f</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.spatialtools.BoundingBox.get_fractional_min" title="Link to this definition"></a></dt>
+<dd><p>get the floor pixel of image relative to the
+region of tiles extracted from the database</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>min_f</strong> – the fraction edge of the region in tile units</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="astropathdb.img.spatialtools.BoundingBox.get_fractional_max">
+<span class="sig-name descname"><span class="pre">get_fractional_max</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">max_f</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_tile</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.spatialtools.BoundingBox.get_fractional_max" title="Link to this definition"></a></dt>
+<dd><p>get the ceil pixel of image relative to the
+region of tiles extracted from the database.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>max_f</strong> – the fraction edge of the region in tile units</p></li>
+<li><p><strong>min_tile</strong> – the minimum tile of the image (int)</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="astropathdb.img.spatialtools.BoundingBox.get_fractional_tile_edges">
+<span class="sig-name descname"><span class="pre">get_fractional_tile_edges</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xmin_f</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ymin_f</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">xmax_f</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ymax_f</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">xmin_tile</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ymin_tile</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.spatialtools.BoundingBox.get_fractional_tile_edges" title="Link to this definition"></a></dt>
+<dd><p>get the exact bb for the image using the fractional tile
+estimations</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>xmin_f</strong> – the x edge in tiles (float)</p></li>
+<li><p><strong>ymin_f</strong> – the y edge in tiles (float)</p></li>
+<li><p><strong>xmax_f</strong> – the x edge in tiles (float)</p></li>
+<li><p><strong>ymax_f</strong> – the y edge in tiles (float)</p></li>
+<li><p><strong>xmin_tile</strong> – min tile in x edge (int)</p></li>
+<li><p><strong>ymin_tile</strong> – min tile in y edge (int)</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="astropathdb.img.spatialtools.BoundingBox.scale_geom">
+<span class="sig-name descname"><span class="pre">scale_geom</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">gdf</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">clip</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shift</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.spatialtools.BoundingBox.scale_geom" title="Link to this definition"></a></dt>
+<dd><p>scale a geometry object, if xmin and ymin are
+included, will also shift the annotation to
+that origin. If xmax and ymax are also included
+will clip the region with a bounding box</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>gdf</strong> – the geometry object to scale/shift</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="astropathdb.img.spatialtools.SampleResolution">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.img.spatialtools.</span></span><span class="sig-name descname"><span class="pre">SampleResolution</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">level</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scale</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.img.spatialtools.SampleResolution" title="Link to this definition"></a></dt>
+<dd><p>Class for the resolution level associated with a certain sample.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>level</strong> – the image resolution plane to use (9: max res, 1:min res)
+(default: 4)</p></li>
+<li><p><strong>scale</strong> – the scale of the new image relative to the old one (default:
+is defined from the <code class="docutils literal notranslate"><span class="pre">level</span></code>). If added <code class="docutils literal notranslate"><span class="pre">level</span></code> will be set
+to 0. This is typically only used for resizing <code class="docutils literal notranslate"><span class="pre">geoms</span></code> to a
+certain size for display.</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py property">
+<dt class="sig sig-object py" id="astropathdb.img.spatialtools.SampleResolution.level">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">level</span></span><a class="headerlink" href="#astropathdb.img.spatialtools.SampleResolution.level" title="Link to this definition"></a></dt>
+<dd><p>min res).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The image resolution plane to use (9</p>
+</dd>
+<dt class="field-even">Type<span class="colon">:</span></dt>
+<dd class="field-even"><p>max res, 1</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="astropathdb.img.spatialtools.SampleResolution.scale">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">scale</span></span><a class="headerlink" href="#astropathdb.img.spatialtools.SampleResolution.scale" title="Link to this definition"></a></dt>
+<dd><p>Gets the current scale for an image. changed by the
+<code class="docutils literal notranslate"><span class="pre">&#64;level.setter</span></code>.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="astropathdb.img.spatialtools.SampleResolution.tile_size">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">tile_size</span></span><a class="headerlink" href="#astropathdb.img.spatialtools.SampleResolution.tile_size" title="Link to this definition"></a></dt>
+<dd><p>Gets the current tile size of the images. changed by the
+<code class="docutils literal notranslate"><span class="pre">&#64;level.setter</span></code>.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="astropathdb.img.imgtools.html" class="btn btn-neutral float-left" title="astropathdb.img.imgtools" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="astropathdb.sample.html" class="btn btn-neutral float-right" title="astropathdb.sample" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024, AstroPath.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(false);
+      });
+  </script> 
+
+</body>
+</html>

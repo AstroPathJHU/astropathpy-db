@@ -4,7 +4,7 @@
   <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>astropathdb.dbutils.scitools.sciBase &mdash; AstroPathdb 0.00.0001 documentation</title>
+  <title>astropathdb.dbutils.scitools.SciBase &mdash; AstroPathdb 0.00.0001 documentation</title>
       <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
       <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
   <!--[if lt IE 9]>
@@ -60,10 +60,7 @@
 <li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.scifuncs.html">astropathdb.dbutils.scifuncs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.sciservertools.html">astropathdb.dbutils.sciservertools</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="astropathdb.dbutils.scitools.html">astropathdb.dbutils.scitools</a><ul class="current">
-<li class="toctree-l3 current"><a class="current reference internal" href="#">astropathdb.dbutils.scitools.sciBase</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.dbutils.scitools.sciBase"><code class="docutils literal notranslate"><span class="pre">sciBase</span></code></a></li>
-</ul>
-</li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">astropathdb.dbutils.scitools.SciBase</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.utils.html">astropathdb.dbutils.utils</a></li>
@@ -93,9 +90,9 @@
       <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
           <li class="breadcrumb-item"><a href="astropathdb.dbutils.html">astropathdb.dbutils</a></li>
           <li class="breadcrumb-item"><a href="astropathdb.dbutils.scitools.html">astropathdb.dbutils.scitools</a></li>
-      <li class="breadcrumb-item active">astropathdb.dbutils.scitools.sciBase</li>
+      <li class="breadcrumb-item active">astropathdb.dbutils.scitools.SciBase</li>
       <li class="wy-breadcrumbs-aside">
-            <a href="../_sources/_autosummary/astropathdb.dbutils.scitools.sciBase.rst.txt" rel="nofollow"> View page source</a>
+            <a href="../_sources/_autosummary/astropathdb.dbutils.scitools.SciBase.rst.txt" rel="nofollow"> View page source</a>
       </li>
   </ul>
   <hr/>
@@ -104,63 +101,7 @@
            <div itemprop="articleBody">
              
   <section id="astropathdb-dbutils-scitools-scibase">
-<h1>astropathdb.dbutils.scitools.sciBase<a class="headerlink" href="#astropathdb-dbutils-scitools-scibase" title="Permalink to this heading"></a></h1>
-<dl class="py class">
-<dt class="sig sig-object py" id="astropathdb.dbutils.scitools.sciBase">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.dbutils.scitools.</span></span><span class="sig-name descname"><span class="pre">sciBase</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">database</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'wsi01'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">username</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">password</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">credential_filename</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.scitools.sciBase" title="Permalink to this definition"></a></dt>
-<dd><p>Class to create a login link to the database and other
-lowing lying interactions with CasJobsdatabase utilities.
-Base class for working with the db.</p>
-<dl class="py method">
-<dt class="sig sig-object py" id="astropathdb.dbutils.scitools.sciBase.__init__">
-<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">database</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'wsi01'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">username</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">password</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">credential_filename</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.scitools.sciBase.__init__" title="Permalink to this definition"></a></dt>
-<dd><p>Get the sciserver authentication key for a user. If no input is
-added the script checks for a creds/sciserver_creds.txt and
-expects the file to have two lines: username, and password.
-Optionally, one can input a username and password for the
-sciserver or a credentials_filename.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>username</strong> – the username for sciserver (default: None)</p></li>
-<li><p><strong>password</strong> – the password for sciserver (default: None)</p></li>
-<li><p><strong>credential_filename</strong> – the full path to a txt file with the username and password
-on two lines of the file.</p></li>
-</ul>
-</dd>
-</dl>
-</dd></dl>
-
-<p class="rubric">Methods</p>
-<table class="autosummary longtable docutils align-default">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#astropathdb.dbutils.scitools.sciBase.__init__" title="astropathdb.dbutils.scitools.sciBase.__init__"><code class="xref py py-obj docutils literal notranslate"><span class="pre">__init__</span></code></a>([database, username, password, ...])</p></td>
-<td><p>Get the sciserver authentication key for a user.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">check_authentication</span></code>()</p></td>
-<td><p>Checks for access to the sciserver and throws and error if there is no access token.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">dbstring</span></code>(str)</p></td>
-<td><p>A helper function that adds quotes to a string used for easier function input.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">query</span></code>([sql, long])</p></td>
-<td><p>Queries a specified database with an input sql statement, optionally using a 'long' Cas.Jobs query.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">sciBase_database_setter</span></code>(value)</p></td>
-<td><p></p></td>
-</tr>
-</tbody>
-</table>
-<p class="rubric">Attributes</p>
-<table class="autosummary longtable docutils align-default">
-<tbody>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">database</span></code></p></td>
-<td><p>The database to interact with.</p></td>
-</tr>
-</tbody>
-</table>
-</dd></dl>
-
+<h1>astropathdb.dbutils.scitools.SciBase<a class="headerlink" href="#astropathdb-dbutils-scitools-scibase" title="Permalink to this heading"></a></h1>
 </section>
 
 
