@@ -150,7 +150,8 @@ def get_sam_masks(
 
     Args:
         prediction_image: the image to predict masks on
-        gdf_bb: a geopandas object with an envelope (bounding box) of image regions
+        gdf_bb: a geopandas object with an envelope (bounding box) of image
+            regions
         signal_image: the image to get signal points from
         sam: sam model (if one not provided will create one)
         predictor: the sam predictor (if one not provided will create one)
@@ -201,7 +202,8 @@ def get_sam_masks(
 #        title=f"sampleid: {s.sampleid} - Autodetect Tissue & BB",
 #    )
 #    #
-#    s.show_geoms(masks, ax[1, 1], title=f"sampleid: {s.sampleid} - SAM prediction")
+#    s.show_geoms(masks, ax[1, 1], title=f"sampleid: {s.sampleid} -
+#       SAM prediction")
 #    #
 #    return fig, ax
 # """

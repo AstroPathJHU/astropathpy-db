@@ -1,4 +1,6 @@
-"""class to build the sqlalchemy database mappings"""
+"""
+class to build the sqlalchemy database mappings
+"""
 
 from dataclasses import dataclass
 import sqlalchemy
@@ -15,15 +17,14 @@ class SchemaColumnNames:
     schema used when building the sqlalchemy database mappings.
 
     Args:
-        column_name: the string the `column_name`s from the
+        column_name: the string the ``column_name`` from the
             database information schema will be renamed to.
-        table_name: the string the `table_name`s from the
+        table_name: the string the ``table_name`` from the
             database information schema will be renamed to.
-        primary_key: the string the `primary_key`s from the
+        primary_key: the string the ``primary_key`` from the
             database information schema will be renamed to.
-        data_type: the string the `data_type`s from the
+        data_type: the string the ``data_type`` from the
             database information schema will be renamed to.
-
     """
 
     column_name = "COLUMN_NAME"
@@ -35,57 +36,46 @@ class SchemaColumnNames:
 class LoadDBSession(SciBase):
     """
     This class creates a database model for sqlalchemy by looping through
-    all possible tables and defining the datatype of each column. `Geometry`
-    datatypes are defined using a fork of the `geoalchemy2` package. Since
+    all possible tables and defining the datatype of each column. ``Geometry``
+    datatypes are defined using a fork of the ``geoalchemy2`` package. Since
     SQL Server is not case senstive for tables and columns, we convert all to
     lower case.
-
-    Attributes:
-        primary_keys: dataframe of the primary keys for all tables in the
-            database
-        dbcolumns: dataframe of columns and table names in the database
-        table_name: the current table to work on
-        table_columns: the current column to work on
-        primary_key: the primary key of the current table.
 
     Args:
         autobuild: logical value on whether or not to autobuild the sqlalchemy
             mappings
-
     """
 
-    # todo: separate columns and tables into their own unique classes.
-    def __init__(self, *args, autobuild=True, **kwargs):
+    #
+    def __init__(self, *args, db, autobuild=True, **kwargs):
         #
+        self.database = db
         super().__init__(*args, **kwargs)
         #
-        self.primary_keys = self.__get_primary_keys()
-        self.dbcolumns = self.__get_all_columns()
-        #
+        self._primary_keys = self.__get_primary_keys()
+        """_primary_keys: dataframe of the primary keys for all tables in the
+                database"""
+        self._dbcolumns = self.__get_all_columns()
+        """_dbcolumns: dataframe of columns and table names in the database"""
         if autobuild:
-            self.define_all_tables()
-        #
-        self.table_name = None
-        self.table_columns = None
-        self.primary_key = None
+            self._define_all_tables()
+        self._table_name = None
+        """__table_name: the current table to work on"""
+        self._table_columns = None
+        """__table_columns: the current column to work on"""
+        self._primary_key = None
+        """__primary_key: the primary key of the current table."""
 
-    def define_all_tables(self):
+    def _define_all_tables(self):
         """
         Loop for the tables in the schema.
         """
-        table_names = self.dbcolumns[SchemaColumnNames.table_name].unique()
+        table_names = self._dbcolumns[SchemaColumnNames.table_name].unique()
         #
         for table_name in table_names:
-            #
-            try:
-                self.define_generic_table(table_name)
-            except Exception as e:
-                raise ValueError(
-                    f"Error building database session for "
-                    f"{self.database} on table: {table_name}"
-                ) from e
+            self._define_generic_table(table_name)
 
-    def define_generic_table(self, table_name):
+    def _define_generic_table(self, table_name):
         """
         Defines a single generic table model for sql as an
         attribute of the class.
@@ -93,22 +83,22 @@ class LoadDBSession(SciBase):
         Args:
             table_name: the table name to create a model for.
         """
-        self.table_name = table_name
-        self.table_columns = self.__get_table_columns()
+        self._table_name = table_name
+        self._table_columns = self.__get_table_columns()
         #
         # don't make an object for a table without any columns
         #
-        if len(self.table_columns.index) == 0:
+        if len(self._table_columns.index) == 0:
             return
         #
-        self.primary_key = self.__get_primary_key()
+        self._primary_key = self.__get_primary_key()
         class_attrs = self.__define_generic_table_columns()
         #
         setattr(
             self,
             table_name,
             type(
-                self.table_name.capitalize(),
+                self._table_name.capitalize(),
                 (declarative_base(),),
                 class_attrs,
             ),
@@ -118,7 +108,8 @@ class LoadDBSession(SciBase):
     def __get_primary_keys(self):
         """
         get the primary keys for all tables in the database
-        https://stackoverflow.com/questions/3930338/sql-server-get-table-primary-key-using-sql-query
+        https://stackoverflow.com/questions/3930338/sql-server-get-
+            table-primary-key-using-sql-query
         """
         return self.query(
             f"""
@@ -150,38 +141,38 @@ class LoadDBSession(SciBase):
     #
     def __get_primary_key(self):
         """
-        get the primary key of a table (defined by `self.table_name`). If no keys
-        are present we use the first column, if multiple keys are present we use
-        the first one.
+        get the primary key of a table (defined by `self._table_name`). If no
+        keys are present we use the first column, if multiple keys are
+        present we use the first one.
         """
-        keys = self.primary_keys.loc[
-            self.primary_keys[SchemaColumnNames.table_name] == self.table_name
+        keys = self._primary_keys.loc[
+            self._primary_keys[SchemaColumnNames.table_name] == self._table_name
         ]
         #
         if len(keys.index) == 0:
-            return self.table_columns[SchemaColumnNames.column_name].iloc[0]
+            return self._table_columns[SchemaColumnNames.column_name].iloc[0]
         return keys[SchemaColumnNames.primary_key].iloc[0]
 
     #
     def __get_table_columns(self):
         """
-        subset the table columns for a `self.table_name`.
+        subset the table columns for a `self._table_name`.
         """
-        return self.dbcolumns[
-            self.dbcolumns[SchemaColumnNames.table_name] == self.table_name
+        return self._dbcolumns[
+            self._dbcolumns[SchemaColumnNames.table_name] == self._table_name
         ]
 
     def __define_generic_table_columns(self):
         """
-        define all columns for the `self.table_name`.
+        define all columns for the `self._table_name`.
         """
         #
-        class_attrs = {"__tablename__": self.table_name}
+        class_attrs = {"__tablename__": self._table_name}
         #
-        for column in self.table_columns[SchemaColumnNames.column_name]:
+        for column in self._table_columns[SchemaColumnNames.column_name]:
             #
-            column_data = self.table_columns.loc[
-                self.table_columns["COLUMN_NAME"] == column
+            column_data = self._table_columns.loc[
+                self._table_columns["COLUMN_NAME"] == column
             ]
             #
             class_attrs.update(self.__define_generic_column(column_data))
@@ -200,7 +191,7 @@ class LoadDBSession(SciBase):
         dtype = column_data[SchemaColumnNames.data_type].values[0]
         column = column_data[SchemaColumnNames.column_name].values[0]
         #
-        if column == self.primary_key:
+        if column == self._primary_key:
             is_key = True
         #
         sqlalchemy_datatypes = [
@@ -212,6 +203,7 @@ class LoadDBSession(SciBase):
             "binary",
             "decimal",
             "datetime",
+            "date",
             "varbinary",
         ]
         #
@@ -245,5 +237,5 @@ class LoadDBSession(SciBase):
 
         raise ValueError(
             f"Unknown data type for column: {column}"
-            f"in table: {self.table_name} -- {dtype}"
+            f"in table: {self._table_name} -- {dtype}"
         )

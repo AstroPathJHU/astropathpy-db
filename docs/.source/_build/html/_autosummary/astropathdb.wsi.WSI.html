@@ -115,15 +115,15 @@
 <dd><p>This is the base class for connecting to the databases.</p>
 <p>This class creates instance objects for multiple databases. It builds
 connections to the database in two ways, via an sqlalchemy mapping by
-<cite>DBLoadSession</cite> and by inherting properties for smaller tables from the
-<cite>WSIMirror</cite>.</p>
+<code class="docutils literal notranslate"><span class="pre">DBLoadSession</span></code> and by inherting properties for smaller tables from the
+<code class="docutils literal notranslate"><span class="pre">WSIMirror</span></code>.</p>
 <p>The sqlalchemy mappings are added as properties with the same name as the
-database (<cite>self.wsi01</cite>, <cite>self.wsi02</cite>, etc) and are built when the database
-name is changed or by <cite>load_db_session(db=databse)</cite>. Since the database
-mappings are held in a <cite>self.[context]</cite> variable we can access multiple
-databases at once (<cite>self.[context1]</cite>, <cite>self.[context2]</cite>) one the mappings
+database (<code class="docutils literal notranslate"><span class="pre">self.wsi01</span></code>, <code class="docutils literal notranslate"><span class="pre">self.wsi02</span></code>, etc) and are built when the database
+name is changed or by <code class="docutils literal notranslate"><span class="pre">load_db_session(db=databse)</span></code>. Since the database
+mappings are held in a <code class="docutils literal notranslate"><span class="pre">self.[context]</span></code> variable we can access multiple
+databases at once (<code class="docutils literal notranslate"><span class="pre">self.[context1]</span></code>, <code class="docutils literal notranslate"><span class="pre">self.[context2]</span></code>) one the mappings
 have been generated.</p>
-<p>The <cite>WSIMirror</cite> properties, when called, populate with data from the table
+<p>The <code class="docutils literal notranslate"><span class="pre">WSIMirror</span></code> properties, when called, populate with data from the table
 of the same name in the current <cite>self.database</cite>. This allows us to cache
 some tables from the current active database.</p>
 <dl class="field-list simple">
@@ -135,7 +135,7 @@ mappings</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.wsi.WSI.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">autobuild</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.wsi.WSI.__init__" title="Link to this definition"></a></dt>
-<dd><p>Get the sciserver authentication key for a user. If no input is
+<dd><p>Gets the sciserver authentication key for a user. If no input is
 added the script checks for a creds/sciserver_creds.txt and
 expects the file to have two lines: username, and password.
 Optionally, one can input a username and password for the
@@ -143,9 +143,10 @@ sciserver or a credentials_filename.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>username</strong> – the username for sciserver (default: None)</p></li>
-<li><p><strong>password</strong> – the password for sciserver (default: None)</p></li>
-<li><p><strong>credential_filename</strong> – the full path to a txt file with the
+<li><p><strong>database</strong> – the database to link to (default <cite>‘wsi01’</cite>)</p></li>
+<li><p><strong>username</strong> – the username for sciserver (default: <cite>None</cite>)</p></li>
+<li><p><strong>password</strong> – the password for sciserver (default: <cite>None</cite>)</p></li>
+<li><p><strong>credential_filename</strong> – the full path to a .txt file with the
 username and password on two lines of the file.</p></li>
 </ul>
 </dd>
@@ -156,40 +157,28 @@ username and password on two lines of the file.</p></li>
 <table class="autosummary longtable docutils align-default">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#astropathdb.wsi.WSI.__init__" title="astropathdb.wsi.WSI.__init__"><code class="xref py py-obj docutils literal notranslate"><span class="pre">__init__</span></code></a>(*args[, autobuild])</p></td>
-<td><p>Get the sciserver authentication key for a user.</p></td>
+<td><p>Gets the sciserver authentication key for a user.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">check_authentication</span></code>()</p></td>
-<td><p>Checks for access to the sciserver and throws and error if there is no access token.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">convert_to_geom</span></code>(df, column)</p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">convert_to_geom</span></code>(df, column)</p></td>
 <td><p>convert a pandas dataframe of geoseries data to a geopandas dataframe</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">create_db_attr</span></code>(*args[, db])</p></td>
-<td><p>Create the database sqlalchemy mapping instance adding it as an attribute to the class.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">database_setter</span></code>(value)</p></td>
-<td><p>Switch to a new database, attribute set for <cite>wsi##</cite></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">dbstring</span></code>(sql_str)</p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">dbstring</span></code>(sql_str)</p></td>
 <td><p>A helper function that adds quotes to a string used for easier function input.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_params</span></code>(procedure)</p></td>
-<td><p>Gets the input parameters for a stored procedure or function from the data base</p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_params</span></code>(procedure)</p></td>
+<td><p>Gets the input parameters for a stored procedure or function from the data base.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_phenotype</span></code>(ptype)</p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_phenotype</span></code>(ptype)</p></td>
 <td><p>select a phenotype string from a ptype</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_ptype</span></code>(phenotype)</p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_ptype</span></code>(phenotype)</p></td>
 <td><p>select the ptype number from a phenotype input</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_sql_table</span></code>(table_name)</p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_sql_table</span></code>(table_name)</p></td>
 <td><p>Selects a specified table from a database, optionally selecting only the topn rows or a specified set of columns</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">gquery</span></code>([sql, long])</p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">gquery</span></code>([sql, long])</p></td>
 <td><p>Queries a specified database with an input sql statement, optionally using a 'long' Cas.Jobs query.</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">init_table</span></code>(table_name)</p></td>
-<td><p>initialize a table property if it does not exist</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">list_functions</span></code>()</p></td>
 <td><p>Lists the stored functions in the current database and return as a dataframe</p></td>
@@ -214,12 +203,6 @@ username and password on two lines of the file.</p></li>
 </tr>
 <tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">reload_db_session</span></code>(*args, **kwargs)</p></td>
 <td><p>Reset the database sqlalchemy mapping instance.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">tbl_attr_getter</span></code>(table_name)</p></td>
-<td><p>special method to get a table attribute</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">tbl_attr_setter</span></code>(table_name, value)</p></td>
-<td><p>set a table property to the</p></td>
 </tr>
 </tbody>
 </table>
@@ -248,8 +231,7 @@ username and password on two lines of the file.</p></li>
 <td><p>The database to interact with.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">db_mixing_matrix</span></code></p></td>
-<td><p><p>&quot;</p>
-</p></td>
+<td><p>the mixing matrix in the database choosen</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">default_mixing_matrix</span></code></p></td>
 <td><p>The default colors applied in the original astropath publication.</p></td>

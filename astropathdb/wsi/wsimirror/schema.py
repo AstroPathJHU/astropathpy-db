@@ -4,6 +4,7 @@ tables, functions, and/or procedures exist.
 """
 
 from .common import WsiMirrorBase
+from ...dbutils import ClassUtils
 
 
 class Schema(WsiMirrorBase):
@@ -19,6 +20,7 @@ class Schema(WsiMirrorBase):
         self.__wsi_tables = None
         self.__wsi_procedures = None
         self.__wsi_functions = None
+        self.__mirror_clutils = ClassUtils(cl=self, classname=self.mirror_name)
 
     @property
     def wsi_tables(self):
@@ -53,7 +55,7 @@ class Schema(WsiMirrorBase):
             table_type: 'table', 'procedures', or 'functions' to get the table
             for
         """
-        if self._mirror_clutils.attr_isnone(f"wsi_{table_type}"):
+        if self.__mirror_clutils.attr_isnone(f"wsi_{table_type}"):
             self.__set_wsibase_table(table_type)
 
     def __set_wsibase_table(self, table):
@@ -64,7 +66,7 @@ class Schema(WsiMirrorBase):
             table_type: 'table', 'procedures', or 'functions' to get the table
             for
         """
-        self._mirror_clutils.setattr_byname(
+        self.__mirror_clutils.setattr_byname(
             f"wsi_{table}", getattr(self, f"list_{table}")()
         )
 
@@ -109,7 +111,10 @@ class Schema(WsiMirrorBase):
     def get_params(self, procedure):
         """
         Gets the input parameters for a stored procedure or
-        function from the data base
+        function from the data base.
+
+        Args:
+            procedure: the procedure to get the parameters for
         """
         sql = f"""
             SELECT

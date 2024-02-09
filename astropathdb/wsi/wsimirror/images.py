@@ -3,7 +3,7 @@ Mirrors the wsi database tables for images.
 """
 
 from .common import WsiMirrorBase
-from .common import sql_tbl_property
+from .common import _sql_tbl_property
 
 
 class Images(WsiMirrorBase):
@@ -17,5 +17,5 @@ class Images(WsiMirrorBase):
         "qptiff",
         "zoomc",
     )
-    qptiff = sql_tbl_property(mirrored_tables[0])
-    zoomc = sql_tbl_property(mirrored_tables[1])
+    qptiff = _sql_tbl_property(mirrored_tables[0])
+    zoomc = _sql_tbl_property(mirrored_tables[1])

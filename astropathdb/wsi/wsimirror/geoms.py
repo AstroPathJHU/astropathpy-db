@@ -3,7 +3,7 @@ Mirrors the wsi database tables for the cell and annotation geometries.
 """
 
 from .common import WsiMirrorBase
-from .common import sql_tbl_property
+from .common import _sql_tbl_property
 
 
 class Geoms(WsiMirrorBase):
@@ -21,9 +21,9 @@ class Geoms(WsiMirrorBase):
         "fieldgeometry",
         "rtanno_b",
     )
-    annotations = sql_tbl_property(mirrored_tables[0])
-    cellgeom = sql_tbl_property(mirrored_tables[1])
-    cellpos = sql_tbl_property(mirrored_tables[2])
-    cellposwithgtdist = sql_tbl_property(mirrored_tables[3])
-    fieldgeometry = sql_tbl_property(mirrored_tables[4])
-    rtanno_b = sql_tbl_property(mirrored_tables[5])
+    annotations = _sql_tbl_property(mirrored_tables[0])
+    cellgeom = _sql_tbl_property(mirrored_tables[1])
+    cellpos = _sql_tbl_property(mirrored_tables[2])
+    cellposwithgtdist = _sql_tbl_property(mirrored_tables[3])
+    fieldgeometry = _sql_tbl_property(mirrored_tables[4])
+    rtanno_b = _sql_tbl_property(mirrored_tables[5])

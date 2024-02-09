@@ -24,16 +24,17 @@ class SciBase:
         credential_filename=None,
     ):
         """
-        Get the sciserver authentication key for a user. If no input is
-        added the script checks for a creds/sciserver_creds.txt and
+        Gets the sciserver authentication key for a user. If no input is
+        added the script checks for a '*/astropathdb/creds/sciserver_creds.txt' and
         expects the file to have two lines: username, and password.
-        Optionally, one can input a username and password for the
-        sciserver or a credentials_filename.
+        Optionally, one can input a ``username`` and ``password`` for the
+        sciserver or a ``credentials_filename``.
 
         Args:
-            username: the username for sciserver (default: None)
-            password: the password for sciserver (default: None)
-            credential_filename: the full path to a txt file with the
+            database: the database to link to (default: ``'wsi01'``)
+            username: the username for sciserver (default: ``None``)
+            password: the password for sciserver (default: ``None``)
+            credential_filename: the full path to a .txt file with the
                 username and password on two lines of the file.
         """
         #
@@ -54,18 +55,18 @@ class SciBase:
         """
         sets the database, see database_setter for more details.
         """
-        self.database_setter(value)
+        self._database_setter(value)
 
-    def database_setter(self, value):
+    def _database_setter(self, value):
         """
         sets the current active database for use.
         we use a separate setter function so that the setter
         can be overriden by child classes but we can still
-        access the previous using 'super().database_setter(value)'.
+        access the previous using ``super().database_setter(value)``.
         An alternative approach was to use @SciBase.database.setter
         in child classes to replace the setter, then access the
         intermediate parent setters using
-        [parentclassname].database.fset(self, value). This had three
+        ``[parentclassname].database.fset(self, value)``. This had three
         draw backs: first, this creates a new property in the child
         class vs. modifying the existing parent property; second,
         we have to import SciBase and the intermediate parent (where
@@ -89,7 +90,7 @@ class SciBase:
             credential_filename: the full path to a txt file with the
                 username and password on two lines of the file.
         """
-        if self.check_authentication():
+        if self._check_authentication():
             return
         #
         if username is not None and password is not None:
@@ -122,7 +123,7 @@ class SciBase:
                 """
             )
 
-    def check_authentication(self):
+    def _check_authentication(self):
         """
         Checks for access to the sciserver and throws and error
         if there is no access token.
@@ -186,7 +187,7 @@ class SciBase:
         #
         self.sql = sql
 
-    def print_sql_from_construct(self, sql=None):
+    def print_sql(self, sql=None):
         """
         handle the sql argument for the 'query' method.
         Will get the sql statement from 'self.sql' if no
@@ -211,7 +212,7 @@ class SciBase:
         )
         #
 
-    def print_sql_alchemy_construct(self, sql=None):
+    def print_sa_construct(self, sql=None):
         """
         handle the sql argument for the 'query' method.
         Will get the sql statement from 'self.sql' if no

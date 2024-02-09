@@ -3,7 +3,7 @@ Mirrors the wsi database tables for the database loading file information.
 """
 
 from .common import WsiMirrorBase
-from .common import sql_tbl_property
+from .common import _sql_tbl_property
 
 
 class LoadFiles(WsiMirrorBase):
@@ -18,6 +18,6 @@ class LoadFiles(WsiMirrorBase):
         "loadfiles",
         "loadfilesp",
     )
-    imstat = sql_tbl_property(mirrored_tables[0])
-    loadfiles = sql_tbl_property(mirrored_tables[1])
-    loadfilesp = sql_tbl_property(mirrored_tables[2])
+    imstat = _sql_tbl_property(mirrored_tables[0])
+    loadfiles = _sql_tbl_property(mirrored_tables[1])
+    loadfilesp = _sql_tbl_property(mirrored_tables[2])

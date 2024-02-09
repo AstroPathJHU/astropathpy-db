@@ -3,7 +3,7 @@ Mirrors the wsi database tables for the image/staining controls.
 """
 
 from .common import WsiMirrorBase
-from .common import sql_tbl_property
+from .common import _sql_tbl_property
 
 
 class Controls(WsiMirrorBase):
@@ -18,6 +18,6 @@ class Controls(WsiMirrorBase):
         "ctrlfluxes",
         "ctrlsamples",
     )
-    ctrlcores = sql_tbl_property(mirrored_tables[0])
-    ctrlfluxes = sql_tbl_property(mirrored_tables[1])
-    ctrlsamples = sql_tbl_property(mirrored_tables[2])
+    ctrlcores = _sql_tbl_property(mirrored_tables[0])
+    ctrlfluxes = _sql_tbl_property(mirrored_tables[1])
+    ctrlsamples = _sql_tbl_property(mirrored_tables[2])

@@ -71,16 +71,7 @@
 <li class="toctree-l1 current"><a class="reference internal" href="astropathdb.wsi.html">astropathdb.wsi</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="astropathdb.wsi.WSI.html">astropathdb.wsi.WSI</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">astropathdb.wsi.dbsession</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#astropathdb.wsi.dbsession.LoadDBSession"><code class="docutils literal notranslate"><span class="pre">LoadDBSession</span></code></a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.dbsession.LoadDBSession.primary_keys"><code class="docutils literal notranslate"><span class="pre">LoadDBSession.primary_keys</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.dbsession.LoadDBSession.dbcolumns"><code class="docutils literal notranslate"><span class="pre">LoadDBSession.dbcolumns</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.dbsession.LoadDBSession.table_name"><code class="docutils literal notranslate"><span class="pre">LoadDBSession.table_name</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.dbsession.LoadDBSession.table_columns"><code class="docutils literal notranslate"><span class="pre">LoadDBSession.table_columns</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.dbsession.LoadDBSession.primary_key"><code class="docutils literal notranslate"><span class="pre">LoadDBSession.primary_key</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.dbsession.LoadDBSession.define_all_tables"><code class="docutils literal notranslate"><span class="pre">LoadDBSession.define_all_tables()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.wsi.dbsession.LoadDBSession.define_generic_table"><code class="docutils literal notranslate"><span class="pre">LoadDBSession.define_generic_table()</span></code></a></li>
-</ul>
-</li>
+<li class="toctree-l3"><a class="reference internal" href="#astropathdb.wsi.dbsession.LoadDBSession"><code class="docutils literal notranslate"><span class="pre">LoadDBSession</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#astropathdb.wsi.dbsession.SchemaColumnNames"><code class="docutils literal notranslate"><span class="pre">SchemaColumnNames</span></code></a></li>
 </ul>
 </li>
@@ -121,65 +112,16 @@
 <dt class="sig sig-object py" id="astropathdb.wsi.dbsession.LoadDBSession">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.wsi.dbsession.</span></span><span class="sig-name descname"><span class="pre">LoadDBSession</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">autobuild</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.wsi.dbsession.LoadDBSession" title="Link to this definition"></a></dt>
 <dd><p>This class creates a database model for sqlalchemy by looping through
-all possible tables and defining the datatype of each column. <cite>Geometry</cite>
-datatypes are defined using a fork of the <cite>geoalchemy2</cite> package. Since
+all possible tables and defining the datatype of each column. <code class="docutils literal notranslate"><span class="pre">Geometry</span></code>
+datatypes are defined using a fork of the <code class="docutils literal notranslate"><span class="pre">geoalchemy2</span></code> package. Since
 SQL Server is not case senstive for tables and columns, we convert all to
 lower case.</p>
-<dl class="py attribute">
-<dt class="sig sig-object py" id="astropathdb.wsi.dbsession.LoadDBSession.primary_keys">
-<span class="sig-name descname"><span class="pre">primary_keys</span></span><a class="headerlink" href="#astropathdb.wsi.dbsession.LoadDBSession.primary_keys" title="Link to this definition"></a></dt>
-<dd><p>dataframe of the primary keys for all tables in the
-database</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="astropathdb.wsi.dbsession.LoadDBSession.dbcolumns">
-<span class="sig-name descname"><span class="pre">dbcolumns</span></span><a class="headerlink" href="#astropathdb.wsi.dbsession.LoadDBSession.dbcolumns" title="Link to this definition"></a></dt>
-<dd><p>dataframe of columns and table names in the database</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="astropathdb.wsi.dbsession.LoadDBSession.table_name">
-<span class="sig-name descname"><span class="pre">table_name</span></span><a class="headerlink" href="#astropathdb.wsi.dbsession.LoadDBSession.table_name" title="Link to this definition"></a></dt>
-<dd><p>the current table to work on</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="astropathdb.wsi.dbsession.LoadDBSession.table_columns">
-<span class="sig-name descname"><span class="pre">table_columns</span></span><a class="headerlink" href="#astropathdb.wsi.dbsession.LoadDBSession.table_columns" title="Link to this definition"></a></dt>
-<dd><p>the current column to work on</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="astropathdb.wsi.dbsession.LoadDBSession.primary_key">
-<span class="sig-name descname"><span class="pre">primary_key</span></span><a class="headerlink" href="#astropathdb.wsi.dbsession.LoadDBSession.primary_key" title="Link to this definition"></a></dt>
-<dd><p>the primary key of the current table.</p>
-</dd></dl>
-
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>autobuild</strong> – logical value on whether or not to autobuild the sqlalchemy
 mappings</p>
 </dd>
 </dl>
-<dl class="py method">
-<dt class="sig sig-object py" id="astropathdb.wsi.dbsession.LoadDBSession.define_all_tables">
-<span class="sig-name descname"><span class="pre">define_all_tables</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.wsi.dbsession.LoadDBSession.define_all_tables" title="Link to this definition"></a></dt>
-<dd><p>Loop for the tables in the schema.</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="astropathdb.wsi.dbsession.LoadDBSession.define_generic_table">
-<span class="sig-name descname"><span class="pre">define_generic_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">table_name</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.wsi.dbsession.LoadDBSession.define_generic_table" title="Link to this definition"></a></dt>
-<dd><p>Defines a single generic table model for sql as an
-attribute of the class.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>table_name</strong> – the table name to create a model for.</p>
-</dd>
-</dl>
-</dd></dl>
-
 </dd></dl>
 
 <dl class="py class">
@@ -190,13 +132,13 @@ schema used when building the sqlalchemy database mappings.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>column_name</strong> – the string the <a href="#id1"><span class="problematic" id="id2">`</span></a>column_name`s from the
+<li><p><strong>column_name</strong> – the string the <code class="docutils literal notranslate"><span class="pre">column_name</span></code> from the
 database information schema will be renamed to.</p></li>
-<li><p><strong>table_name</strong> – the string the <a href="#id3"><span class="problematic" id="id4">`</span></a>table_name`s from the
+<li><p><strong>table_name</strong> – the string the <code class="docutils literal notranslate"><span class="pre">table_name</span></code> from the
 database information schema will be renamed to.</p></li>
-<li><p><strong>primary_key</strong> – the string the <a href="#id5"><span class="problematic" id="id6">`</span></a>primary_key`s from the
+<li><p><strong>primary_key</strong> – the string the <code class="docutils literal notranslate"><span class="pre">primary_key</span></code> from the
 database information schema will be renamed to.</p></li>
-<li><p><strong>data_type</strong> – the string the <a href="#id7"><span class="problematic" id="id8">`</span></a>data_type`s from the
+<li><p><strong>data_type</strong> – the string the <code class="docutils literal notranslate"><span class="pre">data_type</span></code> from the
 database information schema will be renamed to.</p></li>
 </ul>
 </dd>

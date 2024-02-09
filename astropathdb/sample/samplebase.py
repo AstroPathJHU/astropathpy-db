@@ -23,8 +23,8 @@ class SampleBase(WSI):
             cl=self, classname=SampleBase.__name__
         )
 
-    def database_setter(self, value):
-        super().database_setter(value)
+    def _database_setter(self, value):
+        super()._database_setter(value)
         self.__mirror_clutils.clear_class_attr()
         self.sampleid = 0
 
@@ -37,9 +37,9 @@ class SampleBase(WSI):
 
     @sampleid.setter
     def sampleid(self, value):
-        self.sampleid_setter(value)
+        self._sampleid_setter(value)
 
-    def sampleid_setter(self, value):
+    def _sampleid_setter(self, value):
         """
         sets the sampleid; uses a separate method to allow for child overrides
         """
