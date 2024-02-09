@@ -106,8 +106,8 @@ class ImgQueries(BoundingBox):
     def query_img_cube_region(
         self,
         xmin_tile,
-        ymin_tile,
         xmax_tile,
+        ymin_tile,
         ymax_tile,
     ):
         """
@@ -130,8 +130,8 @@ class ImgQueries(BoundingBox):
         where sampleid in ({self.sampleid})
         and level={self.level}
         and x >= {xmin_tile}
-        and x <= {ymin_tile}
-        and y >= {xmax_tile}
+        and x <= {xmax_tile}
+        and y >= {ymin_tile}
         and y <={ymax_tile}
         order by ztype asc
         """
@@ -177,7 +177,7 @@ class ImgQueries(BoundingBox):
         )
         #
         tiles = self.query_img_cube_region(
-            xmin_tile, ymin_tile, xmax_tile, ymax_tile
+            xmin_tile, xmax_tile, ymin_tile, ymax_tile
         )
         #
         # organize the tiles in the grid and covert each tile to bytes
