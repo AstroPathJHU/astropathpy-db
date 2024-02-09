@@ -4,7 +4,7 @@
   <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>astropathdb.dbutils.utils.dbUtils &mdash; AstroPathdb 0.00.0001 documentation</title>
+  <title>astropathdb.dbutils.utils.DBUtils &mdash; AstroPathdb 0.00.0001 documentation</title>
       <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
       <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
   <!--[if lt IE 9]>
@@ -19,8 +19,8 @@
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="astropathdb.dbutils.utils.imageUtils" href="astropathdb.dbutils.utils.imageUtils.html" />
-    <link rel="prev" title="astropathdb.dbutils.utils" href="astropathdb.dbutils.utils.html" /> 
+    <link rel="next" title="astropathdb.dbutils.utils.ImageOperationParams" href="astropathdb.dbutils.utils.ImageOperationParams.html" />
+    <link rel="prev" title="astropathdb.dbutils.utils.BoundingBox" href="astropathdb.dbutils.utils.BoundingBox.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -61,12 +61,11 @@
 <li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.sciservertools.html">astropathdb.dbutils.sciservertools</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.scitools.html">astropathdb.dbutils.scitools</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="astropathdb.dbutils.utils.html">astropathdb.dbutils.utils</a><ul class="current">
-<li class="toctree-l3 current"><a class="current reference internal" href="#">astropathdb.dbutils.utils.dbUtils</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.dbutils.utils.dbUtils"><code class="docutils literal notranslate"><span class="pre">dbUtils</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="astropathdb.dbutils.utils.imageUtils.html">astropathdb.dbutils.utils.imageUtils</a></li>
-<li class="toctree-l3"><a class="reference internal" href="astropathdb.dbutils.utils.spatialUtils.html">astropathdb.dbutils.utils.spatialUtils</a></li>
+<li class="toctree-l3"><a class="reference internal" href="astropathdb.dbutils.utils.BoundingBox.html">astropathdb.dbutils.utils.BoundingBox</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">astropathdb.dbutils.utils.DBUtils</a></li>
+<li class="toctree-l3"><a class="reference internal" href="astropathdb.dbutils.utils.ImageOperationParams.html">astropathdb.dbutils.utils.ImageOperationParams</a></li>
+<li class="toctree-l3"><a class="reference internal" href="astropathdb.dbutils.utils.ImageUtils.html">astropathdb.dbutils.utils.ImageUtils</a></li>
+<li class="toctree-l3"><a class="reference internal" href="astropathdb.dbutils.utils.SpatialUtils.html">astropathdb.dbutils.utils.SpatialUtils</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.vistools.html">astropathdb.dbutils.vistools</a></li>
@@ -95,9 +94,9 @@
       <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
           <li class="breadcrumb-item"><a href="astropathdb.dbutils.html">astropathdb.dbutils</a></li>
           <li class="breadcrumb-item"><a href="astropathdb.dbutils.utils.html">astropathdb.dbutils.utils</a></li>
-      <li class="breadcrumb-item active">astropathdb.dbutils.utils.dbUtils</li>
+      <li class="breadcrumb-item active">astropathdb.dbutils.utils.DBUtils</li>
       <li class="wy-breadcrumbs-aside">
-            <a href="../_sources/_autosummary/astropathdb.dbutils.utils.dbUtils.rst.txt" rel="nofollow"> View page source</a>
+            <a href="../_sources/_autosummary/astropathdb.dbutils.utils.DBUtils.rst.txt" rel="nofollow"> View page source</a>
       </li>
   </ul>
   <hr/>
@@ -106,42 +105,15 @@
            <div itemprop="articleBody">
              
   <section id="astropathdb-dbutils-utils-dbutils">
-<h1>astropathdb.dbutils.utils.dbUtils<a class="headerlink" href="#astropathdb-dbutils-utils-dbutils" title="Permalink to this heading"></a></h1>
-<dl class="py class">
-<dt class="sig sig-object py" id="astropathdb.dbutils.utils.dbUtils">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.dbutils.utils.</span></span><span class="sig-name descname"><span class="pre">dbUtils</span></span><a class="headerlink" href="#astropathdb.dbutils.utils.dbUtils" title="Permalink to this definition"></a></dt>
-<dd><p>create a direct connection to the database. specifically
-helpful when we need to write a table to the database.
-More advanced permissions are needed for this.</p>
-<dl class="py method">
-<dt class="sig sig-object py" id="astropathdb.dbutils.utils.dbUtils.__init__">
-<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.utils.dbUtils.__init__" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
-
-<p class="rubric">Methods</p>
-<table class="autosummary longtable docutils align-default">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#astropathdb.dbutils.utils.dbUtils.__init__" title="astropathdb.dbutils.utils.dbUtils.__init__"><code class="xref py py-obj docutils literal notranslate"><span class="pre">__init__</span></code></a>()</p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">open_connection</span></code>([database])</p></td>
-<td><p>create a direct database connection and return the engine as well as the meta data object for that database.</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">write_to_database</span></code>(data, table_name[, ...])</p></td>
-<td><p>write data to the database</p></td>
-</tr>
-</tbody>
-</table>
-</dd></dl>
-
+<h1>astropathdb.dbutils.utils.DBUtils<a class="headerlink" href="#astropathdb-dbutils-utils-dbutils" title="Permalink to this heading"></a></h1>
 </section>
 
 
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="astropathdb.dbutils.utils.html" class="btn btn-neutral float-left" title="astropathdb.dbutils.utils" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="astropathdb.dbutils.utils.imageUtils.html" class="btn btn-neutral float-right" title="astropathdb.dbutils.utils.imageUtils" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="astropathdb.dbutils.utils.BoundingBox.html" class="btn btn-neutral float-left" title="astropathdb.dbutils.utils.BoundingBox" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="astropathdb.dbutils.utils.ImageOperationParams.html" class="btn btn-neutral float-right" title="astropathdb.dbutils.utils.ImageOperationParams" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

@@ -1,25 +1,28 @@
 <!DOCTYPE html>
-<html class="writer-html5" lang="en" >
+<html class="writer-html5" lang="en" data-content_root="../">
 <head>
-  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Installation &mdash; AstroPathdb 0.00.0001 documentation</title>
-      <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
-      <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
+  <title>Introduction &mdash; AstroPathdb 0.00.0001 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=46bbebfe" />
+
+  
   <!--[if lt IE 9]>
     <script src="../_static/js/html5shiv.min.js"></script>
   <![endif]-->
   
-        <script src="../_static/jquery.js"></script>
-        <script src="../_static/_sphinx_javascript_frameworks_compat.js"></script>
-        <script data-url_root="../" id="documentation_options" src="../_static/documentation_options.js"></script>
-        <script src="../_static/doctools.js"></script>
-        <script src="../_static/sphinx_highlight.js"></script>
+        <script src="../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../_static/documentation_options.js?v=934e519f"></script>
+        <script src="../_static/doctools.js?v=888ff710"></script>
+        <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="BaseClasses" href="BaseClasses.html" />
+    <link rel="next" title="Getting Started with SciServer Containers" href="creating_containers.html" />
     <link rel="prev" title="AstroPathdb" href="../index.html" /> 
 </head>
 
@@ -31,8 +34,9 @@
 
           
           
-          <a href="../index.html" class="icon icon-home">
-            AstroPathdb
+          <a href="../index.html">
+            
+              <img src="../_static/astropath_logo.png" class="logo" alt="Logo"/>
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
@@ -44,17 +48,31 @@
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
               <p class="caption" role="heading"><span class="caption-text">Introduction:</span></p>
 <ul class="current">
-<li class="toctree-l1 current"><a class="current reference internal" href="#">Installation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="#getting-started">Getting Started</a></li>
-<li class="toctree-l1"><a class="reference internal" href="BaseClasses.html">BaseClasses</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Introduction</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#where-to-start">Where to Start?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#helpful-resources">Helpful Resources</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">AstroPathdb API:</span></p>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="creating_containers.html">Getting Started with SciServer Containers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="astropathdbpy_install.html">Getting Started With astropathdb-py</a></li>
+<li class="toctree-l1"><a class="reference internal" href="setting_up_code_env.html">Setting up Code Environment</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Schema:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../database_schema/schema.html">AstroPath Database Schema</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples and Tutorials:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../pkg_examples_tutorials/base_classes.html">BaseClasses</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">astropathdb API:</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../_autosummary/astropathdb.annos.html">astropathdb.annos</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../_autosummary/astropathdb.dbutils.html">astropathdb.dbutils</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../_autosummary/astropathdb.geoms.html">astropathdb.geoms</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../_autosummary/astropathdb.img.html">astropathdb.img</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../_autosummary/astropathdb.sample.html">astropathdb.sample</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../_autosummary/astropathdb.wsi.html">astropathdb.wsi</a></li>
 </ul>
 
         </div>
@@ -71,7 +89,7 @@
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
       <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
-      <li class="breadcrumb-item active">Installation</li>
+      <li class="breadcrumb-item active">Introduction</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../_sources/intro/introduction.rst.txt" rel="nofollow"> View page source</a>
       </li>
@@ -81,48 +99,41 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section id="installation">
-<h1>Installation<a class="headerlink" href="#installation" title="Permalink to this heading"></a></h1>
-<p>clone the repository with:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>git clone https://github.com/AstroPathJHU/astropathpy-db.git
-</pre></div>
-</div>
-<p>Navigate to the repository in a command prompt and use the following to install:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>pip install .
-</pre></div>
-</div>
+  <section id="introduction">
+<h1>Introduction<a class="headerlink" href="#introduction" title="Link to this heading"></a></h1>
+<p>The AstroPath databases are Microsoft SQL databases, each project is typically contained in a
+separate database <cite>context</cite>, specified in SQL by a unqiue prefix. The format is typically: <cite>wsiXX</cite>,
+where <cite>XX</cite> indicates some number representing the unique project identifiers (e.g. ‘wsi01’, ‘wsi02’).</p>
+<p>The SciServer is used to host the AstroPath databases, allowing access to the outside world. Through
+SciServer we can access the data through their <cite>CasJobs</cite> API either locally or using a compute node
+on SciServer. The SciServer creators have developed <cite>CasJobs</cite> to allow database queries through the
+SciServer through both <cite>R</cite> and <cite>python</cite>. Using <cite>CasJobs</cite> we have developed <em>astropathdb</em> an API more
+specialized for users to query the AstroPath databases.</p>
+<section id="where-to-start">
+<h2>Where to Start?<a class="headerlink" href="#where-to-start" title="Link to this heading"></a></h2>
+<p>If you haven’t requested access to the databases, head over to the
+<a class="reference external" href="https://sciserver.org/">SciServer website</a> and create a new username and
+password. Then send that username and password to Benjamin Green (<a class="reference external" href="mailto:bgreen42&#37;&#52;&#48;jhu&#46;edu">bgreen42<span>&#64;</span>jhu<span>&#46;</span>edu</a>)
+to request access to our data group.</p>
+<p>Next, the <a class="reference internal" href="../database_schema/schema.html#database-schema"><span class="std std-ref">Schema</span></a> details each table and their respective columns and is
+a great place for new users to start so that they can familarize themselves with the database.
+The <a class="reference internal" href="../database_schema/schema.html#database-schema"><span class="std std-ref">Schema</span></a> also contains a dictionary of functions and stored procedures
+installed in most if not all of the databases.</p>
+<p>To start analyzing the SciServer data, head over to create a SciServer container and install
+the <em>astropathdb</em> package (<a class="reference internal" href="creating_containers.html#create-containers"><span class="std std-ref">directions</span></a>) or open the package locally and
+jump right in (<a class="reference internal" href="astropathdbpy_install.html#install-py-package"><span class="std std-ref">directions</span></a>). Since the data is all held in a database
+hosted through the SciServer, most queries can be run from a normal laptop or computer. If
+you are new to coding or are back from a long time away, head over to (<a class="reference internal" href="setting_up_code_env.html#intro-for-dummies"><span class="std std-ref">Setting up Code Environment</span></a>)
+for some tips on getting started.</p>
 </section>
-<section id="getting-started">
-<h1>Getting Started<a class="headerlink" href="#getting-started" title="Permalink to this heading"></a></h1>
-<p>Once the package is installed, the user should import one of the base classes to
-begin. All classes inherit the follow name - value paired inputs:</p>
-<ul class="simple">
-<li><p><em>database</em>: the database to query from (default: <code class="docutils literal notranslate"><span class="pre">'wsi01'</span></code>)</p></li>
-<li><p><em>username</em>: <cite>SciServer</cite> username (Default: <code class="docutils literal notranslate"><span class="pre">None</span></code>)</p></li>
-<li><p><em>password</em>: <cite>SciServer</cite> password (Default: <code class="docutils literal notranslate"><span class="pre">None</span></code>)</p></li>
-<li><p><em>credential_filename</em>: a full path to a text file with the username and password on the first two lines (Default: <code class="docutils literal notranslate"><span class="pre">None</span></code>)</p></li>
-</ul>
-<p>On initialization for every base class, we attempt to connect to the <code class="docutils literal notranslate"><span class="pre">SciServer</span></code>.
-By default the function searchs in the <em>./astropathdb/creds/</em> folder for a
-<em>sciserver_creds.txt</em> file. This file should contain the user’s <code class="docutils literal notranslate"><span class="pre">SciServer</span></code>
-username and password on lines 1 and 2 respectively. There is a template file loaded
-in the directory for convenience, the actual file itself is in the <em>.gitignore</em> file
-to prevent accidentally loading the credentials file to github. Note that the file
-must be present before <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span></code> for it to be activated.</p>
-<p>The package provides two alternatives to using the default file. First, the user can
-add <code class="docutils literal notranslate"><span class="pre">username</span></code> AND <code class="docutils literal notranslate"><span class="pre">password</span></code> arguments. Second, the user can add the full path
-to a credentials file using the <code class="docutils literal notranslate"><span class="pre">credential_filename</span></code> argument.</p>
-<p>Thus an instance of any of the astropathdb classes can be initialized by:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>className(&lt;database = [database]&gt;)
-className(&lt;database = [database]&gt;, username = [username], password = [password])
-className(&lt;database = [database]&gt;, credential_filename = [credential_filename])
-</pre></div>
-</div>
-<p>The <code class="docutils literal notranslate"><span class="pre">&lt;&gt;</span></code> surrounds the optional argument (<code class="docutils literal notranslate"><span class="pre">database</span></code>) in each parameter set denoted
-above. All other classes are defined with default parameters and should initialize as
-long as the user satisfies the credential requirements using one of those three options.</p>
-<p>For a brief introduction to the base classes check the <em>BaseClasses</em> page of the introduction
-and check out the full <em>API</em> for more detailed information.</p>
+<section id="helpful-resources">
+<h2>Helpful Resources<a class="headerlink" href="#helpful-resources" title="Link to this heading"></a></h2>
+<p>The <cite>CasJobs</cite> <a class="reference external" href="https://www.sciserver.org/support/documentation/">API documentation</a>
+and additional details on how to use <cite>CasJobs</cite> to query data can be found in this
+<a class="reference external" href="https://skyserver.sdss.org/CasJobs/Guide.aspx">CasJobs guide</a> on the SciServer website.</p>
+<p>Please refer to the <a class="reference external" href="https://skyserver.sdss.org/dr17/Support/sql_help">SkyServer help section</a>
+for a great intro to databasing and some of the features that are available in SQL.</p>
+</section>
 </section>
 
 
@@ -130,7 +141,7 @@ and check out the full <em>API</em> for more detailed information.</p>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="../index.html" class="btn btn-neutral float-left" title="AstroPathdb" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="BaseClasses.html" class="btn btn-neutral float-right" title="BaseClasses" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="creating_containers.html" class="btn btn-neutral float-right" title="Getting Started with SciServer Containers" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

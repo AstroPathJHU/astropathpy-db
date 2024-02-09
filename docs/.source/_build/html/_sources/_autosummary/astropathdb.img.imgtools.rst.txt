@@ -2,30 +2,12 @@ astropathdb.img.imgtools
 ========================
 
 .. automodule:: astropathdb.img.imgtools
-   
-   
-   
-   
-
-   
-   
-   
-
-   
-   
-   .. rubric:: Classes
-
-   .. autosummary::
-      :toctree:
-      :template: custom-class-template.rst
-   
-      imgBase
-   
-   
-
-   
-   
-   
 
 
+   
 
+.. autoclass:: astropathdb.img.imgtools::ImgBase
+   :members:
+
+.. autoclass:: astropathdb.img.imgtools::ImgQueries
+   :members:

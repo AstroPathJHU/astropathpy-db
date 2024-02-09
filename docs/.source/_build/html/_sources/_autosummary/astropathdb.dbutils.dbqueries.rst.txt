@@ -2,30 +2,9 @@ astropathdb.dbutils.dbqueries
 =============================
 
 .. automodule:: astropathdb.dbutils.dbqueries
-   
-   
-   
-   
-
-   
-   
-   
-
-   
-   
-   .. rubric:: Classes
-
-   .. autosummary::
-      :toctree:
-      :template: custom-class-template.rst
-   
-      dbqueries
-   
-   
-
-   
-   
-   
 
 
+   
 
+.. autoclass:: astropathdb.dbutils.dbqueries::dbqueries
+   :members:

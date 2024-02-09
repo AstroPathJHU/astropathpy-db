@@ -1,25 +1,28 @@
 <!DOCTYPE html>
-<html class="writer-html5" lang="en" >
+<html class="writer-html5" lang="en" data-content_root="../">
 <head>
-  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>astropathdb.sample.imgannos &mdash; AstroPathdb 0.00.0001 documentation</title>
-      <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
-      <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=9bc0e520" />
+
+  
   <!--[if lt IE 9]>
     <script src="../_static/js/html5shiv.min.js"></script>
   <![endif]-->
   
-        <script src="../_static/jquery.js"></script>
-        <script src="../_static/_sphinx_javascript_frameworks_compat.js"></script>
-        <script data-url_root="../" id="documentation_options" src="../_static/documentation_options.js"></script>
-        <script src="../_static/doctools.js"></script>
-        <script src="../_static/sphinx_highlight.js"></script>
+        <script src="../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../_static/documentation_options.js?v=934e519f"></script>
+        <script src="../_static/doctools.js?v=888ff710"></script>
+        <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="astropathdb.sample.imgannos.imgAnnoBase" href="astropathdb.sample.imgannos.imgAnnoBase.html" />
+    <link rel="next" title="astropathdb.sample.samplebase" href="astropathdb.sample.samplebase.html" />
     <link rel="prev" title="astropathdb.sample" href="astropathdb.sample.html" /> 
 </head>
 
@@ -31,8 +34,9 @@
 
           
           
-          <a href="../index.html" class="icon icon-home">
-            AstroPathdb
+          <a href="../index.html">
+            
+              <img src="../_static/astropath_logo.png" class="logo" alt="Logo"/>
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
@@ -44,11 +48,20 @@
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
               <p class="caption" role="heading"><span class="caption-text">Introduction:</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../intro/introduction.html">Installation</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../intro/introduction.html#getting-started">Getting Started</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../intro/BaseClasses.html">BaseClasses</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../intro/introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../intro/creating_containers.html">Getting Started with SciServer Containers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../intro/astropathdbpy_install.html">Getting Started With astropathdb-py</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../intro/setting_up_code_env.html">Setting up Code Environment</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">AstroPathdb API:</span></p>
+<p class="caption" role="heading"><span class="caption-text">Schema:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../database_schema/schema.html">AstroPath Database Schema</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples and Tutorials:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../pkg_examples_tutorials/base_classes.html">BaseClasses</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">astropathdb API:</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="astropathdb.annos.html">astropathdb.annos</a></li>
 <li class="toctree-l1"><a class="reference internal" href="astropathdb.dbutils.html">astropathdb.dbutils</a></li>
@@ -56,12 +69,29 @@
 <li class="toctree-l1"><a class="reference internal" href="astropathdb.img.html">astropathdb.img</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="astropathdb.sample.html">astropathdb.sample</a><ul class="current">
 <li class="toctree-l2 current"><a class="current reference internal" href="#">astropathdb.sample.imgannos</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="astropathdb.sample.imgannos.imgAnnoBase.html">astropathdb.sample.imgannos.imgAnnoBase</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#astropathdb.sample.imgannos.ImgAnnoBase"><code class="docutils literal notranslate"><span class="pre">ImgAnnoBase</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.sample.imgannos.ImgAnnoBase.scaled_all_annos"><code class="docutils literal notranslate"><span class="pre">ImgAnnoBase.scaled_all_annos</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.sample.imgannos.ImgAnnoBase.scaled_tumor_anno"><code class="docutils literal notranslate"><span class="pre">ImgAnnoBase.scaled_tumor_anno</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.sample.imgannos.ImgAnnoBase.scaled_good_tissue_anno"><code class="docutils literal notranslate"><span class="pre">ImgAnnoBase.scaled_good_tissue_anno</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.sample.imgannos.ImgAnnoBase.scaled_tissue_outline_anno"><code class="docutils literal notranslate"><span class="pre">ImgAnnoBase.scaled_tissue_outline_anno</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.sample.imgannos.ImgAnnoBase.scaled_regression_anno"><code class="docutils literal notranslate"><span class="pre">ImgAnnoBase.scaled_regression_anno</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.sample.imgannos.ImgAnnoBase.scaled_rt_anno"><code class="docutils literal notranslate"><span class="pre">ImgAnnoBase.scaled_rt_anno</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.sample.imgannos.ImgAnnoBase.get_scaled_anno"><code class="docutils literal notranslate"><span class="pre">ImgAnnoBase.get_scaled_anno()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.sample.imgannos.ImgAnnoBase.set_color_img_anno"><code class="docutils literal notranslate"><span class="pre">ImgAnnoBase.set_color_img_anno()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.sample.imgannos.ImgAnnoBase.set_color_img_tumor_anno"><code class="docutils literal notranslate"><span class="pre">ImgAnnoBase.set_color_img_tumor_anno()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.sample.imgannos.ImgAnnoBase.set_color_img_good_tissue_anno"><code class="docutils literal notranslate"><span class="pre">ImgAnnoBase.set_color_img_good_tissue_anno()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.sample.imgannos.ImgAnnoBase.set_color_img_tissue_outline_anno"><code class="docutils literal notranslate"><span class="pre">ImgAnnoBase.set_color_img_tissue_outline_anno()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.sample.imgannos.ImgAnnoBase.set_color_img_regression_anno"><code class="docutils literal notranslate"><span class="pre">ImgAnnoBase.set_color_img_regression_anno()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.sample.imgannos.ImgAnnoBase.set_color_img_rt_anno"><code class="docutils literal notranslate"><span class="pre">ImgAnnoBase.set_color_img_rt_anno()</span></code></a></li>
 </ul>
 </li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="astropathdb.sample.samplebase.html">astropathdb.sample.samplebase</a></li>
 <li class="toctree-l2"><a class="reference internal" href="astropathdb.sample.sampletools.html">astropathdb.sample.sampletools</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="astropathdb.wsi.html">astropathdb.wsi</a></li>
 </ul>
 
         </div>
@@ -90,17 +120,105 @@
            <div itemprop="articleBody">
              
   <section id="module-astropathdb.sample.imgannos">
-<span id="astropathdb-sample-imgannos"></span><h1>astropathdb.sample.imgannos<a class="headerlink" href="#module-astropathdb.sample.imgannos" title="Permalink to this heading"></a></h1>
+<span id="astropathdb-sample-imgannos"></span><h1>astropathdb.sample.imgannos<a class="headerlink" href="#module-astropathdb.sample.imgannos" title="Link to this heading"></a></h1>
 <p>operations to scale the images and the annotations to each
 other</p>
-<p class="rubric">Classes</p>
-<table class="autosummary longtable docutils align-default">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="astropathdb.sample.imgannos.imgAnnoBase.html#astropathdb.sample.imgannos.imgAnnoBase" title="astropathdb.sample.imgannos.imgAnnoBase"><code class="xref py py-obj docutils literal notranslate"><span class="pre">imgAnnoBase</span></code></a>(*args, **kwargs)</p></td>
-<td><p>base class for combining images and annotations together</p></td>
-</tr>
-</tbody>
-</table>
+<dl class="py class">
+<dt class="sig sig-object py" id="astropathdb.sample.imgannos.ImgAnnoBase">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.sample.imgannos.</span></span><span class="sig-name descname"><span class="pre">ImgAnnoBase</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.sample.imgannos.ImgAnnoBase" title="Link to this definition"></a></dt>
+<dd><p>base class for combining images and annotations
+together</p>
+<dl class="py property">
+<dt class="sig sig-object py" id="astropathdb.sample.imgannos.ImgAnnoBase.scaled_all_annos">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">scaled_all_annos</span></span><a class="headerlink" href="#astropathdb.sample.imgannos.ImgAnnoBase.scaled_all_annos" title="Link to this definition"></a></dt>
+<dd><p>the stored annotations for the given sample</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="astropathdb.sample.imgannos.ImgAnnoBase.scaled_tumor_anno">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">scaled_tumor_anno</span></span><a class="headerlink" href="#astropathdb.sample.imgannos.ImgAnnoBase.scaled_tumor_anno" title="Link to this definition"></a></dt>
+<dd><p>the stored tumor annotation for the given sample</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="astropathdb.sample.imgannos.ImgAnnoBase.scaled_good_tissue_anno">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">scaled_good_tissue_anno</span></span><a class="headerlink" href="#astropathdb.sample.imgannos.ImgAnnoBase.scaled_good_tissue_anno" title="Link to this definition"></a></dt>
+<dd><p>the stored good tissue annotation for the given sample</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="astropathdb.sample.imgannos.ImgAnnoBase.scaled_tissue_outline_anno">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">scaled_tissue_outline_anno</span></span><a class="headerlink" href="#astropathdb.sample.imgannos.ImgAnnoBase.scaled_tissue_outline_anno" title="Link to this definition"></a></dt>
+<dd><p>the stored good tissue annotation for the given sample</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="astropathdb.sample.imgannos.ImgAnnoBase.scaled_regression_anno">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">scaled_regression_anno</span></span><a class="headerlink" href="#astropathdb.sample.imgannos.ImgAnnoBase.scaled_regression_anno" title="Link to this definition"></a></dt>
+<dd><p>the stored good tissue annotation for the given sample</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="astropathdb.sample.imgannos.ImgAnnoBase.scaled_rt_anno">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">scaled_rt_anno</span></span><a class="headerlink" href="#astropathdb.sample.imgannos.ImgAnnoBase.scaled_rt_anno" title="Link to this definition"></a></dt>
+<dd><p>the stored good tissue annotation for the given sample</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="astropathdb.sample.imgannos.ImgAnnoBase.get_scaled_anno">
+<span class="sig-name descname"><span class="pre">get_scaled_anno</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">layer</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.sample.imgannos.ImgAnnoBase.get_scaled_anno" title="Link to this definition"></a></dt>
+<dd><p>get an annotation scaled to another coordinate system</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>clip</strong> – clip off the annotation not in the image</p></li>
+<li><p><strong>shift</strong> – shift the annotation so that the coordinates
+line up to the edge of the image</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="astropathdb.sample.imgannos.ImgAnnoBase.set_color_img_anno">
+<span class="sig-name descname"><span class="pre">set_color_img_anno</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">anno</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.sample.imgannos.ImgAnnoBase.set_color_img_anno" title="Link to this definition"></a></dt>
+<dd><p>get the annotation and image at the image &#64;level
+using the bounding box of the input annotation as the
+bounding box. only works for single annotations</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="astropathdb.sample.imgannos.ImgAnnoBase.set_color_img_tumor_anno">
+<span class="sig-name descname"><span class="pre">set_color_img_tumor_anno</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.sample.imgannos.ImgAnnoBase.set_color_img_tumor_anno" title="Link to this definition"></a></dt>
+<dd><p>color image with the tumor anno and the bounding box</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="astropathdb.sample.imgannos.ImgAnnoBase.set_color_img_good_tissue_anno">
+<span class="sig-name descname"><span class="pre">set_color_img_good_tissue_anno</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.sample.imgannos.ImgAnnoBase.set_color_img_good_tissue_anno" title="Link to this definition"></a></dt>
+<dd><p>color image with the good tissue anno and the bounding box</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="astropathdb.sample.imgannos.ImgAnnoBase.set_color_img_tissue_outline_anno">
+<span class="sig-name descname"><span class="pre">set_color_img_tissue_outline_anno</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.sample.imgannos.ImgAnnoBase.set_color_img_tissue_outline_anno" title="Link to this definition"></a></dt>
+<dd><p>color image with the good tissue anno and the bounding box</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="astropathdb.sample.imgannos.ImgAnnoBase.set_color_img_regression_anno">
+<span class="sig-name descname"><span class="pre">set_color_img_regression_anno</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.sample.imgannos.ImgAnnoBase.set_color_img_regression_anno" title="Link to this definition"></a></dt>
+<dd><p>color image with the tumor anno and the bounding box</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="astropathdb.sample.imgannos.ImgAnnoBase.set_color_img_rt_anno">
+<span class="sig-name descname"><span class="pre">set_color_img_rt_anno</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.sample.imgannos.ImgAnnoBase.set_color_img_rt_anno" title="Link to this definition"></a></dt>
+<dd><p>color image with the RT anno and the bounding box</p>
+</dd></dl>
+
+</dd></dl>
+
 </section>
 
 
@@ -108,7 +226,7 @@ other</p>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="astropathdb.sample.html" class="btn btn-neutral float-left" title="astropathdb.sample" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="astropathdb.sample.imgannos.imgAnnoBase.html" class="btn btn-neutral float-right" title="astropathdb.sample.imgannos.imgAnnoBase" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="astropathdb.sample.samplebase.html" class="btn btn-neutral float-right" title="astropathdb.sample.samplebase" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

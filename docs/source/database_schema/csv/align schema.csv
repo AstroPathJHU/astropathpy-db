@@ -1,0 +1,17 @@
+\ |table_name|,\ |table_type|,\ |table_length|,\ |table_description|
+\ |sampleid_name|,\ |sampleid_type|,\ |sampleid_length|,\ |sampleid_description|
+\ |align_n_name|,\ |align_n_type|,\ |align_n_length|,\ |align_n_description|
+\ |align_p1_name|,\ |align_p1_type|,\ |align_p1_length|,\ |align_p1_description|
+\ |align_p2_name|,\ |align_p2_type|,\ |align_p2_length|,\ |align_p2_description|
+\ |align_code_name|,\ |align_code_type|,\ |align_code_length|,\ |align_code_description|
+\ |align_layer_name|,\ |align_layer_type|,\ |align_layer_length|,\ |align_layer_description|
+\ |align_exit_name|,\ |align_exit_type|,\ |align_exit_length|,\ |align_exit_description|
+\ |align_dx_name|,\ |align_dx_type|,\ |align_dx_length|,\ |align_dx_description|
+\ |align_dy_name|,\ |align_dy_type|,\ |align_dy_length|,\ |align_dy_description|
+\ |align_sc_name|,\ |align_sc_type|,\ |align_sc_length|,\ |align_sc_description|
+\ |align_mse1_name|,\ |align_mse1_type|,\ |align_mse1_length|,\ |align_mse1_description|
+\ |align_mse2_name|,\ |align_mse2_type|,\ |align_mse2_length|,\ |align_mse2_description|
+\ |align_mse3_name|,\ |align_mse3_type|,\ |align_mse3_length|,\ |align_mse3_description|
+\ |align_covxx_name|,\ |align_covxx_type|,\ |align_covxx_length|,\ |align_covxx_description|
+\ |align_covyy_name|,\ |align_covyy_type|,\ |align_covyy_length|,\ |align_covyy_description|
+\ |align_covxy_name|,\ |align_covxy_type|,\ |align_covxy_length|,\ |align_covxy_description|

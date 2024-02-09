@@ -1,52 +1,42 @@
-Installation
-=============================
+Introduction
+======================================
 
-clone the repository with:
+The AstroPath databases are Microsoft SQL databases, each project is typically contained in a 
+separate database `context`, specified in SQL by a unqiue prefix. The format is typically: `wsiXX`,
+where `XX` indicates some number representing the unique project identifiers (e.g. 'wsi01', 'wsi02').
 
-.. code-block:: text
+The SciServer is used to host the AstroPath databases, allowing access to the outside world. Through 
+SciServer we can access the data through their `CasJobs` API either locally or using a compute node 
+on SciServer. The SciServer creators have developed `CasJobs` to allow database queries through the 
+SciServer through both `R` and `python`. Using `CasJobs` we have developed *astropathdb* an API more 
+specialized for users to query the AstroPath databases. 
 
-    git clone https://github.com/AstroPathJHU/astropathpy-db.git
+Where to Start?
+------------------------
 
-Navigate to the repository in a command prompt and use the following to install:
+If you haven't requested access to the databases, head over to the 
+`SciServer website <https://sciserver.org/>`_ and create a new username and 
+password. Then send that username and password to Benjamin Green (bgreen42@jhu.edu) 
+to request access to our data group. 
 
-.. code-block:: text
+Next, the :ref:`Schema<database schema>` details each table and their respective columns and is 
+a great place for new users to start so that they can familarize themselves with the database. 
+The :ref:`Schema<database schema>` also contains a dictionary of functions and stored procedures 
+installed in most if not all of the databases. 
 
-    pip install .
+To start analyzing the SciServer data, head over to create a SciServer container and install 
+the *astropathdb* package (:ref:`directions<create containers>`) or open the package locally and 
+jump right in (:ref:`directions<install py package>`). Since the data is all held in a database 
+hosted through the SciServer, most queries can be run from a normal laptop or computer. If 
+you are new to coding or are back from a long time away, head over to (:ref:`intro for dummies`)
+for some tips on getting started.
 
-Getting Started
-=============================
+Helpful Resources
+------------------------
 
-Once the package is installed, the user should import one of the base classes to 
-begin. All classes inherit the follow name - value paired inputs: 
+The `CasJobs` `API documentation <https://www.sciserver.org/support/documentation/>`_ 
+and additional details on how to use `CasJobs` to query data can be found in this
+`CasJobs guide <https://skyserver.sdss.org/CasJobs/Guide.aspx>`_ on the SciServer website. 
 
-- *database*: the database to query from (default: ``'wsi01'``)
-- *username*: `SciServer` username (Default: ``None``)
-- *password*: `SciServer` password (Default: ``None``)
-- *credential_filename*: a full path to a text file with the username and password on the first two lines (Default: ``None``)
-
-On initialization for every base class, we attempt to connect to the ``SciServer``. 
-By default the function searchs in the *./astropathdb/creds/* folder for a 
-*sciserver_creds.txt* file. This file should contain the user's ``SciServer`` 
-username and password on lines 1 and 2 respectively. There is a template file loaded 
-in the directory for convenience, the actual file itself is in the *.gitignore* file 
-to prevent accidentally loading the credentials file to github. Note that the file 
-must be present before ``pip install`` for it to be activated. 
-
-The package provides two alternatives to using the default file. First, the user can 
-add ``username`` AND ``password`` arguments. Second, the user can add the full path 
-to a credentials file using the ``credential_filename`` argument.
-
-Thus an instance of any of the astropathdb classes can be initialized by:
-
-.. code-block:: text
-
-    className(<database = [database]>)
-    className(<database = [database]>, username = [username], password = [password])
-    className(<database = [database]>, credential_filename = [credential_filename])
-
-The ``<>`` surrounds the optional argument (``database``) in each parameter set denoted 
-above. All other classes are defined with default parameters and should initialize as 
-long as the user satisfies the credential requirements using one of those three options.
-
-For a brief introduction to the base classes check the *BaseClasses* page of the introduction
-and check out the full *API* for more detailed information.
+Please refer to the `SkyServer help section <https://skyserver.sdss.org/dr17/Support/sql_help>`_ 
+for a great intro to databasing and some of the features that are available in SQL.

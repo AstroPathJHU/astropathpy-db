@@ -1,0 +1,5 @@
+\ |table_name|,\ |table_type|,\ |table_length|,\ |table_description|
+\ |zindex_name|,\ |zindex_type|,\ |zindex_length|,\ |zindex_description|
+\ |zindex_x_name|,\ |zindex_x_type|,\ |zindex_x_length|,\ |zindex_x_description|
+\ |zindex_y_name|,\ |zindex_y_type|,\ |zindex_y_length|,\ |zindex_y_description|
+\ |r_name|,\ |r_type|,\ |r_length|,\ |r_description|

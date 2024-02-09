@@ -1,0 +1,7 @@
+\ |table_name|,\ |table_type|,\ |table_length|,\ |table_description|
+\ |sampleid_name|,\ |sampleid_type|,\ |sampleid_length|,\ |sampleid_description|
+\ |slideid_name|,\ |slideid_type|,\ |slideid_length|,\ |slideid_description|
+\ |projectid_name|,\ |projectid_type|,\ |projectid_length|,\ |projectid_description|
+\ |cohortid_name|,\ |cohortid_type|,\ |cohortid_length|,\ |cohortid_description|
+\ |scan_name|,\ |scan_type|,\ |scan_length|,\ |scan_description|
+\ |batchid_name|,\ |batchid_type|,\ |batchid_length|,\ |batchid_description|

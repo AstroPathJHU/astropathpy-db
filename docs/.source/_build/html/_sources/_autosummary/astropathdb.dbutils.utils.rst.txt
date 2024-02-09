@@ -2,32 +2,12 @@ astropathdb.dbutils.utils
 =========================
 
 .. automodule:: astropathdb.dbutils.utils
-   
-   
-   
-   
-
-   
-   
-   
-
-   
-   
-   .. rubric:: Classes
-
-   .. autosummary::
-      :toctree:
-      :template: custom-class-template.rst
-   
-      dbUtils
-      imageUtils
-      spatialUtils
-   
-   
-
-   
-   
-   
 
 
+   
 
+.. autoclass:: astropathdb.dbutils.utils::ClassUtils
+   :members:
+
+.. autoclass:: astropathdb.dbutils.utils::DBUtils
+   :members:

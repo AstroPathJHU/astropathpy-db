@@ -1,0 +1,1005 @@
+.. |table_name| replace:: name 
+.. |table_type| replace:: type 
+.. |table_length| replace:: length 
+.. |table_description| replace:: description 
+
+.. |abclone_name| replace:: AbClone 
+.. |abclone_type| replace:: varchar 
+.. |abclone_length| replace:: 32 
+.. |abclone_description| replace:: The antibody clone. 
+
+.. |abdilution_name| replace:: AbDilution 
+.. |abdilution_type| replace:: varchar 
+.. |abdilution_length| replace:: 32 
+.. |abdilution_description| replace:: The dilution of the antibody used when staining. 
+
+.. |ablot_name| replace:: AbLot 
+.. |ablot_type| replace:: varchar 
+.. |ablot_length| replace:: 32 
+.. |ablot_description| replace:: The lot number of antibody reagents. 
+
+.. |affine_description_name| replace:: description 
+.. |affine_description_type| replace:: varchar 
+.. |affine_description_length| replace:: 32 
+.. |affine_description_description| replace:: NA 
+
+.. |affine_n_name| replace:: n 
+.. |affine_n_type| replace:: int 
+.. |affine_n_length| replace:: 4 
+.. |affine_n_description| replace:: NA 
+
+.. |affine_value_name| replace:: value 
+.. |affine_value_type| replace:: int 
+.. |affine_value_length| replace:: 4 
+.. |affine_value_description| replace:: NA 
+
+.. |align_code_name| replace:: code 
+.. |align_code_type| replace:: int 
+.. |align_code_length| replace:: 4 
+.. |align_code_description| replace:: NA 
+
+.. |align_covxx_name| replace:: covxx 
+.. |align_covxx_type| replace:: float 
+.. |align_covxx_length| replace:: 8 
+.. |align_covxx_description| replace:: NA 
+
+.. |align_covyy_name| replace:: covyy 
+.. |align_covyy_type| replace:: float 
+.. |align_covyy_length| replace:: 8 
+.. |align_covyy_description| replace:: NA 
+
+.. |align_covxy_name| replace:: covxy 
+.. |align_covxy_type| replace:: float 
+.. |align_covxy_length| replace:: 8 
+.. |align_covxy_description| replace:: NA 
+
+.. |align_dx_name| replace:: dx 
+.. |align_dx_type| replace:: float 
+.. |align_dx_length| replace:: 8 
+.. |align_dx_description| replace:: NA 
+
+.. |align_dy_name| replace:: dy 
+.. |align_dy_type| replace:: float 
+.. |align_dy_length| replace:: 8 
+.. |align_dy_description| replace:: NA 
+
+.. |align_exit_name| replace:: exit 
+.. |align_exit_type| replace:: int 
+.. |align_exit_length| replace:: 4 
+.. |align_exit_description| replace:: NA 
+
+.. |align_layer_name| replace:: layer 
+.. |align_layer_type| replace:: int 
+.. |align_layer_length| replace:: 4 
+.. |align_layer_description| replace:: NA 
+
+.. |align_mse1_name| replace:: mse1 
+.. |align_mse1_type| replace:: float 
+.. |align_mse1_length| replace:: 8 
+.. |align_mse1_description| replace:: NA 
+
+.. |align_mse2_name| replace:: mse2 
+.. |align_mse2_type| replace:: float 
+.. |align_mse2_length| replace:: 8 
+.. |align_mse2_description| replace:: NA 
+
+.. |align_mse3_name| replace:: mse3 
+.. |align_mse3_type| replace:: float 
+.. |align_mse3_length| replace:: 8 
+.. |align_mse3_description| replace:: NA 
+
+.. |align_n_name| replace:: n 
+.. |align_n_type| replace:: int 
+.. |align_n_length| replace:: 4 
+.. |align_n_description| replace:: NA 
+
+.. |align_p1_name| replace:: p1 
+.. |align_p1_type| replace:: int 
+.. |align_p1_length| replace:: 4 
+.. |align_p1_description| replace:: NA 
+
+.. |align_p2_name| replace:: p2 
+.. |align_p2_type| replace:: int 
+.. |align_p2_length| replace:: 4 
+.. |align_p2_description| replace:: NA 
+
+.. |align_sc_name| replace:: sc 
+.. |align_sc_type| replace:: float 
+.. |align_sc_length| replace:: 8 
+.. |align_sc_description| replace:: NA 
+
+.. |annoid_name| replace:: AnnoID 
+.. |annoid_type| replace:: int 
+.. |annoid_length| replace:: 4 
+.. |annoid_description| replace:: The unique annotation id. 
+
+.. |annofrac_name| replace:: annofrac 
+.. |annofrac_type| replace:: float 
+.. |annofrac_length| replace:: 8 
+.. |annofrac_description| replace:: The fractional area of an HPFs primarea in the 'good tissue' annotation. 
+
+.. |annos_dbname_name| replace:: dbname 
+.. |annos_dbname_type| replace:: varchar 
+.. |annos_dbname_length| replace:: 32 
+.. |annos_dbname_description| replace:: The name used in the database to specify this annotation layer. This was added to handle spelling/formatting errors in the original names. 
+
+.. |annos_layer_name| replace:: layer 
+.. |annos_layer_type| replace:: int 
+.. |annos_layer_length| replace:: 4 
+.. |annos_layer_description| replace:: A numeric id for the tissue annotation which is unique for each  lname. 
+
+.. |annos_originalname_name| replace:: originalname 
+.. |annos_originalname_type| replace:: varchar 
+.. |annos_originalname_length| replace:: 32 
+.. |annos_originalname_description| replace:: The original layer name from the annotations file. 
+
+.. |annos_xposition_name| replace:: xposition 
+.. |annos_xposition_type| replace:: float 
+.. |annos_xposition_length| replace:: 8 
+.. |annos_xposition_description| replace:: An x position offset for the annotation. 
+
+.. |annos_xml_name| replace:: xml 
+.. |annos_xml_type| replace:: varchar 
+.. |annos_xml_length| replace:: 2044 
+.. |annos_xml_description| replace:: The name of the xml file for the annotation. 
+
+.. |annos_xmlsha_name| replace:: xmlsha 
+.. |annos_xmlsha_type| replace:: varchar 
+.. |annos_xmlsha_length| replace:: 2044 
+.. |annos_xmlsha_description| replace:: A hash string for the annotation file. 
+
+.. |annos_yposition_name| replace:: yposition 
+.. |annos_yposition_type| replace:: float 
+.. |annos_yposition_length| replace:: 8 
+.. |annos_yposition_description| replace:: A y position offset for the annotation. 
+
+.. |annos_source_name| replace:: annotationSource 
+.. |annos_source_type| replace:: varchar 
+.. |annos_source_length| replace:: 32 
+.. |annos_source_description| replace:: The source of the annotation (i.e. 'mask', 'qptiff', 'testing'). 
+
+.. |batchid_name| replace:: BatchID 
+.. |batchid_type| replace:: int 
+.. |batchid_length| replace:: 4 
+.. |batchid_description| replace:: The id for the batch of slides that was scanned and  stained together. Each project has it's own set of  batch ids (typically starting at 1). 
+
+.. |bit_name| replace:: bit 
+.. |bit_type| replace:: tinyint 
+.. |bit_length| replace:: 1 
+.. |bit_description| replace:: Which bit that indicates that a cell is positive for the antibody in the particular opal. 
+
+.. |bname_name| replace:: bname 
+.. |bname_type| replace:: varchar 
+.. |bname_length| replace:: 32 
+.. |bname_description| replace:: The cell boundary layer name in text format. 
+
+.. |btype_name| replace:: btype 
+.. |btype_type| replace:: int 
+.. |btype_length| replace:: 4 
+.. |btype_description| replace:: A unique integer specifying the boundary type  (used in the cellgeom table to specify which boundary  a particular row specifies). 
+
+.. |cellid_name| replace:: cellid 
+.. |cellid_type| replace:: bigint 
+.. |cellid_length| replace:: 8 
+.. |cellid_description| replace:: The id used in the database for this cell's data. 
+
+.. |cellnum_name| replace:: CellNum 
+.. |cellnum_type| replace:: int 
+.. |cellnum_length| replace:: 4 
+.. |cellnum_description| replace:: The cell identifying number from inForm. 
+
+.. |cellxpos_name| replace:: CellXPos 
+.. |cellxpos_type| replace:: int 
+.. |cellxpos_length| replace:: 4 
+.. |cellxpos_description| replace:: The cell center x position relative to the HPF. 
+
+.. |cellypos_name| replace:: CellYPos 
+.. |cellypos_type| replace:: int 
+.. |cellypos_length| replace:: 4 
+.. |cellypos_description| replace:: The cell center y position relative to the HPF. 
+
+.. |cellzindex_n_name| replace:: n 
+.. |cellzindex_n_type| replace:: int 
+.. |cellzindex_n_length| replace:: 4 
+.. |cellzindex_n_description| replace:: NA 
+
+.. |cexpression_name| replace:: C\[Compartment\]X 
+.. |cexpression_type| replace:: float 
+.. |cexpression_length| replace:: 8 
+.. |cexpression_description| replace:: The intensity of the compartment of interest set in the merge config  table for Opal X fluorophore. 
+
+.. |clinical_misc_name| replace:: Miscellaneous Variables 
+.. |clinical_misc_type| replace:: NA 
+.. |clinical_misc_length| replace:: NA 
+.. |clinical_misc_description| replace:: Other variables included by the user who created the clinical table before upload, these vary by project. 
+
+.. |coexpressionstatus_name| replace:: CoexpressionStatus 
+.. |coexpressionstatus_type| replace:: varchar 
+.. |coexpressionstatus_length| replace:: 32 
+.. |coexpressionstatus_description| replace:: This column is different for 'expression' and 'lineage' phenotypes. For 'exrpression' markers the input is the opal dyes of the 'lineage'  marker(s) it predominately co-expresses with e.g. PD1(650) may  co-expresses predominantly with CD8 (540) and FoxP3 (570), add 540,570 to this input for PD1. For 'lineage' markers the input is the opal dyes of other 'lineage' marker(s) that will be allowed to co-express with  the specified marker e.g. if CD8+ (540) - FoxP3+ (570) cells are  accepted; in the CD8 row add (570) for FoxP3 and in the FoxP3 row add  (540) for CD8. 
+
+.. |cohortid_name| replace:: Cohort 
+.. |cohortid_type| replace:: int 
+.. |cohortid_length| replace:: 4 
+.. |cohortid_description| replace:: A numeric cohort identifier. Patients can be in multiple  projects but not typically multiple cohorts.  
+
+.. |color_name| replace:: Color 
+.. |color_type| replace:: varchar 
+.. |color_length| replace:: 8 
+.. |color_description| replace:: Hex color value, used in visualizations and the AstroPath interactive  viewer.    
+
+.. |color_00_name| replace:: Color 
+.. |color_00_type| replace:: varchar 
+.. |color_00_length| replace:: 8 
+.. |color_00_description| replace:: Hex color value with 00 instead of a #, used in visualizations and  the AstroPath interactive viewer. 
+
+.. |comp_name| replace:: Comp 
+.. |comp_type| replace:: varchar 
+.. |comp_length| replace:: 32 
+.. |comp_description| replace:: A single letter indicating the cell compartment from the merge congif  tables. Options include ``M``, ``N``, ``C```. 
+
+.. |compartment_name| replace:: Compartment 
+.. |compartment_type| replace:: varchar 
+.. |compartment_length| replace:: 32 
+.. |compartment_description| replace:: The cell compartment from the inForm tables to use when loading in the  database. Options include ``EntireCell``, ``Membrane``, ``Nucleus``,  ``Cytoplasm``. 
+
+.. |constants_description_name| replace:: Description 
+.. |constants_description_type| replace:: varchar 
+.. |constants_description_length| replace:: 2044 
+.. |constants_description_description| replace:: A description of the indicated constant. 
+
+.. |constants_name_name| replace:: Name 
+.. |constants_name_type| replace:: varchar 
+.. |constants_name_length| replace:: 32 
+.. |constants_name_description| replace:: The name of the constant (ex: fwidth, fheight, flayers). 
+
+.. |constants_units_name| replace:: Units 
+.. |constants_units_type| replace:: varchar 
+.. |constants_units_length| replace:: 32 
+.. |constants_units_description| replace:: The units for the indicated constant (typically: NULL, pixels, microns).   
+
+.. |constants_value_name| replace:: Value 
+.. |constants_value_type| replace:: float 
+.. |constants_value_length| replace:: 8 
+.. |constants_value_description| replace:: The value for the indicated image/sample constant.  
+
+.. |cov_xx_name| replace:: cov_xx 
+.. |cov_xx_type| replace:: float 
+.. |cov_xx_length| replace:: 8 
+.. |cov_xx_description| replace:: NA 
+
+.. |cov_xy_name| replace:: cov_xy 
+.. |cov_xy_type| replace:: float 
+.. |cov_xy_length| replace:: 8 
+.. |cov_xy_description| replace:: NA 
+
+.. |cov_yy_name| replace:: cov_yy 
+.. |cov_yy_type| replace:: float 
+.. |cov_yy_length| replace:: 8 
+.. |cov_yy_description| replace:: NA 
+
+.. |ctrl_date_name| replace:: Date 
+.. |ctrl_date_type| replace:: varchar 
+.. |ctrl_date_length| replace:: 32 
+.. |ctrl_date_description| replace:: The scan date from the image name for the control TMA. 
+
+.. |ctrl_id_name| replace:: CtrlID 
+.. |ctrl_id_type| replace:: int 
+.. |ctrl_id_length| replace:: 4 
+.. |ctrl_id_description| replace:: A unique ID specified in the database for the control 
+
+.. |ctrl_id_string_name| replace:: Ctrl 
+.. |ctrl_id_string_type| replace:: varchar 
+.. |ctrl_id_string_length| replace:: 32 
+.. |ctrl_id_string_description| replace:: The control id from the image name for the control TMA. 
+
+.. |ctrl_marker_name| replace:: marker 
+.. |ctrl_marker_type| replace:: int 
+.. |ctrl_marker_length| replace:: 4 
+.. |ctrl_marker_description| replace:: The marker layer from the component tiff images that this row corresponds  to. 
+
+.. |ctrl_m1_name| replace:: m1 
+.. |ctrl_m1_type| replace:: float 
+.. |ctrl_m1_length| replace:: 8 
+.. |ctrl_m1_description| replace:: NA 
+
+.. |ctrl_m2_name| replace:: m2 
+.. |ctrl_m2_type| replace:: float 
+.. |ctrl_m2_length| replace:: 8 
+.. |ctrl_m2_description| replace:: NA 
+
+.. |ctrl_opalX_name| replace:: opalX 
+.. |ctrl_opalX_type| replace:: float 
+.. |ctrl_opalX_length| replace:: 8 
+.. |ctrl_opalX_description| replace:: The batch shift value for the Opal X fluorophore. 
+
+.. |ctrl_tma_id_name| replace:: TMA 
+.. |ctrl_tma_id_type| replace:: varchar 
+.. |ctrl_tma_id_length| replace:: 32 
+.. |ctrl_tma_id_description| replace:: A unique identifier for the control TMA. 
+
+.. |ctrl_tma_cx_name| replace:: cx 
+.. |ctrl_tma_cx_type| replace:: int 
+.. |ctrl_tma_cx_length| replace:: 4 
+.. |ctrl_tma_cx_description| replace:: The x grid coordinate for the control TMA. 
+
+.. |ctrl_tma_cy_name| replace:: cy 
+.. |ctrl_tma_cy_type| replace:: int 
+.. |ctrl_tma_cy_length| replace:: 4 
+.. |ctrl_tma_cy_description| replace:: The y grid coordinate for the control TMA. 
+
+.. |ctrl_tma_core_id_name| replace:: ncore 
+.. |ctrl_tma_core_id_type| replace:: varchar 
+.. |ctrl_tma_core_id_length| replace:: 32 
+.. |ctrl_tma_core_id_description| replace:: A core id defined in the database 
+
+.. |ctrl_tma_core_id_string_name| replace:: Core 
+.. |ctrl_tma_core_id_string_type| replace:: varchar 
+.. |ctrl_tma_core_id_string_length| replace:: 32 
+.. |ctrl_tma_core_id_string_description| replace:: The core id from the image name for the control TMA. 
+
+.. |ctrl_tma_tissue_name| replace:: Tissue 
+.. |ctrl_tma_tissue_type| replace:: varchar 
+.. |ctrl_tma_tissue_length| replace:: 32 
+.. |ctrl_tma_tissue_description| replace:: The tissue type for the control TMA core. 
+
+.. |cx_name| replace:: cx 
+.. |cx_type| replace:: int 
+.. |cx_length| replace:: 4 
+.. |cx_description| replace:: The hpf center x position. 
+
+.. |cy_name| replace:: cy 
+.. |cy_type| replace:: int 
+.. |cy_length| replace:: 4 
+.. |cy_description| replace:: The hpf center y position. 
+
+.. |duplicates_tag_name| replace:: tag 
+.. |duplicates_tag_type| replace:: int 
+.. |duplicates_tag_length| replace:: 4 
+.. |duplicates_tag_description| replace:: NA 
+
+.. |duplicates_mux_name| replace:: mux 
+.. |duplicates_mux_type| replace:: int 
+.. |duplicates_mux_length| replace:: 4 
+.. |duplicates_mux_description| replace:: NA 
+
+.. |entirecellarea_name| replace:: EntireCellArea 
+.. |entirecellarea_type| replace:: float 
+.. |entirecellarea_length| replace:: 8 
+.. |entirecellarea_description| replace:: The cell area in pixels. 
+
+.. |exposures_cx_name| replace:: cx 
+.. |exposures_cx_type| replace:: int 
+.. |exposures_cx_length| replace:: 4 
+.. |exposures_cx_description| replace:: The x coordinate from the image name for the entry. 
+
+.. |exposures_cy_name| replace:: cy 
+.. |exposures_cy_type| replace:: int 
+.. |exposures_cy_length| replace:: 4 
+.. |exposures_cy_description| replace:: The y coordinate from the image name for the entry. 
+
+.. |exposures_layer_name| replace:: layer 
+.. |exposures_layer_type| replace:: int 
+.. |exposures_layer_length| replace:: 4 
+.. |exposures_layer_description| replace:: The layer from the im3 image for the entry. 
+
+.. |exposures_exp_name| replace:: exp 
+.. |exposures_exp_type| replace:: float 
+.. |exposures_exp_length| replace:: 8 
+.. |exposures_exp_description| replace:: The exposure time (ms). 
+
+.. |expr_name| replace:: Expr 
+.. |expr_type| replace:: varchar 
+.. |expr_length| replace:: 32 
+.. |expr_description| replace:: The numeric value of the Opal stained prepended with 'Opal'.   
+
+.. |exprphenotype_name| replace:: ExprPhenotype 
+.. |exprphenotype_type| replace:: int 
+.. |exprphenotype_length| replace:: 4 
+.. |exprphenotype_description| replace:: The expression marker decimal value indicating what expression  markers this cell is positive for, use with the exprphenotype  table to determine which bit/value pairs correspond to which  opal expressions. 
+
+.. |field_name| replace:: field 
+.. |field_type| replace:: int 
+.. |field_length| replace:: 4 
+.. |field_description| replace:: The field number for this hpf (unqiue to each slide). 
+
+.. |fileid_name| replace:: fileid 
+.. |fileid_type| replace:: int 
+.. |fileid_length| replace:: 4 
+.. |fileid_description| replace:: A unique numeric value provided to a file necessary for database loading. 
+
+.. |fname_name| replace:: fname 
+.. |fname_type| replace:: varchar 
+.. |fname_length| replace:: 2044 
+.. |fname_description| replace:: The file name of the image. 
+
+.. |ganno_name| replace:: ganno 
+.. |ganno_type| replace:: geometry :: polygon 
+.. |ganno_length| replace:: 4 
+.. |ganno_description| replace:: The full resolution tissue annotation in a geometry format. 
+
+.. |ganno_field_name| replace:: ganno 
+.. |ganno_field_type| replace:: geometry :: polygon 
+.. |ganno_field_length| replace:: 4 
+.. |ganno_field_description| replace:: A polygon for the field in the 'good tissue' annotation. 
+
+.. |ganno2_name| replace:: ganno2 
+.. |ganno2_type| replace:: geometry :: polygon 
+.. |ganno2_length| replace:: 4 
+.. |ganno2_description| replace:: A reduced resolution tissue annotation in a geometry format. 
+
+.. |ganno3_name| replace:: ganno3 
+.. |ganno3_type| replace:: geometry :: polygon 
+.. |ganno3_length| replace:: 4 
+.. |ganno3_description| replace:: A further reduced resolution tissue annotation in a  geometry format. 
+
+.. |gc_name| replace:: gc 
+.. |gc_type| replace:: int 
+.. |gc_length| replace:: 4 
+.. |gc_description| replace:: NA 
+
+.. |gfull_name| replace:: gfull 
+.. |gfull_type| replace:: geometry :: polygon 
+.. |gfull_length| replace:: 4 
+.. |gfull_description| replace:: A polygon for the field. 
+
+.. |goverlaps_name| replace:: geom 
+.. |goverlaps_type| replace:: geometry :: polygon 
+.. |goverlaps_length| replace:: 4 
+.. |goverlaps_description| replace:: A geometry of the image overlaps. 
+
+.. |gpos_name| replace:: pos 
+.. |gpos_type| replace:: geometry :: polygon 
+.. |gpos_length| replace:: 4 
+.. |gpos_description| replace:: The cell feature shape in geometry format. 
+
+.. |gprim_name| replace:: gprim 
+.. |gprim_type| replace:: geometry :: polygon 
+.. |gprim_length| replace:: 4 
+.. |gprim_description| replace:: A polygon for the primary area of the field. 
+
+.. |gtanno_field_name| replace:: gtanno 
+.. |gtanno_field_type| replace:: geometry :: polygon 
+.. |gtanno_field_length| replace:: 4 
+.. |gtanno_field_description| replace:: A polygon for the field in the 'tumor' annotation. 
+
+.. |gtfull_field_name| replace:: gtfull 
+.. |gtfull_field_type| replace:: geometry :: polygon 
+.. |gtfull_field_length| replace:: 4 
+.. |gtfull_field_description| replace:: A polygon for the field in the 'good tissue' annotation. 
+
+.. |gtprim_field_name| replace:: gtprim 
+.. |gtprim_field_type| replace:: geometry :: polygon 
+.. |gtprim_field_length| replace:: 4 
+.. |gtprim_field_description| replace:: A polygon for the field in the 'good tissue' annotation. 
+
+.. |grid_area_name| replace:: area 
+.. |grid_area_type| replace:: bigint 
+.. |grid_area_length| replace:: 8 
+.. |grid_area_description| replace:: The area of the grid region. 
+
+.. |grid_garea_name| replace:: garea 
+.. |grid_garea_type| replace:: float 
+.. |grid_garea_length| replace:: 8 
+.. |grid_garea_description| replace:: The area of the grid region in the 'good tissue' annotation. 
+
+.. |grid_geom_name| replace:: geom 
+.. |grid_geom_type| replace:: geometry :: polygon 
+.. |grid_geom_length| replace:: 4 
+.. |grid_geom_description| replace:: A polygon of the grid region. 
+
+.. |grid_good_name| replace:: good 
+.. |grid_good_type| replace:: geometry :: polygon 
+.. |grid_good_length| replace:: 4 
+.. |grid_good_description| replace:: A polygon of the grid region in the 'good tissue' annotation. 
+
+.. |grid_tarea_name| replace:: tarea 
+.. |grid_tarea_type| replace:: float 
+.. |grid_tarea_length| replace:: 8 
+.. |grid_tarea_description| replace:: The area of the grid region in the 'tumor' annotation. 
+
+.. |grid_tumor_name| replace:: tumor 
+.. |grid_tumor_type| replace:: geometry :: polygon 
+.. |grid_tumor_length| replace:: 4 
+.. |grid_tumor_description| replace:: A polygon of the grid region in the 'tumor' annotation. 
+
+.. |gx_name| replace:: gx 
+.. |gx_type| replace:: int 
+.. |gx_length| replace:: 4 
+.. |gx_description| replace:: The x coordinate of the hpf (in gridded units defined in  ``griddefinitions``). 
+
+.. |gy_name| replace:: gy 
+.. |gy_type| replace:: int 
+.. |gy_length| replace:: 4 
+.. |gy_description| replace:: The y coordinate of the hpf (in gridded units defined in  ``griddefinitions``). 
+
+.. |hpfid_name| replace:: hpfid 
+.. |hpfid_type| replace:: int 
+.. |hpfid_length| replace:: 4 
+.. |hpfid_description| replace:: The id used in the database for this high powered field's (hpf) data. 
+
+.. |imstat_max_name| replace:: max 
+.. |imstat_max_type| replace:: float 
+.. |imstat_max_length| replace:: 8 
+.. |imstat_max_description| replace:: NA 
+
+.. |imstat_mean_name| replace:: mean 
+.. |imstat_mean_type| replace:: float 
+.. |imstat_mean_length| replace:: 8 
+.. |imstat_mean_description| replace:: NA 
+
+.. |imstat_min_name| replace:: min 
+.. |imstat_min_type| replace:: float 
+.. |imstat_min_length| replace:: 8 
+.. |imstat_min_description| replace:: NA 
+
+.. |imstat_std_name| replace:: std 
+.. |imstat_std_type| replace:: float 
+.. |imstat_std_length| replace:: 8 
+.. |imstat_std_description| replace:: NA 
+
+.. |isgood_name| replace:: isGood 
+.. |isgood_type| replace:: tinyint 
+.. |isgood_length| replace:: 1 
+.. |isgood_description| replace:: Whether or not the cell is in the good tissue region or not. 
+
+.. |isprimary_name| replace:: isPrimary 
+.. |isprimary_type| replace:: tinyint 
+.. |isprimary_length| replace:: 1 
+.. |isprimary_description| replace:: Whether or not the cell is in the primary region of the hpf. 
+
+.. |isvisible_name| replace:: isVisible 
+.. |isvisible_type| replace:: tinyint 
+.. |isvisible_length| replace:: 1 
+.. |isvisible_description| replace:: Whether or not the annotation layer is visible in  the AstroPath interactive viewer. 
+
+.. |imageqa_name| replace:: ImageQA 
+.. |imageqa_type| replace:: varchar 
+.. |imageqa_length| replace:: 32 
+.. |imageqa_description| replace:: A setting used to determine which images are selected for quality  checks during the multipass inform processing.    
+
+.. |img_name| replace:: img 
+.. |img_type| replace:: varchar 
+.. |img_length| replace:: 2044 
+.. |img_description| replace:: An image in bytes.   
+
+.. |lname_name| replace:: lname 
+.. |lname_type| replace:: varchar 
+.. |lname_length| replace:: 32 
+.. |lname_description| replace:: The string label/identifier for the annotation layer. (Ex: 'tumor' or 'good tissue') 
+
+.. |loadfile_name| replace:: loadfile 
+.. |loadfile_type| replace:: varchar 
+.. |loadfile_length| replace:: 2044 
+.. |loadfile_description| replace:: The full path to a file to be loaded for the database. 
+
+.. |loadfilesp_slideid_name| replace:: SlideID 
+.. |loadfilesp_slideid_type| replace:: varchar 
+.. |loadfilesp_slideid_length| replace:: 32 
+.. |loadfilesp_slideid_description| replace:: A variable indicating the project to be read in. This is used for loading in project level files. 
+
+.. |meanexpression_name| replace:: meanexpression 
+.. |meanexpression_type| replace:: float 
+.. |meanexpression_length| replace:: 8 
+.. |meanexpression_description| replace:: The mean intensity of the <compartment> for Opal <X>  fluorophore for this cell. 
+
+.. |merge_config_layer_name| replace:: layer 
+.. |merge_config_layer_type| replace:: int 
+.. |merge_config_layer_length| replace:: 4 
+.. |merge_config_layer_description| replace:: The image layer in the component tiff images.   
+
+.. |mx1_name| replace:: mx1 
+.. |mx1_type| replace:: float 
+.. |mx1_length| replace:: 8 
+.. |mx1_description| replace:: NA 
+
+.. |mx2_name| replace:: mx2 
+.. |mx2_type| replace:: float 
+.. |mx2_length| replace:: 8 
+.. |mx2_description| replace:: NA 
+
+.. |my1_name| replace:: my1 
+.. |my1_type| replace:: float 
+.. |my1_length| replace:: 8 
+.. |my1_description| replace:: NA 
+
+.. |my2_name| replace:: my2 
+.. |my2_type| replace:: float 
+.. |my2_length| replace:: 8 
+.. |my2_description| replace:: NA 
+
+.. |ncells_name| replace:: ncells 
+.. |ncells_type| replace:: int 
+.. |ncells_length| replace:: 4 
+.. |ncells_description| replace:: Number of cells in an hpf. 
+
+.. |neighbors_c1_name| replace:: c1 
+.. |neighbors_c1_type| replace:: bigint 
+.. |neighbors_c1_length| replace:: 8 
+.. |neighbors_c1_description| replace:: The cellid for cell 1 in the pair. 
+
+.. |neighbors_c2_name| replace:: c2 
+.. |neighbors_c2_type| replace:: bigint 
+.. |neighbors_c2_length| replace:: 8 
+.. |neighbors_c2_description| replace:: The cellid for cell 2 in the pair. 
+
+.. |neighbors_dist_name| replace:: dist 
+.. |neighbors_dist_type| replace:: float 
+.. |neighbors_dist_length| replace:: 8 
+.. |neighbors_dist_description| replace:: The distance between the two cell centers. 
+
+.. |neighbors_pexp1_name| replace:: pexp1 
+.. |neighbors_pexp1_type| replace:: int 
+.. |neighbors_pexp1_length| replace:: 4 
+.. |neighbors_pexp1_description| replace:: The expression marker decimal value indicating what expression  markers cell 1 is positive for. (use with the exprphenotype  table to determine which bit/value pairs correspond to which  opal expressions). 
+
+.. |neighbors_pexp2_name| replace:: pexp2 
+.. |neighbors_pexp2_type| replace:: int 
+.. |neighbors_pexp2_length| replace:: 4 
+.. |neighbors_pexp2_description| replace:: The expression marker decimal value indicating what expression  markers cell 2 is positive for. (use with the exprphenotype  table to determine which bit/value pairs correspond to which  opal expressions). 
+
+.. |neighbors_ptype1_name| replace:: ptype1 
+.. |neighbors_ptype1_type| replace:: tinyint 
+.. |neighbors_ptype1_length| replace:: 1 
+.. |neighbors_ptype1_description| replace:: The lineage phenotype for cell 1 in the pair (use the  phenotype table for the translation). 
+
+.. |neighbors_ptype2_name| replace:: ptype2 
+.. |neighbors_ptype2_type| replace:: tinyint 
+.. |neighbors_ptype2_length| replace:: 1 
+.. |neighbors_ptype2_description| replace:: The lineage phenotype for cell 2 in the pair (use the  phenotype table for the translation). 
+
+.. |neighbors_tdist1_name| replace:: tdist1 
+.. |neighbors_tdist1_type| replace:: float 
+.. |neighbors_tdist1_length| replace:: 8 
+.. |neighbors_tdist1_description| replace:: The distance to the nearest tumor boundary for cell 1 (+ for outside, -  for inside). 
+
+.. |neighbors_tdist2_name| replace:: tdist2 
+.. |neighbors_tdist2_type| replace:: float 
+.. |neighbors_tdist2_length| replace:: 8 
+.. |neighbors_tdist2_description| replace:: The distance to the nearest tumor boundary for cell 2 (+ for outside, -  for inside). 
+
+.. |nlines_name| replace:: nLines 
+.. |nlines_type| replace:: int 
+.. |nlines_length| replace:: 4 
+.. |nlines_description| replace:: The number of lines in an input file.  
+
+.. |nload_name| replace:: nLoad 
+.. |nload_type| replace:: int 
+.. |nload_length| replace:: 4 
+.. |nload_description| replace:: The number of lines loaded from the input file. 
+
+.. |numberofsegmentations_name| replace:: NumberofSegmentations 
+.. |numberofsegmentations_type| replace:: int 
+.. |numberofsegmentations_length| replace:: 4 
+.. |numberofsegmentations_description| replace:: The number of segmentation algorithms applied to a  particular marker. 
+
+.. |oid_name| replace:: oid 
+.. |oid_type| replace:: bigint 
+.. |oid_length| replace:: 8 
+.. |oid_description| replace:: The overlap id defined by the ``overlaps`` table. 
+
+.. |opal_name| replace:: Opal 
+.. |opal_type| replace:: int 
+.. |opal_length| replace:: 4 
+.. |opal_description| replace:: The numeric value of the Opal stained. 
+
+.. |opaldilution_name| replace:: OpalDilution 
+.. |opaldilution_type| replace:: varchar 
+.. |opaldilution_length| replace:: 32 
+.. |opaldilution_description| replace:: The dilution used when staining the Opal (should be in the format 1to:). 
+
+.. |opallot_name| replace:: OpalLot 
+.. |opallot_type| replace:: varchar 
+.. |opallot_length| replace:: 32 
+.. |opallot_description| replace:: The lot number for the Opal reagents. 
+
+.. |opal_str_name| replace:: Opal 
+.. |opal_str_type| replace:: varchar 
+.. |opal_str_length| replace:: 32 
+.. |opal_str_description| replace:: The numeric value of the Opal stained prepended with 'Opal'. 
+
+.. |overlaps_cov_x1x2_name| replace:: cov_x1x2 
+.. |overlaps_cov_x1x2_type| replace:: float 
+.. |overlaps_cov_x1x2_length| replace:: 8 
+.. |overlaps_cov_x1x2_description| replace:: NA 
+
+.. |overlaps_cov_x1y2_name| replace:: cov_x1y2 
+.. |overlaps_cov_x1y2_type| replace:: float 
+.. |overlaps_cov_x1y2_length| replace:: 8 
+.. |overlaps_cov_x1y2_description| replace:: NA 
+
+.. |overlaps_cov_y1x2_name| replace:: cov_y1x2 
+.. |overlaps_cov_y1x2_type| replace:: float 
+.. |overlaps_cov_y1x2_length| replace:: 8 
+.. |overlaps_cov_y1x2_description| replace:: NA 
+
+.. |overlaps_cov_y1y2_name| replace:: cov_y1y2 
+.. |overlaps_cov_y1y2_type| replace:: float 
+.. |overlaps_cov_y1y2_length| replace:: 8 
+.. |overlaps_cov_y1y2_description| replace:: NA 
+
+.. |overlaps_hpf1_name| replace:: hpf1 
+.. |overlaps_hpf1_type| replace:: int 
+.. |overlaps_hpf1_length| replace:: 4 
+.. |overlaps_hpf1_description| replace:: The hpfid of the first hpf for the overlap.  
+
+.. |overlaps_hpf2_name| replace:: hpf2 
+.. |overlaps_hpf2_type| replace:: int 
+.. |overlaps_hpf2_length| replace:: 4 
+.. |overlaps_hpf2_description| replace:: The hpfid of the second hpf for the overlap.  
+
+.. |overlaps_mux_name| replace:: mux 
+.. |overlaps_mux_type| replace:: int 
+.. |overlaps_mux_length| replace:: 4 
+.. |overlaps_mux_description| replace:: NA 
+
+.. |overlaps_tag_name| replace:: tag 
+.. |overlaps_tag_type| replace:: int 
+.. |overlaps_tag_length| replace:: 4 
+.. |overlaps_tag_description| replace:: NA 
+
+.. |overlaps_x1_name| replace:: x1 
+.. |overlaps_x1_type| replace:: float 
+.. |overlaps_x1_length| replace:: 8 
+.. |overlaps_x1_description| replace:: The x position in pixels of the first hpf for the overlap. 
+
+.. |overlaps_x2_name| replace:: x2 
+.. |overlaps_x2_type| replace:: float 
+.. |overlaps_x2_length| replace:: 8 
+.. |overlaps_x2_description| replace:: The x position in pixels of the second hpf for the overlap. 
+
+.. |overlaps_y1_name| replace:: y1 
+.. |overlaps_y1_type| replace:: float 
+.. |overlaps_y1_length| replace:: 8 
+.. |overlaps_y1_description| replace:: The y position in pixels of the first hpf for the overlap. 
+
+.. |overlaps_y2_name| replace:: y2 
+.. |overlaps_y2_type| replace:: float 
+.. |overlaps_y2_length| replace:: 8 
+.. |overlaps_y2_description| replace:: The y position in pixels of the second hpf for the overlap. 
+
+.. |phenotype_name| replace:: Phenotype 
+.. |phenotype_type| replace:: varchar 
+.. |phenotype_length| replace:: 32 
+.. |phenotype_description| replace:: The name of the phenotype in text format. 
+
+.. |pos_name| replace:: pos 
+.. |pos_type| replace:: geometry :: point 
+.. |pos_length| replace:: 4 
+.. |pos_description| replace:: The cell feature shape in geometry format. 
+
+.. |primarea_name| replace:: primarea 
+.. |primarea_type| replace:: bigint 
+.. |primarea_length| replace:: 8 
+.. |primarea_description| replace:: The primary area of an HPF in the 'good tissue' annotation. 
+
+.. |projectid_name| replace:: Project 
+.. |projectid_type| replace:: int 
+.. |projectid_length| replace:: 4 
+.. |projectid_description| replace:: A numeric project identifier unique to each set of batches.  Patients can be in multiple projects but slides are typically  in a single project. 
+
+.. |ptype_name| replace:: ptype 
+.. |ptype_type| replace:: tinyint 
+.. |ptype_length| replace:: 1 
+.. |ptype_description| replace:: The numeric value indicating a particular phenotype  positivity for a cell. 
+
+.. |px_name| replace:: px 
+.. |px_type| replace:: float 
+.. |px_length| replace:: 8 
+.. |px_description| replace:: The x position in pixels. 
+
+.. |pxsize_name| replace:: pxsize 
+.. |pxsize_type| replace:: int 
+.. |pxsize_length| replace:: 4 
+.. |pxsize_description| replace:: The size of the image layer in pixels. 
+
+.. |py_name| replace:: py 
+.. |py_type| replace:: float 
+.. |py_length| replace:: 8 
+.. |py_description| replace:: The y position in pixels. 
+
+.. |pzindex_name| replace:: pzindex 
+.. |pzindex_type| replace:: int 
+.. |pzindex_length| replace:: 4 
+.. |pzindex_description| replace:: NA 
+
+.. |qptiff_apscale_name| replace:: apscale 
+.. |qptiff_apscale_type| replace:: float 
+.. |qptiff_apscale_length| replace:: 8 
+.. |qptiff_apscale_description| replace:: The scale determined in the astropath pipeline. 
+
+.. |qptiff_qpscale_name| replace:: qpscale 
+.. |qptiff_qpscale_type| replace:: float 
+.. |qptiff_qpscale_length| replace:: 8 
+.. |qptiff_qpscale_description| replace:: The scale specified in the qptiff metadata header. 
+
+.. |qptiff_resolution_unit_name| replace:: ResolutionUnit 
+.. |qptiff_resolution_unit_type| replace:: varchar 
+.. |qptiff_resolution_unit_length| replace:: 32 
+.. |qptiff_resolution_unit_description| replace:: The resolution unit of the qptiff (pixels or microns) 
+
+.. |qptiff_x_position_name| replace:: XPosition 
+.. |qptiff_x_position_type| replace:: float 
+.. |qptiff_x_position_length| replace:: 8 
+.. |qptiff_x_position_description| replace:: The starting x position of the qptiff for the im3 coordinates.  
+
+.. |qptiff_x_resolution_name| replace:: XResolution 
+.. |qptiff_x_resolution_type| replace:: float 
+.. |qptiff_x_resolution_length| replace:: 8 
+.. |qptiff_x_resolution_description| replace:: The x resolution of the qptiff.  
+
+.. |qptiff_y_position_name| replace:: YPosition 
+.. |qptiff_y_position_type| replace:: float 
+.. |qptiff_y_position_length| replace:: 8 
+.. |qptiff_y_position_description| replace:: The starting y position of the qptiff for the im3 coordinates.  
+
+.. |qptiff_y_resolution_name| replace:: YResolution 
+.. |qptiff_y_resolution_type| replace:: float 
+.. |qptiff_y_resolution_length| replace:: 8 
+.. |qptiff_y_resolution_description| replace:: The y resolution of the qptiff.  
+
+.. |r_name| replace:: r 
+.. |r_type| replace:: int 
+.. |r_length| replace:: 4 
+.. |r_description| replace:: A rank assigned to a unique set. 
+
+.. |random_name| replace:: random 
+.. |random_type| replace:: bigint 
+.. |random_length| replace:: 8 
+.. |random_description| replace:: NA 
+
+.. |rdist_name| replace:: rdist 
+.. |rdist_type| replace:: float 
+.. |rdist_length| replace:: 8 
+.. |rdist_description| replace:: The distance to the nearest regression boundary  (+ for outside; - for inside) 
+
+.. |rect_h_name| replace:: h 
+.. |rect_h_type| replace:: int 
+.. |rect_h_length| replace:: 4 
+.. |rect_h_description| replace:: The height of the HPF primary area. 
+
+.. |rect_t_name| replace:: t 
+.. |rect_t_type| replace:: bigint 
+.. |rect_t_length| replace:: 8 
+.. |rect_t_description| replace:: The time stamp of the image in long format. 
+
+.. |rect_w_name| replace:: w 
+.. |rect_w_type| replace:: int 
+.. |rect_w_length| replace:: 4 
+.. |rect_w_description| replace:: The width of the HPF primary area. 
+
+.. |rect_x_name| replace:: x 
+.. |rect_x_type| replace:: float 
+.. |rect_x_length| replace:: 8 
+.. |rect_x_description| replace:: The x coordinate in pixels for the HPF. 
+
+.. |rect_y_name| replace:: y 
+.. |rect_y_type| replace:: float 
+.. |rect_y_length| replace:: 8 
+.. |rect_y_description| replace:: The y coordinate in pixels for the HPF. 
+
+.. |redcapid_name| replace:: REDcapID 
+.. |redcapid_type| replace:: int 
+.. |redcapid_length| replace:: 4 
+.. |redcapid_description| replace:: A unique patient ID specifier that is defined in the REDCap  clinical database for the project. These patient IDs should  be unique across projects. 
+
+.. |responders_name| replace:: responders 
+.. |responders_type| replace:: int 
+.. |responders_length| replace:: 4 
+.. |responders_description| replace:: The response status of the patient (Responder=1; Non-Responder=0) 
+
+.. |sampleid_name| replace:: SampleID 
+.. |sampleid_type| replace:: int 
+.. |sampleid_length| replace:: 4 
+.. |sampleid_description| replace:: The id used in the database for this sample's data. 
+
+.. |scan_name| replace:: Scan 
+.. |scan_type| replace:: int 
+.. |scan_length| replace:: 4 
+.. |scan_description| replace:: The scan try that was used from the microscope for processing. 
+
+.. |scan_string_name| replace:: Scan 
+.. |scan_string_type| replace:: varchar 
+.. |scan_string_length| replace:: 32 
+.. |scan_string_description| replace:: The scan try that was used from the microscope for processing  (in the format Scan[N]) 
+
+.. |segmentationhierarchy_name| replace:: SegmentationHierarchy 
+.. |segmentationhierarchy_type| replace:: int 
+.. |segmentationhierarchy_length| replace:: 4 
+.. |segmentationhierarchy_description| replace:: A setting applied during the segmentation merge, higher values took precedence when determining the optimal phenotype call. 
+
+.. |segmentationstatus_name| replace:: SegmentationStatus 
+.. |segmentationstatus_type| replace:: int 
+.. |segmentationstatus_length| replace:: 4 
+.. |segmentationstatus_description| replace:: This is a numeric value, 1-X for the different types of  segmentation that may exist, each marker with the same number  should be processed with the same cell segmentation algorithm  in inform. e.g. for a specified panel all markers may have the  same segmentation and would have (1)s except Tumor which would  have (2)s. The primary segmentation (1) should be the more  reliable algorithm and usually correspond to smaller cells.  (Other) cells will be defined by the primary segmentation (1). 
+
+.. |slideid_name| replace:: SlideID 
+.. |slideid_type| replace:: varchar 
+.. |slideid_length| replace:: 32 
+.. |slideid_description| replace:: The slideid is a unique string used during preprocessing. 
+
+.. |tannofrac_name| replace:: tannofrac 
+.. |tannofrac_type| replace:: float 
+.. |tannofrac_length| replace:: 8 
+.. |tannofrac_description| replace:: The fractional area of an HPFs primarea in the 'tumor' and 'good tissue' annotations. 
+
+.. |target_name| replace:: Target 
+.. |target_type| replace:: varchar 
+.. |target_length| replace:: 32 
+.. |target_description| replace:: The name of the antigen the applied antibody is targeting. 
+
+.. |targettable_name| replace:: targetTable 
+.. |targettable_type| replace:: varchar 
+.. |targettable_length| replace:: 2044 
+.. |targettable_description| replace:: The target table in the database for an input file. 
+
+.. |targettype_name| replace:: TargetType 
+.. |targettype_type| replace:: varchar 
+.. |targettype_length| replace:: 32 
+.. |targettype_description| replace:: Expression' or 'lineage' marker. 'Lineage' is used to denote markers  that define the cell type/function (e.g. Macrophages, TCells, Tumor  cells, Tregs). 'Expression' is used to denote markers that may be  expressed at varying levels on many given cell types (e.g. PD1, PDL1)  and will not affect the phenotype call of other cells. Positivity for  the 'lineage' type targets will be identified in the ptype column and  the 'expression' type targets in the exprphenotype columns of the  celltag table. 
+
+.. |tdist_name| replace:: tdist 
+.. |tdist_type| replace:: float 
+.. |tdist_length| replace:: 8 
+.. |tdist_description| replace:: The distance to the nearest tumor boundary (+ for outside; - for inside) 
+
+.. |tileindex_name| replace:: tileIndex 
+.. |tileindex_type| replace:: int 
+.. |tileindex_length| replace:: 4 
+.. |tileindex_description| replace:: NA 
+
+.. |totalexpression_name| replace:: totalexpression 
+.. |totalexpression_type| replace:: float 
+.. |totalexpression_length| replace:: 8 
+.. |totalexpression_description| replace:: The total intensity of the <compartment> for Opal <X> fluorophore for this cell. 
+
+.. |tstamp_name| replace:: tstamp 
+.. |tstamp_type| replace:: bigint 
+.. |tstamp_length| replace:: 8 
+.. |tstamp_description| replace:: The time stamp of the image in long format. 
+
+.. |tumorfrac_name| replace:: tumorfrac 
+.. |tumorfrac_type| replace:: float 
+.. |tumorfrac_length| replace:: 8 
+.. |tumorfrac_description| replace:: The fractional area of an HPFs primarea in the 'tumor' annotation. 
+
+.. |val_name| replace:: val 
+.. |val_type| replace:: int 
+.. |val_length| replace:: 4 
+.. |val_description| replace:: The decimal value that indicates that a cell is positive for the  antibody in the particular opal. 
+
+.. |zindex_name| replace:: zindex 
+.. |zindex_type| replace:: int 
+.. |zindex_length| replace:: 4 
+.. |zindex_description| replace:: references an x and y image tile of the image from the zoomC table.  Tiles are specified in the `zindexlookup` table. 
+
+.. |zindex_level_name| replace:: level 
+.. |zindex_level_type| replace:: int 
+.. |zindex_level_length| replace:: 4 
+.. |zindex_level_description| replace:: The resolution level for the image (1-9 with 9 being the highest  resolution of .5 px/um2) 
+
+.. |zindex_x_name| replace:: x 
+.. |zindex_x_type| replace:: int 
+.. |zindex_x_length| replace:: 4 
+.. |zindex_x_description| replace:: The x grid coordinate for an image tile 
+
+.. |zindex_y_name| replace:: y 
+.. |zindex_y_type| replace:: int 
+.. |zindex_y_length| replace:: 4 
+.. |zindex_y_description| replace:: The y grid coordinate for an image tile 
+
+.. |zoom_name| replace:: zoom 
+.. |zoom_type| replace:: int 
+.. |zoom_length| replace:: 4 
+.. |zoom_description| replace:: The resolution level for the image (1-9 with 9 being the highest  resolution of .5 px/um2) 
+
+.. |zsize_name| replace:: zsize 
+.. |zsize_type| replace:: int 
+.. |zsize_length| replace:: 4 
+.. |zsize_description| replace:: The size of the image layer in real world units. 
+
+.. |ztype_name| replace:: ztype 
+.. |ztype_type| replace:: int 
+.. |ztype_length| replace:: 4 
+.. |ztype_description| replace:: The component layer for the current image, specified by the merge config  table 
+

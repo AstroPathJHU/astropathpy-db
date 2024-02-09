@@ -1,0 +1,7 @@
+\ |table_name|,\ |table_type|,\ |table_length|,\ |table_description|
+\ |sampleid_name|,\ |sampleid_type|,\ |sampleid_length|,\ |sampleid_description|
+\ |hpfid_name|,\ |hpfid_type|,\ |hpfid_length|,\ |hpfid_description|
+\ |cx_name|,\ |cx_type|,\ |cx_length|,\ |cx_description|
+\ |cy_name|,\ |cy_type|,\ |cy_length|,\ |cy_description|
+\ |exposures_layer_name|,\ |exposures_layer_type|,\ |exposures_layer_length|,\ |exposures_layer_description|
+\ |exposures_exp_name|,\ |exposures_exp_type|,\ |exposures_exp_length|,\ |exposures_exp_description|

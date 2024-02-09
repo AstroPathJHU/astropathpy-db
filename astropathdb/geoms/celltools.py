@@ -1,8 +1,11 @@
 """
-tools for interacting with and retriving cell geometry objects from the database
+tools for interacting with and retriving cell geometry objects from the
+database
 """
-from ..dbutils.utils import SpatialUtils
-from ..dbutils.samplebase import SampleBase
+
+from ..dbutils import SpatialUtils
+from ..sample import SampleBase
+from ..sql import CellTypeFilter
 
 
 class CellBase(SampleBase, SpatialUtils):
@@ -10,7 +13,7 @@ class CellBase(SampleBase, SpatialUtils):
     class to retrieve the cell geom data from the database
     """
 
-    def cell_geom(self, anno=None, columns="", btype=1, long=False, **kwargs):
+    def cell_geom(self, anno=None, columns="", btype=1, long=False):
         """
         the cell geometries for a particular region
 
@@ -23,15 +26,14 @@ class CellBase(SampleBase, SpatialUtils):
         """
         if anno is not None:
             celltag = f"""(
-                select ct.cellid, ct.sampleid, px, py 
-                from dbo.celltag ct join dbo.annotations a 
+                select ct.cellid, ct.sampleid, px, py
+                from dbo.celltag ct join dbo.annotations a
                     on a.ganno.STContains(ct.pos) = 1
                 where a.sampleid = ct.sampleid
                 and ct.sampleid = {self.sampleid}
-                {self.sql_location_filter(**kwargs)}
-                {self.sql_cell_type_filters(**kwargs)} 
                 and a.lname = '{anno}' ) ct
                 """
+            # add cell type and location filters
         else:
             celltag = "dbo.CellTag ct"
 
@@ -39,16 +41,45 @@ class CellBase(SampleBase, SpatialUtils):
             select cg.geom.ToString() as wkt {columns}
             from {celltag}, CellGeom cg
             where ct.sampleid = {self.sampleid}
-            {self.sql_location_filter(**kwargs)}
             and cg.cellid=ct.cellid
             and cg.btype={btype}
-            {self.sql_cell_type_filters(**kwargs)}
             """
-        #
+        # add cell type filter and location filter
         return self.gquery(long=long)
 
-    #
-    def cell_2d_mesh(self, phenotype="Other", sc=64, **kwargs):
+    def cell_type_filters(
+        self,
+        sql_stmt,
+        ptype_filter=CellTypeFilter(),
+        expr_filter=CellTypeFilter(),
+        **_,
+    ):
+        ptype_filter = self.update_cell_type_filter(ptype_filter)
+        return super().cell_type_filters(
+            sql_stmt, ptype_filter, expr_filter, **_
+        )
+
+    def update_cell_type_filter(self, this_filter=CellTypeFilter()):
+        """
+        get the ptype for the cell type filter if phenotype was provided
+        """
+        if this_filter.phenotype is not None:
+            this_filter.val = self.get_ptype(this_filter.phenotype)
+        return this_filter
+
+    def cells_in_sample(self, columns, **kwargs):
+        """
+        query cells in the sample
+        """
+        q = self.select(*columns, table_name="celltag").sampleid_filter(
+            self.sampleid
+        )
+        #
+        q = self.cell_type_filters(q, **kwargs)
+        #
+        return self.query(q)
+
+    def cell_2d_mesh(self, sc=64, **kwargs):
         """
         get a 2D mesh for the sample with the variables defined
 
@@ -56,11 +87,7 @@ class CellBase(SampleBase, SpatialUtils):
             phenotype: the phenotype to capture (tuple or int)
             **kwargs: arguments that the cells in sample use
         """
-        #
-        ptype = self.get_ptype(phenotype)
-        df = self.cells_in_sample("px,py", ptype=ptype, **kwargs).to_numpy()
-        #
-        _, _, num = self.create_2d_mesh(df[:, 0], df[:, 1], sc)
 
-        #
+        df = self.cells_in_sample(["px", "py"], **kwargs).to_numpy()
+        _, _, num = self.create_2d_mesh(df[:, 0], df[:, 1], sc)
         return num, sc

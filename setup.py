@@ -1,6 +1,7 @@
 """
 this is the setup settings for astropathdb-py
 """
+
 import pathlib
 from setuptools import find_packages, setup
 
@@ -10,7 +11,7 @@ here = pathlib.Path(__file__).parent
 requirements = [
     "scikit-image",
     "dask",
-    "SciServer @ git+https://github.com/sciserver/SciScript-Python.git/#egg=pkg&subdirectory=py3",
+    "SciServer @ git+https://github.com/sciserver/SciScript-Python.git/#egg=pkg&subdirectory=py3",  # noqa: E501
     "numpy",
     "Pillow",
     "requests",
@@ -24,13 +25,17 @@ requirements = [
     "numba",
     "sqlalchemy",
     "dataclasses",
+    "torch",
+    "torchvision",
+    "segment.anything",
+    "geoalchemy2 @ git+https://github.com/beng1290/geoalchemy2.git ",
 ]
 
 #
 setup(
     # Metadata
     name="astropathdb",
-    version="0.00.0001",
+    version="0.00.0002",
     author="AstroPath",
     author_email="bgreen42@jh.edu",
     license="MIT",
@@ -46,11 +51,10 @@ setup(
         "scipy": ["scipy"],
         "test": [
             "black",
-            "pyflakes",
+            "flake8",
             "pylint",
-            "torch",
-            "segment.anything",
         ],
+        "docs": ["sphinx", "sphinx_rtd_theme"],
     },
 )
 #

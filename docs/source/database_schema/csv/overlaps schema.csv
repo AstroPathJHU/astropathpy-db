@@ -1,0 +1,10 @@
+\ |table_name|,\ |table_type|,\ |table_length|,\ |table_description|
+\ |sampleid_name|,\ |sampleid_type|,\ |sampleid_length|,\ |sampleid_description|
+\ |oid_name|,\ |oid_type|,\ |oid_length|,\ |oid_description|
+\ |overlaps_hpf1_name|,\ |overlaps_hpf1_type|,\ |overlaps_hpf1_length|,\ |overlaps_hpf1_description|
+\ |overlaps_hpf2_name|,\ |overlaps_hpf2_type|,\ |overlaps_hpf2_length|,\ |overlaps_hpf2_description|
+\ |overlaps_x1_name|,\ |overlaps_x1_type|,\ |overlaps_x1_length|,\ |overlaps_x1_description|
+\ |overlaps_y1_name|,\ |overlaps_y1_type|,\ |overlaps_y1_length|,\ |overlaps_y1_description|
+\ |overlaps_x2_name|,\ |overlaps_x2_type|,\ |overlaps_x2_length|,\ |overlaps_x2_description|
+\ |overlaps_y2_name|,\ |overlaps_y2_type|,\ |overlaps_y2_length|,\ |overlaps_y2_description|
+\ |overlaps_tag_name|,\ |overlaps_tag_type|,\ |overlaps_tag_length|,\ |overlaps_tag_description|
