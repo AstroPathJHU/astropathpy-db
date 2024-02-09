@@ -7,7 +7,7 @@
   <title>BaseClasses &mdash; AstroPathdb 0.00.0001 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=80d5e7a1" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=19f00094" />
-      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=46bbebfe" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=9bc0e520" />
 
   
   <!--[if lt IE 9]>
@@ -60,9 +60,9 @@
 <p class="caption" role="heading"><span class="caption-text">Examples and Tutorials:</span></p>
 <ul class="current">
 <li class="toctree-l1 current"><a class="current reference internal" href="#">BaseClasses</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="#scibase-intro">sciBase Intro</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#queriesbase-intro">queriesBase Intro</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#sampleobj-intro">sampleObj Intro</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#scibase-intro"><code class="docutils literal notranslate"><span class="pre">SciBase</span></code> Intro</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#wsi-intro"><code class="docutils literal notranslate"><span class="pre">WSI</span></code> Intro</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#sampleobj-intro"><code class="docutils literal notranslate"><span class="pre">SampleObj</span></code> Intro</a></li>
 </ul>
 </li>
 </ul>
@@ -102,24 +102,28 @@
              
   <section id="baseclasses">
 <h1>BaseClasses<a class="headerlink" href="#baseclasses" title="Link to this heading"></a></h1>
-<p>Here we provided an introduction to some of the base classes. Note the descriptions herein are not holtistic,
-rather they are meant to be a starter guide, full descriptions can be found in the API section of the documentation.</p>
+<p>Here we provided an introduction to some of the base classes.
+Full descriptions can be found in the API section of the documentation.</p>
 <section id="scibase-intro">
-<h2>sciBase Intro<a class="headerlink" href="#scibase-intro" title="Link to this heading"></a></h2>
-<p>The most basic class is the <code class="docutils literal notranslate"><span class="pre">sciBase</span></code>, though most users will find that the <code class="docutils literal notranslate"><span class="pre">queriesBase</span></code> and the <code class="docutils literal notranslate"><span class="pre">sampleObj</span></code>
-entry points much more useful.</p>
-<p>An instance of the <code class="docutils literal notranslate"><span class="pre">sciBase</span></code> class can be created using one of the following commands, as described in the <em>Introduction</em>.
-This class has no other inputs.</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>astropathdb.dbutils.scitools.sciBase()
-astropathdb.dbutils.scitools.sciBase(username = [username], password = [password])
-astropathdb.dbutils.scitools.sciBase(credential_filename = [credential_filename])
+<h2><code class="docutils literal notranslate"><span class="pre">SciBase</span></code> Intro<a class="headerlink" href="#scibase-intro" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">SciBase</span></code> is the base class for all objects in the package. It authenticates
+a connection the <cite>SciServer</cite> through <code class="docutils literal notranslate"><span class="pre">CasJobs</span></code>. Accessing this package
+directly allows users to easily connect to a database and start querying the
+data.</p>
+<p>An instance of the <code class="docutils literal notranslate"><span class="pre">SciBase</span></code> class can be created using one of the following
+commands, as described in the <a class="reference internal" href="../intro/astropathdbpy_install.html#install-py-package"><span class="std std-ref">install page</span></a>.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>astropathdb.SciBase(&lt;database = [database]&gt;)
+astropathdb.SciBase(&lt;database = [database]&gt;, username = [username], password = [password])
+astropathdb.SciBase(&lt;database = [database]&gt;, credential_filename = [credential_filename])
 </pre></div>
 </div>
-<p>Once an instance of this class is created, the user has access to a few helpful utilities:</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">&lt;&gt;</span></code> surrounds the optional argument (<code class="docutils literal notranslate"><span class="pre">database</span></code>) in each parameter set denoted
+above. Once an instance of this class is created, the user has access to a few helpful
+methods.</p>
 <ul class="simple">
 <li><dl class="simple">
 <dt><code class="docutils literal notranslate"><span class="pre">query()</span></code>:</dt><dd><ul>
-<li><p>description: queries the database in either short or long format, a generic replacement for SciServer.CasJobs.executeQuery on the database in the sciBase.database variable</p></li>
+<li><p>description: queries the database in either short or long format, a generic wrapper for <code class="docutils literal notranslate"><span class="pre">CasJobs.executeQuery()</span></code></p></li>
 <li><dl class="simple">
 <dt>params:</dt><dd><ul>
 <li><p><em>sql</em>: is the sql query.</p></li>
@@ -148,34 +152,15 @@ astropathdb.dbutils.scitools.sciBase(credential_filename = [credential_filename]
 </li>
 </ul>
 </section>
-<section id="queriesbase-intro">
-<h2>queriesBase Intro<a class="headerlink" href="#queriesbase-intro" title="Link to this heading"></a></h2>
-<p>On top of the sciBase we build the <code class="docutils literal notranslate"><span class="pre">queriesBase</span></code> (<code class="docutils literal notranslate"><span class="pre">astropathdb.dbutils.queries.queriesBase</span></code>).
-This is the first entry point for most users. The unique class inputs are as follows
-(all of which save as public properties in the class):</p>
-<ul class="simple">
-<li><p><em>outliers</em>: a comma separated string of outliers to exclude from analysis</p></li>
-<li><p><em>tmax</em>: the minimum tissue area samples should have to be analyzed</p></li>
-</ul>
-<p>This class contains a few more helpful utilities:</p>
-<ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">queriesBase.gettable(table_name,</span> <span class="pre">topn,</span> <span class="pre">colnames)</span></code>: get a table from the database using the defined input.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">queriesBase.listprocedures()</span></code>: list all stored procedures in the database</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">queriesBase.listfunctions()</span></code>: list all functions in the database</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">queriesBase.getparams()</span></code>: get the parameters for a stored procedure or function as a table</p></li>
-<li><dl class="simple">
-<dt><code class="docutils literal notranslate"><span class="pre">queriesBase.samples</span></code>: a property with the samples included as a commas separated list (excluding patients based on the outliers and tmax inputs) edited by providing a list of attribute, value pairs to the property</dt><dd><ul>
-<li><p>example: queriesBase.samples((‘attr’, ‘value’))</p></li>
-</ul>
-</dd>
-</dl>
-</li>
-</ul>
+<section id="wsi-intro">
+<h2><code class="docutils literal notranslate"><span class="pre">WSI</span></code> Intro<a class="headerlink" href="#wsi-intro" title="Link to this heading"></a></h2>
+<p>The <code class="docutils literal notranslate"><span class="pre">astropathdb.WSI</span></code> class is awesome, try it out.</p>
 </section>
 <section id="sampleobj-intro">
-<h2>sampleObj Intro<a class="headerlink" href="#sampleobj-intro" title="Link to this heading"></a></h2>
-<p>The last class denoted here is the <code class="docutils literal notranslate"><span class="pre">sampleObj</span></code> class (all other class definitions can be found in the full documentation.</p>
-<p>The <code class="docutils literal notranslate"><span class="pre">astropathdb.sample.sampleObj</span></code> class is awesome, try it out.</p>
+<h2><code class="docutils literal notranslate"><span class="pre">SampleObj</span></code> Intro<a class="headerlink" href="#sampleobj-intro" title="Link to this heading"></a></h2>
+<p>The last class denoted here is the <code class="docutils literal notranslate"><span class="pre">SampleObj</span></code> class
+(all other class definitions can be found in the full documentation).</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">astropathdb.SampleObj</span></code> class is awesome, try it out.</p>
 </section>
 </section>
 
