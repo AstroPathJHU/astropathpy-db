@@ -27,7 +27,8 @@ class SampleObj(ImgAnnoBase, CellBase, DBUtils):
             ptype_filter: a CellTypeFilter() data class
             expr_filter: a CellTypeFilter() data class
             threshold: a threshold for the image (default at .2)
-            threshold_method: the method for thresholding ('median', 'max', 'image')
+            threshold_method: the method for thresholding
+                ('median', 'max', 'image')
         """
         #
         num, sc = self.cell_2d_mesh(*args, **kwargs)

@@ -90,7 +90,7 @@ class WSI(WsiMirror, SQL):
         """
         Reset the database sqlalchemy mapping instance. This is an alias
         for ``_create_db_attr`` and will accept the ``db`` argument. Will
-        default to the active `self.database` if no db is provided.
+        default to the active ``self.database`` if no db is provided.
 
         This is useful when ``autobuild`` was set to false on first
         initialization of the mapping instance.
