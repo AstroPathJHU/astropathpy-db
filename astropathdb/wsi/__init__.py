@@ -1,6 +1,6 @@
 """
 builds a WSI object, mirroring some of the objects
-from the database and
+from the database
 """
 
 from .wsimirror import WsiMirror
@@ -38,7 +38,8 @@ def _check_valid_database(database):
 
 #
 class WSI(WsiMirror, SQL):
-    """This is the base class for connecting to the databases.
+    """
+    This is the base class for connecting to the databases.
 
     This class creates instance objects for multiple databases. It builds
     connections to the database in two ways, via an sqlalchemy mapping by
@@ -46,14 +47,14 @@ class WSI(WsiMirror, SQL):
     ``WSIMirror``.
 
     The sqlalchemy mappings are added as properties with the same name as the
-    database (``self.wsi01``, ``self.wsi02``, etc) and are built when the database
-    name is changed or by ``load_db_session(db=databse)``. Since the database
-    mappings are held in a ``self.[context]`` variable we can access multiple
-    databases at once (``self.[context1]``, ``self.[context2]``) one the mappings
-    have been generated.
+    database (``self.wsi01``, ``self.wsi02``, etc) and are built when the
+    database name is changed or by ``load_db_session(db=databse)``. Since the
+    database mappings are held in a ``self.[context]`` variable we can access
+    multiple databases at once (``self.[context1]``, ``self.[context2]``) one
+    the mappings have been generated.
 
     The ``WSIMirror`` properties, when called, populate with data from the table
-    of the same name in the current `self.database`. This allows us to cache
+    of the same name in the current ``self.database``. This allows us to cache
     some tables from the current active database.
 
     Args:
@@ -67,7 +68,7 @@ class WSI(WsiMirror, SQL):
 
     def _database_setter(self, value):
         """
-        Switch to a new database, attribute set for `wsi##`
+        Switch to a new database, attribute set for ``wsiXX``
         """
         super()._database_setter(value)
         self.load_db_session(db=self.database)

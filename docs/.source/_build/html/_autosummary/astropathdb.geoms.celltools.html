@@ -70,6 +70,9 @@
 <li class="toctree-l2 current"><a class="current reference internal" href="#">astropathdb.geoms.celltools</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#astropathdb.geoms.celltools.CellBase"><code class="docutils literal notranslate"><span class="pre">CellBase</span></code></a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#astropathdb.geoms.celltools.CellBase.cell_geom"><code class="docutils literal notranslate"><span class="pre">CellBase.cell_geom()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.geoms.celltools.CellBase.cell_type_filters"><code class="docutils literal notranslate"><span class="pre">CellBase.cell_type_filters()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.geoms.celltools.CellBase.update_cell_type_filter"><code class="docutils literal notranslate"><span class="pre">CellBase.update_cell_type_filter()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#astropathdb.geoms.celltools.CellBase.cells_in_sample"><code class="docutils literal notranslate"><span class="pre">CellBase.cells_in_sample()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#astropathdb.geoms.celltools.CellBase.cell_2d_mesh"><code class="docutils literal notranslate"><span class="pre">CellBase.cell_2d_mesh()</span></code></a></li>
 </ul>
 </li>
@@ -117,7 +120,7 @@ database</p>
 <dd><p>class to retrieve the cell geom data from the database</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.geoms.celltools.CellBase.cell_geom">
-<span class="sig-name descname"><span class="pre">cell_geom</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">anno</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">columns</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">btype</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">long</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.geoms.celltools.CellBase.cell_geom" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">cell_geom</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">anno</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">columns</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">btype</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">long</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.geoms.celltools.CellBase.cell_geom" title="Link to this definition"></a></dt>
 <dd><p>the cell geometries for a particular region</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -133,8 +136,26 @@ database</p>
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="astropathdb.geoms.celltools.CellBase.cell_type_filters">
+<span class="sig-name descname"><span class="pre">cell_type_filters</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sql_stmt</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ptype_filter</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">CellTypeFilter()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">expr_filter</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">CellTypeFilter()</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">_</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.geoms.celltools.CellBase.cell_type_filters" title="Link to this definition"></a></dt>
+<dd><p>add cell type filters</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="astropathdb.geoms.celltools.CellBase.update_cell_type_filter">
+<span class="sig-name descname"><span class="pre">update_cell_type_filter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">this_filter</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">CellTypeFilter()</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.geoms.celltools.CellBase.update_cell_type_filter" title="Link to this definition"></a></dt>
+<dd><p>get the ptype for the cell type filter if phenotype was provided</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="astropathdb.geoms.celltools.CellBase.cells_in_sample">
+<span class="sig-name descname"><span class="pre">cells_in_sample</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">columns</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.geoms.celltools.CellBase.cells_in_sample" title="Link to this definition"></a></dt>
+<dd><p>query cells in the sample</p>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="astropathdb.geoms.celltools.CellBase.cell_2d_mesh">
-<span class="sig-name descname"><span class="pre">cell_2d_mesh</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">phenotype</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'Other'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sc</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">64</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.geoms.celltools.CellBase.cell_2d_mesh" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">cell_2d_mesh</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sc</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">64</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.geoms.celltools.CellBase.cell_2d_mesh" title="Link to this definition"></a></dt>
 <dd><p>get a 2D mesh for the sample with the variables defined</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>

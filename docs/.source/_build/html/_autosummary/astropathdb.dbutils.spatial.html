@@ -67,12 +67,10 @@
 <li class="toctree-l1 current"><a class="reference internal" href="astropathdb.dbutils.html">astropathdb.dbutils</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="astropathdb.dbutils.image.html">astropathdb.dbutils.image</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">astropathdb.dbutils.spatial</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#astropathdb.dbutils.spatial.BoundingBox"><code class="docutils literal notranslate"><span class="pre">BoundingBox</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#astropathdb.dbutils.spatial.SpatialUtils"><code class="docutils literal notranslate"><span class="pre">SpatialUtils</span></code></a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#astropathdb.dbutils.spatial.SpatialUtils.mask_to_geom"><code class="docutils literal notranslate"><span class="pre">SpatialUtils.mask_to_geom()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#astropathdb.dbutils.spatial.SpatialUtils.overlap_stats"><code class="docutils literal notranslate"><span class="pre">SpatialUtils.overlap_stats()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#astropathdb.dbutils.spatial.SpatialUtils.create_2d_mesh"><code class="docutils literal notranslate"><span class="pre">SpatialUtils.create_2d_mesh()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#astropathdb.dbutils.spatial.SpatialUtils.scale_geom"><code class="docutils literal notranslate"><span class="pre">SpatialUtils.scale_geom()</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -115,25 +113,6 @@
 <span id="astropathdb-dbutils-spatial"></span><h1>astropathdb.dbutils.spatial<a class="headerlink" href="#module-astropathdb.dbutils.spatial" title="Link to this heading"></a></h1>
 <p>spatial utilites</p>
 <dl class="py class">
-<dt class="sig sig-object py" id="astropathdb.dbutils.spatial.BoundingBox">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.dbutils.spatial.</span></span><span class="sig-name descname"><span class="pre">BoundingBox</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scale</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bb</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">tuple</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bb_px_offset</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">tuple</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">clip</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shift</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.spatial.BoundingBox" title="Link to this definition"></a></dt>
-<dd><p>data class for a BoundingBox</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>gdf</strong> – the geometry object to scale/shift</p></li>
-<li><p><strong>scale</strong> – the scale of the new image relative to the old one</p></li>
-<li><p><strong>BB</strong> – the bounding box for the transformations</p></li>
-<li><p><strong>BB_px_offset</strong> – the origin offset from the image</p></li>
-<li><p><strong>clip</strong> – clip off the annotation not in the image</p></li>
-<li><p><strong>shift</strong> – shift the annotation so that the coordinates
-line up to the edge of the image</p></li>
-</ul>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py class">
 <dt class="sig sig-object py" id="astropathdb.dbutils.spatial.SpatialUtils">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">astropathdb.dbutils.spatial.</span></span><span class="sig-name descname"><span class="pre">SpatialUtils</span></span><a class="headerlink" href="#astropathdb.dbutils.spatial.SpatialUtils" title="Link to this definition"></a></dt>
 <dd><p>basic spatial utilities class</p>
@@ -161,23 +140,6 @@ and return them as an array (HD, JI, DSC)</p>
 <li><p><strong>x</strong> – the x coordinates</p></li>
 <li><p><strong>y</strong> – the y coordinates</p></li>
 <li><p><strong>sc</strong> – the size of the 2d mesh bins to create</p></li>
-</ul>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="astropathdb.dbutils.spatial.SpatialUtils.scale_geom">
-<span class="sig-name descname"><span class="pre">scale_geom</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">gdf</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scale_settings=&lt;class</span> <span class="pre">'astropathdb.dbutils.spatial.BoundingBox'&gt;</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#astropathdb.dbutils.spatial.SpatialUtils.scale_geom" title="Link to this definition"></a></dt>
-<dd><p>scale a geometry object, if xmin and ymin are
-included, will also shift the annotation to
-that origin. If xmax and ymax are also included
-will clip the region with a bounding box</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>gdf</strong> – the geometry object to scale/shift</p></li>
-<li><p><strong>scale_settings</strong> – a bounding box class defined above</p></li>
 </ul>
 </dd>
 </dl>

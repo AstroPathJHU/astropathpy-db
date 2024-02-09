@@ -14,21 +14,26 @@
    .. autosummary::
    
       ~WSI.__init__
+      ~WSI.cell_type_filters
       ~WSI.convert_to_geom
       ~WSI.dbstring
+      ~WSI.get_columns
+      ~WSI.get_context
       ~WSI.get_params
       ~WSI.get_phenotype
       ~WSI.get_ptype
       ~WSI.get_sql_table
+      ~WSI.get_table
       ~WSI.gquery
       ~WSI.list_functions
       ~WSI.list_procedures
       ~WSI.list_tables
       ~WSI.load_db_session
-      ~WSI.print_sql_alchemy_construct
-      ~WSI.print_sql_from_construct
+      ~WSI.print_sa_construct
+      ~WSI.print_sql
       ~WSI.query
       ~WSI.reload_db_session
+      ~WSI.select
    
    
 
