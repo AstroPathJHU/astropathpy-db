@@ -30,4 +30,5 @@
 
    astropathdb.img.image_masking
    astropathdb.img.imgtools
+   astropathdb.img.spatialtools
 

@@ -125,23 +125,13 @@ on thresholds and image noise reduction operations specified.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>phenotype</strong> – the phenotype to capture</p></li>
 <li><p><strong>sc</strong> – scale for the histogram (default 64)</p></li>
-<li><p><strong>expr</strong> – the expression marker bit integer to capture</p></li>
 <li><p><strong>anno</strong> – the annotation region to filter on</p></li>
-<li><p><strong>unique</strong> – only positive for the specified expression
-status vs positive for all combinations with that status</p></li>
-<li><p><strong>include</strong> – true for phenotype and expr or false</p></li>
-<li><p><strong>threshold</strong> – the threshold to use</p></li>
-<li><p><strong>threshold_method</strong> – should the threshold be relative to
-the ‘max’, ‘median’, or the ‘image’</p></li>
-<li><p><strong>dilate_size</strong> – the size of the mask dilation</p></li>
-<li><p><strong>erode_size</strong> – the size of the mask erosion (after dilation)</p></li>
-<li><p><strong>open_size</strong> – the size of the open operation (dilation/erosion same
-size)</p></li>
-<li><p><strong>close_size</strong> – the size of the close operation (erosion/dilation same
-size)</p></li>
-<li><p><strong>filter_before</strong> – filter before the mask operations</p></li>
+<li><p><strong>param</strong> – a ImageOperationParams() data class</p></li>
+<li><p><strong>ptype_filter</strong> – a CellTypeFilter() data class</p></li>
+<li><p><strong>expr_filter</strong> – a CellTypeFilter() data class</p></li>
+<li><p><strong>threshold</strong> – a threshold for the image (default at .2)</p></li>
+<li><p><strong>threshold_method</strong> – the method for thresholding (‘median’, ‘max’, ‘image’)</p></li>
 </ul>
 </dd>
 </dl>
@@ -156,7 +146,8 @@ performing some basic image noise reduction techniques.</p>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>mask</strong> – an image mask to turn into an annotation</p></li>
-<li><p><strong>**kwargs</strong> – arguments to im_grouped_noise_reduction</p></li>
+<li><p><strong>**kwargs</strong> – will pass a ImageOperationParams() data class to
+do the thing</p></li>
 </ul>
 </dd>
 </dl>
