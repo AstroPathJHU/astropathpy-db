@@ -4,6 +4,7 @@ base classes for defining a spatial region
 
 import math
 import numpy
+import geopandas
 from ..sample import SampleBase
 
 
@@ -327,7 +328,9 @@ class BoundingBox(SampleResolution):
         """
         #
         if clip:
-            gdf = clip(gdf, (self.bb[0], self.bb[2], self.bb[1], self.bb[3]))
+            gdf = geopandas.clip(
+                gdf, (self.bb[0], self.bb[2], self.bb[1], self.bb[3])
+            )
         #
         if shift:
             gdf = gdf.geometry.translate(
