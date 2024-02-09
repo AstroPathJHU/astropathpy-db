@@ -1,4 +1,4 @@
-astropathdb.wsi.WSI
+﻿astropathdb.wsi.WSI
 ===================
 
 .. currentmodule:: astropathdb.wsi
@@ -14,17 +14,13 @@ astropathdb.wsi.WSI
    .. autosummary::
    
       ~WSI.__init__
-      ~WSI.check_authentication
       ~WSI.convert_to_geom
-      ~WSI.create_db_attr
-      ~WSI.database_setter
       ~WSI.dbstring
       ~WSI.get_params
       ~WSI.get_phenotype
       ~WSI.get_ptype
       ~WSI.get_sql_table
       ~WSI.gquery
-      ~WSI.init_table
       ~WSI.list_functions
       ~WSI.list_procedures
       ~WSI.list_tables
@@ -33,8 +29,6 @@ astropathdb.wsi.WSI
       ~WSI.print_sql_from_construct
       ~WSI.query
       ~WSI.reload_db_session
-      ~WSI.tbl_attr_getter
-      ~WSI.tbl_attr_setter
    
    
 

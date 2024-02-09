@@ -29,8 +29,8 @@ class AnnoBase(SampleBase, SpatialUtils):
             classname=AnnoBase.__name__,
         )
 
-    def sampleid_setter(self, value):
-        super().sampleid_setter(value)
+    def _sampleid_setter(self, value):
+        super()._sampleid_setter(value)
         self.__mirror_clutils.clear_class_attr()
 
     @property

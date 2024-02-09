@@ -121,6 +121,33 @@ def get_image_tissue_mask(im_array, use_gpu=True):
 
 
 @njit
+def otsu(hist_norm, q, max_val, bins, i, thresh, fn_min):
+    """
+    get the threshold at a single max
+    """
+    p1 = hist_norm[:i]
+    p2 = hist_norm[i:]  # probabilities
+    q1, q2 = q[i], q[max_val - 1] - q[i]  # cum sum of classes
+    #
+    if q1 < 1.0e-6 or q2 < 1.0e-6:
+        return thresh, fn_min
+    b1 = bins[:i]
+    b2 = bins[i:]  # weights
+    # finding means and variances
+    m1, m2 = np.sum(p1 * b1) / q1, np.sum(p2 * b2) / q2
+    v1, v2 = (
+        np.sum(((b1 - m1) ** 2) * p1) / q1,
+        np.sum(((b2 - m2) ** 2) * p2) / q2,
+    )
+    # calculates the minimization function
+    fn = v1 * q1 + v2 * q2
+    if fn < fn_min:
+        fn_min = fn
+        thresh = i
+    #
+    return thresh, fn_min
+
+
 def get_otsu_threshold(pixel_hist):
     """
     Otsu Thresholding
@@ -148,26 +175,7 @@ def get_otsu_threshold(pixel_hist):
     thresh = -1
     # loop over all possible values to find where the function is minimized
     for i in range(1, max_val):
-        p1 = hist_norm[:i]
-
-        p2 = hist_norm[i:]  # probabilities
-        q1, q2 = q[i], q[max_val - 1] - q[i]  # cum sum of classes
-        if q1 < 1.0e-6 or q2 < 1.0e-6:
-            continue
-        b1 = bins[:i]
-
-        b2 = bins[i:]  # weights
-        # finding means and variances
-        m1, m2 = np.sum(p1 * b1) / q1, np.sum(p2 * b2) / q2
-        v1, v2 = (
-            np.sum(((b1 - m1) ** 2) * p1) / q1,
-            np.sum(((b2 - m2) ** 2) * p2) / q2,
-        )
-        # calculates the minimization function
-        fn = v1 * q1 + v2 * q2
-        if fn < fn_min:
-            fn_min = fn
-            thresh = i
+        thresh, fn_min = otsu(hist_norm, q, max_val, bins, i, thresh, fn_min)
     # return the threshold
     return thresh
 

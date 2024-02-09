@@ -3,7 +3,7 @@ Mirrors the wsi database tables for cell type metadata information.
 """
 
 from .common import WsiMirrorBase
-from .common import sql_tbl_property
+from .common import _sql_tbl_property
 
 
 class CellMeta(WsiMirrorBase):
@@ -21,9 +21,9 @@ class CellMeta(WsiMirrorBase):
         "mergeconfig",
         "phenotype",
     )
-    batch = sql_tbl_property(mirrored_tables[0])
-    boundarytype = sql_tbl_property(mirrored_tables[1])
-    exprmarkers = sql_tbl_property(mirrored_tables[2])
-    exprphenotype = sql_tbl_property(mirrored_tables[3])
-    mergeconfig = sql_tbl_property(mirrored_tables[4])
-    phenotype = sql_tbl_property(mirrored_tables[5])
+    batch = _sql_tbl_property(mirrored_tables[0])
+    boundarytype = _sql_tbl_property(mirrored_tables[1])
+    exprmarkers = _sql_tbl_property(mirrored_tables[2])
+    exprphenotype = _sql_tbl_property(mirrored_tables[3])
+    mergeconfig = _sql_tbl_property(mirrored_tables[4])
+    phenotype = _sql_tbl_property(mirrored_tables[5])

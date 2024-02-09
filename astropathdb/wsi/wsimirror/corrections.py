@@ -3,7 +3,7 @@ Mirrors the wsi database tables for the image correction data.
 """
 
 from .common import WsiMirrorBase
-from .common import sql_tbl_property
+from .common import _sql_tbl_property
 
 
 class Corrections(WsiMirrorBase):
@@ -18,6 +18,6 @@ class Corrections(WsiMirrorBase):
         "align",
         "calibrations",
     )
-    affine = sql_tbl_property(mirrored_tables[0])
-    align = sql_tbl_property(mirrored_tables[1])
-    calibrations = sql_tbl_property(mirrored_tables[2])
+    affine = _sql_tbl_property(mirrored_tables[0])
+    align = _sql_tbl_property(mirrored_tables[1])
+    calibrations = _sql_tbl_property(mirrored_tables[2])

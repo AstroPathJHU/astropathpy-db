@@ -3,7 +3,7 @@ Basic database utilities for setting a wsi access point
 """
 
 from ...scitools import SciBase
-from ...dbutils.utils import ClassUtils
+from ...dbutils import ClassUtils
 
 
 class WsiMirrorBase(SciBase):
@@ -22,12 +22,12 @@ class WsiMirrorBase(SciBase):
         self.__mirror_clutils._init_set_attr()
         #
 
-    def database_setter(self, value):
+    def _database_setter(self, value):
         """
         remove all table properties when
         switching to a new database
         """
-        super().database_setter(value)
+        super()._database_setter(value)
         self.__mirror_clutils.clear_class_attr()
 
     def get_sql_table(self, table_name):
@@ -43,17 +43,17 @@ class WsiMirrorBase(SciBase):
         #
         return self.query(f"SELECT * FROM {table_name}")
 
-    def tbl_attr_getter(self, table_name):
+    def _tbl_attr_getter(self, table_name):
         """
         special method to get a table attribute
 
         Args:
             table_name: the name of the table/property
         """
-        self.init_table(table_name)
+        self._init_table(table_name)
         return getattr(self, self.__mirror_clutils.get_attrname(table_name))
 
-    def init_table(self, table_name):
+    def _init_table(self, table_name):
         """
         initialize a table property if
         it does not exist
@@ -62,9 +62,9 @@ class WsiMirrorBase(SciBase):
             table_name: the name of the table/property
         """
         if self.__mirror_clutils.attr_isnone(table_name):
-            self.tbl_attr_setter(table_name, self.get_sql_table(table_name))
+            self._tbl_attr_setter(table_name, self.get_sql_table(table_name))
 
-    def tbl_attr_setter(self, table_name, value):
+    def _tbl_attr_setter(self, table_name, value):
         """
         set a table property to the
 
@@ -75,7 +75,7 @@ class WsiMirrorBase(SciBase):
         self.__mirror_clutils.setattr_byname(table_name, value)
 
 
-def sql_tbl_property(table_name):
+def _sql_tbl_property(table_name):
     """
     create an sql table property for the database mirroring
 
@@ -85,10 +85,10 @@ def sql_tbl_property(table_name):
 
     @property
     def tbl(self):
-        return self.tbl_attr_getter(table_name)
+        return self._tbl_attr_getter(table_name)  # pylint: disable=W0212
 
     @tbl.setter
     def tbl(self, value):
-        self.tbl_attr_setter(table_name, value)
+        self._tbl_attr_setter(table_name, value)  # pylint: disable=W0212
 
     return tbl

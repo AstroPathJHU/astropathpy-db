@@ -9,7 +9,7 @@ import pandas as pd
 from .cellmeta import CellMeta
 from .metadata import MetaData
 from .schema import Schema
-from ...dbutils.utils import ClassUtils
+from ...dbutils import ClassUtils
 
 
 class WsiMirror(CellMeta, MetaData, Schema):
@@ -41,12 +41,12 @@ class WsiMirror(CellMeta, MetaData, Schema):
             cl=self, classname=WsiMirror.__name__
         )
 
-    def database_setter(self, value):
+    def _database_setter(self, value):
         """
         remove all table properties when
         switching to a new database
         """
-        super().database_setter(value)
+        super()._database_setter(value)
         self.__mirror_clutils.setattr_byname("mixing_matrix", None)
         self.__mirror_clutils.setattr_byname("phenotype_i", None)
         self.__mirror_clutils.setattr_byname("ptype_i", None)
@@ -55,7 +55,8 @@ class WsiMirror(CellMeta, MetaData, Schema):
     def default_mixing_matrix(self):
         """
         The default colors applied in the original astropath
-        publication.
+        publication. Set `.use_default_colors` to `True` to use
+        this option.
         """
         mixing_data = [
             [0, "#0000FF"],
@@ -71,7 +72,7 @@ class WsiMirror(CellMeta, MetaData, Schema):
 
     @property
     def db_mixing_matrix(self):
-        """ "
+        """
         the mixing matrix in the database choosen
         """
         sql = """

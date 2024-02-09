@@ -9,28 +9,6 @@ import shapely
 import imantics
 
 
-@dataclass
-class BoundingBox:
-    """
-    data class for a BoundingBox
-
-    Args:
-        gdf: the geometry object to scale/shift
-        scale: the scale of the new image relative to the old one
-        BB: the bounding box for the transformations
-        BB_px_offset: the origin offset from the image
-        clip: clip off the annotation not in the image
-        shift: shift the annotation so that the coordinates
-            line up to the edge of the image
-    """
-
-    scale: float
-    bb: tuple = None
-    bb_px_offset: tuple = None
-    clip: bool = True
-    shift: bool = True
-
-
 class SpatialUtils:
     """
     basic spatial utilities class
@@ -101,48 +79,3 @@ class SpatialUtils:
         y_cnt = y_edges[0:-1] - ydiff
         #
         return x_cnt, y_cnt, cnt
-
-    def scale_geom(self, gdf, scale_settings=BoundingBox):
-        """
-        scale a geometry object, if xmin and ymin are
-        included, will also shift the annotation to
-        that origin. If xmax and ymax are also included
-        will clip the region with a bounding box
-
-        Args:
-            gdf: the geometry object to scale/shift
-            scale_settings: a bounding box class defined above
-        """
-        if scale_settings.bb_px_offset is None:
-            scale_settings.bb_px_offset = [0, 0]
-        #
-        if scale_settings.clip:
-            gdf = geopandas.clip(
-                gdf,
-                (
-                    scale_settings.bb[0],
-                    scale_settings.bb[2],
-                    scale_settings.bb[1],
-                    scale_settings.bb[3],
-                ),
-            )
-        #
-        if scale_settings.shift:
-            gdf = gdf.geometry.translate(
-                -scale_settings.bb[0], -scale_settings.bb[2]
-            )
-        #
-        gdf = gdf.scale(
-            scale_settings.scale,
-            scale_settings.scale,
-            origin=(
-                ((scale_settings.bb_px_offset[0]) * scale_settings.scale),
-                ((scale_settings.bb_px_offset[1]) * scale_settings.scale),
-                0,
-            ),
-        )
-        #
-        # geopandas uses the middle of the pixel for the referencing
-        # but AstroPath uses the edge
-        #
-        return gdf.geometry.translate(-0.5, -0.5)

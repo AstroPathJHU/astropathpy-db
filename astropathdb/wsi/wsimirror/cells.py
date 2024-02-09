@@ -3,7 +3,7 @@ Mirrors the wsi database tables for cell level information.
 """
 
 from .common import WsiMirrorBase
-from .common import sql_tbl_property
+from .common import _sql_tbl_property
 
 
 class Cells(WsiMirrorBase):
@@ -21,9 +21,9 @@ class Cells(WsiMirrorBase):
         "neighborsdr",
         "neighborsrr",
     )
-    cellall = sql_tbl_property(mirrored_tables[0])
-    celltag = sql_tbl_property(mirrored_tables[1])
-    randomcell = sql_tbl_property(mirrored_tables[2])
-    neighbors = sql_tbl_property(mirrored_tables[3])
-    neighborsdr = sql_tbl_property(mirrored_tables[4])
-    neighborsrr = sql_tbl_property(mirrored_tables[5])
+    cellall = _sql_tbl_property(mirrored_tables[0])
+    celltag = _sql_tbl_property(mirrored_tables[1])
+    randomcell = _sql_tbl_property(mirrored_tables[2])
+    neighbors = _sql_tbl_property(mirrored_tables[3])
+    neighborsdr = _sql_tbl_property(mirrored_tables[4])
+    neighborsrr = _sql_tbl_property(mirrored_tables[5])

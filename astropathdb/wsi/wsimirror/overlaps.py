@@ -3,7 +3,7 @@ Mirrors the wsi database tables for the overlapping regions between HPFs.
 """
 
 from .common import WsiMirrorBase
-from .common import sql_tbl_property
+from .common import _sql_tbl_property
 
 
 class Overlaps(WsiMirrorBase):
@@ -21,8 +21,8 @@ class Overlaps(WsiMirrorBase):
         "overlaps",
         "fieldoverlaps",
     )
-    duplicates = sql_tbl_property(mirrored_tables[0])
-    overlapgeometry = sql_tbl_property(mirrored_tables[1])
-    overlaplayers = sql_tbl_property(mirrored_tables[2])
-    overlaps = sql_tbl_property(mirrored_tables[3])
-    fieldoverlaps = sql_tbl_property(mirrored_tables[4])
+    duplicates = _sql_tbl_property(mirrored_tables[0])
+    overlapgeometry = _sql_tbl_property(mirrored_tables[1])
+    overlaplayers = _sql_tbl_property(mirrored_tables[2])
+    overlaps = _sql_tbl_property(mirrored_tables[3])
+    fieldoverlaps = _sql_tbl_property(mirrored_tables[4])

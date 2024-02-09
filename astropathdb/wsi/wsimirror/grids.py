@@ -4,7 +4,7 @@ used for display functions.
 """
 
 from .common import WsiMirrorBase
-from .common import sql_tbl_property
+from .common import _sql_tbl_property
 
 
 class Grids(WsiMirrorBase):
@@ -22,9 +22,9 @@ class Grids(WsiMirrorBase):
         "gridgeometry",
         "zindexlookup",
     )
-    cellposzindex = sql_tbl_property(mirrored_tables[0])
-    cellzindex = sql_tbl_property(mirrored_tables[1])
-    gridarea = sql_tbl_property(mirrored_tables[2])
-    griddefinition = sql_tbl_property(mirrored_tables[3])
-    gridgeometry = sql_tbl_property(mirrored_tables[4])
-    zindexlookup = sql_tbl_property(mirrored_tables[5])
+    cellposzindex = _sql_tbl_property(mirrored_tables[0])
+    cellzindex = _sql_tbl_property(mirrored_tables[1])
+    gridarea = _sql_tbl_property(mirrored_tables[2])
+    griddefinition = _sql_tbl_property(mirrored_tables[3])
+    gridgeometry = _sql_tbl_property(mirrored_tables[4])
+    zindexlookup = _sql_tbl_property(mirrored_tables[5])

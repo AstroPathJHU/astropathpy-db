@@ -3,7 +3,7 @@ Mirrors the wsi database tables for hpf information.
 """
 
 from .common import WsiMirrorBase
-from .common import sql_tbl_property
+from .common import _sql_tbl_property
 
 
 class HPFs(WsiMirrorBase):
@@ -19,6 +19,6 @@ class HPFs(WsiMirrorBase):
         "hpf",
         "hpfall",
     )
-    exposures = sql_tbl_property(mirrored_tables[0])
-    hpf = sql_tbl_property(mirrored_tables[1])
-    hpfall = sql_tbl_property(mirrored_tables[2])
+    exposures = _sql_tbl_property(mirrored_tables[0])
+    hpf = _sql_tbl_property(mirrored_tables[1])
+    hpfall = _sql_tbl_property(mirrored_tables[2])
