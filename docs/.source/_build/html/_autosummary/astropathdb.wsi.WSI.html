@@ -118,11 +118,11 @@ connections to the database in two ways, via an sqlalchemy mapping by
 <code class="docutils literal notranslate"><span class="pre">DBLoadSession</span></code> and by inherting properties for smaller tables from the
 <code class="docutils literal notranslate"><span class="pre">WSIMirror</span></code>.</p>
 <p>The sqlalchemy mappings are added as properties with the same name as the
-database (<code class="docutils literal notranslate"><span class="pre">self.wsi01</span></code>, <code class="docutils literal notranslate"><span class="pre">self.wsi02</span></code>, etc) and are built when the database
-name is changed or by <code class="docutils literal notranslate"><span class="pre">load_db_session(db=databse)</span></code>. Since the database
-mappings are held in a <code class="docutils literal notranslate"><span class="pre">self.[context]</span></code> variable we can access multiple
-databases at once (<code class="docutils literal notranslate"><span class="pre">self.[context1]</span></code>, <code class="docutils literal notranslate"><span class="pre">self.[context2]</span></code>) one the mappings
-have been generated.</p>
+database (<code class="docutils literal notranslate"><span class="pre">self.wsi01</span></code>, <code class="docutils literal notranslate"><span class="pre">self.wsi02</span></code>, etc) and are built when the
+database name is changed or by <code class="docutils literal notranslate"><span class="pre">load_db_session(db=databse)</span></code>. Since the
+database mappings are held in a <code class="docutils literal notranslate"><span class="pre">self.[context]</span></code> variable we can access
+multiple databases at once (<code class="docutils literal notranslate"><span class="pre">self.[context1]</span></code>, <code class="docutils literal notranslate"><span class="pre">self.[context2]</span></code>) one
+the mappings have been generated.</p>
 <p>The <code class="docutils literal notranslate"><span class="pre">WSIMirror</span></code> properties, when called, populate with data from the table
 of the same name in the current <code class="docutils literal notranslate"><span class="pre">self.database</span></code>. This allows us to cache
 some tables from the current active database.</p>

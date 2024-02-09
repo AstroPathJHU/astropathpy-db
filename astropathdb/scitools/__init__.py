@@ -25,8 +25,8 @@ class SciBase:
     ):
         """
         Gets the sciserver authentication key for a user. If no input is
-        added the script checks for a '*/astropathdb/creds/sciserver_creds.txt' and
-        expects the file to have two lines: username, and password.
+        added the script checks for a '_/astropathdb/creds/sciserver_creds.txt'
+        and expects the file to have two lines: username, and password.
         Optionally, one can input a ``username`` and ``password`` for the
         sciserver or a ``credentials_filename``.
 
