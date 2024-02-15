@@ -18,7 +18,10 @@ jobs:
       pages: write
       id-token: write
     steps:
+    - uses: actions/checkout@master
+      with:
+        github_token: ${{ secrets.GITHUB_TOKEN }}
     - id: deployment
       uses: sphinx-notes/pages@v3
       with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
+          checkout: false
