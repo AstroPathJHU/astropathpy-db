@@ -1,7 +1,0 @@
-astropathdb.dbutils.wsitools.WsiBase
-====================================
-
-.. currentmodule:: astropathdb.dbutils.wsitools
-
-
-

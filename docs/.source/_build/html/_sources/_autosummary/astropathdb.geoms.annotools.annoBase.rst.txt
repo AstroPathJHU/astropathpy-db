@@ -1,7 +1,0 @@
-astropathdb.geoms.annotools.AnnoBase
-====================================
-
-.. currentmodule:: astropathdb.geoms.annotools
-
-
-

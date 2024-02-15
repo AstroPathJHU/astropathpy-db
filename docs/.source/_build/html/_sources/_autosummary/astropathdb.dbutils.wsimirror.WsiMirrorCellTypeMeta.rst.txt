@@ -1,7 +1,0 @@
-astropathdb.dbutils.wsimirror.WsiMirrorCellTypeMeta
-===================================================
-
-.. currentmodule:: astropathdb.dbutils.wsimirror
-
-
-

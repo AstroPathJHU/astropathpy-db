@@ -1,7 +1,0 @@
-astropathdb.dbutils.vistools.VisBase
-====================================
-
-.. currentmodule:: astropathdb.dbutils.vistools
-
-
-
