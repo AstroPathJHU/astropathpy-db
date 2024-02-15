@@ -1,5 +1,0 @@
-astropathdb.img.ostuthresholding
-================================
-
-.. automodule:: astropathdb.img.ostuthresholding
-

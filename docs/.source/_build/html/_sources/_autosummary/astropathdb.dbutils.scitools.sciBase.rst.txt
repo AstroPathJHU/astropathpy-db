@@ -1,7 +1,0 @@
-astropathdb.dbutils.scitools.SciBase
-====================================
-
-.. currentmodule:: astropathdb.dbutils.scitools
-
-
-

@@ -1,7 +1,0 @@
-astropathdb.dbutils.sciservertools.sciservertools
-=================================================
-
-.. currentmodule:: astropathdb.dbutils.sciservertools
-
-
-

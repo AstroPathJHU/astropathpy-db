@@ -1,7 +1,0 @@
-astropathdb.img.imgtools.ImgBase
-================================
-
-.. currentmodule:: astropathdb.img.imgtools
-
-
-

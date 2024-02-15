@@ -1,7 +1,0 @@
-astropathdb.geoms.celltools.CellBase
-====================================
-
-.. currentmodule:: astropathdb.geoms.celltools
-
-
-
