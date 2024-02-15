@@ -20,7 +20,9 @@ jobs:
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
+      with:
+        token: ${{ secrets.GITHUB_TOKEN }}
     - id: deployment
       uses: sphinx-notes/pages@v3
       with:
-          checkout: false
+        checkout: false
