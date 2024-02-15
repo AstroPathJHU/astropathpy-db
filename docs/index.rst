@@ -30,6 +30,7 @@ on the :ref:`installation page<install py package>`.
    :caption: Introduction:
 
    intro/introduction
+   intro/contributing
    intro/creating_containers   
    intro/astropathdbpy_install
    intro/setting_up_code_env

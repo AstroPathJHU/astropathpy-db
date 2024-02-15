@@ -1,7 +1,0 @@
-astropathdb.dbutils.utils.ImageUtils
-====================================
-
-.. currentmodule:: astropathdb.dbutils.utils
-
-
-

@@ -1,7 +1,0 @@
-astropathdb.dbutils.wsimirror.WsiMirror
-=======================================
-
-.. currentmodule:: astropathdb.dbutils.wsimirror
-
-
-

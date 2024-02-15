@@ -1,7 +1,0 @@
-astropathdb.dbutils.vistools.ShowAnnos
-======================================
-
-.. currentmodule:: astropathdb.dbutils.vistools
-
-
-

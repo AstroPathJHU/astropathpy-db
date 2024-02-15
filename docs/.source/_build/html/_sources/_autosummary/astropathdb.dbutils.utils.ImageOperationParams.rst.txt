@@ -1,7 +1,0 @@
-astropathdb.dbutils.utils.ImageOperationParams
-==============================================
-
-.. currentmodule:: astropathdb.dbutils.utils
-
-
-

@@ -1,7 +1,0 @@
-astropathdb.dbutils.vistools.ShowSamMask
-========================================
-
-.. currentmodule:: astropathdb.dbutils.vistools
-
-
-

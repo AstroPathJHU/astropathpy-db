@@ -1,7 +1,0 @@
-astropathdb.sample.sampletools.SampleObj
-========================================
-
-.. currentmodule:: astropathdb.sample.sampletools
-
-
-

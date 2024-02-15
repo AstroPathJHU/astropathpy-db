@@ -1,7 +1,0 @@
-astropathdb.dbutils.vistools.ShowImage
-======================================
-
-.. currentmodule:: astropathdb.dbutils.vistools
-
-
-

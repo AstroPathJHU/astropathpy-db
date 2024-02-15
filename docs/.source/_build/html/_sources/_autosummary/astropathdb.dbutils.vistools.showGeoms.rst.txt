@@ -1,7 +1,0 @@
-astropathdb.dbutils.vistools.ShowGeoms
-======================================
-
-.. currentmodule:: astropathdb.dbutils.vistools
-
-
-
