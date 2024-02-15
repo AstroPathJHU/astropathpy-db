@@ -1,7 +1,0 @@
-astropathdb.sample.imgannos.ImgAnnoBase
-=======================================
-
-.. currentmodule:: astropathdb.sample.imgannos
-
-
-

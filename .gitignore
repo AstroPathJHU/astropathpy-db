@@ -66,6 +66,7 @@ astropathdb/creds/sciserver_creds.txt
 *.so
 *.egg-info
 /build
+/docs/_build
 
 # Packages #
 ############

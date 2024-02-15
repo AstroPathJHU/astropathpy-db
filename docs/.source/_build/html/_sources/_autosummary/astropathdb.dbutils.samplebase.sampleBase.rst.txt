@@ -1,7 +1,0 @@
-astropathdb.dbutils.samplebase.SampleBase
-=========================================
-
-.. currentmodule:: astropathdb.dbutils.samplebase
-
-
-

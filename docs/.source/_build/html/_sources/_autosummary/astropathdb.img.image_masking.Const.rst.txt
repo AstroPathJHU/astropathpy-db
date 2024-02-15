@@ -1,7 +1,0 @@
-astropathdb.img.image\_masking.Const
-====================================
-
-.. currentmodule:: astropathdb.img.image_masking
-
-
-

@@ -1,7 +1,0 @@
-astropathdb.dbutils.querytools.QueryUtils
-=========================================
-
-.. currentmodule:: astropathdb.dbutils.querytools
-
-
-

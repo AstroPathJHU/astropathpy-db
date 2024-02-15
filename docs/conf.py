@@ -58,4 +58,12 @@ html_css_files = [
     "custom.css",
 ]
 
+# html_theme_options = {
+#    "source_repository": "https://github.com/AstroPathJHU/astropathpy-db",
+#    "source_branch": "master",
+#    "source_directory": "docs/",
+# }
+
+# html_baseurl = ''
+
 # autoclass_content = "init"

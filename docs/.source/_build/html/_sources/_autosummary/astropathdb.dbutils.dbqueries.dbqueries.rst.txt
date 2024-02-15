@@ -1,7 +1,0 @@
-astropathdb.dbutils.dbqueries.dbqueries
-=======================================
-
-.. currentmodule:: astropathdb.dbutils.dbqueries
-
-
-

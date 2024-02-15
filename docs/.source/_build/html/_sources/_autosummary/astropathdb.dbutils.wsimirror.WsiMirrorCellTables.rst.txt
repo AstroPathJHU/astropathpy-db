@@ -1,7 +1,0 @@
-astropathdb.dbutils.wsimirror.WsiMirrorCellTables
-=================================================
-
-.. currentmodule:: astropathdb.dbutils.wsimirror
-
-
-
