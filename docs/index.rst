@@ -62,3 +62,4 @@ astropathdb API:
    astropathdb.img
    astropathdb.sample
    astropathdb.wsi
+   astropathdb.vistools
