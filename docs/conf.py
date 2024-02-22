@@ -34,6 +34,7 @@ extensions = [
     "sphinx.ext.intersphinx",
     "sphinx.ext.autosectionlabel",
     "sphinx.ext.autosummary",
+    "nbsphinx",
 ]
 autosummary_generate = True  # Turn on sphinx.ext.autosummary
 

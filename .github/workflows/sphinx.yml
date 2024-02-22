@@ -23,6 +23,8 @@ jobs:
       contents: read
       packages: read
     steps:
+    - name: install pandoc
+      uses: pandoc/actions/setup@main
     - name: Checkout code
       uses: actions/checkout@v4
     - id: deployment
