@@ -46,6 +46,8 @@ on the :ref:`installation page<install py package>`.
    :caption: Examples and Tutorials:
    
    pkg_examples_tutorials/base_classes
+   pkg_examples_tutorials/astropathdb_example_1
+   pkg_examples_tutorials/astropathdb_example_2
 
 astropathdb API:
 ----------------------
