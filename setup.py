@@ -54,7 +54,14 @@ setup(
             "flake8",
             "pylint",
         ],
-        "docs": ["sphinx", "sphinx_rtd_theme"],
+        "docs": [
+            "sphinx",
+            "sphinx_rtd_theme",
+            "nbsphinx",
+            "pandoc",
+            "IPython",
+            "ipykernel",
+        ],
     },
 )
 #
