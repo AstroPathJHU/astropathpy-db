@@ -1,2 +1,83 @@
+[build-system]
+build-backend = "hatchling.build"
+requires = ["hatchling", "hatch-vcs"]
+
+[project]
+name = "astropathdb"
+description = "data basing"
+authors = [
+    {name = "AstroPath"},
+]
+maintainers = [
+    {name = "Benjamin Green", email = "bgreen42@jh.edu"},
+]
+dynamic = ["version"]
+requires-python = ">=3.9"
+
+license = {file = "LICENSE"}
+readme = "README.md"
+dependencies = [
+    "scikit-image",
+    "dask",
+    "SciServer @ git+https://github.com/sciserver/SciScript-Python.git/#egg=pkg&subdirectory=py3",  # noqa: E501
+    "numpy",
+    "Pillow",
+    "requests",
+    "geopandas",
+    "shapely",
+    "pandas",
+    "opencv-python",
+    "matplotlib",
+    "seaborn",
+    "imantics",
+    "numba",
+    "sqlalchemy",
+    "dataclasses",
+    "torch",
+    "torchvision",
+    "segment.anything",
+    "geoalchemy2 @ git+https://github.com/beng1290/geoalchemy2.git ",
+]
+
+[project.optional-dependencies]
+scipy = ["scipy"]
+docs = [
+    "sphinx",
+    "sphinx_rtd_theme",
+    "nbsphinx",
+    "pandoc",
+    "IPython",
+    "ipykernel",
+    "sphinx-autoapi==3.1.0b0",
+    "py2puml",
+    "sphinxcontrib-plantuml",
+    "sphinx-autodoc-typehints",
+]
+
+test = [
+    "black",
+    "flake8",
+    "pylint",
+    "pytest",
+    "pylint-pytest",
+]
+
+jupyter = [
+    "jupyter",
+    "astropathdb[docs,test]",
+]
+
 [tool.black]
 line-length = 80
+
+[tool.hatch.build.targets.wheel]
+packages = ['src/astropathdb']
+
+[tool.hatch.version]
+source = "vcs"
+
+[tool.hatch.build.hooks.vcs]
+version-file = "_version.py"
+
+[tool.hatch.metadata]
+allow-direct-references = true

@@ -1,6 +1,10 @@
 {
-    "pylint.args": ["--rcfile=${workspaceFolder}/.pylintrc"],
-    "flake8.args": ["--config=${workspaceFolder}/.flake8"],
+    "pylint.args": [
+        "--rcfile=${workspaceFolder}/.pylintrc"
+    ],
+    "flake8.args": [
+        "--config=${workspaceFolder}/.flake8"
+    ],
     "editor.tokenColorCustomizations": {
         "textMateRules": [
             {
@@ -12,4 +16,12 @@
         ],
         "comments": "#5C9148" // Change this to your preferred colour for single-line comments
     },
+    "[python]": {
+        "editor.defaultFormatter": "ms-python.black-formatter"
+    },
+    "editor.formatOnSave": true,
+    "restructuredtext.linter.doc8.extraArgs": [
+        "--ignore D004",
+    ],
+    "esbonio.sphinx.confDir": "",
 }

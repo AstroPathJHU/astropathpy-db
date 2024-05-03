@@ -1,3 +1,4 @@
+# pylint: skip-file
 # Configuration file for the Sphinx documentation builder.
 #
 # For the full list of built-in configuration values, see the documentation:
@@ -9,11 +10,12 @@
 # add these directories to sys.path here. If the directory is relative to the
 # documentation root, use os.path.abspath to make it absolute, like shown here.
 #
+import pathlib
 import os
 import sys
 
 sys.path.insert(
-    0, os.path.abspath("../astropathpy-db/astropathdb")
+    0, os.path.abspath("../src/astropathdb")
 )  # Source code dir relative to this file
 
 # -- Project information -----------------------------------------------------
@@ -27,14 +29,24 @@ release = "0.00.0001"
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
 
+nitpicky = True
+nitpick_ignore = [
+    ("py:class", "anndata._core.aligned_mapping.AxisArrays"),
+    ("py:class", "anndata._core.aligned_mapping.AxisArraysView"),
+]
+
 extensions = [
     "sphinx.ext.napoleon",
-    "sphinx.ext.autodoc",  # Core library for html generation from docstrings
-    "sphinx.ext.autosummary",  # Create neat summary tables
-    "sphinx.ext.intersphinx",
-    "sphinx.ext.autosectionlabel",
-    "sphinx.ext.autosummary",
     "nbsphinx",
+    "sphinx.ext.intersphinx",
+    "sphinx.ext.autodoc",
+    "sphinx_autodoc_typehints",
+    "autoapi.extension",
+    "sphinx.ext.autosectionlabel",
+    # "sphinx.ext.autosummary",
+    "sphinx.ext.extlinks",
+    "sphinx.ext.todo",
+    "sphinxcontrib.plantuml",
 ]
 autosummary_generate = True  # Turn on sphinx.ext.autosummary
 
@@ -67,4 +79,39 @@ html_css_files = [
 
 # html_baseurl = ''
 
-# autoclass_content = "init"
+# autodoc
+python_use_unqualified_type_names = True
+autodoc_typehints = "description"
+autodoc_typehints_description_target = "documented_params"
+# autodoc_preserve_defaults = False
+#
+# sphinx_autodoc_typehints
+# always_document_param_types = True
+always_use_bars_union = True
+# typehints_document_rtype = False
+# typehints_defaults = "comma"
+simplify_optional_unions = True
+# typehints_use_signature = False
+#
+# autoapi
+autoapi_root = str("_generated")
+autoapi_dirs = [pathlib.Path("../src/circuss")]
+autoapi_own_page_level = "function"
+autoapi_keep_files = False
+autoapi_options = [
+    "members",
+    "show-inheritance",
+    "show-module-summary",
+    "private-members",
+]
+autoapi_generate_api_docs = True
+autoapi_add_toctree_entry = False
+autoapi_template_dir = pathlib.Path("_templates")
+#
+# plantuml
+# expects plantuml.jar in _extens folder
+# won't be loaded to github.
+#
+plantuml_jar = f"{os.path.abspath('.')}/_extens/plantuml.jar"
+plantuml = f"java -jar {plantuml_jar}"
+plantuml_output_format = "svg"
