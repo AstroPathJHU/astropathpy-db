@@ -1,5 +1,6 @@
 .. _intro for dummies:
 
+============================================
 Setting up Code Environment
 ============================================
 
@@ -11,7 +12,7 @@ documentation would be helpful in a certain area head over to the github page
 and open an `issue <https://github.com/AstroPathJHU/astropathpy-db/issues>`_. 
 
 Setting up VSCode
-----------------------------------
+======================================
 
 To get started we recommend installing an IDE such as Visual Studio Code. 
 An IDE is a software that helps programmers or data analysts write code 
@@ -42,7 +43,7 @@ edit the *astropathdb* package.
 
 
 Opening a Juypter File
----------------------------
+======================================
 
 Next, open a new file by using 'File > New File...' on the menu bar, a window 
 should open in the center of VSCode asking about the file type. Select 
@@ -56,7 +57,7 @@ the Juypter notebook, VSCode will pop up with a message to install .ipykernel.
 Make sure to say yes to installing, this package is needed to run Juypter locally.
 
 What are packages and what is a 'pip install'?
------------------------------------------------------
+============================================================================
 
 Packages are code that other people have written to do stuff. 
 Packages have been made in python to do just about anything you need, *astropathdb*

@@ -1,6 +1,10 @@
 {
-    "pylint.args": ["--rcfile=${workspaceFolder}/.pylintrc"],
-    "flake8.args": ["--config=${workspaceFolder}/.flake8"],
+    "pylint.args": [
+        "--rcfile=${workspaceFolder}/.pylintrc"
+    ],
+    "flake8.args": [
+        "--config=${workspaceFolder}/.flake8"
+    ],
     "editor.tokenColorCustomizations": {
         "textMateRules": [
             {
