@@ -3,19 +3,36 @@ This builds a wsi mirror where the table data is reflected
 as properties of the classes.
 """
 
-import numpy as np
-import pandas as pd
-
+import numpy
+import pandas
+from ...scitools import SciBase
 from .cellmeta import CellMeta
 from .metadata import MetaData
-from .schema import Schema
-from ...dbutils import ClassUtils
+from .wsischema import WsiSchema
 
 
-class WsiMirror(CellMeta, MetaData, Schema):
+def _default_mixing_matrix():
     """
-    Class to change/modify things at the wsi/database
-    level
+    The default colors applied in the original astropath
+    publication. Set `.use_default_colors` to `True` to use
+    this option.
+    """
+    mixing_data = [
+        [0, "#0000FF"],
+        [1, "#7BC043"],
+        [2, "#F4E76F"],
+        [3, "#EE4035"],
+        [4, "#F37736"],
+        [5, "#2CBECC"],
+        [6, "#B361B4"],
+        [7, "#000000"],
+    ]
+    return pandas.DataFrame(mixing_data, columns=("layer", "color"))
+
+
+class WsiMirror(SciBase):
+    """
+    Class to change/modify things at the wsi/database level
 
     Args:
         use_default_colors: use the mixing matrix from the original
@@ -37,48 +54,37 @@ class WsiMirror(CellMeta, MetaData, Schema):
         self.__mixing_matrix = None
         self.__ptype_i = None
         self.__phenotype_i = None
-        self.__mirror_clutils = ClassUtils(
-            cl=self, classname=WsiMirror.__name__
-        )
+        self.__build_mirror()
 
     def _database_setter(self, value):
         """
-        remove all table properties when
-        switching to a new database
+        remove all table properties when switching to a new database
         """
         super()._database_setter(value)
-        self.__mirror_clutils.setattr_byname("mixing_matrix", None)
-        self.__mirror_clutils.setattr_byname("phenotype_i", None)
-        self.__mirror_clutils.setattr_byname("ptype_i", None)
+        self.__mixing_matrix = None
+        self.__phenotype_i = None
+        self.__ptype_i = None
+        self.cellmeta.database = value
+        self.metadata.database = value
+        self.schema.database = value
 
-    @property
-    def default_mixing_matrix(self):
+    def __build_mirror(self):
         """
-        The default colors applied in the original astropath
-        publication. Set `.use_default_colors` to `True` to use
-        this option.
+        builds the mirror variables for smaller tables to the current datbase
         """
-        mixing_data = [
-            [0, "#0000FF"],
-            [1, "#7BC043"],
-            [2, "#F4E76F"],
-            [3, "#EE4035"],
-            [4, "#F37736"],
-            [5, "#2CBECC"],
-            [6, "#B361B4"],
-            [7, "#000000"],
-        ]
-        return pd.DataFrame(mixing_data, columns=("layer", "Color"))
+        self.cellmeta = CellMeta(database=self.database, db_connect=False)
+        self.metadata = MetaData(database=self.database, db_connect=False)
+        self.schema = WsiSchema(database=self.database, db_connect=False)
 
     @property
     def db_mixing_matrix(self):
         """
-        the mixing matrix in the database choosen
+        the mixing matrix in the database choosen as a pandas df
         """
         sql = """
-            SELECT layer, Color
+            SELECT layer, color
             FROM dbo.MergeConfig
-            WHERE BatchID = (SELECT min(BatchID) FROM dbo.MergeConfig)
+            WHERE batchid = (SELECT min(batchid) FROM dbo.MergeConfig)
             """
         return self.query(sql)
 
@@ -91,9 +97,9 @@ class WsiMirror(CellMeta, MetaData, Schema):
         color for each layer.
         """
         #
-        if self.__mirror_clutils.attr_isnone("mixing_matrix"):
+        if self.__mixing_matrix is None:
             if self.__use_default_colors:
-                self.mixing_matrix = self.default_mixing_matrix
+                self.mixing_matrix = _default_mixing_matrix()
             elif self.__input_mixing_matrix is not None:
                 self.mixing_matrix = self.__input_mixing_matrix
             else:
@@ -103,42 +109,52 @@ class WsiMirror(CellMeta, MetaData, Schema):
 
     @mixing_matrix.setter
     def mixing_matrix(self, hexcolors):
+        self.__mixing_matrix = self._mixing_matrix_from_pandas(hexcolors)
+
+    def _mixing_matrix_from_pandas(self, hexcolors_df):
+        """
+        convert a pandas dataframes with columns layer and Color to
+        a numpy array that can be used a mixing matrix.
+
+        Args:
+            hexcolors_df: the pandas dataframe to convert
+        """
         #
-        m = np.zeros((len(hexcolors), 3))
+        m = numpy.zeros((len(hexcolors_df), 3))
         #
-        for n in np.arange(len(hexcolors)):
-            c1 = hexcolors["Color"].iloc[n][1:]
+        for n in numpy.arange(len(hexcolors_df)):
+            c1 = hexcolors_df["color"].iloc[n][1:]
             for a in range(3):
                 idx = 2 * a
                 m[n, a] = 16 * int(c1[idx], 16) + int(c1[idx + 1], 16)
-        self.__mixing_matrix = m / 256
+        m = m / 256
+        return m
 
     @property
     def ptype_i(self):
         """
-        phenotype table from the database with the
-        ptype as the index
+        phenotype table from the database with the ptype as the index
         """
-        if self.__mirror_clutils.attr_isnone("ptype_i"):
-            self.__ptype_i = self.phenotype.set_index("ptype", inplace=False)
+        if self.__ptype_i is None:
+            self.__ptype_i = self.cellmeta.phenotype.set_index(
+                "ptype", inplace=False
+            )
         return self.__ptype_i
 
     @property
     def phenotype_i(self):
         """
-        phenotype table from the database with the
-        phenotype as the index
+        phenotype table from the database with the phenotype as the index
         """
-        if self.__mirror_clutils.attr_isnone("phenotype_i"):
-            self.__phenotype_i = self.phenotype.set_index(
+        if self.__phenotype_i is None:
+            self.__phenotype_i = self.cellmeta.phenotype.set_index(
                 "Phenotype", inplace=False
             )
         return self.__phenotype_i
 
     def get_phenotype(self, ptype):
         """
-        select a phenotype string
-        from a ptype
+        select a phenotype string from a ptype
 
         Args:
             ptype: a single ptype
@@ -147,8 +163,7 @@ class WsiMirror(CellMeta, MetaData, Schema):
 
     def get_ptype(self, phenotype):
         """
-        select the ptype number
-        from a phenotype input
+        select the ptype number from a phenotype input
 
         Args:
             phenotype: a single phenotype

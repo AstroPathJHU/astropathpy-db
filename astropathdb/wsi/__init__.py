@@ -7,6 +7,18 @@ from .wsimirror import WsiMirror
 from .dbsession import LoadDBSession
 from ..sql import SQL
 
+WSI_DATABASES = databases = [
+    "wsi01",
+    "wsi02",
+    "wsi03",
+    "wsi04",
+    "wsi05",
+    "wsi06",
+    "wsi07",
+    "wsi08",
+    "wsi09",
+]
+
 
 #
 def _check_valid_database(database):
@@ -18,19 +30,7 @@ def _check_valid_database(database):
         database: the database to check
     """
     #
-    databases = [
-        "wsi01",
-        "wsi02",
-        "wsi03",
-        "wsi04",
-        "wsi05",
-        "wsi06",
-        "wsi07",
-        "wsi08",
-        "wsi09",
-    ]
-    #
-    if database not in databases:
+    if database not in WSI_DATABASES:
         raise ValueError(
             f"database {database} not defined" f"cannot load db sesssion"
         )
@@ -48,7 +48,7 @@ class WSI(WsiMirror, SQL):
 
     The sqlalchemy mappings are added as properties with the same name as the
     database (``self.wsi01``, ``self.wsi02``, etc) and are built when the
-    database name is changed or by ``load_db_session(db=databse)``. Since the
+    database name is changed or by ``_load_db_session(db=databse)``. Since the
     database mappings are held in a ``self.[context]`` variable we can access
     multiple databases at once (``self.[context1]``, ``self.[context2]``) one
     the mappings have been generated.
@@ -71,9 +71,9 @@ class WSI(WsiMirror, SQL):
         Switch to a new database, attribute set for ``wsiXX``
         """
         super()._database_setter(value)
-        self.load_db_session(db=self.database)
+        self._load_db_session(db=self.database)
 
-    def load_db_session(self, db=None, **kwargs):
+    def _load_db_session(self, db=None, **kwargs):
         """
         Set the database sqlalchemy mapping instance if it did not
         previously exist. Will default to the active ``self.database``
@@ -86,7 +86,7 @@ class WSI(WsiMirror, SQL):
         if not hasattr(self, f"{db}"):
             self._create_db_attr(db=db, **kwargs)
 
-    def reload_db_session(self, *args, **kwargs):
+    def _reload_db_session(self, *args, **kwargs):
         """
         Reset the database sqlalchemy mapping instance. This is an alias
         for ``_create_db_attr`` and will accept the ``db`` argument. Will

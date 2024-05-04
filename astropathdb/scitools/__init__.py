@@ -22,6 +22,7 @@ class SciBase:
         username=None,
         password=None,
         credential_filename=None,
+        db_connect=True,
     ):
         """
         Gets the sciserver authentication key for a user. If no input is
@@ -36,9 +37,11 @@ class SciBase:
             password: the password for sciserver (default: ``None``)
             credential_filename: the full path to a .txt file with the
                 username and password on two lines of the file.
+            db_connect (bool): whether or not to build a database connection
         """
         #
-        self.__sci_login(username, password, credential_filename)
+        if db_connect:
+            self.__sci_login(username, password, credential_filename)
         self.__database = database
         self.sql = ""
         self.sql_alchemy_contruct = None
@@ -270,3 +273,16 @@ class SciBase:
             long: logical to use a long cas jobs query or not (default = FALSE)
         """
         return self.convert_to_geom(self.query(sql, long), "wkt")
+
+    def get_sql_table(self, table_name):
+        """
+        Selects a specified table from a database, optionally selecting
+        only the topn rows or a specified set of columns
+
+        Args:
+            table_name: the name of the table to pull
+            top_n: number of top lines to gather
+            col_names: optional comma separated list of columns to include
+        """
+        #
+        return self.query(f"SELECT * FROM {table_name}")
