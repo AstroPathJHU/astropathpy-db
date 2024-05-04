@@ -19,9 +19,5 @@
     "[python]": {
         "editor.defaultFormatter": "ms-python.black-formatter"
     },
-    "editor.formatOnSave": true,
-    "restructuredtext.linter.doc8.extraArgs": [
-        "--ignore D004",
-    ],
-    "esbonio.sphinx.confDir": "",
+    "editor.formatOnSave": true
 }

@@ -2,14 +2,15 @@
 sample level classes
 """
 
-import pandas as pd
+import pandas
 from .imgannos import ImgAnnoBase
+
 from ..geoms.celltools import CellBase
-from ..dbutils.utils import DBUtils
 from ..dbutils.image import ImageUtils
+from ..sql.sqlutils import CellTypeFilter
 
 
-class SampleObj(ImgAnnoBase, CellBase, DBUtils):
+class SampleObj(ImgAnnoBase, CellBase):
     """
     a sample object class from the database that
     can do stuff
@@ -33,7 +34,7 @@ class SampleObj(ImgAnnoBase, CellBase, DBUtils):
         #
         num, sc = self.cell_2d_mesh(*args, **kwargs)
         #
-        mask = ImageUtils.threshold_mask(num, **kwargs)
+        mask = ImageUtils().threshold_mask(num, **kwargs)
         #
         anno = self.mask_to_annotation(mask, **kwargs)
         #
@@ -50,48 +51,45 @@ class SampleObj(ImgAnnoBase, CellBase, DBUtils):
                 do the thing
         """
         #
-        final_mask = ImageUtils.im_grouped_noise_reduction(mask, **kwargs)
+        final_mask = ImageUtils().im_grouped_noise_reduction(mask, **kwargs)
         #
         return self.mask_to_geom(final_mask)
 
-    def get_regions_all_ptypes(self, write_to_db=False):
+    def get_regions_all_ptypes(self, *args, db_writer=None, **kwargs):
         """
         get the regions for all phenotypes
         """
         #
-        p = self.phenotype
-        #
-        if p is None:
+        if self.phenotype_i is None:
             return None
         #
-        hmap = []
-        hmap_thr = []
         annos = []
         cn = 1
         #
-        for ind in p.index:
-            a, b, c, sc = self.get_ptype_regions(
-                p["Phenotype"][ind],  # pylint: disable=unsubscriptable-object
-                threshold=0.25,
+        for ptype in self.phenotype_i.index:
+            _, _, anno, sc = self.get_ptype_regions(
+                *args,
+                ptype_filter=CellTypeFilter(phenotype=ptype),
+                **kwargs,
             )
-            c = c.assign(
-                phenotype=p[  # pylint: disable=unsubscriptable-object
-                    "Phenotype"
-                ][ind],
-                sampleid=self.sampleid,
-                maskid=f"{self.sampleid}0{cn}",
+            annos.append(
+                {
+                    "Phenotype": ptype,
+                    "sampleid": self.sampleid,
+                    "maskid": f"{self.sampleid}0{cn}",
+                    "anno": anno,
+                }
             )
-            hmap.append(a)
-            hmap_thr.append(b)
-            annos.append(c)
             cn += 1
         #
-        df = pd.concat(annos)
-        df = df.reset_index(drop=True)
+        geoms = pandas.DataFrame(
+            columns=["Phenotype", "sampleid", "maskid", "anno"]
+        )
+        df = pandas.concat([geoms, annos]).reset_index(drop=True)
         df.geometry = df.affine_transform([sc, 0, 0, sc, 0, 0])
         df = df.rename(columns={"geometry": "pmask"})
         #
-        if write_to_db:
-            self.write_to_database(df, "test_annos_ben")
+        if db_writer is not None:
+            db_writer.write_to_database(df, "test_annos_ben")
         #
         return df
