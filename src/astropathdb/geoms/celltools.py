@@ -3,9 +3,9 @@ tools for interacting with and retriving cell geometry objects from the
 database
 """
 
-from ..dbutils import SpatialUtils
-from ..sample import SampleBase
-from ..sql import CellTypeFilter
+from ..dbutils.spatial import SpatialUtils
+from ..sample.samplebase import SampleBase
+from ..sql.sqlutils import CellTypeFilter
 
 
 class CellBase(SampleBase, SpatialUtils):

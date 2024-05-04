@@ -2,8 +2,8 @@
 basic sample class
 """
 
-from .. import WSI
-from ..dbutils import ClassUtils
+from ..wsi.wsiutils import WSI
+from ..dbutils.utils import ClassUtils
 
 
 #

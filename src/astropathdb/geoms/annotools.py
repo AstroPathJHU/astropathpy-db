@@ -5,10 +5,10 @@ database
 
 import geopandas
 import pandas
-from ..dbutils import SpatialUtils
-from ..sample import SampleBase
-from ..img import image_masking as imgmask
-from ..dbutils import ClassUtils
+from ..dbutils.spatial import SpatialUtils
+from ..sample.samplebase import SampleBase
+from ..img.image_masking import get_image_tissue_mask
+from ..dbutils.utils import ClassUtils
 
 
 class AnnoBase(SampleBase, SpatialUtils):
@@ -191,7 +191,7 @@ class AnnoBase(SampleBase, SpatialUtils):
             should be included
 
         """
-        final_mask = imgmask.get_image_tissue_mask(img)
+        final_mask = get_image_tissue_mask(img)
         gdf = self.mask_to_geom(final_mask)
         gdf_e = gdf.explode(index_parts=True)
         #

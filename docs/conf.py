@@ -13,6 +13,8 @@
 import pathlib
 import os
 import sys
+from datetime import datetime
+from importlib.metadata import metadata
 
 sys.path.insert(
     0, os.path.abspath("../src/astropathdb")
@@ -20,11 +22,14 @@ sys.path.insert(
 
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
+# from: https://github.com/scverse/spatialdata-plot/blob/main/docs/conf.py
 
-project = "AstroPathdb"
-copyright = "2024, AstroPath"
-author = "Benjamin Green"
-release = "0.00.0001"
+info = metadata("astropathdb")
+project_name = info["Name"]
+author = info["Author"]
+copyright = f"{datetime.now():%Y}, {author}"
+version = info["Version"]
+release = info["Version"]
 
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
@@ -48,7 +53,7 @@ extensions = [
     "sphinx.ext.todo",
     "sphinxcontrib.plantuml",
 ]
-autosummary_generate = True  # Turn on sphinx.ext.autosummary
+autosummary_generate = False  # sphinx.ext.autosummary
 
 templates_path = ["_templates"]
 exclude_patterns = [
@@ -60,12 +65,18 @@ exclude_patterns = [
 # -- Options for HTML output -------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
 
-html_theme = "sphinx_rtd_theme"
+html_theme = "pydata_sphinx_theme"
+# html_theme = "sphinx_rtd_theme"
+html_title = project_name
 html_static_path = ["_static"]
-html_logo = "./_figs/astropath_logo.png"
+html_logo = "./_figs/astropathdb_logo.svg"
 
-html_theme_options = {"sticky_navigation": False, "logo_only": True}
-autodoc_member_order = "bysource"
+html_theme_options = {"header_links_before_dropdown": 4}
+
+# html_theme_options = {
+#    "sticky_navigation": False,
+#    "logo_only": True,
+# }
 
 html_css_files = [
     "custom.css",
@@ -95,7 +106,7 @@ simplify_optional_unions = True
 #
 # autoapi
 autoapi_root = str("_generated")
-autoapi_dirs = [pathlib.Path("../src/circuss")]
+autoapi_dirs = [pathlib.Path("../src/astropathdb")]
 autoapi_own_page_level = "function"
 autoapi_keep_files = False
 autoapi_options = [
@@ -106,7 +117,7 @@ autoapi_options = [
 ]
 autoapi_generate_api_docs = True
 autoapi_add_toctree_entry = False
-autoapi_template_dir = pathlib.Path("_templates")
+autoapi_template_dir = pathlib.Path(os.path.abspath("./_templates"))
 #
 # plantuml
 # expects plantuml.jar in _extens folder

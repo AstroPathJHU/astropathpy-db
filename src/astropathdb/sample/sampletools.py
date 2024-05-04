@@ -4,9 +4,9 @@ sample level classes
 
 import pandas as pd
 from .imgannos import ImgAnnoBase
-from ..geoms import CellBase
-from ..dbutils import DBUtils
-from ..dbutils import ImageUtils
+from ..geoms.celltools import CellBase
+from ..dbutils.utils import DBUtils
+from ..dbutils.image import ImageUtils
 
 
 class SampleObj(ImgAnnoBase, CellBase, DBUtils):

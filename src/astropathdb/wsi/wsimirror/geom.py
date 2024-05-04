@@ -6,7 +6,7 @@ from .common import WsiMirrorBase
 from .common import _sql_tbl_property
 
 
-class Geoms(WsiMirrorBase):
+class Geom(WsiMirrorBase):  # pylint: disable=too-few-public-methods
     """
     Mirrors the database tables with cell and annotation geometries,
     allowing reference to them as class properties.
