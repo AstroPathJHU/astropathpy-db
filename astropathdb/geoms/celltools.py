@@ -64,7 +64,7 @@ class CellBase(SampleBase, SpatialUtils):
         get the ptype for the cell type filter if phenotype was provided
         """
         if this_filter.phenotype is not None:
-            this_filter.val = self.get_ptype(this_filter.phenotype)
+            this_filter.val = int(self.get_ptype(this_filter.phenotype))
         return this_filter
 
     def cells_in_sample(self, columns, **kwargs):

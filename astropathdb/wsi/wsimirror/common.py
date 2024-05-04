@@ -14,6 +14,7 @@ class WsiMirrorBase(SciBase):
     """
 
     mirror_name = None
+    mirrored_tables = None
 
     def __init__(self, *args, **kwargs):
         #
@@ -29,19 +30,6 @@ class WsiMirrorBase(SciBase):
         """
         super()._database_setter(value)
         self.__mirror_clutils.clear_class_attr()
-
-    def get_sql_table(self, table_name):
-        """
-        Selects a specified table from a database, optionally selecting
-        only the topn rows or a specified set of columns
-
-        Args:
-            table_name: the name of the table to pull
-            top_n: number of top lines to gather
-            col_names: optional comma separated list of columns to include
-        """
-        #
-        return self.query(f"SELECT * FROM {table_name}")
 
     def _tbl_attr_getter(self, table_name):
         """
