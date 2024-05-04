@@ -6,7 +6,7 @@ from .common import WsiMirrorBase
 from .common import _sql_tbl_property
 
 
-class Controls(WsiMirrorBase):
+class Controls(WsiMirrorBase):  # pylint: disable=too-few-public-methods
     """
     Mirrors the database tables with information about the controls stained
     with slides, allowing reference to them as class properties.

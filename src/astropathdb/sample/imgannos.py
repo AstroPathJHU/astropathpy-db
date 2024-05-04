@@ -3,8 +3,8 @@ operations to scale the images and the annotations to each
 other
 """
 
-from ..img import ImgBase
-from ..geoms import AnnoBase
+from ..img.imgtools import ImgBase
+from ..geoms.annotools import AnnoBase
 
 
 class ImgAnnoBase(ImgBase, AnnoBase):

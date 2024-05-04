@@ -1,14 +1,15 @@
+======================================
 Contributing
-=================
+======================================
 
 Welcome to the *astropathdb* contributing guide!
------------------------------------------------------
+============================================================================
 
 This page is designed to help people interested in helping develop 
 *astropathdb*. 
 
 Making Changes
-------------------------
+======================================
 
 Please to do not directly push to the ``main`` branch of the repository.
 To make changes in the repo, please always create a new branch. We recommend 
@@ -21,7 +22,7 @@ When merging changes to the ``main`` branch, please open a ``pull request``
 and verify that all checks are passing before merging/closing the request. 
 
 Code formatting
-------------------------
+======================================
 GitHub Actions are set up this repository to check the code formatting during
 a ``PR`` or ``push``, the format is checked using the ``Black`` formatter and
 ``Pylint``. 
@@ -32,7 +33,7 @@ standards when developing.
 
 
 Documentation
-------------------------
+======================================
 We have also set up extensive Sphinx documentation via Sphinx's ``autodoc``
 function. The ``autodocs`` setup expects all code to be written in files 
 hosted in ``module`` folders one level below the *astropathdb* folder. 

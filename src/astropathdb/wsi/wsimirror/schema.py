@@ -7,7 +7,7 @@ from .common import WsiMirrorBase
 from ...dbutils import ClassUtils
 
 
-class Schema(WsiMirrorBase):
+class Schema(WsiMirrorBase):  # pylint: disable=too-few-public-methods
     """
     References general upkeeping things about the databases, allowing
     reference to them as class properties.

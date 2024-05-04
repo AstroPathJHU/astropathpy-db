@@ -4,7 +4,8 @@ basic utilities classes
 
 import re
 import geopandas
-from sqlalchemy import create_engine, MetaData
+from sqlalchemy import create_engine
+from sqlalchemy import MetaData
 
 
 class DBUtils:

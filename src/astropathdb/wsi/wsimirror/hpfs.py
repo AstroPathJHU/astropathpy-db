@@ -6,7 +6,7 @@ from .common import WsiMirrorBase
 from .common import _sql_tbl_property
 
 
-class HPFs(WsiMirrorBase):
+class HPFs(WsiMirrorBase):  # pylint: disable=too-few-public-methods
     """
     Mirrors the database tables with information related to
     the high powered fields imaged for the whole slide images,

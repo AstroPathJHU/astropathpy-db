@@ -1,9 +1,10 @@
-"build automatic annotations"
+"""build automatic annotations"""
 
 import cv2
 import numpy as np
 import torch
-from segment_anything import sam_model_registry, SamPredictor
+from segment_anything import sam_model_registry
+from segment_anything import SamPredictor
 
 # import matplotlib.pyplot as plt
 

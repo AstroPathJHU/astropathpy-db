@@ -402,6 +402,7 @@ def get_thresholded_image_compiled(image, thresholds, invert=False):
 def get_size_filtered_mask(mask, min_size, both=True, invert=False):
     """
     return a binary mask with all of the areas smaller than min_size removed
+
     Args:
         both: True if regions of ones and zeros should both be filtered
             (just recursively calls the function with !invert)

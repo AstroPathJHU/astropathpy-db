@@ -5,7 +5,7 @@ base classes for defining a spatial region
 import math
 import numpy
 import geopandas
-from ..sample import SampleBase
+from ..sample.samplebase import SampleBase
 
 
 class SampleResolution(SampleBase):
@@ -33,7 +33,7 @@ class SampleResolution(SampleBase):
     @property
     def level(self):
         """
-        The image resolution plane to use (9: max res, 1:min res).
+        The image resolution plane to use (9 ~ max res, 1 ~ min res).
         """
         return self.__level
 
@@ -46,16 +46,18 @@ class SampleResolution(SampleBase):
     @property
     def scale(self):
         """
-        Gets the current scale for an image. changed by the
-        ``@level.setter``.
+        Gets the current scale for an image.
+
+        Can be changed by the ``@level.setter``.
         """
         return self.__scale
 
     @property
     def tile_size(self):
         """
-        Gets the current tile size of the images. changed by the
-        ``@level.setter``.
+        Gets the current scale for an image.
+
+        Can be changed by the ``@level.setter``.
         """
         return self.__tile_size
 
@@ -143,10 +145,12 @@ class BoundingBox(SampleResolution):
         the entire image at the ``sampleid`` and ``level``.
 
         Returns:
-            xmin: the left most tile of the image.
-            xmax: the right most tile of the image.
-            ymin: the bottom most tile of the image.
-            ymax: the top most tile of the image.
+            (tuple): tuple containing:
+
+                xmin: the left most tile of the image.
+                xmax: the right most tile of the image.
+                ymin: the bottom most tile of the image.
+                ymax: the top most tile of the image.
         """
         sql = f"""
             select min(x) xmin, min(y) ymin, max(x) xmax, max(y) ymax
@@ -165,6 +169,8 @@ class BoundingBox(SampleResolution):
         ``level`` and ``sampleid``.
 
         Returns:
+            (tuple): tuple containing:
+
             xmin: the left pixel of the image.
             xmax: the right side pixel of the image.
             ymin: the left pixel of the image.

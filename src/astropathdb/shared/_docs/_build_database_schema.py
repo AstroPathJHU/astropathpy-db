@@ -116,7 +116,7 @@ class BuildDocsSphinxUtils:
     def format_sphinx_ref_link(term):
         """
         format a sphinx link to a schema reference. The link will
-        be in the format f":ref:`{term.capitalize()}<{term} schema>`"
+        be in the format f"\\:ref:`{term.capitalize()}<{term} schema>`"
 
         Args:
             term: the term for the naming and reference

@@ -2,11 +2,11 @@
 Basic database utilities for setting a wsi access point
 """
 
-from ...scitools import SciBase
-from ...dbutils import ClassUtils
+from ...scitools.sciserverutils import SciBase
+from ...dbutils.utils import ClassUtils
 
 
-class WsiMirrorBase(SciBase):
+class WsiMirrorBase(SciBase):  # pylint: disable=too-few-public-methods
     """
     class to mirror the database tables as
     properties. We can get subsets of the
@@ -70,7 +70,7 @@ class WsiMirrorBase(SciBase):
 
         Args:
             table_name: the name of the table/property
-            value the value to set the tbl attr to
+                value the value to set the tbl attr to
         """
         self.__mirror_clutils.setattr_byname(table_name, value)
 
