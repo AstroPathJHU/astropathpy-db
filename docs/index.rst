@@ -1,9 +1,7 @@
-AstroPathdb
-=========================================================
+.. _astropathdb_home_page:
 
-.. image:: ./_figs/astropath_logo.png
-   :alt: AstroPath
-   :scale: 150 %
+.. image:: ./_figs/astropathdb_logo.svg
+   :alt: AstroPathdb
 
 =========================================================
 
@@ -26,14 +24,10 @@ on the :ref:`installation page<install py package>`.
    :alt: Python Version 
 
 .. toctree::
-   :maxdepth: 1
+   :maxdepth: 2
    :caption: Introduction:
 
    intro/introduction
-   intro/contributing
-   intro/creating_containers   
-   intro/astropathdbpy_install
-   intro/setting_up_code_env
 
 .. toctree::
    :maxdepth: 1
@@ -42,20 +36,15 @@ on the :ref:`installation page<install py package>`.
    database_schema/schema
 
 .. toctree::
-   :maxdepth: 1
+   :maxdepth: 2
    :caption: Examples and Tutorials:
-   
-   pkg_examples_tutorials/base_classes
-   pkg_examples_tutorials/astropathdb_example_1
-   pkg_examples_tutorials/astropathdb_example_2
+
+   pkg_examples_tutorials/examples_and_tutorials
 
 astropathdb API:
 ----------------------
 
-.. autosummary::
-   :toctree: _autosummary
-   :caption: astropathdb API:
-   :template: custom-module-template.rst
+.. autoapisummary::
    :recursive:
 
    astropathdb.annos
@@ -65,3 +54,19 @@ astropathdb API:
    astropathdb.sample
    astropathdb.wsi
    astropathdb.vistools
+
+.. toctree::
+   :maxdepth: 1
+   :hidden:
+   :caption: API
+
+   API <_generated/astropathdb/index>
+   _generated/astropathdb/annos/index
+   _generated/astropathdb/dbutils/index
+   _generated/astropathdb/geoms/index
+   _generated/astropathdb/img/index
+   _generated/astropathdb/sample/index
+   _generated/astropathdb/wsi/index
+   _generated/astropathdb/vistools/index
+
+   

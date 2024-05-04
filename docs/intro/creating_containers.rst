@@ -1,7 +1,8 @@
 .. _create containers:
 
+============================================================================
 Getting Started with SciServer Containers
-============================================
+============================================================================
 
 There are two ways to interact with the data. The first would be to use the SciServer
 compute nodes, the second would be to interface with the database using this python 

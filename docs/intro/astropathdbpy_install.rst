@@ -1,10 +1,11 @@
 .. _install py package:
 
+=======================================
 Getting Started With astropathdb-py
 =======================================
 
 Install astropathdb-py
------------------------------
+======================================
 To install the package, start by cloning the repository with:
 
 .. code-block:: text
@@ -18,7 +19,7 @@ Navigate to the repository in a command prompt and use the following to install:
     pip install .
 
 Getting Started
------------------------------
+======================================
 
 Once the package is installed, the user should import one of the base classes to 
 begin. All classes have the following inputs (along with inputs for the respective class): 

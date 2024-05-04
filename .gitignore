@@ -56,6 +56,7 @@ astropathdb/creds/sciserver_creds.txt
 
 *.pyc
 .ipynb_checkpoints
+_version.py
 # Compiled source #
 ###################
 *.com
@@ -67,7 +68,8 @@ astropathdb/creds/sciserver_creds.txt
 *.egg-info
 /build
 /docs/_build
-/docs/_autosummary
+/docs/_generated
+/_test_notebooks
 
 # Packages #
 ############

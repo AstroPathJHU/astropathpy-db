@@ -1,6 +1,14 @@
 name: Format and Lint
 
-on: [push]
+on:
+  push:
+    branches-ignore: [main]
+
+# Cancel any in-progress job or run
+# https://docs.github.com/en/actions/using-workflows/workflow-syntax-for-github-actions#concurrency
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   format-and-lint:
@@ -11,15 +19,16 @@ jobs:
     - name: Set up Python
       uses: actions/setup-python@v5
       with:
-        python-version: 3.8
+        python-version: '3.10'
     - name: Install dependencies
       run: pip install .["test"]
     - name: Format code with Black
       run: |
-        black astropathdb --check --line-length 80
+        black src/astropathdb --check --line-length 80
     - name: Check code with flake8
       run: |
         flake8 .
     - name: Lint code with pylint
       run: |
-        pylint astropathdb
+        pylint src/astropathdb
+
