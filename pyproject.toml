@@ -43,7 +43,7 @@ dependencies = [
 scipy = ["scipy"]
 docs = [
     "sphinx",
-    "sphinx_rtd_theme",
+    "pydata-sphinx-theme",
     "nbsphinx",
     "pandoc",
     "IPython",
