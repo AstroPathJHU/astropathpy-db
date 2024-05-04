@@ -4,16 +4,16 @@ tables, functions, and/or procedures exist.
 """
 
 from .common import WsiMirrorBase
-from ...dbutils import ClassUtils
+from ...dbutils.utils import ClassUtils
 
 
-class Schema(WsiMirrorBase):  # pylint: disable=too-few-public-methods
+class WsiSchema(WsiMirrorBase):
     """
     References general upkeeping things about the databases, allowing
     reference to them as class properties.
     """
 
-    mirror_name = "Schema"
+    mirror_name = "WsiSchema"
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

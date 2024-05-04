@@ -76,12 +76,12 @@ class CellTypeFilter:
         unique: used for the expr bit filter to include only unqiue entries
     """
 
-    val = None
-    phenotype = None
-    table_name = None
-    context = None
-    include = True
-    unique = True
+    val: int = None
+    phenotype: str = None
+    table_name: str = None
+    context: str = None
+    include: bool = True
+    unique: bool = True
 
 
 class SQL(SciBase):

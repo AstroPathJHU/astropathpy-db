@@ -152,17 +152,9 @@ class ImgAnnoBase(ImgBase, AnnoBase):
         gdf_bb = anno.envelope
         xx, yy = gdf_bb.geometry[0].exterior.coords.xy
         x = xx.tolist()
-
         y = yy.tolist()
-        xmin = int(x[0])
-
-        xmax = int(x[1])
-
-        ymin = int(y[1])
-
-        ymax = int(y[2])
         #
-        self.set_cube_img_region(xmin, xmax, ymin, ymax)
+        self.set_cube_img_region(int(x[0]), int(x[1]), int(y[1]), int(y[2]))
         #
         self.im = self.color_transformation(self.im_cube, **kwargs)
 
