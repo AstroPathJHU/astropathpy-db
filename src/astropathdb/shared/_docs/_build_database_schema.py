@@ -243,8 +243,8 @@ class BuildDocsFileUtils(BuildDocsSphinxUtils):
         filename = self.prepare_filepath(filename, ext, prepend_path)
         #
         if data is None:
-            file = open(filename, "w", encoding="utf-8")
-            file.close()
+            with open(filename, mode="w", encoding="utf-8") as f:
+                pass
             return
         #
         with open(filename, mode="w", encoding="utf-8") as f:
