@@ -12,4 +12,8 @@
         ],
         "comments": "#5C9148" // Change this to your preferred colour for single-line comments
     },
+    "[python]": {
+        "editor.defaultFormatter": "ms-python.black-formatter"
+    },
+    "editor.formatOnSave": true
 }

@@ -8,6 +8,7 @@ from sqlalchemy.orm import declarative_base
 from sqlalchemy.dialects import mssql
 import geoalchemy2
 from ...scitools import SciBase
+from .sqltypeconstants import SQLDCONST
 
 
 @dataclass
@@ -119,6 +120,7 @@ class LoadDBSession(SciBase):
                 INNER JOIN INFORMATION_SCHEMA.KEY_COLUMN_USAGE AS KU
                     ON TC.CONSTRAINT_TYPE = 'PRIMARY KEY'
                     AND TC.CONSTRAINT_NAME = KU.CONSTRAINT_NAME
+                    AND TC.CONSTRAINT_SCHEMA = 'dbo'
             ORDER BY KU.TABLE_NAME,KU.ORDINAL_POSITION
             """
         )
@@ -135,6 +137,7 @@ class LoadDBSession(SciBase):
                 LOWER(COLUMN_NAME) as {SchemaColumnNames.column_name},
                 DATA_TYPE as {SchemaColumnNames.data_type}
             FROM INFORMATION_SCHEMA.COLUMNS
+            WHERE TABLE_SCHEMA = 'dbo'
             """
         )
 
@@ -194,40 +197,21 @@ class LoadDBSession(SciBase):
         if column == self._primary_key:
             is_key = True
         #
-        sqlalchemy_datatypes = [
-            "int",
-            "float",
-            "bigint",
-            "smallint",
-            "varchar",
-            "binary",
-            "decimal",
-            "datetime",
-            "date",
-            "varbinary",
-        ]
-        #
-        mssql_datatypes = [
-            "bit",
-            "real",
-            "tinyint",
-        ]
-        #
-        if dtype in sqlalchemy_datatypes:
+        if dtype in SQLDCONST.SQLALCHEMY:
             return {
                 f"{column}": sqlalchemy.Column(
                     getattr(sqlalchemy, dtype.upper()), primary_key=is_key
                 )
             }
         #
-        if dtype == "geometry":
+        if dtype == SQLDCONST.GEOMETERY:
             return {
                 f"{column}": sqlalchemy.Column(
                     geoalchemy2.Geometry(), primary_key=is_key
                 )
             }
         #
-        if dtype in mssql_datatypes:
+        if dtype in SQLDCONST.MSSQL:
             return {
                 f"{column}": sqlalchemy.Column(
                     getattr(mssql, dtype.upper()),
