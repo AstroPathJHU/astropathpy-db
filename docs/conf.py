@@ -52,7 +52,7 @@ extensions = [
     # "sphinx.ext.autosummary",
     "sphinx.ext.extlinks",
     "sphinx.ext.todo",
-    #"sphinxcontrib.plantuml",
+    # "sphinxcontrib.plantuml",
 ]
 autosummary_generate = False  # sphinx.ext.autosummary
 
@@ -63,8 +63,7 @@ exclude_patterns = [
     ".DS_Store",
 ]
 
-# -- Options for HTML output -------------------------------------------------
-# https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
+# -- Options for HTML output ---------------------------
 
 html_theme = "pydata_sphinx_theme"
 # html_theme = "sphinx_rtd_theme"
@@ -72,7 +71,10 @@ html_title = project_name
 html_static_path = ["_static"]
 html_logo = "./_figs/astropathdb_logo.svg"
 
-html_theme_options = {"header_links_before_dropdown": 4, 'navigation_with_keys':False}
+html_theme_options = {
+    "header_links_before_dropdown": 4,
+    "navigation_with_keys": False,
+}
 
 # html_theme_options = {
 #    "sticky_navigation": False,
