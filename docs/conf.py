@@ -47,11 +47,12 @@ extensions = [
     "sphinx.ext.autodoc",
     "sphinx_autodoc_typehints",
     "autoapi.extension",
+    "sphinx_design",
     "sphinx.ext.autosectionlabel",
     # "sphinx.ext.autosummary",
     "sphinx.ext.extlinks",
     "sphinx.ext.todo",
-    "sphinxcontrib.plantuml",
+    #"sphinxcontrib.plantuml",
 ]
 autosummary_generate = False  # sphinx.ext.autosummary
 
@@ -71,7 +72,7 @@ html_title = project_name
 html_static_path = ["_static"]
 html_logo = "./_figs/astropathdb_logo.svg"
 
-html_theme_options = {"header_links_before_dropdown": 4}
+html_theme_options = {"header_links_before_dropdown": 4, 'navigation_with_keys':False}
 
 # html_theme_options = {
 #    "sticky_navigation": False,
