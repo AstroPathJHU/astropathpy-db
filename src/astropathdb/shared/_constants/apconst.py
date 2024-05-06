@@ -22,6 +22,9 @@ class APDBTCONST:  # pylint: disable=too-few-public-methods
     COLOR = "color"
     PTYPE = "ptype"
     PHENOTYPE = "phenotype"
+    CELLTAG = "celltag"
+    PX = "px"
+    PY = "py"
 
 
 class APDBWSICONST:  # pylint: disable=too-few-public-methods
@@ -29,7 +32,7 @@ class APDBWSICONST:  # pylint: disable=too-few-public-methods
     The available wsi databases and some metadata about them
     """
 
-    TISSUE_TYPE = "TissueType"
+    TISSUE = "Tissue"
     MELANOMA = "melanoma"
     MCC = "mcc"
     LUNG = "lung"
@@ -37,47 +40,97 @@ class APDBWSICONST:  # pylint: disable=too-few-public-methods
 
     DESCRIPTION = "description"
     COHORT = "cohort"
-    SLIDE = "slide"
+
+    MACHINE = "machine"
+    JHUVECTRA3_1 = "JHUVectra3_1"
+    JHUPOLARIS_2 = "JHUPolaris_2"
+    BMSPOLARIS_1 = "BMSPolaris_1"
+
+    METHOD = "method"
+    MANUAL_METHOD = "Manual"
+    AUTOMATED_METHOD = "Automated"
+
+    PANEL = "panel"
+    PD1_PDL1_AXIS_PANEL = "PD1/PDL1 Axis Panel"
+    TBET_EOMES_PANEL = "T-bet/EOMES"
+    PD1_ROLL_CALL_FOXP3_PANEL = "PD1 Roll Call (FoxP3) Panel"
+    REGRESSION_PANEL = "Regression Panel"
+    BMS_PD1_PDL1_AXIS_PANEL = "BMS PD1/PDL1 Axis Panel"
+
+    STAINCONFIG = "stainconfig"
+    XLEVEL = "xlevel"
 
     WSI_DATABASES = {
         "wsi01": {
-            TISSUE_TYPE: MELANOMA,
-            COHORT: "1",
-            SLIDE: "1",
+            TISSUE: MELANOMA,
+            COHORT: 1,
+            MACHINE: JHUVECTRA3_1,
+            METHOD: MANUAL_METHOD,
+            PANEL: PD1_PDL1_AXIS_PANEL,
+            STAINCONFIG: 1,
+            XLEVEL: 1,
         },
         "wsi02": {
-            TISSUE_TYPE: LUNG,
-            COHORT: "2",
-            SLIDE: "1",
+            TISSUE: LUNG,
+            COHORT: 2,
+            MACHINE: JHUVECTRA3_1,
+            METHOD: MANUAL_METHOD,
+            PANEL: PD1_PDL1_AXIS_PANEL,
+            STAINCONFIG: 1,
+            XLEVEL: 1,
         },
         "wsi03": {
-            TISSUE_TYPE: MELANOMA,
-            COHORT: "1",
-            SLIDE: "2",
+            TISSUE: MELANOMA,
+            COHORT: 1,
+            MACHINE: JHUVECTRA3_1,
+            METHOD: MANUAL_METHOD,
+            PANEL: TBET_EOMES_PANEL,
+            STAINCONFIG: 2,
+            XLEVEL: 2,
         },
         "wsi04": {
-            TISSUE_TYPE: PDAC,
-            COHORT: "3",
-            SLIDE: "1",
+            TISSUE: PDAC,
+            COHORT: 3,
+            MACHINE: JHUPOLARIS_2,
+            METHOD: AUTOMATED_METHOD,
+            PANEL: PD1_ROLL_CALL_FOXP3_PANEL,
+            STAINCONFIG: 3,
+            XLEVEL: 1,
         },
         "wsi06": {
-            TISSUE_TYPE: LUNG,
-            COHORT: "2",
-            SLIDE: "2",
+            TISSUE: LUNG,
+            COHORT: 2,
+            MACHINE: JHUPOLARIS_2,
+            METHOD: AUTOMATED_METHOD,
+            PANEL: REGRESSION_PANEL,
+            STAINCONFIG: 4,
+            XLEVEL: 2,
         },
         "wsi09": {
-            TISSUE_TYPE: MCC,
-            COHORT: "4",
-            SLIDE: "1",
+            TISSUE: MCC,
+            COHORT: 4,
+            MACHINE: JHUPOLARIS_2,
+            METHOD: AUTOMATED_METHOD,
+            PANEL: PD1_PDL1_AXIS_PANEL,
+            STAINCONFIG: 2,
+            XLEVEL: 2,
         },
         "wsi11": {
-            TISSUE_TYPE: MELANOMA,
-            COHORT: "5",
-            SLIDE: "1",
+            TISSUE: LUNG,
+            COHORT: 5,
+            MACHINE: BMSPOLARIS_1,
+            METHOD: AUTOMATED_METHOD,
+            PANEL: BMS_PD1_PDL1_AXIS_PANEL,
+            STAINCONFIG: 7,
+            XLEVEL: 2,
         },
         "wsi13": {
-            TISSUE_TYPE: MELANOMA,
-            COHORT: "6",
-            SLIDE: "1",
+            TISSUE: MELANOMA,
+            COHORT: 1,
+            MACHINE: JHUVECTRA3_1,
+            METHOD: MANUAL_METHOD,
+            PANEL: PD1_PDL1_AXIS_PANEL,
+            STAINCONFIG: 1,
+            XLEVEL: 1,
         },
     }

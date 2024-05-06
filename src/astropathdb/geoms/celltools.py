@@ -3,9 +3,14 @@ tools for interacting with and retriving cell geometry objects from the
 database
 """
 
+import pandas
+
 from ..dbutils.spatial import SpatialUtils
 from ..sample.samplebase import SampleBase
 from ..sql.sqlutils import CellTypeFilter
+
+from ..shared._constants import APDBTCONST
+from ..shared._constants import DCONST
 
 
 class CellBase(SampleBase, SpatialUtils):
@@ -13,7 +18,9 @@ class CellBase(SampleBase, SpatialUtils):
     class to retrieve the cell geom data from the database
     """
 
-    def cell_geom(self, anno=None, columns="", btype=1, long=False):
+    def cell_geom(
+        self, anno=None, columns=DCONST.EMPTY_STRING, btype=1, long=False
+    ):
         """
         the cell geometries for a particular region
 
@@ -71,15 +78,15 @@ class CellBase(SampleBase, SpatialUtils):
         """
         query cells in the sample
         """
-        q = self.select(*columns, table_name="celltag").sampleid_filter(
-            self.sampleid
-        )
+        q = self.select(
+            *columns, table_name=APDBTCONST.CELLTAG
+        ).sampleid_filter(self.sampleid)
         #
         q = self.cell_type_filters(q, **kwargs)
         #
         return self.query(q)
 
-    def cell_2d_mesh(self, sc=64, **kwargs):
+    def cell_2d_mesh(self, sc: int = 64, df: pandas.DataFrame = None, **kwargs):
         """
         get a 2D mesh for the sample with the variables defined
 
@@ -87,7 +94,8 @@ class CellBase(SampleBase, SpatialUtils):
             phenotype: the phenotype to capture (tuple or int)
             **kwargs: arguments that the cells in sample use
         """
-
-        df = self.cells_in_sample(["px", "py"], **kwargs).to_numpy()
+        if df is None:
+            df = self.cells_in_sample([APDBTCONST.PX, APDBTCONST.PY], **kwargs)
+        df = df.to_numpy()
         _, _, num = self.create_2d_mesh(df[:, 0], df[:, 1], sc)
         return num, sc
