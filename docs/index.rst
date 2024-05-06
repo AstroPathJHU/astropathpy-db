@@ -18,27 +18,43 @@ To get started, head over to the :ref:`introduction` for a low down on the datab
 jump straight into downloading and installing the *astropathdb* package with some directions 
 on the :ref:`installation page<install py package>`.
 
-
 .. image:: https://img.shields.io/badge/Python-3.11-3776AB?style=plastic&logo=python&logoColor=ffdd54
    :target: https://www.python.org
    :alt: Python Version 
 
+
+.. grid:: 2 3 3 4
+
+   .. grid-item-card:: Introduction
+      :link: intro/introduction
+      :link-type: doc
+
+      Some background stuff
+
+   .. grid-item-card:: Schema
+      :link: database_schema/schema
+      :link-type: doc
+      
+      AstroPath Database Schema
+
+   .. grid-item-card:: Examples and Tutorials
+      :link: pkg_examples_tutorials/examples_and_tutorials
+      :link-type: doc
+      
+      Examples and Tutorials
+
+   .. grid-item-card:: API
+      :link: _generated/astropathdb/index
+      :link-type: doc
+      
+      API
+
 .. toctree::
-   :maxdepth: 2
-   :caption: Introduction:
+   :hidden:
+   :caption: Components
 
    intro/introduction
-
-.. toctree::
-   :maxdepth: 1
-   :caption: Schema:
-
    database_schema/schema
-
-.. toctree::
-   :maxdepth: 2
-   :caption: Examples and Tutorials:
-
    pkg_examples_tutorials/examples_and_tutorials
 
 astropathdb API:
@@ -56,7 +72,6 @@ astropathdb API:
    astropathdb.vistools
 
 .. toctree::
-   :maxdepth: 1
    :hidden:
    :caption: API
 
