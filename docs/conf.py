@@ -62,7 +62,15 @@ exclude_patterns = [
     "Thumbs.db",
     ".DS_Store",
 ]
-
+#
+intersphinx_mapping = dict(
+    python=("https://docs.python.org/3", None),
+    pandas=("http://pandas.pydata.org/pandas-docs/dev", None),
+    geopandas=("https://geopandas.org/en/stable", None),
+    sqlalchemy=("https://docs.sqlalchemy.org/en/20", None),
+    # numpy=("https://numpy.org/devdocs/", None),
+)
+#
 # -- Options for HTML output ---------------------------
 
 html_theme = "pydata_sphinx_theme"

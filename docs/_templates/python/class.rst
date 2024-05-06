@@ -10,7 +10,10 @@
    {% endif %}
    {% set visible_children = obj.children|selectattr("display")|list %}
    {% set own_page_children = visible_children %}
-  
+
+   {% set own_page_children_public = own_page_children|selectattr("is_private_member", "equalto", False)|list %}
+   {% set own_page_children_private = own_page_children|selectattr("is_private_member", "equalto", True)|list %}
+
 .. py:{{ obj.type }}:: {% if is_own_page %}{{ obj.id }}{% else %}{{ obj.id }}{% endif %}{% if obj.args %}({{ obj.args }}){% endif %}
 
    {% for (args, return_annotation) in obj.overloads %}
@@ -38,9 +41,10 @@
    {{ obj.docstring|indent(3) }}
    {% endif %}
    
+   
+
    {% if is_own_page and own_page_children %}
-      {% set visible_attributes = own_page_children|selectattr("type", "equalto", "attribute")|list %}
-      {% set visible_attributes = visible_attributes|selectattr("is_private_member", "equalto", False)|list %}
+      {% set visible_attributes = own_page_children_public|selectattr("type", "equalto", "attribute")|list %}
       {% if visible_attributes %}
 
    :class:`~.{{ obj.id }}` Attributes
@@ -54,8 +58,7 @@
 
 
         {% endif %}
-        {% set visible_properties = own_page_children|selectattr("type", "equalto", "property")|list %}
-        {% set visible_properties = visible_properties|selectattr("is_private_member", "equalto", False)|list %}
+        {% set visible_properties = own_page_children_public|selectattr("type", "equalto", "property")|list %}
         {% if visible_properties %}
 
    :class:`~.{{ obj.id }}` Properties
@@ -69,8 +72,7 @@
 
 
         {% endif %}
-        {% set visible_classes = own_page_children|selectattr("type", "equalto", "class")|list %}
-        {% set visible_classes = visible_classes|selectattr("is_private_member", "equalto", False)|list %}
+        {% set visible_classes = own_page_children_public|selectattr("type", "equalto", "class")|list %}
         {% if visible_classes %}
 
    :class:`~.{{ obj.id }}` Classes
@@ -84,8 +86,7 @@
 
 
         {% endif %}
-        {% set visible_methods = own_page_children|selectattr("type", "equalto", "method")|list %}
-        {% set visible_methods = visible_methods|selectattr("is_private_member", "equalto", False)|list %}
+        {% set visible_methods = own_page_children_public|selectattr("type", "equalto", "method")|list %}
         {% if visible_methods %}
 
    :class:`~.{{ obj.id }}` Methods
@@ -99,8 +100,7 @@
 
 
         {% endif %}
-        {% set visible_exceptions = own_page_children|selectattr("type", "equalto", "exception")|list %}
-        {% set visible_exceptions = visible_exceptions|selectattr("is_private_member", "equalto", False)|list %}
+        {% set visible_exceptions = own_page_children_public|selectattr("type", "equalto", "exception")|list %}
         {% if visible_exceptions %}
 
    :class:`~.{{ obj.id }}` Exceptions
@@ -116,10 +116,14 @@
         {% endif %}
     {% endif %}
 
+   {% if is_own_page and own_page_children_public %}
+
    :class:`~.{{ obj.id }}` References
    {{ "-" * obj.id|length }}------------------------
+   
+   {% endif %}
 
-   {% set visible_attributes = own_page_children|selectattr("type", "equalto", "attribute")|list %}
+   {% set visible_attributes = own_page_children_public|selectattr("type", "equalto", "attribute")|list %}
    {% if visible_attributes %}
 
    :class:`~.{{ obj.id }}` Attribute References
@@ -132,7 +136,7 @@
       {% endfor %}
    {% endif %}
 
-   {% set visible_properties = own_page_children|selectattr("type", "equalto", "property")|list %}
+   {% set visible_properties = own_page_children_public|selectattr("type", "equalto", "property")|list %}
    {% if visible_properties %}
 
    :class:`~.{{ obj.id }}` Property References
@@ -145,7 +149,7 @@
       {% endfor %}
    {% endif %}
 
-   {% set visible_classes = own_page_children|selectattr("type", "equalto", "class")|list %}
+   {% set visible_classes = own_page_children_public|selectattr("type", "equalto", "class")|list %}
    {% if visible_classes %}
 
    :class:`~.{{ obj.id }}` Class References
@@ -157,7 +161,7 @@
       {% endfor %}
    {% endif %}
 
-   {% set visible_methods = own_page_children|selectattr("type", "equalto", "method")|list %}
+   {% set visible_methods = own_page_children_public|selectattr("type", "equalto", "method")|list %}
    {% if visible_methods %}
 
    :class:`~.{{ obj.id }}` Method References
@@ -169,10 +173,79 @@
       {% endfor %}
    {% endif %}
 
-   {% set visible_exceptions = own_page_children|selectattr("type", "equalto", "exception")|list %}
+   {% set visible_exceptions = own_page_children_public|selectattr("type", "equalto", "exception")|list %}
    {% if visible_exceptions %}
 
    :class:`~.{{ obj.id }}` Exception References
+   {{ "^" * obj.id|length }}^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      {% for obj_item in visible_exceptions %}
+
+   {{ obj_item.render()|indent(3) }}
+   
+      {% endfor %}
+   {% endif %}
+
+   {% if is_own_page and own_page_children_private %}
+
+   :class:`~.{{ obj.id }}` Private References
+   {{ "-" * obj.id|length }}------------------------------
+   
+   {% endif %}
+
+   {% set visible_attributes = own_page_children_private|selectattr("type", "equalto", "attribute")|list %}
+   {% if visible_attributes %}
+
+   :class:`~.{{ obj.id }}` Private Attribute References
+   {{ "^" * obj.id|length }}^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+      {% for obj_item in visible_attributes %}
+
+   {{ obj_item.render()|indent(3) }}
+   
+      {% endfor %}
+   {% endif %}
+
+   {% set visible_properties = own_page_children_private|selectattr("type", "equalto", "property")|list %}
+   {% if visible_properties %}
+
+   :class:`~.{{ obj.id }}` Private Property References
+   {{ "^" * obj.id|length }}^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+      {% for obj_item in visible_properties %}
+
+   {{ obj_item.render()|indent(3) }}
+   
+      {% endfor %}
+   {% endif %}
+
+   {% set visible_classes = own_page_children_private|selectattr("type", "equalto", "class")|list %}
+   {% if visible_classes %}
+
+   :class:`~.{{ obj.id }}` Private Class References
+   {{ "^" * obj.id|length }}^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      {% for obj_item in visible_classes %}
+
+   {{ obj_item.render()|indent(3) }}
+   
+      {% endfor %}
+   {% endif %}
+
+   {% set visible_methods = own_page_children_private|selectattr("type", "equalto", "method")|list %}
+   {% if visible_methods %}
+
+   :class:`~.{{ obj.id }}` Private Method References
+   {{ "^" * obj.id|length }}^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      {% for obj_item in visible_methods %}
+
+   {{ obj_item.render()|indent(3) }}
+   
+      {% endfor %}
+   {% endif %}
+
+   {% set visible_exceptions = own_page_children_private|selectattr("type", "equalto", "exception")|list %}
+   {% if visible_exceptions %}
+
+   :class:`~.{{ obj.id }}` Private Exception References
    {{ "^" * obj.id|length }}^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
       {% for obj_item in visible_exceptions %}
 

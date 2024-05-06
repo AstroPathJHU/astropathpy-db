@@ -14,7 +14,7 @@ class MetaData(WsiMirrorBase):  # pylint: disable=too-few-public-methods
 
     mirror_name = "MetaData"
     mirrored_tables = (
-        "annotationinfo",
+        "annotationsinfo",
         "clinical",
         "cohort",
         "constants",
@@ -22,7 +22,7 @@ class MetaData(WsiMirrorBase):  # pylint: disable=too-few-public-methods
         "samples",
         "slides",
     )
-    annotationinfo = _sql_tbl_property(mirrored_tables[0])
+    annotationsinfo = _sql_tbl_property(mirrored_tables[0])
     clinical = _sql_tbl_property(mirrored_tables[1])
     cohort = _sql_tbl_property(mirrored_tables[2])
     constants = _sql_tbl_property(mirrored_tables[3])
