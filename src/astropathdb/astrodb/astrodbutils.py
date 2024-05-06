@@ -12,19 +12,6 @@ from ..logging import astropathdb_logger
 
 
 #
-def _check_valid_database(database: str) -> None:
-    """
-    Check if the database has been defined for the package.
-
-    Args:
-        database: the database to check
-    """
-    #
-    if database not in APDBWSICONST.WSI_DATABASES:
-        astropathdb_logger.error(EXCEPT.DATABASE_NOT_INIT, database)
-
-
-#
 class AstroDB(WsiMirror, SQL):
     """
     This is the base class for connecting to the databases.
@@ -57,12 +44,12 @@ class AstroDB(WsiMirror, SQL):
     The property names above link to the :class:`.WsiMirror` References which
     lists the specific table naming/methods available in each of the
     properties. Examples of accessing these variables are at the end of the
-    *astropathdb* Database Connection Example in the Tutorials and Examples
-    section of the documentation. The :class:`.WsiMirror` also supplies a
-    few other distinct properties which are used throughout the code and
-    may be useful elsewhere.
+    *astropathdb* Database Connection Example in the
+    :ref:`Examples and Tutorials` section of the documentation. The
+    :class:`.WsiMirror` also supplies a few other distinct properties which are
+    used throughout the code and may be useful elsewhere.
 
-    Other properties and methods inherited :class:`.WsiMirror`:
+    Other properties and methods inherited from :class:`.WsiMirror`:
         - :attr:`~.WsiMirror.mixing_matrix`: A ``mxnx3`` matrix for converting
           images to rgb.
         - :attr:`~.WsiMirror.ptype_i`: phenotype table from the database with
@@ -81,6 +68,25 @@ class AstroDB(WsiMirror, SQL):
             much faster and may be useful if not using sqlalchemy constructs to
             query the data. This should not effect most internal functionality
             as most the queries there are written in raw SQL.
+    """
+
+    wsi_dbs_metadata: dict = APDBWSICONST.WSI_DATABASES
+    """
+    A dictionary with primary keys denoting the available astropath databases.
+
+    Each database contains a subsequent mappping for related metadata.
+
+    :attr:`~.AstroDB.wsi_dbs_metadata` keys:
+      - tissue: The cancer tissue type.
+      - cohort: A unique number denoting a set of patients.
+      - machine: The microscope that was used to image the slides.
+      - method: The method for staining, denoted as 'Manual' or 'Automated'.
+      - panel: A descriptive string denoting the antibody-fluor pairings,
+        each panel is given a unique string.
+      - stainconfig: A number denoting a combination of machine, method, and
+        panel.
+      - xlevel: The numeric cut level from the block that was used for each
+        slide.
     """
 
     def __init__(self, *args, autobuild: bool = True, **kwargs):
@@ -133,5 +139,17 @@ class AstroDB(WsiMirror, SQL):
         """
         if db is None:
             db = self.database
-        _check_valid_database(db)
+        self._check_valid_database(db)
         setattr(self, f"{db}", LoadDBSession(*args, db=db, **kwargs))
+
+    @staticmethod
+    def _check_valid_database(database: str) -> None:
+        """
+        Check if the database has been defined for the package.
+
+        Args:
+            database: the database to check
+        """
+        #
+        if database not in APDBWSICONST.WSI_DATABASES:
+            astropathdb_logger.error(EXCEPT.DATABASE_NOT_INIT, database)
