@@ -2,10 +2,10 @@
 basic sample class
 """
 
-from ..wsi.wsiutils import WSI
+from ..astrodb.astrodbutils import AstroDB
 
 
-class SampleBase(WSI):
+class SampleBase(AstroDB):
     """
     Class that holds sample level information.
     """
