@@ -50,7 +50,7 @@ rsconnect/
 .Rproj.user
 .Rproj
 # user credentials
-astropathdb/creds/sciserver_creds.txt
+src/astropathdb/creds/sciserver_creds.txt
 
 # python
 

@@ -8,7 +8,7 @@ from sqlalchemy.orm import declarative_base
 from sqlalchemy.dialects import mssql
 import geoalchemy2
 from ...scitools.sciserverutils import SciBase
-from .sqltypeconstants import SQLDCONST
+from ...shared._constants import SQLTYPECONST
 
 
 @dataclass
@@ -196,21 +196,21 @@ class LoadDBSession(SciBase):
         if column == self._primary_key:
             is_key = True
         #
-        if dtype in SQLDCONST.SQLALCHEMY:
+        if dtype in SQLTYPECONST.SQLALCHEMY:
             return {
                 f"{column}": sqlalchemy.Column(
                     getattr(sqlalchemy, dtype.upper()), primary_key=is_key
                 )
             }
         #
-        if dtype == SQLDCONST.GEOMETERY:
+        if dtype == SQLTYPECONST.GEOMETERY:
             return {
                 f"{column}": sqlalchemy.Column(
                     geoalchemy2.Geometry(), primary_key=is_key
                 )
             }
         #
-        if dtype in SQLDCONST.MSSQL:
+        if dtype in SQLTYPECONST.MSSQL:
             return {
                 f"{column}": sqlalchemy.Column(
                     getattr(mssql, dtype.upper()),

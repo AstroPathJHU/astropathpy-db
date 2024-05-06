@@ -2,12 +2,12 @@
 package for interacting with the astropath databases
 """
 
-from .wsi.wsiutils import WSI
+from .astrodb.astrodbutils import AstroDB
 from .sample.sampletools import SampleObj
 from .vistools.visbase import ShowImage
 
 __all__ = (
-    "WSI",
+    "AstroDB",
     "SampleObj",
     "ShowImage",
 )
