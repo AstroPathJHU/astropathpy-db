@@ -24,4 +24,7 @@ jobs:
       run: pip install .["test"]
     - name: run pytest
       run: |
-        SCISERVER_USERNAME=${{ secrets.SCISERVER_USERNAME }} SCISERVER_PASSWORD=${{ secrets.SCISERVER_PASSWORD }} python -c 'pytest tests -W ignore::DeprecationWarning'
+        pytest tests -W ignore::DeprecationWarning
+      env:
+        SCISERVER_USERNAME: ${{ secrets.SCISERVER_USERNAME }}
+        SCISERVER_PASSWORD: ${{ secrets.SCISERVER_PASSWORD }}
