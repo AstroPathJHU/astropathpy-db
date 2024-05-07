@@ -2,38 +2,55 @@
 base classes for defining a spatial region
 """
 
+from typing import Optional
+
+
 import math
 import numpy
 import geopandas
 from ..sample.samplebase import SampleBase
+from ..shared._constants import APDBREF
+from ..shared._constants import IMGCONST
 
 
 class SampleResolution(SampleBase):
     """
-    Class for the resolution level associated with a certain sample.
+    Class for the resolution level associated with a certain sample image.
 
     Args:
-        level: the image resolution plane to use (9: max res, 1:min res)
-            (default: 4)
-        scale: the scale of the new image relative to the old one (default:
-            is defined from the ``level``). If added ``level`` will be set
-            to 0. This is typically only used for resizing ``geoms`` to a
-            certain size for display.
+        level: the image resolution plane to use on initialization
+            (default: 4). See :attr:`~.SampleResolution.level` for more
+            details.
     """
 
-    def __init__(self, *args, level=4, scale=None, **kwargs):
+    def __init__(
+        self,
+        *args,
+        level: Optional[int] = APDBREF.DEFAULT_IMAGE_RESOLUTION_LEVEL,
+        **kwargs,
+    ):
         super().__init__(*args, **kwargs)
-        if scale is not None:
-            self.__scale = scale
-            self.__level = 0
-        else:
-            self.level = level
+        self.level = level
         self.nlayers = 8
 
     @property
-    def level(self):
+    def level(self) -> int:
         """
-        The image resolution plane to use (9 ~ max res, 1 ~ min res).
+        The image resolution plane of the current image.
+
+        At each resolution tiles of 256x256 pixels are stored in the
+        :ref:`zoomC table<zoomc schema>`.
+
+        resolutions:
+            - 9: true magnifcation (.5 um / pixel)
+            - 8: 1/2
+            - 7: 1/4
+            - 6: 1/8
+            - 5: 1/16
+            - 4: 1/28
+            - 3: 1/64
+            - 2: 1/128
+            - 1: 1/256
         """
         return self.__level
 
@@ -44,18 +61,18 @@ class SampleResolution(SampleBase):
         self.__scale = 256 / self.__tile_size
 
     @property
-    def scale(self):
+    def scale(self) -> float:
         """
-        Gets the current scale for an image.
+        Gets the current scaling for the image.
 
         Can be changed by the ``@level.setter``.
         """
         return self.__scale
 
     @property
-    def tile_size(self):
+    def tile_size(self) -> int:
         """
-        Gets the current scale for an image.
+        Gets the current tile sizes in pixels for the image.
 
         Can be changed by the ``@level.setter``.
         """
@@ -64,35 +81,63 @@ class SampleResolution(SampleBase):
 
 class BoundingBox(SampleResolution):
     """
-    Class for the bounding box associated with a certain sample. When
-    a sample is changed the ``bb`` is set to the pixel size of the
-    image at the ``level``.
+    Class for the bounding box associated with a certain sample.
 
-    Args:
-        bb: the bounding box for the transformations in pixels
-            (default: ``None``).
-        bb_px_offset: the origin offset (default: ``None``).
+    This class's basic function is to handle the image bounding box if
+    the :attr:`~.SampleResolution.level` or sampleid is changed. Of note,
+    the images are stored as tiles in the database at different resolutions,
+    here we handle converting between tile based coordinates and pixel based
+    coordinates and effects when a requested coordinate references inside a
+    pixel at a lower resolution. The class also offers some useful methods
+    for handling the images and querying different regions. The class is
+    used as a ``Base`` for most image operations.
     """
 
-    def __init__(self, *args, bb=None, bb_px_offset=None, **kwargs):
+    def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         #
-        if bb_px_offset is None:
-            self.bb_px_offset = [0, 0]
-        else:
-            self.bb_px_offset = bb_px_offset
-        #
-        self.__bb = bb
+        self.bb_px_offset: list[int, int] = [0, 0]
+        """
+        The offset when a pixel at a higher res lies inside one at a lower res.
+
+        When the requested coordinates line in the middle of a pixel in the
+        downscaled image, we need to get the difference between the requested
+        locations and the true locations to reference later on (specifically
+        when translating/downscaling the annotations). This stores those x and
+        y offsets.
+        """
+        self.__bb = None
 
     @property
-    def bb(self):
+    def bb(self) -> tuple:
         """
-        Bounding box of the sample to view (``xmin``, ``xmax``, ``ymax``,
-        ``ymin``), default is set to the entire image size at the ``level``.
+        Bounding box of the sample to view.
+
+        The default is set to the entire image size at the ``level``.
+        When the ``sampleid`` is changed for the sample this resets.
+        Edit by passing a ``list`` of 'key', 'value' pairs
+        (valid keys are 'xmin', 'ymin', 'xmax', 'ymax').
+
+        Returns:
+            (tuple): tuple containing:
+
+                xmin: the left most pixel of the image.
+                xmax: the right most pixel of the image.
+                ymin: the bottom most pixel of the image.
+                ymax: the top most pixel of the image.
         """
         if self._bb_isnone():
             xmin, xmax, ymin, ymax = self.get_pixel_bb()
-            self.bb = ("xmin", xmin, "xmax", xmax, "ymin", ymin, "ymax", ymax)
+            self.bb = (
+                IMGCONST.XMIN,
+                xmin,
+                IMGCONST.XMAX,
+                xmax,
+                IMGCONST.YMIN,
+                ymin,
+                IMGCONST.YMAX,
+                ymax,
+            )
             self._reset_bb_px_offset()
         #
         return self.__bb
@@ -101,20 +146,41 @@ class BoundingBox(SampleResolution):
     def bb(self, value):
         self._bb_setter(value)
 
-    def _bb_isnone(self):
+    def _bb_isnone(self) -> bool:
         """
-        check if the secret bounding box property is None
+        Check if the secret bounding box property is None.
         """
         return self.__bb is None
 
-    def pixel_to_tile(self, x, y):
+    def pixel_to_tile(self, x: int, y: int) -> tuple:
         """
-        Converts the image pixel coordinates to the
-        corresponding tile coordinates in the ``zoomC`` table.
+        Converts image pixel coordinates to the tile coordinates.
+
+        Performs the basic operation of
+        floor(value / :attr:`~.SampleResolution.tile_size`) for both
+        x and y values passed. The output tuple can be passed to the
+        :ref:`zoomC table<zoomc schema>` to look up the tiles referenced.
+
+        The opposite of this operation is performed by
+        :meth:`~.BoundingBox.tile_to_pixel`.
 
         Args:
             x: the x position for the image (UL) in pixels
             y: the y position for the image (UL) in pixels
+
+        Returns:
+            (tuple): tuple containing:
+
+                x_tile: An integer indicating the tile where the input x value
+                    lies.
+                y_tile: An integer indicating the tile where the input y value
+                    lies.
+                x_fraction: The fractional x tile (before the floor operation)
+                    which can be used to determine the pixel offset for a
+                    provided coordinate inside the tile.
+                y_fraction: The fractional y tile (before the floor operation)
+                    which can be used to determine the pixel offset for a
+                    provided coordinate inside the tile.
         """
         #
         x_fraction = x / self.tile_size
@@ -124,14 +190,26 @@ class BoundingBox(SampleResolution):
         #
         return x_tile, y_tile, x_fraction, y_fraction
 
-    def tile_to_pixel(self, x_tile, y_tile):
+    def tile_to_pixel(self, x_tile: int, y_tile: int) -> tuple:
         """
-        Converts the image tile coordinates in the zoomC table
-        to the corresponding pixel coordinates.
+        Converts image tile coordinates to pixel coordinates.
+
+        Performs the basic operation of
+        value * :attr:`~.SampleResolution.tile_size` for both
+        x and y values passed.
+
+        The opposite of this operation is performed by
+        :meth:`~.BoundingBox.pixel_to_tile`.
 
         Args:
-            x_tile: the x position for the image (UL) in pixels
-            y_tile: the y position for the image (UL) in pixels
+            x_tile: the x position for the image (UL) in tiles
+            y_tile: the y position for the image (UL) in tiles
+
+        Returns:
+            (tuple): tuple containing:
+
+                x: An integer indicating the x pixel location.
+                y: An integer indicating the y pixel location.
         """
         #
         x = x_tile * self.tile_size
@@ -141,8 +219,16 @@ class BoundingBox(SampleResolution):
 
     def get_tile_bb(self):
         """
-        get the bounding box of the ``zoomC`` tiles for the image level for
-        the entire image at the ``sampleid`` and ``level``.
+        Queries for the samples bounding box of image tiles.
+
+        Useful for determining the query bounds for a
+        particular image :attr:`~.SampleResolution.level`.
+
+        The basic passed query is:
+            select min(x) xmin, min(y) ymin, max(x) xmax, max(y) ymax
+            from dbo.ZoomC
+            where level = {self.level}
+            and sampleid = {self.sampleid}
 
         Returns:
             (tuple): tuple containing:
@@ -161,12 +247,19 @@ class BoundingBox(SampleResolution):
         #
         bb = self.query(sql)
         #
-        return bb["xmin"][0], bb["xmax"][0], bb["ymin"][0], bb["ymax"][0]
+        return (
+            bb[IMGCONST.XMIN][0],
+            bb[IMGCONST.XMAX][0],
+            bb[IMGCONST.YMIN][0],
+            bb[IMGCONST.YMAX][0],
+        )
 
     def get_pixel_bb(self):
         """
-        get the bounding box, in pixels, for the entire image at the
-        ``level`` and ``sampleid``.
+        Converts the tile bounding box query to pixel coordinates.
+
+        SeeAlso:
+            :meth:`~.BoundingBox.get_tile_bb`.
 
         Returns:
             (tuple): tuple containing:
@@ -185,16 +278,22 @@ class BoundingBox(SampleResolution):
 
     def _reset_bb_px_offset(self):
         """
-        reset the BB pixel offset from requested and actual coordinates.
+        Reset the BB pixel offset from requested and actual coordinates.
+
         Difference occurs when coordinates requested lie in the center of a
-        pixel at a high resolution. stored in ``bb_px_offset``.
+        pixel at a high resolution. stored in
+        :attr:`~.BoundingBox.bb_px_offset`.
         """
         self.bb_px_offset = [0, 0]
 
     def _bb_setter(self, value):
         """
-        edit the BB string using a ``list`` of 'attribute', 'value' pairs
-        (valid attributes are 'xmin', 'ymin', 'xmax', 'ymax').
+        Edits :attr:`~.BoundingBox.bb`.
+
+        SeeAlso:
+            Info related to how to set can be found at :attr:`~.BoundingBox.bb`.
+            Info related to usage of a separate setter found at
+            :attr:`~.SciBase.database`.
         """
         #
         # if the user sets the bounding box, they may only set
@@ -208,42 +307,58 @@ class BoundingBox(SampleResolution):
         # for each edge input, update the bounding box
         #
         for v in range(0, len(value), 2):
-            if value[v] == "xmin":
+            if value[v] == IMGCONST.XMIN:
                 self.__bb[0] = value[v + 1]
-            elif value[v] == "xmax":
+            elif value[v] == IMGCONST.XMAX:
                 self.__bb[1] = value[v + 1]
-            elif value[v] == "ymin":
+            elif value[v] == IMGCONST.YMIN:
                 self.__bb[2] = value[v + 1]
-            elif value[v] == "ymax":
+            elif value[v] == IMGCONST.YMAX:
                 self.__bb[3] = value[v + 1]
         #
         self._reset_bb_px_offset()
 
     def _reset_bb(self):
         """
-        reset the bounding box for a sample to the max size of the current
-        ``level``, also resets the ``px_offset``.
+        Reset the :attr:`~.BoundingBox.bb` for a sample to the max size.
+
+        The new size will correspond to maximum pixel size of the
+        :attr:`~.SampleResolution.level`.
         """
         xmin, xmax, ymin, ymax = self.get_pixel_bb()
-        self.bb = ("xmin", xmin, "xmax", xmax, "ymin", ymin, "ymax", ymax)
+        self.bb = (
+            IMGCONST.XMIN,
+            xmin,
+            IMGCONST.XMAX,
+            xmax,
+            IMGCONST.YMIN,
+            ymin,
+            IMGCONST.YMAX,
+            ymax,
+        )
         self._reset_bb_px_offset()
 
     def _sampleid_setter(self, value):
         super()._sampleid_setter(value)
         self._reset_bb()
 
-    def get_region_pixel_location(self, fractional_tile_position, edge="min"):
+    def _get_region_pixel_location(
+        self,
+        fractional_tile_position: float,
+        edge: Optional[str] = IMGCONST.EDGE_MIN,
+    ) -> float:
         """
-        since the images are in pixels, when px, py coordinates are provided
-        they won't line up on the exact coordinates extracted. We need
-        to extract the new coordinates.
+        Get the downscaled reference pixel locations.
+
+        SeeAlso:
+            :attr:`~.BoundingBox.bb_px_offset`
 
         Args:
             fractional_tile_position: the fractional tile position
                 of the edge
             edge: 'min' or 'max'
         """
-        if edge == "max":
+        if edge == IMGCONST.EDGE_MAX:
             return (
                 math.ceil(
                     self.tile_size * fractional_tile_position * self.scale
@@ -256,31 +371,31 @@ class BoundingBox(SampleResolution):
             / self.scale
         )
 
-    def get_bb_px_offset(self, xmin_f, ymin_f):
+    def _get_bb_px_offset(self, xmin_f: float, ymin_f: float) -> list:
         """
-        when the requested coordinates line in the middle of a pixel
-        we need to get the difference between the requested locations
-        and the true locations to reference later on. This gets the x
-        and y offsets.
+        Gets the x and y offsets for pixels.
+
+        SeeAlso:
+            :attr:`~.BoundingBox.bb_px_offset`
 
         Args:
-            xmin_f: the x edge in tiles (float)
-            ymin_f: the y edge in tiles (float)
-            xmax_f: the x edge in tiles (float)
-            ymax_f: the y edge in tiles (float)
+            xmin_f: the x edge in tiles
+            ymin_f: the y edge in tiles
         """
         #
-        bottom = self.get_region_pixel_location(ymin_f)
-        left = self.get_region_pixel_location(xmin_f)
+        bottom = self._get_region_pixel_location(ymin_f)
+        left = self._get_region_pixel_location(xmin_f)
         # top = self.get_region_pixel_location(ymax_f, 'max')
         # right = self.get_region_pixel_location(xmax_f, 'max')
         #
         return [self.bb[0] - left, self.bb[2] - bottom]
 
-    def get_fractional_min(self, min_f):
+    def _get_fractional_min(self, min_f: float) -> int:
         """
-        get the floor pixel of image relative to the
-        region of tiles extracted from the database
+        Get the floor pixel of image relative to the region of tiles.
+
+        This is useful when trying to build an array for the output
+        image.
 
         Args:
             min_f: the fraction edge of the region in tile units
@@ -289,10 +404,12 @@ class BoundingBox(SampleResolution):
             (min_f - numpy.floor(min_f)) * self.tile_size * self.scale
         )
 
-    def get_fractional_max(self, max_f, min_tile):
+    def _get_fractional_max(self, max_f: float, min_tile: int) -> int:
         """
-        get the ceil pixel of image relative to the
-        region of tiles extracted from the database.
+        Get the ceil pixel of image relative to the region of tiles.
+
+        This is useful when trying to build an array for the output
+        image.
 
         Args:
             max_f: the fraction edge of the region in tile units
@@ -300,34 +417,45 @@ class BoundingBox(SampleResolution):
         """
         return math.ceil((max_f - min_tile) * self.tile_size * self.scale)
 
-    def get_fractional_tile_edges(
-        self, xmin_f, ymin_f, xmax_f, ymax_f, xmin_tile, ymin_tile
+    def _get_fractional_tile_edges(
+        self,
+        xmin_f: float,
+        ymin_f: float,
+        xmax_f: float,
+        ymax_f: float,
+        xmin_tile: int,
+        ymin_tile: int,
     ):
         """
-        get the exact bb for the image using the fractional tile
-        estimations
+        Get the bounding box of the requested image.
+
+        This is useful when trying to build an array for the output
+        image.
 
         Args:
-            xmin_f: the x edge in tiles (float)
-            ymin_f: the y edge in tiles (float)
-            xmax_f: the x edge in tiles (float)
-            ymax_f: the y edge in tiles (float)
-            xmin_tile: min tile in x edge (int)
-            ymin_tile: min tile in y edge (int)
+            xmin_f: the x edge in tiles
+            ymin_f: the y edge in tiles
+            xmax_f: the x edge in tiles
+            ymax_f: the y edge in tiles
+            xmin_tile: min tile in x edge
+            ymin_tile: min tile in y edge
         """
-        bottom = self.get_fractional_min(ymin_f)
-        left = self.get_fractional_min(xmin_f)
-        top = self.get_fractional_max(ymax_f, ymin_tile)
-        right = self.get_fractional_max(xmax_f, xmin_tile)
+        bottom = self._get_fractional_min(ymin_f)
+        left = self._get_fractional_min(xmin_f)
+        top = self._get_fractional_max(ymax_f, ymin_tile)
+        right = self._get_fractional_max(xmax_f, xmin_tile)
         #
         return [bottom, left, top, right]
 
-    def scale_geom(self, gdf, clip=True, shift=True):
+    def scale_geom(
+        self, gdf, clip: Optional[bool] = True, shift: Optional[bool] = True
+    ):
         """
-        scale a geometry object, if xmin and ymin are
-        included, will also shift the annotation to
-        that origin. If xmax and ymax are also included
-        will clip the region with a bounding box
+        Scale a geometry object.
+
+        If xmin and ymin are included, will also shift the annotation to
+        that origin. If xmax and ymax are also included will clip the
+        region with a bounding box
 
         Args:
             gdf: the geometry object to scale/shift

@@ -2,10 +2,15 @@
 tools for interacting with and retriving images from the database
 """
 
+from typing import Optional
 import io
+
 import numpy
 from PIL import Image
+import pandas
+
 from .spatialtools import BoundingBox
+from ..shared._constants import IMGCONST
 
 
 class ImgQueries(BoundingBox):
@@ -15,24 +20,31 @@ class ImgQueries(BoundingBox):
     tiles or convert the image from bytes.
     """
 
-    def get_img_layer(self, ztype, x, y, tile_ii=False):
+    def get_img_layer(
+        self,
+        ztype: int,
+        x: float,
+        y: float,
+        coords_type: Optional[str] = IMGCONST.TILES,
+    ):
         """
         Gets the image hex values from a particular region from the
         database. Convert the hex values to a png image array,
-        select only one component layer.
+        select only one component layer at an x and y tile.
+
+        The basic query is:
+            select img from ZoomC
+            where sampleid in ({self.sampleid}) and ztype={ztype}
+            and level={self.level} and x={x} and y={y}
 
         Args:
-            dbname: the wsi database to query
-            sampleid: the patient sampleid to use
             ztype: the component image layer from the image
-            level: the resolution plane
-            x: the x position for the image in pixels(UL)
-            y: the y position for the image in pixels(UL)
-            tile: whether the x and y coordinates are in tile or
-                pixel type. (default: True)
-
+            x: the x position for the image in pixels (UL)
+            y: the y position for the image in pixels (UL)
+            coords_type: whether the x and y coordinates are in tile or
+                pixel type. (default: False)
         """
-        if not tile_ii:
+        if coords_type == IMGCONST.PIXELS:
             x, y = self.pixel_to_tile(x, y)[0:2]
         #
         sql = f"""
@@ -42,19 +54,19 @@ class ImgQueries(BoundingBox):
         """
         #
         a = self.query(sql)
-        c = bytes.fromhex(a["img"][0][2::])
+        c = bytes.fromhex(a[IMGCONST.APDB_IMG][0][2::])
         png = Image.open(io.BytesIO(c))
         img = numpy.ubyte(numpy.array(png))
         #
         return img
 
-    def cube_hex_to_bytes(self, img_tile):
+    def cube_hex_to_bytes(self, img_tile: pandas.DataFrame):
         """
-        convert the hex values of an image into bytes
+        Convert the hex values of an image into bytes.
 
         Args:
             img_tile: an image tile as a dataframe with
-                two columns - 'ztype' (for the color layer = self.nlayers rows)
+                two columns; 'ztype' (for the color layer = self.nlayers rows)
                 and 'img' (the hex value for the 256x256 image)
         """
         #
@@ -64,34 +76,43 @@ class ImgQueries(BoundingBox):
         #
         # extract the image hex to bytes for each image layer
         #
-        for n in img_tile["ztype"]:
+        for n in img_tile[IMGCONST.APDB_ZTYPE]:
             c = bytes.fromhex(
-                img_tile.loc[img_tile["ztype"] == n]["img"].values[0][2::]
+                img_tile.loc[img_tile[IMGCONST.APDB_ZTYPE] == n][
+                    IMGCONST.APDB_IMG
+                ].values[0][2::]
             )
             png = Image.open(io.BytesIO(c))
             img[:, :, (n - 1)] = numpy.array(png)
         #
         return img
 
-    def get_cube_img(self, x, y, tile_ii=False):
+    def get_cube_img(
+        self,
+        x: float,
+        y: float,
+        coords_type: Optional[str] = IMGCONST.TILES,
+    ):
         """
-        Gets a image hex values from a particular region from the
-        database. Convert the hex values to a png image array,
-        select ALL component layers.
+        Gets a image hex values from a particular region from the database.
+
+        Convert the hex values to a png image array, select all component
+        layers.
+
+        The basic query is:
+            select ztype, img from dbo.ZoomC
+            where sampleid in ({self.sampleid})
+            and level={self.level} and x={x} and y={y}
+            order by ztype asc
 
         Args:
-            dbname: the wsi database to query
-            sampleid: the patient sampleid to use
-            level: the resolution plane
             x: the x position for the image in pixels(UL)
             y: the y position for the image in pixels(UL)
-            tile: whether the x and y coordinates are in tile or
-                pixel type. (default: True)
+            coords_type: whether the x and y coordinates are in tile or
+                pixel type. (default: False)
+
         """
-        #
-        # if coordinates are not in 'tile' format, then apply it
-        #
-        if not tile_ii:
+        if coords_type == IMGCONST.PIXELS:
             x, y = self.pixel_to_tile(x, y)[0:2]
         #
         sql = f"""
@@ -105,48 +126,61 @@ class ImgQueries(BoundingBox):
 
     def query_img_cube_region(
         self,
-        xmin_tile,
-        xmax_tile,
-        ymin_tile,
-        ymax_tile,
+        xmin_tile: int,
+        xmax_tile: int,
+        ymin_tile: int,
+        ymax_tile: int,
     ):
         """
         Gets a image hex values from a particular region from the
         database. Convert the hex values to a png image array,
         select ALL component layers.
 
+        The basic query is:
+            select ztype, x, y, img from dbo.ZoomC
+            where sampleid in ({self.sampleid})
+            and level={self.level}
+            and x >= {xmin_tile}
+            and x <= {xmax_tile}
+            and y >= {ymin_tile}
+            and y <={ymax_tile}
+            order by ztype asc
+
         Args:
-            dbname: the wsi database to query
-            sampleid: the patient sampleid to use
-            level: the resolution plane
-            x: the x positions for the image in pixels(UL)
-            y: the y positions for the image in pixels(UL)
-            tile: whether the x and y coordinates are in tile or
-                pixel type. (default: True)
+            xmin_tile: the min x tile for the image.
+            xmax_tile: the max x tile for the image.
+            ymin_tile: the min y tile for the image.
+            ymax_tile: the max y tile for the image.
         """
         #
         sql = f"""
-        select ztype, x, y, img from dbo.ZoomC
-        where sampleid in ({self.sampleid})
-        and level={self.level}
-        and x >= {xmin_tile}
-        and x <= {xmax_tile}
-        and y >= {ymin_tile}
-        and y <={ymax_tile}
-        order by ztype asc
+            select ztype, x, y, img from dbo.ZoomC
+            where sampleid in ({self.sampleid})
+            and level={self.level}
+            and x >= {xmin_tile}
+            and x <= {xmax_tile}
+            and y >= {ymin_tile}
+            and y <={ymax_tile}
+            order by ztype asc
         """
         #
         return self.query(sql)
 
-    def create_tile_grid(self, xmin_tile, xmax_tile, ymin_tile, ymax_tile):
+    def create_tile_grid(
+        self,
+        xmin_tile: int,
+        xmax_tile: int,
+        ymin_tile: int,
+        ymax_tile: int,
+    ):
         """
-        create a uniform grid to add the image tiles
+        Create a uniform grid to add the image tiles.
 
         Args:
-            xmin_tile: the min x tile for the image
-            xmax_tile: the max x tile for the image
-            ymin_tile: the min y tile for the image
-            ymax_tile: the max y tile for the image
+            xmin_tile: the min x tile for the image.
+            xmax_tile: the max x tile for the image.
+            ymin_tile: the min y tile for the image.
+            ymax_tile: the max y tile for the image.
         """
         gridx, gridy = numpy.meshgrid(
             range(xmin_tile, xmax_tile + 1), range(ymin_tile, ymax_tile + 1)
@@ -159,17 +193,21 @@ class ImgQueries(BoundingBox):
         return grid, tiled_image, grid_min
 
     def get_large_image_cube_region(
-        self, xmin_tile, xmax_tile, ymin_tile, ymax_tile
+        self,
+        xmin_tile: int,
+        xmax_tile: int,
+        ymin_tile: int,
+        ymax_tile: int,
     ):
         """
         get a large set of image tiles and arrange them in the correct
         orientation
 
         Args:
-            xmin_tile: the min x tile for the image
-            xmax_tile: the max x tile for the image
-            ymin_tile: the min y tile for the image
-            ymax_tile: the max y tile for the image
+            xmin_tile: the min x tile for the image.
+            xmax_tile: the max x tile for the image.
+            ymin_tile: the min y tile for the image.
+            ymax_tile: the max y tile for the image.
         """
         #
         grid, tiled_image, grid_min = self.create_tile_grid(
@@ -295,11 +333,11 @@ class ImgBase(ImgQueries):
                 xmin_tile, xmax_tile, ymin_tile, ymax_tile
             )
         #
-        tile_edges = self.get_fractional_tile_edges(
+        tile_edges = self._get_fractional_tile_edges(
             xmin_f, ymin_f, xmax_f, ymax_f, xmin_tile, ymin_tile
         )
         #
-        self.bb_px_offset = self.get_bb_px_offset(xmin_f, ymin_f)
+        self.bb_px_offset = self._get_bb_px_offset(xmin_f, ymin_f)
         #
         self.im_cube = untiled_image[
             tile_edges[0] : tile_edges[2], tile_edges[1] : tile_edges[3], :
