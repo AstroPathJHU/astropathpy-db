@@ -375,7 +375,7 @@ class ImgBase(ImgQueries):
         self.set_cube_img_full()
         self.im = self.color_transformation(self.im_cube, **kwargs)
 
-    def color_transformation(self, imga, contrast=2, scaling=40, eps = 1e-6, **_):
+    def color_transformation(self, imga, contrast=2, scaling=40, eps=1e-6, **_):
         """
         Returns an image after a color transformation.
 
