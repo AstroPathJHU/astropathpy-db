@@ -13,7 +13,7 @@ class IMGCONST:  # pylint: disable=too-few-public-methods
     EDGE_MAX = "max"
 
     APDB_IMG = "img"
-    APDB_ZTYPE = "img"
+    APDB_ZTYPE = "ztype"
 
     PIXELS = "pixels"
     TILES = "tiles"

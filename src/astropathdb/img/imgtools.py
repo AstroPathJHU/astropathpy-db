@@ -83,7 +83,7 @@ class ImgQueries(BoundingBox):
                 ].values[0][2::]
             )
             png = Image.open(io.BytesIO(c))
-            img[:, :, (int(n_layer) - 1)] = numpy.array(png)
+            img[:, :, (n_layer - 1)] = numpy.array(png)
         #
         return img
 
