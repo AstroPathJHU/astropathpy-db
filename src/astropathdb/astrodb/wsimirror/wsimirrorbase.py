@@ -44,16 +44,21 @@ class WsiMirror(SciBase):
     def __init__(
         self,
         *args,
-        input_mixing_matrix: Optional[Union[str, pandas.DataFrame]] = None,
+        mixing_matrix: Optional[Union[str, pandas.DataFrame]] = None,
         **kwargs,
     ):
         super().__init__(*args, **kwargs)
-        if (
-            isinstance(input_mixing_matrix, str)
-            and input_mixing_matrix == DCONST.DEFAULT_ID
-        ):
-            self.__input_mixing_matrix = _default_mixing_matrix()
+        #
         self.__mixing_matrix = None
+        #
+        if (
+            isinstance(mixing_matrix, str)
+            and mixing_matrix == DCONST.DEFAULT_ID
+        ):
+            self.mixing_matrix = _default_mixing_matrix()
+        elif mixing_matrix is not None:
+            self.mixing_matrix = mixing_matrix
+        #
         self.__ptype_i = None
         self.__phenotype_i = None
         self.cellmeta: CellMeta = CellMeta(
@@ -132,13 +137,13 @@ class WsiMirror(SciBase):
         organizes them into a mixing matrix to apply to an image.
 
         If mixing matrix is not set, it is defined based on the inputs at
-        initialization. If ``input_mixing_matrix`` is set to 'default',
+        initialization. If input ``mixing_matrix`` is set to 'default',
         it will use the mixing matrix for the foundational AstroPath
         paper published in Science, 2021. If a dataframe for a matrix was
-        supplied to ``input_mixing_matrix`` that dataframe is transformed
+        supplied to input ``mixing_matrix`` that dataframe is transformed
         into an appropriate numpy array.
 
-        If ``input_mixing_matrix`` was not set, then the mixing matrix
+        If input ``mixing_matrix`` was not set, then the mixing matrix
         is grabbed from the :attr:`~.SciBase.database` using the default
         values in the :ref:`mergeconfig schema`.
 
@@ -152,10 +157,7 @@ class WsiMirror(SciBase):
         """
         #
         if self.__mixing_matrix is None:
-            if self.__input_mixing_matrix is not None:
-                self.mixing_matrix = self.__input_mixing_matrix
-            else:
-                self.mixing_matrix = self.db_mixing_matrix
+            self.mixing_matrix = self.db_mixing_matrix
         #
         return self.__mixing_matrix
 
