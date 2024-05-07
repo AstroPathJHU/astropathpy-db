@@ -1,7 +1,7 @@
 """tests for sampleobj"""
 
 
-class SampleObj:
+class TestSampleObj:
     """test the refs classes"""
 
     def test_sampleobj_init(self, sampleobj):
