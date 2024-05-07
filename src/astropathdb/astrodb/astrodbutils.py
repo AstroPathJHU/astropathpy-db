@@ -1,6 +1,7 @@
 """
-builds a WSI object, mirroring some of the objects
-from the database
+Builds an AstroDB object.
+
+Mirroring some of the objects from the database.
 """
 
 from .wsimirror.wsimirrorbase import WsiMirror

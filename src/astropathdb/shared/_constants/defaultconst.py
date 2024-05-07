@@ -23,3 +23,5 @@ class APDBREF:  # pylint: disable=too-few-public-methods
         [6, "#B361B4"],
         [7, "#000000"],
     ]
+
+    DEFAULT_IMAGE_RESOLUTION_LEVEL = 4
