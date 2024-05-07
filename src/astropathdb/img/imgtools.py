@@ -76,14 +76,14 @@ class ImgQueries(BoundingBox):
         #
         # extract the image hex to bytes for each image layer
         #
-        for n in img_tile[IMGCONST.APDB_ZTYPE]:
+        for n_layer in img_tile[IMGCONST.APDB_ZTYPE]:
             c = bytes.fromhex(
-                img_tile.loc[img_tile[IMGCONST.APDB_ZTYPE] == n][
+                img_tile.loc[img_tile[IMGCONST.APDB_ZTYPE] == n_layer][
                     IMGCONST.APDB_IMG
                 ].values[0][2::]
             )
             png = Image.open(io.BytesIO(c))
-            img[:, :, (n - 1)] = numpy.array(png)
+            img[:, :, (int(n_layer) - 1)] = numpy.array(png)
         #
         return img
 

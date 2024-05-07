@@ -22,4 +22,5 @@ def astrodb():
     return AstroDB(
         username=os.environ["SCISERVER_USERNAME"],
         password=os.environ["SCISERVER_PASSWORD"],
+        database="wsi02",
     )

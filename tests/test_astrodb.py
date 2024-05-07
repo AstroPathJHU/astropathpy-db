@@ -10,7 +10,7 @@ class TestAstroDB:
     def test_astrodb_init(self, astrodb):
         """test astrodb obj"""
         db = astrodb
-        assert db.database == "wsi01"
+        assert db.database == "wsi02"
 
     def test_astrodb_all_dbs(self, astrodb):
         """test astrodb on all available dbs"""
