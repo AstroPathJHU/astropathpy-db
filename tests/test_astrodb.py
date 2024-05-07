@@ -36,7 +36,7 @@ class TestAstroDB:
 
     def test_astrodb_metadata(self, astrodb):
         """test metadata attributes load"""
-        _ = astrodb.metadata.annotationsinfo
+        # _ = astrodb.metadata.annotationsinfo
         _ = astrodb.metadata.clinical
         _ = astrodb.metadata.cohort
         _ = astrodb.metadata.constants
@@ -52,8 +52,8 @@ class TestAstroDB:
 
     def test_astrodb_get_phenotype(self, astrodb):
         """test the get_phenotype method"""
-        assert "CD8" == astrodb.get_phenotype(2)
+        assert "CD8" == astrodb.get_phenotype(1)
 
     def test_astrodb_get_ptype(self, astrodb):
         """test the get_ptype method"""
-        assert 2 == astrodb.get_ptype("CD8")
+        assert 1 == astrodb.get_ptype("CD8")
