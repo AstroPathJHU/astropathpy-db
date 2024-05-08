@@ -2,6 +2,7 @@
 
 .. image:: ./_figs/astropathdb_logo.svg
    :alt: AstroPathdb
+   :class: dark-light
 
 =========================================================
 
@@ -24,9 +25,10 @@ on the :ref:`installation page<install py package>`.
 
 -------------------------------------------------------------------------------
 
-.. grid:: 2 3 3 4
+.. grid:: 1 2 2 4
+   :gutter: 3
 
-   .. grid-item-card:: Introduction
+   .. grid-item-card:: :material-outlined:`info;2em;sd-text-info` Introduction
       :link: intro/introduction
       :link-type: doc
 
@@ -34,21 +36,21 @@ on the :ref:`installation page<install py package>`.
       how to ``Contribute``, and how
       to set up an environment.
 
-   .. grid-item-card:: Schema
+   .. grid-item-card:: :material-outlined:`schema;2em;sd-text-info` Schema
       :link: database_schema/schema
       :link-type: doc
       
       A complete database schema for the
       AstroPath databases.
 
-   .. grid-item-card:: Examples and Tutorials
+   .. grid-item-card:: :material-outlined:`data_exploration;2em;sd-text-info` Tutorials
       :link: pkg_examples_tutorials/examples_and_tutorials
       :link-type: doc
       
       Get started with some easy
       examples and tutorials!
 
-   .. grid-item-card:: API
+   .. grid-item-card:: :material-outlined:`api;2em;sd-text-info` API
       :link: _generated/astropathdb/index
       :link-type: doc
       
