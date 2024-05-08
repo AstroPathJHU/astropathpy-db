@@ -13,3 +13,14 @@ class TestSampleObj:
         """test sample obj image creation"""
         s = sampleobj
         _ = s.im
+
+    def test_sampleobj_bb(self, sampleobj):
+        """test sample obj bb"""
+        s = sampleobj
+        bb = s.get_tile_bb()
+        assert bb == (2, 8, 0, 5)
+        assert s.bb == [16384, 73728, 0, 49152]
+        s.level = 3
+        bb = s.get_tile_bb()
+        assert bb == (1, 4, 0, 2)
+        assert s.bb == [16384, 73728, 0, 49152]
