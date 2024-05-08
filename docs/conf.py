@@ -78,6 +78,7 @@ html_theme = "pydata_sphinx_theme"
 html_title = project_name
 html_static_path = ["_static"]
 html_logo = "./_figs/astropathdb_logo.svg"
+html_favicon = "./_figs/astropathdb_favicon.ico"
 
 html_theme_options = {
     "header_links_before_dropdown": 4,
