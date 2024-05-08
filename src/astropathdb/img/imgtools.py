@@ -375,7 +375,7 @@ class ImgBase(ImgQueries):
         self.set_cube_img_full()
         self.im = self.color_transformation(self.im_cube, **kwargs)
 
-    def color_transformation(self, imga, contrast=2, scaling=40, **_):
+    def color_transformation(self, imga, contrast=2, scaling=40, eps=1e-6, **_):
         """
         Returns an image after a color transformation.
 
@@ -392,7 +392,7 @@ class ImgBase(ImgQueries):
         # normalize and scale
         #
         colvector = numpy.reshape(imga, (-1, self.nlayers))
-        mx = numpy.max(colvector, axis=0)
+        mx = numpy.max(colvector, axis=0) + eps
         a = colvector / mx
         b = scaling * numpy.sinh(contrast * a)
         #
