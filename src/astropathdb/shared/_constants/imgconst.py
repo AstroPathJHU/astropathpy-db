@@ -5,9 +5,9 @@ class IMGCONST:  # pylint: disable=too-few-public-methods
     """basic constants for dealing with the images"""
 
     XMIN = "xmin"
-    YMIN = "xmin"
-    XMAX = "xmin"
-    YMAX = "xmin"
+    YMIN = "ymin"
+    XMAX = "xmax"
+    YMAX = "ymax"
 
     EDGE_MIN = "min"
     EDGE_MAX = "max"
