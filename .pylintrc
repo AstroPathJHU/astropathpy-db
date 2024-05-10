@@ -282,7 +282,7 @@ valid-metaclass-classmethod-first-arg=mcs
 
 # List of regular expressions of class ancestor names to ignore when counting
 # public methods (see R0903)
-exclude-too-few-public-methods=
+exclude-too-few-public-methods='*'
 
 # List of qualified class names to ignore when counting class parents (see
 # R0901)
@@ -576,7 +576,8 @@ generated-members=cv2.CC_STAT_AREA,
                   torch.empty,
                   torch.tensor,
                   torch.as_tensor,
-                  cv2.UMat
+                  cv2.UMat,
+                  cv2.imdecode
 
 # Tells whether to warn about missing members when the owner of the attribute
 # is inferred to be None.

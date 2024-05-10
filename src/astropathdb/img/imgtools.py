@@ -321,7 +321,7 @@ class ImgBase(ImgQueries):
             ymax: the maximum y pixel value for the image region
         """
         #
-        self.bb = ("xmin", xmin, "xmax", xmax, "ymin", ymin, "ymax", ymax)
+        self.bb = {"xmin": xmin, "xmax": xmax, "ymin": ymin, "ymax": ymax}
         #
         xmin_tile, ymin_tile, xmin_f, ymin_f = self.pixel_to_tile(xmin, ymin)
         xmax_tile, ymax_tile, xmax_f, ymax_f = self.pixel_to_tile(xmax, ymax)

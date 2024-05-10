@@ -25,3 +25,9 @@ class APDBREF:  # pylint: disable=too-few-public-methods
     ]
 
     DEFAULT_IMAGE_RESOLUTION_LEVEL = 4
+
+
+class DREF:  # pylint: disable=too-few-public-methods
+    """defaults for data things"""
+
+    DEFAULT_DASK_PARITIONS = 4
