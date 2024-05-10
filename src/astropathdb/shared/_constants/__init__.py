@@ -3,6 +3,7 @@
 from .dataconst import DCONST
 from .dataconst import FCONST
 from .defaultconst import APDBREF
+from .defaultconst import DREF
 from .sqlconst import SQLTYPECONST
 from .sqlconst import SQLINCONST
 from .sqlconst import SQLQCONST
@@ -22,4 +23,5 @@ __all__ = (
     "APDBTCONST",
     "APDBWSICONST",
     "IMGCONST",
+    "DREF",
 )

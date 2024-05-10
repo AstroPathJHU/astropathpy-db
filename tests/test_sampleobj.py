@@ -19,8 +19,8 @@ class TestSampleObj:
         s = sampleobj
         bb = s.get_tile_bb()
         assert bb == (2, 8, 0, 5)
-        assert s.bb == [16384, 73728, 0, 49152]
+        assert list(s.bb.values()) == [16384, 73728, 0, 49152]
         s.level = 3
         bb = s.get_tile_bb()
         assert bb == (1, 4, 0, 2)
-        assert s.bb == [16384, 73728, 0, 49152]
+        assert list(s.bb.values()) == [16384, 73728, 0, 49152]

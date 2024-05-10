@@ -13,6 +13,9 @@ class DCONST:  # pylint: disable=too-few-public-methods
     SPATIALDATA_TABLE_ID = "table"
     #
     DEFAULT_ID = "default"
+    DASK_OBJECT_DTYPE = "object"
+    DASK_AUTOCHUNK = "auto"
+    DASK_CONVERT_STRING_FALSE = {"dataframe.convert-string": False}
 
 
 class FCONST:  # pylint: disable=too-few-public-methods
