@@ -11,6 +11,7 @@ import pandas
 
 from .spatialtools import BoundingBox
 from ..shared._constants import IMGCONST
+from ..astrodb.astrodbutils import AstroDB
 
 
 class ImgQueries(BoundingBox):
@@ -19,6 +20,8 @@ class ImgQueries(BoundingBox):
     for a database. It also includes methods to rebuild the image from
     tiles or convert the image from bytes.
     """
+
+    nlayers = 8
 
     def get_img_layer(
         self,
@@ -235,7 +238,7 @@ class ImgQueries(BoundingBox):
         )
 
 
-class ImgBase(ImgQueries):
+class ImgBase(ImgQueries, AstroDB):
     """
     Class to set the image data from the database for a ``sampleid``.
     This class has two signficant properties; the image,``im``, and the
@@ -277,8 +280,7 @@ class ImgBase(ImgQueries):
         the ``im_cube`` for the image.
         """
         self.__im = value
-        if not self._bb_isnone() and value is None:
-            self._reset_bb()
+        if value is None:
             self.__im_cube = value
 
     @property
@@ -301,12 +303,19 @@ class ImgBase(ImgQueries):
         set the image cube
         """
         self.__im_cube = value
-        if not self._bb_isnone() and value is None:
-            self._reset_bb()
+        if value is None:
             self.__im = value
 
     def _sampleid_setter(self, value):
         super()._sampleid_setter(value)
+        self.im = None
+
+    def _level_setter(self, value):
+        super()._level_setter(value)
+        self.im = None
+
+    def _bb_setter(self, value):
+        super()._bb_setter(value)
         self.im = None
 
     def set_cube_img_region(self, xmin, xmax, ymin, ymax):

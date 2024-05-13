@@ -8,11 +8,19 @@ class TestSampleObj:
         """test sample obj"""
         s = sampleobj
         assert s.sampleid == 1
+        s.sampleid = 2
+        assert s.sampleid == 2
 
     def test_sampleobj_im(self, sampleobj):
         """test sample obj image creation"""
         s = sampleobj
-        _ = s.im
+        assert s.im.shape == (1536, 1792, 3)
+        s.level = 3
+        assert s.im.shape == (768, 1024, 3)
+        s.level = 5
+        assert s.im.shape == (2816, 3072, 3)
+        s.sampleid = 2
+        assert s.im.shape == (3072, 3328, 3)
 
     def test_sampleobj_bb(self, sampleobj):
         """test sample obj bb"""
@@ -23,4 +31,8 @@ class TestSampleObj:
         s.level = 3
         bb = s.get_tile_bb()
         assert bb == (1, 4, 0, 2)
-        assert list(s.bb.values()) == [16384, 73728, 0, 49152]
+        assert list(s.bb.values()) == [16384, 81920, 0, 49152]
+        s.sampleid = 2
+        bb = s.get_tile_bb()
+        assert bb == (2, 14, 0, 11)
+        assert list(s.bb.values()) == [8192, 61440, 0, 49152]

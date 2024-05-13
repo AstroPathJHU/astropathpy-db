@@ -12,6 +12,9 @@ import cv2
 import numpy
 import pandas
 import xarray
+from spatialdata.models import Image2DModel
+from spatialdata.transformations.transformations import Identity
+
 
 from .spatialtools import BoundingBox
 from ..shared._constants import IMGCONST
@@ -171,13 +174,23 @@ class ImageBase(BoundingBox):
         )
         return ddf
 
+    def _get_pixel_min_from_query(self, ddf, coord_id):
+        return (
+            ddf[coord_id].min().compute() / IMGCONST.N_PIXELS_IN_TILE
+        ) * self.tile_size
+
+    def _get_pixel_max_from_query(self, ddf, coord_id):
+        return (
+            (ddf[coord_id].max().compute() / IMGCONST.N_PIXELS_IN_TILE) + 1
+        ) * self.tile_size
+
     def _set_bb_from_image_query(self, ddf) -> None:
         """Set the bounding box from the image query dask dataframe"""
         self.bb = {
-            IMGCONST.XMIN: ddf[IMGCONST.APDB_X].min().compute(),
-            IMGCONST.XMAX: ddf[IMGCONST.APDB_X].max().compute(),
-            IMGCONST.YMIN: ddf[IMGCONST.APDB_Y].min().compute(),
-            IMGCONST.YMAX: ddf[IMGCONST.APDB_Y].max().compute(),
+            IMGCONST.XMIN: self._get_pixel_min_from_query(ddf, IMGCONST.APDB_X),
+            IMGCONST.XMAX: self._get_pixel_max_from_query(ddf, IMGCONST.APDB_X),
+            IMGCONST.YMIN: self._get_pixel_min_from_query(ddf, IMGCONST.APDB_Y),
+            IMGCONST.YMAX: self._get_pixel_max_from_query(ddf, IMGCONST.APDB_Y),
         }
 
     @staticmethod
@@ -262,4 +275,7 @@ class ImageBase(BoundingBox):
         img = self.query_image(*args, **kwargs)
         ddf = self.__image_pandas_to_dask(img, **kwargs)
         self._set_bb_from_image_query(ddf)
-        return self.__stitch_images_xarray(ddf)
+        im = self.__stitch_images_xarray(ddf)
+        return Image2DModel.parse(
+            im, transformations={str(self.level): Identity()}
+        )

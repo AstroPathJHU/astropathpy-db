@@ -43,12 +43,11 @@ class LoadDBSession(SciBase):
     lower case.
 
     Args:
-        autobuild: logical value on whether or not to autobuild the sqlalchemy
-            mappings
+        db: database to map
     """
 
     #
-    def __init__(self, *args, db, autobuild=True, **kwargs):
+    def __init__(self, *args, db, **kwargs):
         #
         self.database = db
         super().__init__(*args, **kwargs)
@@ -57,8 +56,7 @@ class LoadDBSession(SciBase):
         """dataframe of the primary keys for all tables in the database"""
         self._dbcolumns = self.__get_all_columns()
         """dataframe of columns and table names in the database"""
-        if autobuild:
-            self._define_all_tables()
+        self._define_all_tables()
         self._table_name = None
         """the current table to work on"""
         self._table_columns = None
