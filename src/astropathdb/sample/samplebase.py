@@ -2,10 +2,10 @@
 basic sample class
 """
 
-from ..astrodb.astrodbutils import AstroDB
+from ..scitools.sciserverutils import SciBase
 
 
-class SampleBase(AstroDB):
+class SampleBase(SciBase):
     """
     Class that holds sample level information.
     """

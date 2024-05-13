@@ -58,7 +58,7 @@ class BB(Mapping):
         raise AttributeError(key)
 
 
-class SampleResolution(SampleBase):
+class SampleResolution:
     """
     Class for the resolution level associated with a certain sample image.
 
@@ -70,13 +70,9 @@ class SampleResolution(SampleBase):
 
     def __init__(
         self,
-        *args,
         level: Optional[int] = APDBREF.DEFAULT_IMAGE_RESOLUTION_LEVEL,
-        **kwargs,
     ):
-        super().__init__(*args, **kwargs)
-        self.level = level
-        self.nlayers = 8
+        self._set_new_level(level)
 
     @property
     def level(self) -> int:
@@ -101,6 +97,24 @@ class SampleResolution(SampleBase):
 
     @level.setter
     def level(self, value):
+        self._level_setter(value)
+
+    def _level_setter(self, value):
+        """
+        Edits :attr:`~.SampleResolution.level`.
+
+        SeeAlso:
+            Info related to how to set can be found at
+            :attr:`~.SampleResolution.level`.
+            Info related to usage of a separate setter found at
+            :attr:`~.SciBase.database`.
+        """
+        self._set_new_level(value)
+
+    def _set_new_level(self, value):
+        """
+        Special method to set the level so we can also use on init.
+        """
         self.__level = value
         self.__tile_size = pow(2, 17 - self.__level)
         self.__scale = IMGCONST.N_PIXELS_IN_TILE / self.__tile_size
@@ -124,7 +138,7 @@ class SampleResolution(SampleBase):
         return self.__tile_size
 
 
-class BoundingBox(SampleResolution):
+class BoundingBox(SampleResolution, SampleBase):
     """
     Class for the bounding box associated with a certain sample.
 
@@ -373,6 +387,10 @@ class BoundingBox(SampleResolution):
 
     def _sampleid_setter(self, value) -> None:
         super()._sampleid_setter(value)
+        self._reset_bb()
+
+    def _level_setter(self, value) -> None:
+        super()._level_setter(value)
         self._reset_bb()
 
     def _get_region_pixel_location(
