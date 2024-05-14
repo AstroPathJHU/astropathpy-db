@@ -6,13 +6,14 @@ database
 import pandas
 
 from ..dbutils.spatial import SpatialUtils
+from ..astrodb.astrodbutils import AstroDB
 from ..sample.samplebase import SampleBase
 from ..sql.sqlutils import CellTypeFilter
 from ..shared._constants import APDBTCONST
 from ..shared._constants import DCONST
 
 
-class CellBase(SampleBase, SpatialUtils):
+class CellBase(AstroDB, SampleBase, SpatialUtils):
     """
     class to retrieve the cell geom data from the database
     """
