@@ -8,9 +8,10 @@ import logging
 class EXCEPT:  # pylint: disable=too-few-public-methods
     """create error and warning messages"""
 
+    #
     PACKAGE_NAME = "astropathdb"
     LOGGING_FORMAT = "%(name)s; %(levelname)s: %(message)s; %(asctime)s"
-
+    #
     CREDS_FILE_NOT_FOUND = "[credential_filename] added but file does not exist"
     INVALID_CREDS_INPUT = " ".join(
         (
@@ -19,8 +20,10 @@ class EXCEPT:  # pylint: disable=too-few-public-methods
             "to attach to AstroPath database. Database will not be attached.",
         )
     )
-
+    #
     DATABASE_NOT_INIT = "database %s not defined cannot load db sesssion"
+    #
+    BB_QUERY_EMPTY = "Query to determine bounding box returned empty"
 
 
 def _set_log_level(log_level=None):

@@ -16,6 +16,8 @@ from ..shared._constants import APDBREF
 from ..shared._constants import IMGCONST
 from ..shared._constants import SQLQCONST
 from ..shared._constants import APDBTCONST
+from ..logging import EXCEPT
+from ..logging import astropathdb_logger
 
 
 class BB(Mapping):
@@ -347,6 +349,10 @@ class BoundingBox(SampleBase):
         """
         #
         xmin_tile, xmax_tile, ymin_tile, ymax_tile = self.get_tile_bb()
+        #
+        if None in (xmin_tile, xmax_tile, ymin_tile, ymax_tile):
+            astropathdb_logger.error(EXCEPT.BB_QUERY_EMPTY)
+        #
         xmin, ymin = self.tile_to_pixel(xmin_tile, ymin_tile)
         xmax, ymax = self.tile_to_pixel(xmax_tile + 1, ymax_tile + 1)
         #
@@ -402,7 +408,8 @@ class BoundingBox(SampleBase):
         The new size will correspond to maximum pixel size of the
         :attr:`~.ResolutionLevel.level`.
         """
-        self.bb = BB()
+        if not self._bb_isnone():
+            self.bb = BB()
         self._reset_bb_px_offset()
 
     def _sampleid_setter(self, value) -> None:

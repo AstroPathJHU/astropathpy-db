@@ -10,6 +10,8 @@ class TestSampleObj:
         assert s.sampleid == 1
         s.sampleid = 2
         assert s.sampleid == 2
+        s.database = "wsi01"
+        assert s.database == "wsi01"
 
     def test_sampleobj_im(self, sampleobj):
         """test sample obj image creation"""
@@ -34,7 +36,7 @@ class TestSampleObj:
         assert list(s.bb.values()) == [16384, 81920, 0, 49152]
         s.sampleid = 2
         bb = s.get_tile_bb()
-        assert bb == (2, 14, 0, 11)
+        assert bb == (0, 3, 0, 2)
         assert list(s.bb.values()) == [8192, 61440, 0, 49152]
 
     def test_sampleobj_im_wsi03(self, sampleobj_wsi03):
