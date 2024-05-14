@@ -5,14 +5,9 @@
 
 {% set classname = "." + obj.short_name %}
 
-
-
    {% endif %}
    {% set visible_children = obj.children|selectattr("display")|list %}
-   {% set own_page_children = visible_children %}
-
-   {% set own_page_children_public = own_page_children|selectattr("is_private_member", "equalto", False)|list %}
-   {% set own_page_children_private = own_page_children|selectattr("is_private_member", "equalto", True)|list %}
+   {% set do_not_inherit_from = 'spatialdata.SpatialData' %}
 
 .. py:{{ obj.type }}:: {% if is_own_page %}{{ obj.id }}{% else %}{{ obj.id }}{% endif %}{% if obj.args %}({{ obj.args }}){% endif %}
 
@@ -25,7 +20,14 @@
 
    Bases: {% for base in obj.bases %} :class:`~.{{ base }}` {% if not loop.last %}, {% endif %}{% endfor %}
       {% endif %}
+      
+      {% set do_not_inherit = obj.bases | select("equalto", do_not_inherit_from)|list %}
 
+      {% if do_not_inherit %}
+         {% set own_page_children = visible_children|selectattr("inherited", "equalto", False)|list %}
+      {% else %}
+         {% set own_page_children = visible_children %}
+      {% endif %}
 
       {% if "show-inheritance-diagram" in autoapi_options and obj.bases != ["object"] %}
    .. autoapi-inheritance-diagram:: {{ obj.obj["full_name"] }}
@@ -35,13 +37,16 @@
          {% endif %}
 
       {% endif %}
+   {% else %}
+      {% set own_page_children = visible_children %}
    {% endif %}
    {% if obj.docstring %}
 
    {{ obj.docstring|indent(3) }}
    {% endif %}
-   
-   
+
+   {% set own_page_children_public = own_page_children|selectattr("is_private_member", "equalto", False)|list %}
+   {% set own_page_children_private = own_page_children|selectattr("is_private_member", "equalto", True)|list %}
 
    {% if is_own_page and own_page_children %}
       {% set visible_attributes = own_page_children_public|selectattr("type", "equalto", "attribute")|list %}

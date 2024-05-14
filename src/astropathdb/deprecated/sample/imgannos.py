@@ -4,7 +4,7 @@ other
 """
 
 from ..img.imgtools import ImgBase
-from ..geoms.annotools import AnnoBase
+from ...spatialobject.astropath.annotools import AnnoBase
 
 
 class ImgAnnoBase(ImgBase, AnnoBase):

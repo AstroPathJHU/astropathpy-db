@@ -6,7 +6,7 @@ so that we can create our own default methods.
 from dataclasses import dataclass
 import sqlalchemy
 
-from ..scitools.sciserverutils import SciBase
+from .sciserverutils import SciBase
 
 AP_FILTER_SPEC = "_filter"
 AP_FILTERS = {

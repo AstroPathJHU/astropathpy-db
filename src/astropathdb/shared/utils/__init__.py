@@ -6,8 +6,8 @@ provide hooks to common methods.
 
 from .image import ImageUtils
 from .spatial import SpatialUtils
-from .utils import ClassUtils
-from .utils import DBUtils
+from .sharedutils import ClassUtils
+from .sharedutils import DBUtils
 
 __all__ = (
     "ImageUtils",

@@ -4,7 +4,7 @@ tables, functions, and/or procedures exist.
 """
 
 from .common import WsiMirrorBase
-from ...dbutils.utils import ClassUtils
+from ...shared.utils.sharedutils import ClassUtils
 
 
 class WsiSchema(WsiMirrorBase):

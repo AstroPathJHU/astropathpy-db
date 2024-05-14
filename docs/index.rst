@@ -78,22 +78,21 @@ astropathdb API:
 .. autoapisummary::
    :recursive:
 
-   astropathdb.scitools.sciserverutils.SciBase
+   astropathdb.shared.sciserverutils.SciBase
    astropathdb.astrodb.astrodbutils.AstroDB
-   astropathdb.sample.sampletools.SampleObj
-   astropathdb.vistools
+   astropathdb.deprecated.sample.sampletools.SampleObj
+   astropathdb.plotting
 
 .. toctree::
    :hidden:
    :caption: API
 
    API <_generated/astropathdb/index>
-   _generated/astropathdb/annos/index
-   _generated/astropathdb/dbutils/index
-   _generated/astropathdb/geoms/index
-   _generated/astropathdb/img/index
-   _generated/astropathdb/sample/index
    _generated/astropathdb/astrodb/index
-   _generated/astropathdb/vistools/index
+   _generated/astropathdb/plotting/index
+   _generated/astropathdb/shared/index
+   _generated/astropathdb/spatialobject/index
+   _generated/astropathdb/deprecated/index
+   _generated/astropathdb/experimental/index
 
    
