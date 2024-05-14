@@ -116,14 +116,18 @@
         {% endif %}
     {% endif %}
 
+   {% set own_page_children_public_inherited = own_page_children_public|selectattr("inherited", "equalto", True)|list %}
+   {% set own_page_children_public_base = own_page_children_public|selectattr("inherited", "equalto", False)|list %}
+   {% set own_page_children_private = own_page_children_private|selectattr("inherited", "equalto", False)|list %}
+
    {% if is_own_page and own_page_children_public %}
 
    :class:`~.{{ obj.id }}` References
    {{ "-" * obj.id|length }}------------------------
    
    {% endif %}
-
-   {% set visible_attributes = own_page_children_public|selectattr("type", "equalto", "attribute")|list %}
+   
+   {% set visible_attributes = own_page_children_public_base|selectattr("type", "equalto", "attribute")|list %}
    {% if visible_attributes %}
 
    :class:`~.{{ obj.id }}` Attribute References
@@ -136,7 +140,20 @@
       {% endfor %}
    {% endif %}
 
-   {% set visible_properties = own_page_children_public|selectattr("type", "equalto", "property")|list %}
+   {% set visible_attributes = own_page_children_public_inherited|selectattr("type", "equalto", "attribute")|list %}
+   {% if visible_attributes %}
+
+   :class:`~.{{ obj.id }}` Inherited Attribute References
+   {{ "^" * obj.id|length }}^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+      {% for obj_item in visible_attributes %}
+
+   {{ obj_item.render()|indent(3) }}
+   
+      {% endfor %}
+   {% endif %}
+
+   {% set visible_properties = own_page_children_public_base|selectattr("type", "equalto", "property")|list %}
    {% if visible_properties %}
 
    :class:`~.{{ obj.id }}` Property References
@@ -149,7 +166,20 @@
       {% endfor %}
    {% endif %}
 
-   {% set visible_classes = own_page_children_public|selectattr("type", "equalto", "class")|list %}
+   {% set visible_properties = own_page_children_public_inherited|selectattr("type", "equalto", "property")|list %}
+   {% if visible_properties %}
+
+   :class:`~.{{ obj.id }}` Inherited Property References
+   {{ "^" * obj.id|length }}^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+      {% for obj_item in visible_properties %}
+
+   {{ obj_item.render()|indent(3) }}
+   
+      {% endfor %}
+   {% endif %}
+
+   {% set visible_classes = own_page_children_public_base|selectattr("type", "equalto", "class")|list %}
    {% if visible_classes %}
 
    :class:`~.{{ obj.id }}` Class References
@@ -161,7 +191,19 @@
       {% endfor %}
    {% endif %}
 
-   {% set visible_methods = own_page_children_public|selectattr("type", "equalto", "method")|list %}
+   {% set visible_classes = own_page_children_public_inherited|selectattr("type", "equalto", "class")|list %}
+   {% if visible_classes %}
+
+   :class:`~.{{ obj.id }}` Inherited Class References
+   {{ "^" * obj.id|length }}^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      {% for obj_item in visible_classes %}
+
+   {{ obj_item.render()|indent(3) }}
+   
+      {% endfor %}
+   {% endif %}
+
+   {% set visible_methods = own_page_children_public_base|selectattr("type", "equalto", "method")|list %}
    {% if visible_methods %}
 
    :class:`~.{{ obj.id }}` Method References
@@ -173,11 +215,35 @@
       {% endfor %}
    {% endif %}
 
-   {% set visible_exceptions = own_page_children_public|selectattr("type", "equalto", "exception")|list %}
+   {% set visible_methods = own_page_children_public_inherited|selectattr("type", "equalto", "method")|list %}
+   {% if visible_methods %}
+
+   :class:`~.{{ obj.id }}` Inherited Method References
+   {{ "^" * obj.id|length }}^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      {% for obj_item in visible_methods %}
+
+   {{ obj_item.render()|indent(3) }}
+   
+      {% endfor %}
+   {% endif %}
+
+   {% set visible_exceptions = own_page_children_public_base|selectattr("type", "equalto", "exception")|list %}
    {% if visible_exceptions %}
 
    :class:`~.{{ obj.id }}` Exception References
    {{ "^" * obj.id|length }}^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      {% for obj_item in visible_exceptions %}
+
+   {{ obj_item.render()|indent(3) }}
+   
+      {% endfor %}
+   {% endif %}
+
+   {% set visible_exceptions = own_page_children_public_inherited|selectattr("type", "equalto", "exception")|list %}
+   {% if visible_exceptions %}
+
+   :class:`~.{{ obj.id }}` Inherited Exception References
+   {{ "^" * obj.id|length }}^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
       {% for obj_item in visible_exceptions %}
 
    {{ obj_item.render()|indent(3) }}

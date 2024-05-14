@@ -1,3 +1,4 @@
+# pylint: skip-file
 """
 Tissue Masking
 get tissue masks on images. Some code is added here
@@ -34,6 +35,8 @@ def get_image_tissue_mask(im_array, use_gpu=True):
     )
     # make masks for each individual layer
     layer_masks = []
+    layer_mask = None
+    #
     for li in range(im_array.shape[-1]):
         if use_gpu:
             try:
@@ -296,7 +299,9 @@ def get_background_thresholds_and_pixel_hists_for_rectangle_image(rimg):
     layer_hists = np.zeros((nbins, rimg.shape[-1]), dtype=np.uint64)
     for li in range(rimg.shape[-1]):
         layer_hists[:, li], _ = np.histogram(
-            smoothed_im[:, :, li], nbins, (0, nbins)
+            smoothed_im[:, :, li],  # pylint: disable=unsubscriptable-object
+            nbins,
+            (0, nbins),
         )
     thresholds = find_layer_thresholds(layer_hists)
     return thresholds, layer_hists

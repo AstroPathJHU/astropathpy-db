@@ -90,9 +90,12 @@ class AstroDB(WsiMirror, SQL):
         slide.
     """
 
-    def __init__(self, *args, autobuild: bool = True, **kwargs):
+    def __init__(self, *args, autobuild: bool = False, **kwargs):
+        #
         super().__init__(*args, **kwargs)
-        self._create_db_attr(*args, autobuild=autobuild, **kwargs)
+        #
+        if autobuild:
+            self._create_db_attr(*args, **kwargs)
 
     def _database_setter(self, value):
         """
