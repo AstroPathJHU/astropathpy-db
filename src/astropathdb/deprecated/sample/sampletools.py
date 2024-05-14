@@ -5,12 +5,12 @@ sample level classes
 import pandas
 
 from .imgannos import ImgAnnoBase
+from .geoms import CellGeoms
 from ...shared.utils.image import ImageUtils
 from ...shared.sqlutils import CellTypeFilter
-from ...spatialobject.astropath.celltools import CellBase
 
 
-class SampleObj(ImgAnnoBase, CellBase):
+class SampleObj(ImgAnnoBase, CellGeoms):
     """
     a sample object class from the database that
     can do stuff

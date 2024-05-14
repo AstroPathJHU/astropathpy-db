@@ -7,33 +7,14 @@ import geopandas
 import pandas
 
 from .samplebase import SampleBase
-from ...astrodb.astrodbutils import AstroDB
 from ...shared.utils.spatial import SpatialUtils
 from ...shared.utils.image_masking import get_image_tissue_mask
-from ...shared.utils.sharedutils import ClassUtils
 
 
-class AnnoBase(SampleBase, AstroDB, SpatialUtils):
+class AnnoBase(SampleBase, SpatialUtils):
     """
     class to retrieve the annotation data from the database
     """
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.__tumor_anno = None
-        self.__good_tissue_anno = None
-        self.__tissue_outline_anno = None
-        self.__all_annos = None
-        self.__regression_anno = None
-        self.__rt_anno = None
-        self.__mirror_clutils = ClassUtils(
-            cl=self,
-            classname=AnnoBase.__name__,
-        )
-
-    def _sampleid_setter(self, value):
-        super()._sampleid_setter(value)
-        self.__mirror_clutils.clear_class_attr()
 
     @property
     def all_annos(self):
@@ -213,18 +194,3 @@ class AnnoBase(SampleBase, AstroDB, SpatialUtils):
             gdf_e = g_table
         #
         return gdf_e
-
-    # def sam_mask_to_geom(self, masks):
-    #    """
-    #    convert the sam output mask to a geometry
-    #    """
-    #    #
-    #    g_table = geopandas.GeoDataFrame(columns=["geometry"],
-    #    geometry="geometry")
-    #    for mask in masks:
-    #        output = self.size_filter(mask.cpu().numpy()[0], 500)
-    #        b = self.mask_to_geom(output)
-    #        g_table = pandas.concat([g_table, b])
-    #    #
-    #    g_table.index = range(0, len(g_table))
-    #    return g_table

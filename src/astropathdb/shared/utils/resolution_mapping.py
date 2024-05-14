@@ -13,11 +13,11 @@ import math
 import numpy
 import geopandas
 
-from .samplebase import SampleBase
-from ...shared._constants import APDBREF
-from ...shared._constants import IMGCONST
-from ...shared._constants import SQLQCONST
-from ...shared._constants import APDBTCONST
+from ...spatialobject.astropath.samplebase import SampleBase
+from .._constants import APDBREF
+from .._constants import IMGCONST
+from .._constants import SQLQCONST
+from .._constants import APDBTCONST
 from ...logging import EXCEPT
 from ...logging import astropathdb_logger
 

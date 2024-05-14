@@ -17,7 +17,7 @@ from spatialdata.models import Image2DModel
 from spatialdata.transformations.transformations import Identity
 
 
-from .spatialtools import BoundingBox
+from ...shared.utils.resolution_mapping import BoundingBox
 from ...shared._constants import IMGCONST
 from ...shared._constants import DCONST
 from ...shared._constants import SQLQCONST

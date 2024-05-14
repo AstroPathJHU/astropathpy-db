@@ -208,3 +208,18 @@ def get_sam_masks(
 #    #
 #    return fig, ax
 # """
+#
+# def sam_mask_to_geom(self, masks):
+#    """
+#    convert the sam output mask to a geometry
+#    """
+#    #
+#    g_table = geopandas.GeoDataFrame(columns=["geometry"],
+#    geometry="geometry")
+#    for mask in masks:
+#        output = self.size_filter(mask.cpu().numpy()[0], 500)
+#        b = self.mask_to_geom(output)
+#        g_table = pandas.concat([g_table, b])
+#    #
+#    g_table.index = range(0, len(g_table))
+#    return g_table
