@@ -36,7 +36,7 @@ class BB(Mapping):
 
     __slots__ = (IMGCONST.XMIN, IMGCONST.XMAX, IMGCONST.YMIN, IMGCONST.YMAX)
 
-    def __init__(self, default_value=0):
+    def __init__(self, default_value=None):
         for attribute in self.__slots__:
             setattr(self, attribute, default_value)
 
@@ -206,7 +206,7 @@ class BoundingBox(SampleBase):
         """
         Check if the secret bounding box property is None.
         """
-        return None in self.__bb
+        return None in self.__bb.values()
 
     @property
     def resolution(self) -> ResolutionLevel:

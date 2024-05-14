@@ -24,6 +24,7 @@ dependencies = [
     "numba",
     "matplotlib",
     "opencv-python",
+    "Pillow",
     "requests",
     "scikit-image",
     "SciServer @ git+https://github.com/sciserver/SciScript-Python.git/#egg=pkg&subdirectory=py3",
