@@ -19,9 +19,13 @@ To get started, head over to the :ref:`introduction` for a low down on the datab
 jump straight into downloading and installing the *astropathdb* package with some directions 
 on the :ref:`installation page<install py package>`.
 
-.. image:: https://img.shields.io/badge/Python-3.11-3776AB?style=plastic&logo=python&logoColor=ffdd54
+.. image:: https://img.shields.io/badge/Python-3.9-3776AB?style=plastic&logo=python&logoColor=ffdd54
    :target: https://www.python.org
-   :alt: Python Version
+   :alt: Python 3.9
+
+.. image:: https://img.shields.io/badge/Python-3.10-3776AB?style=plastic&logo=python&logoColor=ffdd54
+   :target: https://www.python.org
+   :alt: Python 3.10
 
 -------------------------------------------------------------------------------
 

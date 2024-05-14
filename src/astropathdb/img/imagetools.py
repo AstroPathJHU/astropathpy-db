@@ -12,8 +12,9 @@ import cv2
 import numpy
 import pandas
 import xarray
-from spatialdata.models import Image2DModel
-from spatialdata.transformations.transformations import Identity
+
+# from spatialdata.models import Image2DModel
+# from spatialdata.transformations.transformations import Identity
 
 
 from .spatialtools import BoundingBox
@@ -285,6 +286,7 @@ class ImageBase(BoundingBox):
         ddf = self.__image_pandas_to_dask(img, **kwargs)
         self._set_bb_from_image_query(ddf)
         im = self.__stitch_images_xarray(ddf)
-        return Image2DModel.parse(
-            im, transformations={str(self.resolution.level): Identity()}
-        )
+        return im
+        # Image2DModel.parse(
+        #    im, transformations={str(self.resolution.level): Identity()}
+        # )
