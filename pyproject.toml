@@ -17,26 +17,23 @@ requires-python = ">=3.9"
 license = {file = "LICENSE"}
 readme = "README.md"
 dependencies = [
-    "scikit-image",
-    "dask",
-    "SciServer @ git+https://github.com/sciserver/SciScript-Python.git/#egg=pkg&subdirectory=py3",  # noqa: E501
-    "numpy",
-    "Pillow",
-    "requests",
+    "dataclasses",
+    "geoalchemy2 @ git+https://github.com/beng1290/geoalchemy2.git",
     "geopandas",
-    "shapely",
-    "pandas",
-    "opencv-python",
-    "matplotlib",
-    "seaborn",
     "imantics",
     "numba",
+    "matplotlib",
+    "opencv-python",
+    "requests",
+    "scikit-image",
+    "SciServer @ git+https://github.com/sciserver/SciScript-Python.git/#egg=pkg&subdirectory=py3",
+    "seaborn",
+    "segment.anything",
+    "shapely",
+    "spatialdata",
     "sqlalchemy",
-    "dataclasses",
     "torch",
     "torchvision",
-    "segment.anything",
-    "geoalchemy2 @ git+https://github.com/beng1290/geoalchemy2.git ",
 ]
 
 [project.optional-dependencies]

@@ -53,7 +53,7 @@ class ImgQueries(BoundingBox):
         sql = f"""
             select img from ZoomC
             where sampleid in ({self.sampleid}) and ztype={ztype}
-            and level={self.level} and x={x} and y={y}
+            and level={self.resolution.level} and x={x} and y={y}
         """
         #
         a = self.query(sql)
@@ -121,7 +121,8 @@ class ImgQueries(BoundingBox):
         sql = f"""
         select ztype, img from dbo.ZoomC
         where sampleid in ({self.sampleid})
-        and level={self.level} and x={x} and y={y}
+        and level={self.resolution.level} and x={x} and y={y}
+        and ztype < 9
         order by ztype asc
         """
         #
@@ -159,11 +160,12 @@ class ImgQueries(BoundingBox):
         sql = f"""
             select ztype, x, y, img from dbo.ZoomC
             where sampleid in ({self.sampleid})
-            and level={self.level}
+            and level={self.resolution.level}
             and x >= {xmin_tile}
             and x <= {xmax_tile}
             and y >= {ymin_tile}
             and y <={ymax_tile}
+            and ztype < 9
             order by ztype asc
         """
         #

@@ -3,9 +3,9 @@ spatial utilites
 """
 
 import geopandas
+import imantics
 import numpy
 import shapely
-import imantics
 
 
 class SpatialUtils:

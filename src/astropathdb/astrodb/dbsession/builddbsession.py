@@ -3,10 +3,12 @@ class to build the sqlalchemy database mappings
 """
 
 from dataclasses import dataclass
+
+import geoalchemy2
 import sqlalchemy
 from sqlalchemy.orm import declarative_base
 from sqlalchemy.dialects import mssql
-import geoalchemy2
+
 from ...scitools.sciserverutils import SciBase
 from ...shared._constants import SQLTYPECONST
 

@@ -53,10 +53,18 @@ class ImageBase(BoundingBox):
         For a ``coord_id`` determine the tile filter clause to pass to sql.
 
         For the ``coord_id``, if the ``coord`` is a tuple will return an
-        explicit between clause. If the ``coord`` is an integer this will
-        return an equal to clause. If the ``coords_type`` is set to 'pixels'
-        it will convert to 'tiles' at the given level. The clause returned
-        is always an 'AND' clause.
+        explicit between clause.
+
+        EX:
+            'and x >= 4 and x <=5'
+
+        If the ``coord`` is an integer this will return an equal to clause.
+
+        EX:
+            'and x == 4'
+
+        If the ``coords_type`` is set to 'pixels' it will convert to 'tiles'
+        at the given level. The clause returned is always an 'AND' clause.
 
         Args:
             coord_id: Indicates the tile axis of interest. Should be
@@ -130,7 +138,8 @@ class ImageBase(BoundingBox):
             {IMGCONST.APDB_IMG}
         {SQLQCONST.FROM} {APDBTCONST.DBO}.{APDBTCONST.ZOOMC}
         {SQLQCONST.WHERE} {APDBTCONST.SAMPLEID} {SQLQCONST.IN} ({self.sampleid})
-        {SQLQCONST.AND} {IMGCONST.APDB_LEVEL} {SQLQCONST.EQUAL_TO} {self.level}
+        {SQLQCONST.AND} {IMGCONST.APDB_LEVEL} {SQLQCONST.EQUAL_TO}
+            {self.resolution.level}
         {x} {y} {ztype}
         """
         #
@@ -177,12 +186,12 @@ class ImageBase(BoundingBox):
     def _get_pixel_min_from_query(self, ddf, coord_id):
         return (
             ddf[coord_id].min().compute() / IMGCONST.N_PIXELS_IN_TILE
-        ) * self.tile_size
+        ) * self.resolution.tile_size
 
     def _get_pixel_max_from_query(self, ddf, coord_id):
         return (
             (ddf[coord_id].max().compute() / IMGCONST.N_PIXELS_IN_TILE) + 1
-        ) * self.tile_size
+        ) * self.resolution.tile_size
 
     def _set_bb_from_image_query(self, ddf) -> None:
         """Set the bounding box from the image query dask dataframe"""
@@ -277,5 +286,5 @@ class ImageBase(BoundingBox):
         self._set_bb_from_image_query(ddf)
         im = self.__stitch_images_xarray(ddf)
         return Image2DModel.parse(
-            im, transformations={str(self.level): Identity()}
+            im, transformations={str(self.resolution.level): Identity()}
         )
