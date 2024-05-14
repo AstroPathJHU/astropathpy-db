@@ -4,10 +4,10 @@ other
 """
 
 from ..img.imgtools import ImgBase
-from ...spatialobject.astropath.annotools import AnnoBase
+from .geoms import AnnoGeoms
 
 
-class ImgAnnoBase(ImgBase, AnnoBase):
+class ImgAnnoBase(ImgBase, AnnoGeoms):
     """
     base class for combining images and annotations
     together

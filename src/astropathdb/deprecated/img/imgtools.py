@@ -9,9 +9,9 @@ import numpy
 from PIL import Image
 import pandas
 
-from ...spatialobject.astropath.spatialtools import BoundingBox
-from ...shared._constants import IMGCONST
 from ...astrodb.astrodbutils import AstroDB
+from ...shared._constants import IMGCONST
+from ...shared.utils.resolution_mapping import BoundingBox
 
 
 class ImgQueries(BoundingBox):
