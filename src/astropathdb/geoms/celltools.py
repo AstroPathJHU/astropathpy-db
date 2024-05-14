@@ -13,7 +13,7 @@ from ..shared._constants import APDBTCONST
 from ..shared._constants import DCONST
 
 
-class CellBase(AstroDB, SampleBase, SpatialUtils):
+class CellBase(SampleBase, AstroDB, SpatialUtils):
     """
     class to retrieve the cell geom data from the database
     """
