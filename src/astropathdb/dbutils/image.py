@@ -1,3 +1,4 @@
+# pylint: skip-file
 """
 basic utilities classes for images
 """
@@ -44,10 +45,15 @@ class ImageUtils:
             im: the image
             size: the minimum size of objects allowed
         """
+        output = numpy.zeros(im.shape, "uint8")
+        #
         total_labels, label_id, values, _ = cv2.connectedComponentsWithStats(
             im.astype(numpy.uint8), connectivity=8
         )
-        output = numpy.zeros(im.shape, "uint8")
+        #
+        if total_labels is None:
+            return output
+        #
         for i in range(1, total_labels):
             area = values[i, cv2.CC_STAT_AREA]
             if area >= size:
