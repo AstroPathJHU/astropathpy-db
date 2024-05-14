@@ -11,6 +11,7 @@ import pandas
 
 from .spatialtools import BoundingBox
 from ..shared._constants import IMGCONST
+from ..astrodb.astrodbutils import AstroDB
 
 
 class ImgQueries(BoundingBox):
@@ -19,6 +20,8 @@ class ImgQueries(BoundingBox):
     for a database. It also includes methods to rebuild the image from
     tiles or convert the image from bytes.
     """
+
+    nlayers = 8
 
     def get_img_layer(
         self,
@@ -50,7 +53,7 @@ class ImgQueries(BoundingBox):
         sql = f"""
             select img from ZoomC
             where sampleid in ({self.sampleid}) and ztype={ztype}
-            and level={self.level} and x={x} and y={y}
+            and level={self.resolution.level} and x={x} and y={y}
         """
         #
         a = self.query(sql)
@@ -118,7 +121,8 @@ class ImgQueries(BoundingBox):
         sql = f"""
         select ztype, img from dbo.ZoomC
         where sampleid in ({self.sampleid})
-        and level={self.level} and x={x} and y={y}
+        and level={self.resolution.level} and x={x} and y={y}
+        and ztype < 9
         order by ztype asc
         """
         #
@@ -156,11 +160,12 @@ class ImgQueries(BoundingBox):
         sql = f"""
             select ztype, x, y, img from dbo.ZoomC
             where sampleid in ({self.sampleid})
-            and level={self.level}
+            and level={self.resolution.level}
             and x >= {xmin_tile}
             and x <= {xmax_tile}
             and y >= {ymin_tile}
             and y <={ymax_tile}
+            and ztype < 9
             order by ztype asc
         """
         #
@@ -235,7 +240,7 @@ class ImgQueries(BoundingBox):
         )
 
 
-class ImgBase(ImgQueries):
+class ImgBase(ImgQueries, AstroDB):
     """
     Class to set the image data from the database for a ``sampleid``.
     This class has two signficant properties; the image,``im``, and the
@@ -277,8 +282,7 @@ class ImgBase(ImgQueries):
         the ``im_cube`` for the image.
         """
         self.__im = value
-        if not self._bb_isnone() and value is None:
-            self._reset_bb()
+        if value is None:
             self.__im_cube = value
 
     @property
@@ -301,12 +305,19 @@ class ImgBase(ImgQueries):
         set the image cube
         """
         self.__im_cube = value
-        if not self._bb_isnone() and value is None:
-            self._reset_bb()
+        if value is None:
             self.__im = value
 
     def _sampleid_setter(self, value):
         super()._sampleid_setter(value)
+        self.im = None
+
+    def _level_setter(self, value):
+        super()._level_setter(value)
+        self.im = None
+
+    def _bb_setter(self, value):
+        super()._bb_setter(value)
         self.im = None
 
     def set_cube_img_region(self, xmin, xmax, ymin, ymax):
@@ -321,7 +332,7 @@ class ImgBase(ImgQueries):
             ymax: the maximum y pixel value for the image region
         """
         #
-        self.bb = ("xmin", xmin, "xmax", xmax, "ymin", ymin, "ymax", ymax)
+        self.bb = {"xmin": xmin, "xmax": xmax, "ymin": ymin, "ymax": ymax}
         #
         xmin_tile, ymin_tile, xmin_f, ymin_f = self.pixel_to_tile(xmin, ymin)
         xmax_tile, ymax_tile, xmax_f, ymax_f = self.pixel_to_tile(xmax, ymax)

@@ -17,6 +17,17 @@ def sampleobj():
 
 
 @pytest.fixture
+def sampleobj_wsi03():
+    """a sample path"""
+    return SampleObj(
+        username=os.environ["SCISERVER_USERNAME"],
+        password=os.environ["SCISERVER_PASSWORD"],
+        database="wsi03",
+        sampleid=201,
+    )
+
+
+@pytest.fixture
 def astrodb():
     """a sample path"""
     return AstroDB(

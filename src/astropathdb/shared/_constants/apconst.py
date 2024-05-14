@@ -7,10 +7,11 @@ class APDBQCONST:  # pylint: disable=too-few-public-methods
     """
 
     SELECT_MIXING_MATRIX = """
-            SELECT layer, color
-            FROM dbo.MergeConfig
-            WHERE batchid = (SELECT min(batchid) FROM dbo.MergeConfig)
-            """
+        SELECT layer, color
+        FROM dbo.MergeConfig
+        WHERE batchid = (SELECT min(batchid) FROM dbo.MergeConfig)
+        AND LAYER < 9
+        """
 
 
 class APDBTCONST:  # pylint: disable=too-few-public-methods
@@ -18,13 +19,20 @@ class APDBTCONST:  # pylint: disable=too-few-public-methods
     constants related to the astropath tables
     """
 
-    LAYER = "layer"
-    COLOR = "color"
+    DBO = "dbo"
+
+    # TABLE NAMES
+    CELLTAG = "celltag"
+    ZOOMC = "zoomC"
+
+    # COLUMN NAMES
     PTYPE = "ptype"
     PHENOTYPE = "phenotype"
-    CELLTAG = "celltag"
+    LAYER = "layer"
+    COLOR = "color"
     PX = "px"
     PY = "py"
+    SAMPLEID = "sampleid"
 
 
 class APDBWSICONST:  # pylint: disable=too-few-public-methods

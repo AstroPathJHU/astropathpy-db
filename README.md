@@ -1,5 +1,6 @@
 # astropathpy-db 
-[![python](https://img.shields.io/badge/Python-3.11-3776AB.svg?style=flat&logo=python&logoColor=ffdd54)](https://www.python.org)
+[![python](https://img.shields.io/badge/Python-3.9-3776AB.svg?style=flat&logo=python&logoColor=ffdd54)](https://www.python.org)
+[![python](https://img.shields.io/badge/Python-3.10-3776AB?style=plastic&logo=python&logoColor=ffdd54)](https://www.python.org)
 <br>
 <br>
 Data analysis package which provides user friendly access to the AstroPath databases in the SciServer using the CasJobs API. The full documentation for the package can be found
