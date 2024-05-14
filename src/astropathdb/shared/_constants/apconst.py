@@ -10,6 +10,7 @@ class APDBQCONST:  # pylint: disable=too-few-public-methods
         SELECT layer, color
         FROM dbo.MergeConfig
         WHERE batchid = (SELECT min(batchid) FROM dbo.MergeConfig)
+        AND LAYER < 9
         """
 
 

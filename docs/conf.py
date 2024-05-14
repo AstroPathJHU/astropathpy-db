@@ -123,6 +123,7 @@ autoapi_own_page_level = "function"
 autoapi_keep_files = False
 autoapi_options = [
     "members",
+    "inherited-members",
     "show-inheritance",
     "show-module-summary",
     "private-members",

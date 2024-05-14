@@ -3,11 +3,14 @@ base classes for defining a spatial region
 """
 
 from typing import Optional
+from typing import Annotated
 from collections.abc import Mapping
+from dataclasses import dataclass
 
 import math
 import numpy
 import geopandas
+
 from ..sample.samplebase import SampleBase
 from ..shared._constants import APDBREF
 from ..shared._constants import IMGCONST
@@ -19,7 +22,9 @@ class BB(Mapping):
     """This is a mapping for the bounding box.
 
     The method for building the mapping is from
-    https://codereview.stackexchange.com/a/157313.
+    https://codereview.stackexchange.com/a/157313. Basically, this allows
+    us to use the bounding box like a dictionary mapping and iterate over
+    the possible ``__slots__`` .
 
     Attributes:
         xmin: the left most pixel of the image.
@@ -58,65 +63,66 @@ class BB(Mapping):
         raise AttributeError(key)
 
 
-class SampleResolution:
+@dataclass
+class ResolutionRange:
+    """
+    A range of allowable resolution levels to use.
+    """
+
+    lo: int = 1
+    hi: int = 9
+
+
+@dataclass
+class ResolutionLevel:
     """
     Class for the resolution level associated with a certain sample image.
 
     Args:
         level: the image resolution plane to use on initialization
-            (default: 4). See :attr:`~.SampleResolution.level` for more
+            (default: 4). See :attr:`~.ResolutionLevel.level` for more
             details.
     """
 
-    def __init__(
-        self,
-        level: Optional[int] = APDBREF.DEFAULT_IMAGE_RESOLUTION_LEVEL,
-    ):
-        self._set_new_level(level)
+    __tile_size: int = None
+    __scale: float = None
+    level: Annotated[int, ResolutionRange()] = (
+        APDBREF.DEFAULT_IMAGE_RESOLUTION_LEVEL
+    )
+    """
+    The image resolution plane of the current image.
 
-    @property
-    def level(self) -> int:
-        """
-        The image resolution plane of the current image.
+    At each resolution tiles of 256x256 pixels are stored in the
+    :ref:`zoomC table<zoomc schema>`.
 
-        At each resolution tiles of 256x256 pixels are stored in the
-        :ref:`zoomC table<zoomc schema>`.
+    resolutions:
+        - 9: true magnifcation (.5 um / pixel)
+        - 8: 1/2
+        - 7: 1/4
+        - 6: 1/8
+        - 5: 1/16
+        - 4: 1/28
+        - 3: 1/64
+        - 2: 1/128
+        - 1: 1/256
+    """
 
-        resolutions:
-            - 9: true magnifcation (.5 um / pixel)
-            - 8: 1/2
-            - 7: 1/4
-            - 6: 1/8
-            - 5: 1/16
-            - 4: 1/28
-            - 3: 1/64
-            - 2: 1/128
-            - 1: 1/256
-        """
-        return self.__level
-
-    @level.setter
-    def level(self, value):
-        self._level_setter(value)
+    def __setattr__(self, prop, val):
+        super().__setattr__(prop, val)
+        if prop == IMGCONST.APDB_LEVEL:
+            self._level_setter(val)
 
     def _level_setter(self, value):
         """
-        Edits :attr:`~.SampleResolution.level`.
+        Edits :attr:`~.ResolutionLevel.level`.
 
         SeeAlso:
             Info related to how to set can be found at
-            :attr:`~.SampleResolution.level`.
+            :attr:`~.ResolutionLevel.level`.
             Info related to usage of a separate setter found at
             :attr:`~.SciBase.database`.
         """
-        self._set_new_level(value)
-
-    def _set_new_level(self, value):
-        """
-        Special method to set the level so we can also use on init.
-        """
-        self.__level = value
-        self.__tile_size = pow(2, 17 - self.__level)
+        self.__tile_size = pow(2, 17 - value)
         self.__scale = IMGCONST.N_PIXELS_IN_TILE / self.__tile_size
 
     @property
@@ -138,12 +144,12 @@ class SampleResolution:
         return self.__tile_size
 
 
-class BoundingBox(SampleResolution, SampleBase):
+class BoundingBox(SampleBase):
     """
     Class for the bounding box associated with a certain sample.
 
     This class's basic function is to handle the image bounding box if
-    the :attr:`~.SampleResolution.level` or sampleid is changed. Of note,
+    the :attr:`~.ResolutionLevel.level` or sampleid is changed. Of note,
     the images are stored as tiles in the database at different resolutions,
     here we handle converting between tile based coordinates and pixel based
     coordinates and effects when a requested coordinate references inside a
@@ -152,7 +158,9 @@ class BoundingBox(SampleResolution, SampleBase):
     used as a ``Base`` for most image operations.
     """
 
-    def __init__(self, *args, **kwargs):
+    def __init__(
+        self, *args, level=APDBREF.DEFAULT_IMAGE_RESOLUTION_LEVEL, **kwargs
+    ):
         super().__init__(*args, **kwargs)
         #
         self.bb_px_offset: list[int, int] = IMGCONST.BB_PX_OFFSET_INIT
@@ -166,6 +174,7 @@ class BoundingBox(SampleResolution, SampleBase):
         y offsets.
         """
         self.__bb = BB()
+        self.__resolution = ResolutionLevel(level=level)
 
     @property
     def bb(self) -> BB:
@@ -199,12 +208,23 @@ class BoundingBox(SampleResolution, SampleBase):
         """
         return None in self.__bb
 
+    @property
+    def resolution(self) -> ResolutionLevel:
+        """
+        Resolution dataclass as a :class:`.ResolutionLevel`
+        """
+        return self.__resolution
+
+    @resolution.setter
+    def resolution(self, value: int) -> None:
+        self._level_setter(value)
+
     def pixel_to_tile(self, x: int, y: int = None) -> tuple:
         """
         Converts image pixel coordinates to the tile coordinates.
 
         Performs the basic operation of
-        floor(value / :attr:`~.SampleResolution.tile_size`) for both
+        floor(value / :attr:`~.ResolutionLevel.tile_size`) for both
         x and y values passed. The output tuple can be passed to the
         :ref:`zoomC table<zoomc schema>` to look up the tiles referenced.
 
@@ -230,13 +250,13 @@ class BoundingBox(SampleResolution, SampleBase):
                     provided coordinate inside the tile.
         """
         #
-        x_fraction = x / self.tile_size
+        x_fraction = x / self.resolution.tile_size
         x_tile = math.floor(x_fraction)
         #
         if y is None:
             return x_tile, x_fraction
         #
-        y_fraction = y / self.tile_size
+        y_fraction = y / self.resolution.tile_size
         y_tile = math.floor(y_fraction)
         #
         return x_tile, y_tile, x_fraction, y_fraction
@@ -246,7 +266,7 @@ class BoundingBox(SampleResolution, SampleBase):
         Converts image tile coordinates to pixel coordinates.
 
         Performs the basic operation of
-        value * :attr:`~.SampleResolution.tile_size` for both
+        value * :attr:`~.ResolutionLevel.tile_size` for both
         x and y values passed.
 
         The opposite of this operation is performed by
@@ -263,8 +283,8 @@ class BoundingBox(SampleResolution, SampleBase):
                 y: An integer indicating the y pixel location.
         """
         #
-        x = x_tile * self.tile_size
-        y = y_tile * self.tile_size
+        x = x_tile * self.resolution.tile_size
+        y = y_tile * self.resolution.tile_size
         #
         return x, y
 
@@ -273,7 +293,7 @@ class BoundingBox(SampleResolution, SampleBase):
         Queries for the samples bounding box of image tiles.
 
         Useful for determining the query bounds for a
-        particular image :attr:`~.SampleResolution.level`.
+        particular image :attr:`~.ResolutionLevel.level`.
 
         The basic passed query is:
             select min(x) xmin, min(y) ymin, max(x) xmax, max(y) ymax
@@ -296,7 +316,7 @@ class BoundingBox(SampleResolution, SampleBase):
                 max(y) {IMGCONST.YMAX}
             {SQLQCONST.FROM} {APDBTCONST.DBO}.{APDBTCONST.ZOOMC}
             {SQLQCONST.WHERE} {IMGCONST.APDB_LEVEL}
-                {SQLQCONST.EQUAL_TO} {self.level}
+                {SQLQCONST.EQUAL_TO} {self.resolution.level}
             {SQLQCONST.AND} {APDBTCONST.SAMPLEID}
                 {SQLQCONST.EQUAL_TO} {self.sampleid}
         """
@@ -380,7 +400,7 @@ class BoundingBox(SampleResolution, SampleBase):
         Reset the :attr:`~.BoundingBox.bb` for a sample to the max size.
 
         The new size will correspond to maximum pixel size of the
-        :attr:`~.SampleResolution.level`.
+        :attr:`~.ResolutionLevel.level`.
         """
         self.bb = BB()
         self._reset_bb_px_offset()
@@ -390,7 +410,7 @@ class BoundingBox(SampleResolution, SampleBase):
         self._reset_bb()
 
     def _level_setter(self, value) -> None:
-        super()._level_setter(value)
+        self.__resolution = ResolutionLevel(level=value)
         self._reset_bb()
 
     def _get_region_pixel_location(
@@ -412,14 +432,20 @@ class BoundingBox(SampleResolution, SampleBase):
         if edge == IMGCONST.EDGE_MAX:
             return (
                 math.ceil(
-                    self.tile_size * fractional_tile_position * self.scale
+                    self.resolution.tile_size
+                    * fractional_tile_position
+                    * self.resolution.scale
                 )
-                / self.scale
+                / self.resolution.scale
             )
         #
         return (
-            math.floor(self.tile_size * fractional_tile_position * self.scale)
-            / self.scale
+            math.floor(
+                self.resolution.tile_size
+                * fractional_tile_position
+                * self.resolution.scale
+            )
+            / self.resolution.scale
         )
 
     def _get_bb_px_offset(self, xmin_f: float, ymin_f: float) -> list:
@@ -452,7 +478,9 @@ class BoundingBox(SampleResolution, SampleBase):
             min_f: the fraction edge of the region in tile units
         """
         return math.floor(
-            (min_f - numpy.floor(min_f)) * self.tile_size * self.scale
+            (min_f - numpy.floor(min_f))
+            * self.resolution.tile_size
+            * self.resolution.scale
         )
 
     def _get_fractional_max(self, max_f: float, min_tile: int) -> int:
@@ -466,7 +494,11 @@ class BoundingBox(SampleResolution, SampleBase):
             max_f: the fraction edge of the region in tile units
             min_tile: the minimum tile of the image (int)
         """
-        return math.ceil((max_f - min_tile) * self.tile_size * self.scale)
+        return math.ceil(
+            (max_f - min_tile)
+            * self.resolution.tile_size
+            * self.resolution.scale
+        )
 
     def _get_fractional_tile_edges(
         self,
@@ -534,11 +566,11 @@ class BoundingBox(SampleResolution, SampleBase):
             )
         #
         gdf = gdf.scale(
-            self.scale,
-            self.scale,
+            self.resolution.scale,
+            self.resolution.scale,
             origin=(
-                ((self.bb_px_offset[0]) * self.scale),
-                ((self.bb_px_offset[1]) * self.scale),
+                ((self.bb_px_offset[0]) * self.resolution.scale),
+                ((self.bb_px_offset[1]) * self.resolution.scale),
                 0,
             ),
         )

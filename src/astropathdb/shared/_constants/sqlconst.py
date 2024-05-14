@@ -51,4 +51,4 @@ class SQLQCONST:  # pylint: disable=too-few-public-methods
     GREATER_OR_EQUAL_TO = f"{GREATER_THAN}{EQUAL_TO}"
     LESS_OR_EQUAL_TO = f"{LESS_THAN}{EQUAL_TO}"
 
-    SELECT_STAR_FROM = f"{SELECT} * {FROM}"
+    SELECT_STAR_FROM = f"{SELECT} * {FROM} "

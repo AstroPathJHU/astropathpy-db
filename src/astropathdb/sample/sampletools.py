@@ -3,8 +3,8 @@ sample level classes
 """
 
 import pandas
-from .imgannos import ImgAnnoBase
 
+from .imgannos import ImgAnnoBase
 from ..geoms.celltools import CellBase
 from ..dbutils.image import ImageUtils
 from ..sql.sqlutils import CellTypeFilter

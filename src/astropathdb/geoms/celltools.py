@@ -8,7 +8,6 @@ import pandas
 from ..dbutils.spatial import SpatialUtils
 from ..sample.samplebase import SampleBase
 from ..sql.sqlutils import CellTypeFilter
-
 from ..shared._constants import APDBTCONST
 from ..shared._constants import DCONST
 
