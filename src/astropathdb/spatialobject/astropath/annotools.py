@@ -6,13 +6,14 @@ database
 import geopandas
 import pandas
 
-from ..dbutils.spatial import SpatialUtils
-from ..sample.samplebase import SampleBase
-from ..img.image_masking import get_image_tissue_mask
-from ..dbutils.utils import ClassUtils
+from .samplebase import SampleBase
+from ...astrodb.astrodbutils import AstroDB
+from ...shared.utils.spatial import SpatialUtils
+from ...shared.utils.image_masking import get_image_tissue_mask
+from ...shared.utils.sharedutils import ClassUtils
 
 
-class AnnoBase(SampleBase, SpatialUtils):
+class AnnoBase(SampleBase, AstroDB, SpatialUtils):
     """
     class to retrieve the annotation data from the database
     """

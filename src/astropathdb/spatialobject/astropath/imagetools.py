@@ -13,16 +13,16 @@ import numpy
 import pandas
 import xarray
 
-# from spatialdata.models import Image2DModel
-# from spatialdata.transformations.transformations import Identity
+from spatialdata.models import Image2DModel
+from spatialdata.transformations.transformations import Identity
 
 
 from .spatialtools import BoundingBox
-from ..shared._constants import IMGCONST
-from ..shared._constants import DCONST
-from ..shared._constants import SQLQCONST
-from ..shared._constants import APDBTCONST
-from ..shared._constants import DREF
+from ...shared._constants import IMGCONST
+from ...shared._constants import DCONST
+from ...shared._constants import SQLQCONST
+from ...shared._constants import APDBTCONST
+from ...shared._constants import DREF
 
 
 class ImageBase(BoundingBox):
@@ -286,7 +286,6 @@ class ImageBase(BoundingBox):
         ddf = self.__image_pandas_to_dask(img, **kwargs)
         self._set_bb_from_image_query(ddf)
         im = self.__stitch_images_xarray(ddf)
-        return im
-        # Image2DModel.parse(
-        #    im, transformations={str(self.resolution.level): Identity()}
-        # )
+        return Image2DModel.parse(
+            im, transformations={str(self.resolution.level): Identity()}
+        )

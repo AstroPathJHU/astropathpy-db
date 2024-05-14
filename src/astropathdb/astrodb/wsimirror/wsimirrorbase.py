@@ -13,7 +13,7 @@ from ...shared._constants import APDBQCONST
 from ...shared._constants import APDBTCONST
 from ...shared._constants import APDBREF
 from ...shared._constants import DCONST
-from ...scitools.sciserverutils import SciBase
+from ...shared.sciserverutils import SciBase
 from .cellmeta import CellMeta
 from .metadata import MetaData
 from .wsischema import WsiSchema

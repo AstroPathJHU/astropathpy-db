@@ -2,8 +2,8 @@
 Basic database utilities for setting a wsi access point
 """
 
-from ...scitools.sciserverutils import SciBase
-from ...dbutils.utils import ClassUtils
+from ...shared.sciserverutils import SciBase
+from ...shared.utils.sharedutils import ClassUtils
 
 
 class WsiMirrorBase(SciBase):  # pylint: disable=too-few-public-methods

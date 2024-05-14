@@ -9,8 +9,8 @@ import sqlalchemy
 from sqlalchemy.orm import declarative_base
 from sqlalchemy.dialects import mssql
 
-from ...scitools.sciserverutils import SciBase
 from ...shared._constants import SQLTYPECONST
+from ...shared.sciserverutils import SciBase
 
 
 @dataclass

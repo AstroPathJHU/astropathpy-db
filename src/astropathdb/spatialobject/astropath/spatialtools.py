@@ -1,5 +1,7 @@
 """
-base classes for defining a spatial region
+Base classes for defining a spatial region
+
+Includes classes for defining resolution and bounding box coordinates.
 """
 
 from typing import Optional
@@ -11,13 +13,13 @@ import math
 import numpy
 import geopandas
 
-from ..sample.samplebase import SampleBase
-from ..shared._constants import APDBREF
-from ..shared._constants import IMGCONST
-from ..shared._constants import SQLQCONST
-from ..shared._constants import APDBTCONST
-from ..logging import EXCEPT
-from ..logging import astropathdb_logger
+from .samplebase import SampleBase
+from ...shared._constants import APDBREF
+from ...shared._constants import IMGCONST
+from ...shared._constants import SQLQCONST
+from ...shared._constants import APDBTCONST
+from ...logging import EXCEPT
+from ...logging import astropathdb_logger
 
 
 class BB(Mapping):

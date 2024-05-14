@@ -15,8 +15,8 @@ import SciServer.CasJobs as cj
 from ..logging import EXCEPT
 from ..logging import astropathdb_logger
 from ..shared._constants import APDBREF
-from ..shared._constants import FCONST
 from ..shared._constants import DCONST
+from ..shared._constants import FCONST
 from ..shared._constants import SQLINCONST
 from ..shared._constants import SQLQCONST
 

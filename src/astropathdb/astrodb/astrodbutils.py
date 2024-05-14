@@ -4,15 +4,14 @@ Builds an AstroDB object.
 Mirroring some of the objects from the database.
 """
 
-from .wsimirror.wsimirrorbase import WsiMirror
 from .dbsession.builddbsession import LoadDBSession
-from ..sql.sqlutils import SQL
-from ..shared._constants import APDBWSICONST
-from ..logging import EXCEPT
+from .wsimirror.wsimirrorbase import WsiMirror
 from ..logging import astropathdb_logger
+from ..logging import EXCEPT
+from ..shared._constants import APDBWSICONST
+from ..shared.sqlutils import SQL
 
 
-#
 class AstroDB(WsiMirror, SQL):
     """
     This is the base class for connecting to the databases.
