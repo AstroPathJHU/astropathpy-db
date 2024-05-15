@@ -12,6 +12,9 @@ from dataclasses import dataclass
 import math
 import numpy
 import geopandas
+from spatialdata.transformations.transformations import Scale
+from spatialdata.transformations.transformations import Translation
+from spatialdata.transformations.transformations import Sequence
 
 from ...spatialobject.astropath.samplebase import SampleBase
 from .._constants import APDBREF
@@ -162,9 +165,7 @@ class BoundingBox(SampleBase):
     used as a ``Base`` for most image operations.
     """
 
-    def __init__(
-        self, *args, level=APDBREF.DEFAULT_IMAGE_RESOLUTION_LEVEL, **kwargs
-    ):
+    def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         #
         self.bb_px_offset: list[int, int] = IMGCONST.BB_PX_OFFSET_INIT
@@ -178,7 +179,7 @@ class BoundingBox(SampleBase):
         y offsets.
         """
         self.__bb = BB()
-        self.__resolution = ResolutionLevel(level=level)
+        self.__resolution = ResolutionLevel()
 
     @property
     def bb(self) -> BB:
@@ -222,6 +223,22 @@ class BoundingBox(SampleBase):
     @resolution.setter
     def resolution(self, value: int) -> None:
         self._level_setter(value)
+
+    @property
+    def global_transformation(self) -> Sequence:
+        """Global transformation for the current resolution and bounding box"""
+        scale = Scale(
+            [1 / self.resolution.scale, 1 / self.resolution.scale],
+            axes=("x", "y"),
+        )
+        translation = Translation(
+            [
+                self.bb["xmin"] - self.bb_px_offset[0],
+                self.bb["ymin"] - self.bb_px_offset[1],
+            ],
+            axes=("x", "y"),
+        )
+        return Sequence([scale, translation])
 
     def pixel_to_tile(self, x: int, y: int = None) -> tuple:
         """

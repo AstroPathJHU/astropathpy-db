@@ -16,7 +16,6 @@ import xarray
 from spatialdata.models import Image2DModel
 from spatialdata.transformations.transformations import Identity
 
-
 from ...shared.utils.resolution_mapping import BoundingBox
 from ...shared._constants import IMGCONST
 from ...shared._constants import DCONST
@@ -269,7 +268,7 @@ class ImageBase(BoundingBox):
             stitched_image, dims=IMGCONST.SPATIAL_IMAGE_DIMS
         )
 
-    def load_image(self, *args, **kwargs):
+    def load_image(self, *args, level=None, **kwargs):
         """
         Query an image from the database and return it as an xarray.
 
@@ -281,6 +280,8 @@ class ImageBase(BoundingBox):
                 :meth:`~.ImageBase.__image_pandas_to_dask`
                 (specifically ``npartitions``).
         """
+        if level is not None:
+            self.resolution = level
         dask.config.set(DCONST.DASK_CONVERT_STRING_FALSE)
         img = self.query_image(*args, **kwargs)
         ddf = self.__image_pandas_to_dask(img, **kwargs)

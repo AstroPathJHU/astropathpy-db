@@ -30,11 +30,13 @@ class SciBase:
 
     def __init__(
         self,
+        *args,
         database: str = APDBREF.DEFAULT_ASTRO_DATABASE,
         username: Optional[str] = None,
         password: Optional[str] = None,
         credential_filename: Optional[Union[str, pathlib.Path]] = None,
         db_connect: bool = True,
+        **kwargs,
     ):
         """
         Gets the sciserver authentication key for a user. If no input is added
@@ -51,6 +53,8 @@ class SciBase:
                 username and password on two lines of the file.
             db_connect: whether or not to build a database connection
         """
+        #
+        super().__init__(*args, **kwargs)
         #
         if db_connect:
             self.__sci_login(username, password, credential_filename)
