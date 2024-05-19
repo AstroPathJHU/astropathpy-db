@@ -11,6 +11,7 @@ from dataclasses import dataclass
 
 import math
 import numpy
+import pandas
 import geopandas
 from spatialdata.transformations.transformations import Scale
 from spatialdata.transformations.transformations import Translation
@@ -229,14 +230,14 @@ class BoundingBox(SampleBase):
         """Global transformation for the current resolution and bounding box"""
         scale = Scale(
             [1 / self.resolution.scale, 1 / self.resolution.scale],
-            axes=("x", "y"),
+            axes=(APDBTCONST.X, APDBTCONST.Y),
         )
         translation = Translation(
             [
-                self.bb["xmin"] - self.bb_px_offset[0],
-                self.bb["ymin"] - self.bb_px_offset[1],
+                self.bb[IMGCONST.XMIN] - self.bb_px_offset[0],
+                self.bb[IMGCONST.YMIN] - self.bb_px_offset[1],
             ],
-            axes=("x", "y"),
+            axes=(APDBTCONST.X, APDBTCONST.Y),
         )
         return Sequence([scale, translation])
 
@@ -377,6 +378,23 @@ class BoundingBox(SampleBase):
         #
         return xmin, xmax, ymin, ymax
 
+    def get_tiles_xy(self) -> pandas.DataFrame:
+        """
+        Get the image tiles x and y values for a sample and level.
+        """
+        sql = f"""
+            {SQLQCONST.SELECT} {SQLQCONST.DISTINCT}
+                {APDBTCONST.X}, {APDBTCONST.Y}
+            {SQLQCONST.FROM} {APDBTCONST.DBO}.{APDBTCONST.ZOOMC}
+            {SQLQCONST.WHERE} {IMGCONST.APDB_LEVEL}
+                {SQLQCONST.EQUAL_TO} {self.resolution.level}
+            {SQLQCONST.AND} {APDBTCONST.SAMPLEID}
+                {SQLQCONST.EQUAL_TO} {self.sampleid}
+            {SQLQCONST.ORDERBY} 1,2
+        """
+        #
+        return self.query(sql)
+
     def _reset_bb_px_offset(self) -> None:
         """
         Reset the BB pixel offset from requested and actual coordinates.
@@ -428,7 +446,7 @@ class BoundingBox(SampleBase):
         :attr:`~.ResolutionLevel.level`.
         """
         if not self._bb_isnone():
-            self.bb = BB()
+            self.__bb = BB()
         self._reset_bb_px_offset()
 
     def _sampleid_setter(self, value) -> None:

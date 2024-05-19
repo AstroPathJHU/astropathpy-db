@@ -8,7 +8,7 @@ import pandas
 from .samplebase import SampleBase
 from ...shared.utils.spatial import SpatialUtils
 from ...astrodb.astrodbutils import AstroDB
-from ...shared.sqlutils import CellTypeFilter
+from ...shared.utils.sql import CellTypeFilter
 from ...shared._constants import APDBTCONST
 from ...shared._constants import DCONST
 

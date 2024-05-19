@@ -2,7 +2,7 @@
 basic sample class
 """
 
-from ...shared.sciserverutils import SciBase
+from ...shared.utils.sciserver import SciBase
 
 
 class SampleBase(SciBase):

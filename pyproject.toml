@@ -27,7 +27,7 @@ dependencies = [
     "Pillow",
     "requests",
     "scikit-image",
-    "SciServer @ git+https://github.com/sciserver/SciScript-Python.git/#egg=pkg&subdirectory=py3",
+    "SciServer @ git+https://github.com/AstroPathJHU/SciScript-Python.git/#egg=pkg&subdirectory=py3",
     "seaborn",
     "segment.anything",
     "shapely",

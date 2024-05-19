@@ -7,7 +7,7 @@ import pandas
 from .imgannos import ImgAnnoBase
 from .geoms import CellGeoms
 from ...shared.utils.image import ImageUtils
-from ...shared.sqlutils import CellTypeFilter
+from ...shared.utils.sql import CellTypeFilter
 
 
 class SampleObj(ImgAnnoBase, CellGeoms):

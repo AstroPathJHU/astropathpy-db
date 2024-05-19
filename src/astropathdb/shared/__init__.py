@@ -1,5 +1,5 @@
 """shared tools"""
 
-from .sciserverutils import SciBase
+from .utils.sciserver import SciBase
 
 __all__ = ("SciBase",)
