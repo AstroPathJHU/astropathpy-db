@@ -10,7 +10,7 @@ from sqlalchemy.orm import declarative_base
 from sqlalchemy.dialects import mssql
 
 from ...shared._constants import SQLTYPECONST
-from ...shared.sciserverutils import SciBase
+from ...shared.utils.sciserver import SciBase
 
 
 @dataclass

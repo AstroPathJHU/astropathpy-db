@@ -9,7 +9,7 @@ class APDBREF:  # pylint: disable=too-few-public-methods
     DEFAULT_ASTRO_DATABASE = "wsi01"
     DEFAULT_SQL_QUERY = DCONST.EMPTY_STRING
 
-    DEFAULT_CREDS_FILEPATH = "../creds/sciserver_creds.txt"
+    DEFAULT_CREDS_FILEPATH = "../../../../scicreds/sciserver_creds.txt"
 
     DEFAULT_GEOM_WKT_NAME = "wkt"
 

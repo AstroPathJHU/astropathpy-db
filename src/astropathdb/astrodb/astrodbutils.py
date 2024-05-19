@@ -9,7 +9,7 @@ from .wsimirror.wsimirrorbase import WsiMirror
 from ..logging import astropathdb_logger
 from ..logging import EXCEPT
 from ..shared._constants import APDBWSICONST
-from ..shared.sqlutils import SQL
+from ..shared.utils.sql import SQL
 
 
 class AstroDB(WsiMirror, SQL):

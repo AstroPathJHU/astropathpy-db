@@ -12,13 +12,13 @@ import shapely
 import sqlalchemy
 import SciServer.CasJobs as cj
 
-from ..logging import EXCEPT
-from ..logging import astropathdb_logger
-from ..shared._constants import APDBREF
-from ..shared._constants import DCONST
-from ..shared._constants import FCONST
-from ..shared._constants import SQLINCONST
-from ..shared._constants import SQLQCONST
+from ...logging import EXCEPT
+from ...logging import astropathdb_logger
+from .._constants import APDBREF
+from .._constants import DCONST
+from .._constants import FCONST
+from .._constants import SQLINCONST
+from .._constants import SQLQCONST
 
 
 class SciBase:
@@ -225,6 +225,7 @@ class SciBase:
             Union[str, sqlalchemy.sql.expression.ClauseElement]
         ] = None,
         long: Optional[bool] = False,
+        db: str = None,
     ) -> pandas.DataFrame:
         """
         Queries a specified database with an input sql statement.
@@ -237,20 +238,19 @@ class SciBase:
             sql: the sql statement to use
             long: logical to use a long cas jobs query or not
                 (default = ``FALSE`` )
+            db: database context (example: "MyDB")
         """
         self.__handle_sql(sql)
         #
         if long:
-            if self.__database is None:
-                job_id = cj.submitJob(self.sql)
+            if db is not None:
+                job_id = cj.submitJob(self.sql, context=db)
             else:
                 job_id = cj.submitJob(self.sql, context=self.__database)
-            #
             df = cj.waitForJob(job_id, verbose=False)
-            #
         else:
-            if self.__database is None:
-                df = cj.executeQuery(self.sql)
+            if db is not None:
+                df = cj.executeQuery(self.sql, context=db)
             else:
                 df = cj.executeQuery(self.sql, context=self.__database)
 

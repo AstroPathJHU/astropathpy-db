@@ -11,7 +11,7 @@ from ...astrodb.astrodbutils import AstroDB
 from ...shared.utils.image_masking import get_image_tissue_mask
 from ...shared.utils.sharedutils import ClassUtils
 from ...shared.utils.spatial import SpatialUtils
-from ...shared.sqlutils import CellTypeFilter
+from ...shared.utils.sql import CellTypeFilter
 from ...shared._constants import APDBTCONST
 from ...shared._constants import DCONST
 

@@ -33,6 +33,8 @@ class APDBTCONST:  # pylint: disable=too-few-public-methods
     PX = "px"
     PY = "py"
     SAMPLEID = "sampleid"
+    X = "x"
+    Y = "y"
 
 
 class APDBWSICONST:  # pylint: disable=too-few-public-methods

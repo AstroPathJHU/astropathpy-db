@@ -2,7 +2,7 @@
 Basic database utilities for setting a wsi access point
 """
 
-from ...shared.sciserverutils import SciBase
+from ...shared.utils.sciserver import SciBase
 from ...shared.utils.sharedutils import ClassUtils
 
 
