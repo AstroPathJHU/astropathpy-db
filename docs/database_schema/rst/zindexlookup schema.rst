@@ -1,16 +1,75 @@
-:orphan:
+.. include:: ./../defs/short_description.txt
 
 .. _zindexlookup_schema:
-.. include:: ./../defs/short_description.txt
-.. include:: ./../defs/terms.txt
 
-Zindexlookup Schema
+=======================
+Zindexlookup Table
 =======================
 
 \ |zindexlookup_short_description|
 
-.. csv-table:: Zindexlookup Schema
-   :file: ./../csv/zindexlookup schema.csv
-   :widths: 10, 10, 5, 70
-   :header-rows: 1
-   :class: longtable
+.. tab-set::
+
+   .. tab-item:: WSI01
+
+      .. csv-table:: WSI01 Zindexlookup Schema
+         :file: ./../csv/wsi01/zindexlookup schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI02
+
+      .. csv-table:: WSI02 Zindexlookup Schema
+         :file: ./../csv/wsi02/zindexlookup schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI03
+
+      .. csv-table:: WSI03 Zindexlookup Schema
+         :file: ./../csv/wsi03/zindexlookup schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI04
+
+      .. csv-table:: WSI04 Zindexlookup Schema
+         :file: ./../csv/wsi04/zindexlookup schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI06
+
+      .. csv-table:: WSI06 Zindexlookup Schema
+         :file: ./../csv/wsi06/zindexlookup schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI09
+
+      .. csv-table:: WSI09 Zindexlookup Schema
+         :file: ./../csv/wsi09/zindexlookup schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI11
+
+      .. csv-table:: WSI11 Zindexlookup Schema
+         :file: ./../csv/wsi11/zindexlookup schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI13
+
+      .. csv-table:: WSI13 Zindexlookup Schema
+         :file: ./../csv/wsi13/zindexlookup schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable

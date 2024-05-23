@@ -1,253 +1,72 @@
-table:
-  name: name
-  description: description
-  dtype: table
-  
 abclone:
-  name: AbClone
   description: >- 
     The antibody clone.
-  dtype: varchar
 
 abdilution:
-  name: AbDilution
   description: >- 
     The dilution of the antibody used when staining.
-  dtype: varchar
   
 ablot:
-  name: AbLot
   description: >- 
     The lot number of antibody reagents.
-  dtype: varchar
-
-affine_description: 
-  name: description
-  description:  NA 
-  dtype: varchar
-
-affine_n:
-  name: n
-  description: NA
-  dtype: int
-
-affine_value:
-  name: value 
-  description: NA
-  dtype: int
-
-align_code:
-  name: code
-  description: NA
-  dtype: int
-
-align_covxx:
-  name: covxx
-  description: NA
-  dtype: float
-
-align_covyy:
-  name: covyy
-  description: NA
-  dtype: float
-
-align_covxy:
-  name: covxy
-  description: NA
-  dtype: float
-
-align_dx:
-  name: dx
-  description: NA
-  dtype: float
-
-align_dy:
-  name: dy
-  description: NA
-  dtype: float
-
-align_exit:
-  name: exit
-  description: NA
-  dtype: int
-
-align_layer:
-  name: layer
-  description: NA 
-  dtype: int
-
-align_mse1:
-  name: mse1
-  description: NA
-  dtype: float
-
-align_mse2:
-  name: mse2
-  description: NA
-  dtype: float
-
-align_mse3:
-  name: mse3
-  description: NA
-  dtype: float
-
-align_n:
-  name: n
-  description: NA
-  dtype: int
-
-align_p1:
-  name: p1
-  description: NA
-  dtype: int
-
-align_p2:
-  name: p2
-  description: NA
-  dtype: int
-
-align_sc:
-  name: sc
-  description: NA
-  dtype: float
 
 annoid:
-    name: AnnoID 
     description: >- 
       The unique annotation id.
-    dtype: int
 
 annofrac:
-  name: annofrac
   description: >- 
     The fractional area of an HPFs primarea in the 'good tissue' annotation.
-  dtype: float
 
-annos_dbname:
-  name: dbname
-  description: >- 
-    The name used in the database to specify this annotation layer. This
-    was added to handle spelling/formatting errors in the original names.
-  dtype: varchar
-
-annos_layer:
-  name: layer
-  description: >- 
-    A numeric id for the tissue annotation which is unique for each 
-    lname.
-  dtype: int
-
-annos_originalname:
-  name: originalname
-  description: >- 
-    The original layer name from the annotations file.
-  dtype: varchar
-
-annos_xposition:
-  name: xposition
-  description: >- 
-    An x position offset for the annotation.
-  dtype: float
-
-annos_xml:
-  name: xml
-  description: >- 
-    The name of the xml file for the annotation.
-  dtype: long_varchar
-
-annos_xmlsha:
-  name: xmlsha
-  description: >- 
-    A hash string for the annotation file.
-  dtype: long_varchar
-
-annos_yposition:
-  name: yposition
-  description: >- 
-    A y position offset for the annotation.
-  dtype: float
-
-annos_source:
-  name: annotationSource
+annotationsource:
   description: >- 
     The source of the annotation (i.e. 'mask', 'qptiff', 'testing').
-  dtype: varchar
 
 batchid:
-  name: BatchID
   description: >- 
     The id for the batch of slides that was scanned and 
     stained together. Each project has it's own set of 
     batch ids (typically starting at 1).
-  dtype: int
 
 bit:
-  name: bit
   description: >- 
     Which bit that indicates that a cell is positive for
     the antibody in the particular opal.
-  dtype: tinyint
 
 bname:
-  name: bname
   description: >- 
     The cell boundary layer name in text format.
-  dtype: varchar
 
 btype:
-  name: btype 
   description: >- 
     A unique integer specifying the boundary type 
     (used in the cellgeom table to specify which boundary 
     a particular row specifies).
-  dtype: int
 
 cellid:
-  name: cellid
   description: >- 
     The id used in the database for this cell's data.
-  dtype: bigint
+
+cell:
+  description: >- 
+    The id generated in MaSS.
 
 cellnum:
-  name: CellNum
   description: >-
     The cell identifying number from inForm.
-  dtype: int
 
 cellxpos:
-  name: CellXPos
   description: >-
     The cell center x position relative to the HPF.
-  dtype: int
 
 cellypos:
-  name: CellYPos
   description: >-
     The cell center y position relative to the HPF.
-  dtype: int
 
-cellzindex_n:
-  name: "n"
+code:
   description: NA
-  dtype: int
-
-cexpression:
-  name: C\[Compartment\]X
-  description: >-
-    The intensity of the compartment of interest set in the merge config 
-    table for Opal X fluorophore.
-  opal_superset: true
-  dtype: float
-
-clinical_misc:
-  name: Miscellaneous Variables
-  description: >- 
-    Other variables included by the user who created the
-    clinical table before upload, these vary by project.
-  dtype: unknown
 
 coexpressionstatus:
-  name: CoexpressionStatus
   description: >- 
     This column is different for 'expression' and 'lineage' phenotypes.
     For 'exrpression' markers the input is the opal dyes of the 'lineage' 
@@ -258,214 +77,272 @@ coexpressionstatus:
     the specified marker e.g. if CD8+ (540) - FoxP3+ (570) cells are 
     accepted; in the CD8 row add (570) for FoxP3 and in the FoxP3 row add 
     (540) for CD8.
-  dtype: varchar
 
-cohortid:
-  name: Cohort
+cohort:
   description: >- 
     A numeric cohort identifier. Patients can be in multiple 
     projects but not typically multiple cohorts. 
-  dtype: int
+
 
 color:
-  name: Color
   description: >- 
     Hex color value, used in visualizations and the AstroPath interactive 
     viewer.   
-  dtype: short_varchar
-
-color_00:
-  name: Color
-  description: >- 
-    Hex color value with 00 instead of a #, used in visualizations and 
-    the AstroPath interactive viewer.
-  dtype: short_varchar
 
 comp:
-  name: Comp
   description: >- 
     A single letter indicating the cell compartment from the merge congif 
     tables. Options include ``M``, ``N``, ``C```.
-  dtype: varchar
+
 
 compartment:
-  name: Compartment
   description: >- 
     The cell compartment from the inForm tables to use when loading in the 
     database. Options include ``EntireCell``, ``Membrane``, ``Nucleus``, 
     ``Cytoplasm``.
-  dtype: varchar
 
-constants_description: 
-  name: Description
+covxx:
+  description: NA
+
+covyy:
+  description: NA
+
+covxy:
+  description: NA
+
+dbname:
   description: >- 
-    A description of the indicated constant.
-  dtype: long_varchar
+    The name used in the database to specify this annotation layer. This
+    was added to handle spelling/formatting errors in the original names.
 
-constants_name:
-  name: Name
+dx:
+  description: NA
+
+dy:
+  description: NA
+
+exit:
+  description: NA
+
+mse1:
+  description: NA
+
+mse2:
+  description: NA
+
+mse3:
+  description: NA
+
+n:
+  description: NA
+
+originalname:
+  description: >- 
+    The original layer name from the annotations file.
+
+p1:
+  description: NA
+
+p2:
+  description: NA
+
+sc:
+  description: NA
+
+xposition:
+  description:
+    annotations: An x position offset for the annotation.
+    qptiff: >-
+      The starting x position of the qptiff for the im3 coordinates. 
+
+xml:
+  description: >- 
+    The name of the xml file for the annotation.
+
+xmlsha:
+  description: >- 
+    A hash string for the annotation file.
+
+yposition:
+  description:
+    annotations: An y position offset for the annotation.
+    qptiff: >-
+      The starting y position of the qptiff for the im3 coordinates. 
+
+name:
   description: >- 
     The name of the constant (ex: fwidth, fheight, flayers).
-  dtype: varchar
 
-constants_units:
-  name: Units
+
+units:
   description: >- 
     The units for the indicated constant (typically: NULL, pixels, microns).  
-  dtype: varchar
 
-constants_value:
-  name: Value
+
+value:
   description: >- 
     The value for the indicated image/sample constant. 
-  dtype: float
+ 
 
 cov_xx:
-  name: cov_xx
   description: NA
-  dtype: float
+ 
 
 cov_xy:
-  name: cov_xy
   description: NA
-  dtype: float
+ 
 
 cov_yy:
-  name: cov_yy
   description: NA
-  dtype: float
+ 
 
-ctrl_date:
-  name: Date
+date:
   description: >-
     The scan date from the image name for the control TMA.
-  dtype: varchar
 
-ctrl_id:
-  name: CtrlID
+
+ctrlid:
   description: >-
     A unique ID specified in the database for the control
-  dtype: int
 
-ctrl_id_string:
-  name: Ctrl
+
+ctrl:
   description: >-
     The control id from the image name for the control TMA.
-  dtype: varchar
 
-ctrl_marker:
-  name: marker
+
+marker:
   description: >-
     The marker layer from the component tiff images that this row corresponds 
     to.
-  dtype: int
 
-ctrl_m1:
-  name: m1
+
+m1:
   description: NA
-  dtype: float
+ 
 
-ctrl_m2:
-  name: m2
+m2:
   description: NA
-  dtype: float
+ 
 
-ctrl_opalX:
-  name: opalX
+opal480:
   description: >-
     The batch shift value for the Opal X fluorophore.
-  opal_superset: true
-  dtype: float
+ 
+opal520:
+  description: >-
+    The batch shift value for the Opal X fluorophore.
+ 
+opal540:
+  description: >-
+    The batch shift value for the Opal X fluorophore.
+ 
+opal570:
+  description: >-
+    The batch shift value for the Opal X fluorophore.
+ 
+opal620:
+  description: >-
+    The batch shift value for the Opal X fluorophore.
+ 
+opal650:
+  description: >-
+    The batch shift value for the Opal X fluorophore.
+ 
+opal690:
+  description: >-
+    The batch shift value for the Opal X fluorophore.
+ 
+opal780:
+  description: >-
+    The batch shift value for the Opal X fluorophore.
 
-ctrl_tma_id:
-  name: TMA
+tma:
   description: >-
     A unique identifier for the control TMA.
-  dtype: varchar
 
-ctrl_tma_cx:
-  name: cx
-  description: >-
-    The x grid coordinate for the control TMA.
-  dtype: int
-
-ctrl_tma_cy:
-  name: cy
-  description: >-
-    The y grid coordinate for the control TMA.
-  dtype: int
-
-ctrl_tma_core_id:
-  name: ncore
-  description: >-
-    A core id defined in the database
-  dtype: varchar
-
-ctrl_tma_core_id_string:
-  name: Core
+core:
   description: >-
     The core id from the image name for the control TMA.
-  dtype: varchar
-
-ctrl_tma_tissue:
-  name: Tissue
-  description: >-
-    The tissue type for the control TMA core.
-  dtype: varchar
 
 cx:
-  name: cx
-  description: >-
-    The hpf center x position.
-  dtype: int
+  description:
+    ctrlcores: >-
+      The x grid coordinate for the control TMA.
+    cell: >-
+      The x position for the cell.
+    cellall: >-
+      The x position for the cell.
+    exposures: >-
+      The hpf center x position.
+    hpf: >-
+      The hpf center x position.
+    hpfall: >-
+      The hpf center x position.
+    imstat: >-
+      The hpf center x position.
+    rect: >-
+      The hpf center x position.
 
 cy:
-  name: cy
-  description: >-
-    The hpf center y position.
-  dtype: int
+  description:
+    ctrlcores: >-
+      The y grid coordinate for the control TMA.
+    cell: >-
+      The y position for the cell.
+    cellall: >-
+      The y position for the cell.
+    exposures: >-
+      The hpf center y position.
+    hpf: >-
+      The hpf center y position.
+    hpfall: >-
+      The hpf center y position.
+    imstat: >-
+      The hpf center y position.
+    rect: >-
+      The hpf center y position.
 
-duplicates_tag:
-  name: tag
-  description: NA
-  dtype: int
-
-duplicates_mux:
-  name: mux
-  description: NA
-  dtype: int
+description: 
+  description: >- 
+    A description of the indicated values.
 
 entirecellarea:
-  name: EntireCellArea
   description: >-
     The cell area in pixels.
-  dtype: float
 
-exposures_cx:
-  name: cx
-  description: The x coordinate from the image name for the entry.
-  dtype: int
+layer:
+  description:
+    annotations: >- 
+      A numeric id for the tissue annotation which is unique for each 
+      lname.
+    mergeconfig: >-
+      The image layer in the component tiff images.
+    align: NA
+    exposures: NA
+    exprmarkers: NA
 
-exposures_cy:
-  name: cy
-  description: The y coordinate from the image name for the entry.
-  dtype: int
+mux:
+  description: NA
 
-exposures_layer:
-  name: layer
-  description: The layer from the im3 image for the entry.
-  dtype: int
+ncore:
+  description: >-
+    A core id defined in the database
 
-exposures_exp:
-  name: exp
+tag:
+  description: NA
+
+tissue:
+  description: >-
+    The tissue type for the control TMA core.
+
+exp:
   description: The exposure time (ms).
-  dtype: float
 
 expr:
-  name: Expr
   description: >- 
     The numeric value of the Opal stained prepended with 'Opal'.  
-  dtype: varchar
+
 
 exprphenotype:
   name: ExprPhenotype
@@ -474,583 +351,1145 @@ exprphenotype:
     markers this cell is positive for, use with the exprphenotype 
     table to determine which bit/value pairs correspond to which 
     opal expressions.
-  dtype: int
+
 
 field:
   name: field
   description: >-
     The field number for this hpf (unqiue to each slide).
-  dtype: int
+
 
 fileid:
   name: fileid
   description: >-
     A unique numeric value provided to a file necessary for database loading.
-  dtype: int
+
 
 fname:
   name: fname
   description: >-
     The file name of the image.
-  dtype: long_varchar
 
 ganno:
   name: ganno
   description: >- 
     The full resolution tissue annotation in a geometry format.
-  dtype: geometry_poly
 
-ganno_field:
-  name: ganno
-  description: A polygon for the field in the 'good tissue' annotation.
-  dtype: geometry_poly  
 
 ganno2:
-  name: ganno2
   description: >- 
     A reduced resolution tissue annotation in a geometry format.
-  dtype: geometry_poly
+
 
 ganno3:
-  name: ganno3
   description: >- 
     A further reduced resolution tissue annotation in a 
     geometry format.
-  dtype: geometry_poly
 
-gc: 
-  name:  gc
+
+gc:
   description: NA
-  dtype: int
+
 
 gfull:
-  name: gfull
   description: A polygon for the field.
-  dtype: geometry_poly  
+  
 
-goverlaps:
-  name: geom 
+geom:
   description: >-
-    A geometry of the image overlaps.
-  dtype: geometry_poly
+    A geometry object
+
 
 gpos:
-  name: pos
   description: The cell feature shape in geometry format.
-  dtype: geometry_poly  
+  
 
 gprim:
-  name: gprim
   description: A polygon for the primary area of the field.
-  dtype: geometry_poly  
+  
 
-gtanno_field:
-  name: gtanno
+gtanno:
   description: A polygon for the field in the 'tumor' annotation.
-  dtype: geometry_poly  
+  
 
-gtfull_field:
-  name: gtfull
+gtfull:
   description: A polygon for the field in the 'good tissue' annotation.
-  dtype: geometry_poly  
+  
 
-gtprim_field:
-  name: gtprim
+gtprim:
   description: A polygon for the field in the 'good tissue' annotation.
-  dtype: geometry_poly  
+  
 
-grid_area:
-  name: area
+area:
   description: >-
     The area of the grid region.
-  dtype: bigint
 
-grid_garea:
-  name: garea
+
+garea:
   description: >-
     The area of the grid region in the 'good tissue' annotation.
-  dtype: float
+ 
 
-grid_geom:
-  name: geom
-  description: >-
-    A polygon of the grid region.
-  dtype: geometry_poly
-
-grid_good:
-  name: good
+good:
   description: >-
     A polygon of the grid region in the 'good tissue' annotation.
-  dtype: geometry_poly
 
-grid_tarea:
-  name: tarea
+
+tarea:
   description: >-
     The area of the grid region in the 'tumor' annotation.
-  dtype: float
+ 
 
-grid_tumor:
-  name: tumor
+tumor:
   description: >-
     A polygon of the grid region in the 'tumor' annotation.
-  dtype: geometry_poly
+
 
 gx:
-  name: gx
   description: >-
     The x coordinate of the hpf (in gridded units defined in 
     ``griddefinitions``).
-  dtype: int
+
 
 gy:
-  name: gy
   description: >-
     The y coordinate of the hpf (in gridded units defined in 
     ``griddefinitions``).
-  dtype: int
+
 
 hpfid:
-  name: hpfid
   description: >-
     The id used in the database for this high powered field's (hpf) data.
-  dtype: int
 
-imstat_max:
+
+max:
   name: max
   description: NA
-  dtype: float
+ 
 
-imstat_mean:
+mean:
   name: mean
   description: NA
-  dtype: float
+ 
 
-imstat_min:
+min:
   name: min
   description: NA
-  dtype: float
+ 
 
-imstat_std:
+std:
   name: std
   description: NA
-  dtype: float
+ 
 
 isgood:
   name: isGood
   description: >- 
     Whether or not the cell is in the good tissue region or not.
-  dtype: tinyint
+
 
 isprimary:
   name: isPrimary
   description: >- 
     Whether or not the cell is in the primary region of the hpf.
-  dtype: tinyint
+
 
 isvisible:
   name: isVisible
   description: >- 
     Whether or not the annotation layer is visible in 
     the AstroPath interactive viewer.
-  dtype: tinyint
+
 
 imageqa:
   name: ImageQA
   description: >- 
     A setting used to determine which images are selected for quality 
     checks during the multipass inform processing.   
-  dtype: varchar
+
 
 img:
   name: img
   description: >- 
     An image in bytes.  
-  dtype: long_varchar
+
 
 lname:
   name: lname
   description: >- 
     The string label/identifier for the annotation layer. (Ex: 'tumor' or
     'good tissue')
-  dtype: varchar
+
 
 loadfile:
   name: loadfile
   description: >-
     The full path to a file to be loaded for the database.
-  dtype: long_varchar
 
-loadfilesp_slideid:
-  name: SlideID
+meannucleusdapi:
+  name: MeanNucleusDAPI
   description: >-
-    A variable indicating the project to be read in. This is used for loading
-    in project level files.
-  dtype: varchar
+    The mean intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
 
-meanexpression:
+
+meannucleus480:
   name: meanexpression
   description: >-
     The mean intensity of the <compartment> for Opal <X> 
     fluorophore for this cell.
-  opal_superset: true
-  compartment_superset: true
-  dtype: float
 
-merge_config_layer:
-  name: layer
-  description: >- 
-    The image layer in the component tiff images.  
-  dtype: int
+meannucleus520:
+  name: meanexpression
+  description: >-
+    The mean intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+meannucleus540:
+  name: meanexpression
+  description: >-
+    The mean intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+meannucleus570:
+  name: meanexpression
+  description: >-
+    The mean intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+    
+meannucleus620:
+  name: meanexpression
+  description: >-
+    The mean intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+meannucleus650:
+  name: meanexpression
+  description: >-
+    The mean intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+meannucleus690:
+  name: meanexpression
+  description: >-
+    The mean intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+meannucleus780:
+  name: meanexpression
+  description: >-
+    The mean intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+meanmembranedapi:
+  name: MeanmembraneDAPI
+  description: >-
+    The mean intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+
+meanmembrane480:
+  name: meanexpression
+  description: >-
+    The mean intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+meanmembrane520:
+  name: meanexpression
+  description: >-
+    The mean intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+meanmembrane540:
+  name: meanexpression
+  description: >-
+    The mean intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+meanmembrane570:
+  name: meanexpression
+  description: >-
+    The mean intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+    
+meanmembrane620:
+  name: meanexpression
+  description: >-
+    The mean intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+meanmembrane650:
+  name: meanexpression
+  description: >-
+    The mean intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+meanmembrane690:
+  name: meanexpression
+  description: >-
+    The mean intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+meanmembrane780:
+  name: meanexpression
+  description: >-
+    The mean intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+meancytoplasmdapi:
+  name: MeancytoplasmDAPI
+  description: >-
+    The mean intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+meancytoplasm480:
+  name: meanexpression
+  description: >-
+    The mean intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+meancytoplasm520:
+  name: meanexpression
+  description: >-
+    The mean intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+meancytoplasm540:
+  name: meanexpression
+  description: >-
+    The mean intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+meancytoplasm570:
+  name: meanexpression
+  description: >-
+    The mean intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+    
+meancytoplasm620:
+  name: meanexpression
+  description: >-
+    The mean intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+meancytoplasm650:
+  name: meanexpression
+  description: >-
+    The mean intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+meancytoplasm690:
+  name: meanexpression
+  description: >-
+    The mean intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+meancytoplasm780:
+  name: meanexpression
+  description: >-
+    The mean intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+meanentirecelldapi:
+  name: MeanentirecellDAPI
+  description: >-
+    The mean intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+meanentirecell480:
+  name: meanexpression
+  description: >-
+    The mean intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+meanentirecell520:
+  name: meanexpression
+  description: >-
+    The mean intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+meanentirecell540:
+  name: meanexpression
+  description: >-
+    The mean intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+meanentirecell570:
+  name: meanexpression
+  description: >-
+    The mean intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+    
+meanentirecell620:
+  name: meanexpression
+  description: >-
+    The mean intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+meanentirecell650:
+  name: meanexpression
+  description: >-
+    The mean intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+meanentirecell690:
+  name: meanexpression
+  description: >-
+    The mean intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+meanentirecell780:
+  name: meanexpression
+  description: >-
+    The mean intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+totalnucleusdapi:
+  name: totalNucleusDAPI
+  description: >-
+    The total intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+totalnucleus480:
+  name: totalexpression
+  description: >-
+    The total intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+totalnucleus520:
+  name: totalexpression
+  description: >-
+    The total intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+totalnucleus540:
+  name: totalexpression
+  description: >-
+    The total intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+totalnucleus570:
+  name: totalexpression
+  description: >-
+    The total intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+    
+totalnucleus620:
+  name: totalexpression
+  description: >-
+    The total intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+totalnucleus650:
+  name: totalexpression
+  description: >-
+    The total intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+totalnucleus690:
+  name: totalexpression
+  description: >-
+    The total intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+totalnucleus780:
+  name: totalexpression
+  description: >-
+    The total intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+totalmembranedapi:
+  name: totalmembraneDAPI
+  description: >-
+    The total intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+
+totalmembrane480:
+  name: totalexpression
+  description: >-
+    The total intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+totalmembrane520:
+  name: totalexpression
+  description: >-
+    The total intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+totalmembrane540:
+  name: totalexpression
+  description: >-
+    The total intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+totalmembrane570:
+  name: totalexpression
+  description: >-
+    The total intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+    
+totalmembrane620:
+  name: totalexpression
+  description: >-
+    The total intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+totalmembrane650:
+  name: totalexpression
+  description: >-
+    The total intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+totalmembrane690:
+  name: totalexpression
+  description: >-
+    The total intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+totalmembrane780:
+  name: totalexpression
+  description: >-
+    The total intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+totalcytoplasmdapi:
+  name: totalcytoplasmDAPI
+  description: >-
+    The total intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+totalcytoplasm480:
+  name: totalexpression
+  description: >-
+    The total intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+totalcytoplasm520:
+  name: totalexpression
+  description: >-
+    The total intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+totalcytoplasm540:
+  name: totalexpression
+  description: >-
+    The total intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+totalcytoplasm570:
+  name: totalexpression
+  description: >-
+    The total intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+    
+totalcytoplasm620:
+  name: totalexpression
+  description: >-
+    The total intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+totalcytoplasm650:
+  name: totalexpression
+  description: >-
+    The total intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+totalcytoplasm690:
+  name: totalexpression
+  description: >-
+    The total intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+totalcytoplasm780:
+  name: totalexpression
+  description: >-
+    The total intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+
+totalentirecelldapi:
+  name: totalentirecellDAPI
+  description: >-
+    The total intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+totalentirecell480:
+  name: totalexpression
+  description: >-
+    The total intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+totalentirecell520:
+  name: totalexpression
+  description: >-
+    The total intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+totalentirecell540:
+  name: totalexpression
+  description: >-
+    The total intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+totalentirecell570:
+  name: totalexpression
+  description: >-
+    The total intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+    
+totalentirecell620:
+  name: totalexpression
+  description: >-
+    The total intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+totalentirecell650:
+  name: totalexpression
+  description: >-
+    The total intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+totalentirecell690:
+  name: totalexpression
+  description: >-
+    The total intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+totalentirecell780:
+  name: totalexpression
+  description: >-
+    The total intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+cnucleusdapi:
+  name: cnucleusDAPI
+  description: >-
+    The calibrated intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+cnucleus480:
+  name: Cexpression
+  description: >-
+    The calibrated intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+cnucleus520:
+  name: Cexpression
+  description: >-
+    The calibrated intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+cnucleus540:
+  name: Cexpression
+  description: >-
+    The calibrated intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+cnucleus570:
+  name: Cexpression
+  description: >-
+    The calibrated intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+    
+cnucleus620:
+  name: Cexpression
+  description: >-
+    The calibrated intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+cnucleus650:
+  name: Cexpression
+  description: >-
+    The calibrated intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+cnucleus690:
+  name: Cexpression
+  description: >-
+    The calibrated intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+cnucleus780:
+  name: Cexpression
+  description: >-
+    The calibrated intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+cmembranedapi:
+  name: cmembraneDAPI
+  description: >-
+    The calibrated intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+
+cmembrane480:
+  name: Cexpression
+  description: >-
+    The calibrated intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+cmembrane520:
+  name: Cexpression
+  description: >-
+    The calibrated intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+cmembrane540:
+  name: Cexpression
+  description: >-
+    The calibrated intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+cmembrane570:
+  name: Cexpression
+  description: >-
+    The calibrated intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+    
+cmembrane620:
+  name: Cexpression
+  description: >-
+    The calibrated intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+cmembrane650:
+  name: Cexpression
+  description: >-
+    The calibrated intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+cmembrane690:
+  name: Cexpression
+  description: >-
+    The calibrated intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+cmembrane780:
+  name: Cexpression
+  description: >-
+    The calibrated intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+Ccytoplasmdapi:
+  name: CcytoplasmDAPI
+  description: >-
+    The calibrated intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+
+Ccytoplasm480:
+  name: Cexpression
+  description: >-
+    The calibrated intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+Ccytoplasm520:
+  name: Cexpression
+  description: >-
+    The calibrated intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+Ccytoplasm540:
+  name: Cexpression
+  description: >-
+    The calibrated intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+Ccytoplasm570:
+  name: Cexpression
+  description: >-
+    The calibrated intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+    
+Ccytoplasm620:
+  name: Cexpression
+  description: >-
+    The calibrated intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+Ccytoplasm650:
+  name: Cexpression
+  description: >-
+    The calibrated intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+Ccytoplasm690:
+  name: Cexpression
+  description: >-
+    The calibrated intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+Ccytoplasm780:
+  name: Cexpression
+  description: >-
+    The calibrated intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+centirecelldapi:
+  name: centirecellDAPI
+  description: >-
+    The calibrated intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+
+centirecell480:
+  name: Cexpression
+  description: >-
+    The calibrated intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+centirecell520:
+  name: Cexpression
+  description: >-
+    The calibrated intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+centirecell540:
+  name: Cexpression
+  description: >-
+    The calibrated intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+centirecell570:
+  name: Cexpression
+  description: >-
+    The calibrated intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+    
+centirecell620:
+  name: Cexpression
+  description: >-
+    The calibrated intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+centirecell650:
+  name: Cexpression
+  description: >-
+    The calibrated intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+centirecell690:
+  name: Cexpression
+  description: >-
+    The calibrated intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+centirecell780:
+  name: Cexpression
+  description: >-
+    The calibrated intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
 
 mx1:
   name: mx1
   description: NA
-  dtype: float
+ 
 
 mx2:
   name: mx2
   description: NA
-  dtype: float
+ 
 
 my1:
   name: my1
   description: NA
-  dtype: float
+ 
 
 my2:
   name: my2
   description: NA
-  dtype: float
+ 
 
 ncells:
   name: ncells
   description: >-
     Number of cells in an hpf.
-  dtype: int
 
-neighbors_c1:
+
+c1:
   name: c1
   description: >-
     The cellid for cell 1 in the pair.
-  dtype: bigint
+
   
-neighbors_c2:
+c2:
   name: c2
   description: >-
     The cellid for cell 2 in the pair.
-  dtype: bigint
 
-neighbors_dist:
+
+dist:
   name: dist
   description: >-
     The distance between the two cell centers.
-  dtype: float
+ 
 
-neighbors_pexp1:
+pexp1:
   name: pexp1
   description: >-
     The expression marker decimal value indicating what expression 
     markers cell 1 is positive for. (use with the exprphenotype 
     table to determine which bit/value pairs correspond to which 
     opal expressions).
-  dtype: int
 
-neighbors_pexp2:
+
+pexp2:
   name: pexp2
   description: >-
     The expression marker decimal value indicating what expression 
     markers cell 2 is positive for. (use with the exprphenotype 
     table to determine which bit/value pairs correspond to which 
     opal expressions).
-  dtype: int
 
-neighbors_ptype1:
+
+ptype1:
   name: ptype1
   description: >-
     The lineage phenotype for cell 1 in the pair (use the 
     phenotype table for the translation).
-  dtype: tinyint
 
-neighbors_ptype2:
+
+ptype2:
   name: ptype2
   description: >-
     The lineage phenotype for cell 2 in the pair (use the 
     phenotype table for the translation).
-  dtype: tinyint
 
-neighbors_tdist1:
+
+tdist1:
   name: tdist1
   description: >-
      The distance to the nearest tumor boundary for cell 1 (+ for outside, - 
      for inside).
-  dtype: float
+ 
 
-neighbors_tdist2:
+tdist2:
   name: tdist2
   description: >-
     The distance to the nearest tumor boundary for cell 2 (+ for outside, - 
     for inside).
-  dtype: float
+ 
 
 nlines:
   name: nLines
   description: >-
     The number of lines in an input file. 
-  dtype: int
+
 
 nload:
   name: nLoad
   description: >-
     The number of lines loaded from the input file.
-  dtype: int
+
 
 numberofsegmentations:
   name: NumberofSegmentations
   description: >- 
     The number of segmentation algorithms applied to a 
     particular marker.
-  dtype: int
+
 
 oid:
   name: oid
   description: >- 
     The overlap id defined by the ``overlaps`` table.
-  dtype: bigint
-
-opal:
-  name: Opal
-  description: >- 
-    The numeric value of the Opal stained.
-  dtype: int
 
 opaldilution:
   name: OpalDilution
   description: >- 
     The dilution used when staining the Opal (should be in the format 1to:).
-  dtype: varchar
+
 
 opallot:
   name: OpalLot
   description: >- 
     The lot number for the Opal reagents.
-  dtype: varchar
 
-opal_str:
+
+opal:
   name: Opal
   description: >- 
-    The numeric value of the Opal stained prepended with 'Opal'.
-  dtype: varchar
+    The value of the opal stained
 
-overlaps_cov_x1x2:
+cov_x1x2:
   name: cov_x1x2
   description: NA
-  dtype: float
+ 
 
-overlaps_cov_x1y2:
+cov_x1y2:
   name: cov_x1y2
   description: NA
-  dtype: float
+ 
 
-overlaps_cov_y1x2:
+cov_y1x2:
   name: cov_y1x2
   description: NA
-  dtype: float
+ 
 
-overlaps_cov_y1y2:
+cov_y1y2:
   name: cov_y1y2
   description: NA
-  dtype: float
+ 
 
-overlaps_hpf1:
+hpf1:
   name: hpf1
   description: >- 
     The hpfid of the first hpf for the overlap. 
-  dtype: int
 
-overlaps_hpf2:
+
+hpf2:
   name: hpf2
   description: >- 
     The hpfid of the second hpf for the overlap. 
-  dtype: int
 
-overlaps_mux:
-  name: mux
-  description: NA
-  dtype: int
 
-overlaps_tag:
-  name: tag
-  description: NA
-  dtype: int
-
-overlaps_x1:
+x1:
   name: x1
   description: >- 
     The x position in pixels of the first hpf for the overlap.
-  dtype: float
+ 
 
-overlaps_x2:
+x2:
   name: x2
   description: >- 
     The x position in pixels of the second hpf for the overlap.
-  dtype: float
+ 
 
-overlaps_y1:
+y1:
   name: y1
   description: >- 
     The y position in pixels of the first hpf for the overlap.
-  dtype: float
+ 
 
-overlaps_y2:
+y2:
   name: y2
   description: >- 
     The y position in pixels of the second hpf for the overlap.
-  dtype: float
+ 
 
 phenotype:
   name: Phenotype
   description: >- 
     The name of the phenotype in text format.
-  dtype: varchar
+
 
 pos:
   name: pos
   description: The cell feature shape in geometry format.
-  dtype: geometry_point
+
 
 primarea:
   name: primarea
   description: >- 
     The primary area of an HPF in the 'good tissue' annotation.
-  dtype: bigint
 
-projectid:
-  name: Project
+
+project:
   description: >- 
     A numeric project identifier unique to each set of batches. 
     Patients can be in multiple projects but slides are typically 
     in a single project.
-  dtype: int
+
 
 ptype:
-  name: ptype
   description: >-
     The numeric value indicating a particular phenotype 
     positivity for a cell.
-  dtype: tinyint
+
 
 px:
-  name: px
   description: >-
     The x position in pixels.
-  dtype: float
+ 
 
-pxsize:  
-  name: pxsize 
+pixsize:  
   description: >-
     The size of the image layer in pixels.
-  dtype: int
+
 
 py:
-  name: py
   description: >-
     The y position in pixels.
-  dtype: float
+ 
 
 pzindex:  
-  name: pzindex 
   description: >-
     NA
-  dtype: int
 
-qptiff_apscale:
-  name: apscale
+
+apscale:
   description: >-
     The scale determined in the astropath pipeline.
-  dtype: float
+ 
   
-qptiff_qpscale:
-  name: qpscale
+qpscale:
   description: >-
     The scale specified in the qptiff metadata header.
-  dtype: float
+ 
 
-qptiff_resolution_unit:
-  name: ResolutionUnit
+resolutionunit:
   description: >-
     The resolution unit of the qptiff (pixels or microns)
-  dtype: varchar
 
-qptiff_x_position:
-  name: XPosition
+
+XPosition:
   description: >-
     The starting x position of the qptiff for the im3 coordinates. 
-  dtype: float
+ 
 
-qptiff_x_resolution:
-  name: XResolution
+xresolution:
   description: >-
     The x resolution of the qptiff. 
-  dtype: float
+ 
 
-qptiff_y_position:
-  name: YPosition
-  description: >-
-    The starting y position of the qptiff for the im3 coordinates. 
-  dtype: float
-
-qptiff_y_resolution:
-  name: YResolution
+yresolution:
   description: >-
     The y resolution of the qptiff. 
-  dtype: float
-
+ 
 r:
-  name: r
   description: A rank assigned to a unique set.
-  dtype: int
+
+
+resp:
+  description: logical indicating response (1) or non response (2)
+
 
 random:
-  name: random 
   description: NA 
-  dtype: bigint
+
 
 rdist:
   name: rdist
   description: >- 
     The distance to the nearest regression boundary 
     (+ for outside; - for inside)
-  dtype: float
+ 
 
-rect_h:
+h:
   name: h
   description: >-
     The height of the HPF primary area.
-  dtype: int
 
-rect_t:
+
+t:
   name: t
   description: >-
         The time stamp of the image in long format.
-  dtype: bigint
 
-rect_w:
+
+w:
   name: w
   description: >-
     The width of the HPF primary area.
-  dtype: int
-
-rect_x:
-  name: "x"
+ 
+pd1:
   description: >-
-    The x coordinate in pixels for the HPF.
-  dtype: float
+    1 or 0 indicating presence or absence of the marker
 
-rect_y:
-  name: "y"
+pdl1:
   description: >-
-    The y coordinate in pixels for the HPF.
-  dtype: float
+    1 or 0 indicating presence or absence of the marker
 
 redcapid:
   name: REDcapID
@@ -1058,39 +1497,31 @@ redcapid:
     A unique patient ID specifier that is defined in the REDCap 
     clinical database for the project. These patient IDs should 
     be unique across projects.
-  dtype: int
+
 
 responders:
   name: responders
   description: >- 
     The response status of the patient (Responder=1; Non-Responder=0)
-  dtype: int
+
 
 sampleid:
   name: SampleID
   description: >- 
     The id used in the database for this sample's data.
-  dtype: int
+
 
 scan:
   name: Scan
   description: >- 
     The scan try that was used from the microscope for processing.
-  dtype: int
-
-scan_string:
-  name: Scan
-  description: >- 
-    The scan try that was used from the microscope for processing 
-    (in the format Scan[N])
-  dtype: varchar
 
 segmentationhierarchy:
   name: SegmentationHierarchy
   description: >- 
     A setting applied during the segmentation merge, higher values
     took precedence when determining the optimal phenotype call.
-  dtype: int
+
 
 segmentationstatus:
   name: SegmentationStatus
@@ -1103,32 +1534,32 @@ segmentationstatus:
     have (2)s. The primary segmentation (1) should be the more 
     reliable algorithm and usually correspond to smaller cells. 
     (Other) cells will be defined by the primary segmentation (1).
-  dtype: int
+
 
 slideid:
   name: SlideID
   description: >- 
     The slideid is a unique string used during preprocessing.
-  dtype: varchar
+
 
 tannofrac:
   name: tannofrac
   description: >- 
     The fractional area of an HPFs primarea in the 'tumor' and 'good tissue'
     annotations.
-  dtype: float
+ 
 
 target:
   name: Target
   description: >- 
     The name of the antigen the applied antibody is targeting.
-  dtype: varchar
+
 
 targettable:
   name: targetTable
   description: >-
     The target table in the database for an input file.
-  dtype: long_varchar
+
 
 targettype:
   name: TargetType
@@ -1141,18 +1572,18 @@ targettype:
     the 'lineage' type targets will be identified in the ptype column and 
     the 'expression' type targets in the exprphenotype columns of the 
     celltag table.
-  dtype: varchar
+
 
 tdist:
   name: tdist
   description: >- 
     The distance to the nearest tumor boundary (+ for outside; - for inside)
-  dtype: float
+ 
 
 tileindex:
   name: tileIndex
   description: NA
-  dtype: int
+
 
 totalexpression:
   name: totalexpression
@@ -1161,69 +1592,64 @@ totalexpression:
     fluorophore for this cell.
   opal_superset: true
   compartment_superset: true
-  dtype: float
+ 
 
 tstamp:
   name: tstamp
   description: >-
     The time stamp of the image in long format.
-  dtype: bigint
+
 
 tumorfrac:
   name: tumorfrac
   description: >- 
     The fractional area of an HPFs primarea in the 'tumor' annotation.
-  dtype: float
+ 
 
 val:
   name: val
   description: >- 
     The decimal value that indicates that a cell is positive for the 
     antibody in the particular opal.
-  dtype: int
+
 
 zindex:  
   name: zindex 
   description: >-
     references an x and y image tile of the image from the zoomC table. 
     Tiles are specified in the `zindexlookup` table.
-  dtype: int
 
-zindex_level:  
+
+level:  
   name: level
   description: >-
     The resolution level for the image (1-9 with 9 being the highest 
     resolution of .5 px/um2)
-  dtype: int
 
-zindex_x:  
+
+x:  
   name: x 
   description: >-
     The x grid coordinate for an image tile
-  dtype: int
 
-zindex_y:  
+y:  
   name: y 
   description: >-
     The y grid coordinate for an image tile
-  dtype: int
 
 zoom:  
   name: zoom 
   description: >-
     The resolution level for the image (1-9 with 9 being the highest 
     resolution of .5 px/um2)
-  dtype: int
 
 zsize:  
   name: zsize 
   description: >-
     The size of the image layer in real world units.
-  dtype: int
 
 ztype:  
   name: ztype 
   description: >-
     The component layer for the current image, specified by the merge config 
     table
-  dtype: int

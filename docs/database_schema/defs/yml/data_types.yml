@@ -2,13 +2,49 @@ table:
   type: type
   length: length
 
+float:
+  type: float
+  length: 8
+
+int:
+  type: int
+  length: 4
+
+smallint:
+  type: int
+  length: 4
+
+bit:
+  type: bit
+  length: 4
+
+real:
+  type: real
+  length: 4
+
 tinyint:
   type: tinyint
   length: 1
 
+decimal:
+  type: decimal
+  length: 4
+
+binary:
+  type: binary
+  length: 3
+
+varbinary:
+  type: varbinary
+  length: -1
+
 bigint:
   type: bigint
   length: 8
+
+geometry:
+  type: "geometry"
+  length: 4
 
 geometry_poly:
   type: "geometry :: polygon"
@@ -18,21 +54,17 @@ geometry_point:
   type: "geometry :: point"
   length: 4
 
-float:
-  type: float
-  length: 8
-
-int:
-  type: int
-  length: 4
-
 unknown:
   type: NA
   length: NA
 
 varchar:
   type: varchar
-  length: 32
+  length: 1024
+
+xml:
+  type: xml
+  length: 1024
 
 long_varchar:
   type: varchar
@@ -40,4 +72,12 @@ long_varchar:
 
 short_varchar:
   type: varchar
+  length: 8
+
+date:
+  type: date
+  length: 8
+
+datetime:
+  type: datetime
   length: 8

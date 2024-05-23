@@ -1,11 +1,11 @@
+=======================
 Examples and Tutorials
-===============================================================================
+=======================
 
 Examples and tutorials for getting started.
 
 .. toctree::
-   :maxdepth: 2
-   :caption: Examples and Tutorials:
+   :hidden:
    
    base_classes
    astropathdb_example_1

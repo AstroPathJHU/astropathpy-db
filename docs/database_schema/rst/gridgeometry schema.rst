@@ -1,16 +1,51 @@
-:orphan:
+.. include:: ./../defs/short_description.txt
 
 .. _gridgeometry_schema:
-.. include:: ./../defs/short_description.txt
-.. include:: ./../defs/terms.txt
 
-Gridgeometry Schema
+=======================
+Gridgeometry Table
 =======================
 
 \ |gridgeometry_short_description|
 
-.. csv-table:: Gridgeometry Schema
-   :file: ./../csv/gridgeometry schema.csv
-   :widths: 10, 10, 5, 70
-   :header-rows: 1
-   :class: longtable
+.. tab-set::
+
+   .. tab-item:: WSI02
+
+      .. csv-table:: WSI02 Gridgeometry Schema
+         :file: ./../csv/wsi02/gridgeometry schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI03
+
+      .. csv-table:: WSI03 Gridgeometry Schema
+         :file: ./../csv/wsi03/gridgeometry schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI06
+
+      .. csv-table:: WSI06 Gridgeometry Schema
+         :file: ./../csv/wsi06/gridgeometry schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI11
+
+      .. csv-table:: WSI11 Gridgeometry Schema
+         :file: ./../csv/wsi11/gridgeometry schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI13
+
+      .. csv-table:: WSI13 Gridgeometry Schema
+         :file: ./../csv/wsi13/gridgeometry schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable

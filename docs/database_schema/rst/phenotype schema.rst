@@ -1,16 +1,75 @@
-:orphan:
+.. include:: ./../defs/short_description.txt
 
 .. _phenotype_schema:
-.. include:: ./../defs/short_description.txt
-.. include:: ./../defs/terms.txt
 
-Phenotype Schema
+=======================
+Phenotype Table
 =======================
 
 \ |phenotype_short_description|
 
-.. csv-table:: Phenotype Schema
-   :file: ./../csv/phenotype schema.csv
-   :widths: 10, 10, 5, 70
-   :header-rows: 1
-   :class: longtable
+.. tab-set::
+
+   .. tab-item:: WSI01
+
+      .. csv-table:: WSI01 Phenotype Schema
+         :file: ./../csv/wsi01/phenotype schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI02
+
+      .. csv-table:: WSI02 Phenotype Schema
+         :file: ./../csv/wsi02/phenotype schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI03
+
+      .. csv-table:: WSI03 Phenotype Schema
+         :file: ./../csv/wsi03/phenotype schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI04
+
+      .. csv-table:: WSI04 Phenotype Schema
+         :file: ./../csv/wsi04/phenotype schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI06
+
+      .. csv-table:: WSI06 Phenotype Schema
+         :file: ./../csv/wsi06/phenotype schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI09
+
+      .. csv-table:: WSI09 Phenotype Schema
+         :file: ./../csv/wsi09/phenotype schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI11
+
+      .. csv-table:: WSI11 Phenotype Schema
+         :file: ./../csv/wsi11/phenotype schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI13
+
+      .. csv-table:: WSI13 Phenotype Schema
+         :file: ./../csv/wsi13/phenotype schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable

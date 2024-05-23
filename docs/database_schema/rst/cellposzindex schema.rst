@@ -1,16 +1,75 @@
-:orphan:
+.. include:: ./../defs/short_description.txt
 
 .. _cellposzindex_schema:
-.. include:: ./../defs/short_description.txt
-.. include:: ./../defs/terms.txt
 
-Cellposzindex Schema
+=======================
+Cellposzindex Table
 =======================
 
 \ |cellposzindex_short_description|
 
-.. csv-table:: Cellposzindex Schema
-   :file: ./../csv/cellposzindex schema.csv
-   :widths: 10, 10, 5, 70
-   :header-rows: 1
-   :class: longtable
+.. tab-set::
+
+   .. tab-item:: WSI01
+
+      .. csv-table:: WSI01 Cellposzindex Schema
+         :file: ./../csv/wsi01/cellposzindex schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI02
+
+      .. csv-table:: WSI02 Cellposzindex Schema
+         :file: ./../csv/wsi02/cellposzindex schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI03
+
+      .. csv-table:: WSI03 Cellposzindex Schema
+         :file: ./../csv/wsi03/cellposzindex schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI04
+
+      .. csv-table:: WSI04 Cellposzindex Schema
+         :file: ./../csv/wsi04/cellposzindex schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI06
+
+      .. csv-table:: WSI06 Cellposzindex Schema
+         :file: ./../csv/wsi06/cellposzindex schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI09
+
+      .. csv-table:: WSI09 Cellposzindex Schema
+         :file: ./../csv/wsi09/cellposzindex schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI11
+
+      .. csv-table:: WSI11 Cellposzindex Schema
+         :file: ./../csv/wsi11/cellposzindex schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI13
+
+      .. csv-table:: WSI13 Cellposzindex Schema
+         :file: ./../csv/wsi13/cellposzindex schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable

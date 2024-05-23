@@ -1,16 +1,75 @@
-:orphan:
+.. include:: ./../defs/short_description.txt
 
 .. _exprphenotype_schema:
-.. include:: ./../defs/short_description.txt
-.. include:: ./../defs/terms.txt
 
-Exprphenotype Schema
+=======================
+Exprphenotype Table
 =======================
 
 \ |exprphenotype_short_description|
 
-.. csv-table:: Exprphenotype Schema
-   :file: ./../csv/exprphenotype schema.csv
-   :widths: 10, 10, 5, 70
-   :header-rows: 1
-   :class: longtable
+.. tab-set::
+
+   .. tab-item:: WSI01
+
+      .. csv-table:: WSI01 Exprphenotype Schema
+         :file: ./../csv/wsi01/exprphenotype schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI02
+
+      .. csv-table:: WSI02 Exprphenotype Schema
+         :file: ./../csv/wsi02/exprphenotype schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI03
+
+      .. csv-table:: WSI03 Exprphenotype Schema
+         :file: ./../csv/wsi03/exprphenotype schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI04
+
+      .. csv-table:: WSI04 Exprphenotype Schema
+         :file: ./../csv/wsi04/exprphenotype schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI06
+
+      .. csv-table:: WSI06 Exprphenotype Schema
+         :file: ./../csv/wsi06/exprphenotype schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI09
+
+      .. csv-table:: WSI09 Exprphenotype Schema
+         :file: ./../csv/wsi09/exprphenotype schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI11
+
+      .. csv-table:: WSI11 Exprphenotype Schema
+         :file: ./../csv/wsi11/exprphenotype schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI13
+
+      .. csv-table:: WSI13 Exprphenotype Schema
+         :file: ./../csv/wsi13/exprphenotype schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable

@@ -1,4 +1,3 @@
-.. |annotationsinfo_long_description| replace:: This includes things like file names, annotation source, and original  vs. database naming of the annotation layers. 
 .. |clinical_long_description| replace:: Note, not all clinical tables contain the sampleid, use the ``Samples``  table to pair the ``slideids`` to their ``sampleids``. 
 .. |fieldgeometry_long_description| replace:: Also contains, the geometries and fractional area of the fields in the  primary area, the tumor, and in the good tissue.  
 .. |hpf_long_description| replace:: The table contains a row for each of the high powered fields or tiles  imaged and interesting information on the field shifts. 

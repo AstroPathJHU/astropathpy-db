@@ -34,6 +34,8 @@ class SchemaColumnNames:
     table_name = "TABLE_NAME"
     primary_key = "PRIMARYKEYCOLUMN"
     data_type = "DATA_TYPE"
+    max_len = "MAX_LEN"
+    num_prec = "NUM_PREC"
 
 
 class LoadDBSession(SciBase):
@@ -48,16 +50,18 @@ class LoadDBSession(SciBase):
         db: database to map
     """
 
-    #
     def __init__(self, *args, db, **kwargs):
         #
-        self.database = db
-        super().__init__(*args, **kwargs)
+        super().__init__(*args, database=db, **kwargs)
         #
         self._primary_keys = self.__get_primary_keys()
         """dataframe of the primary keys for all tables in the database"""
         self._dbcolumns = self.__get_all_columns()
         """dataframe of columns and table names in the database"""
+        self.table_names = self._dbcolumns[
+            SchemaColumnNames.table_name
+        ].unique()
+        """table names for the current database"""
         self._define_all_tables()
         self._table_name = None
         """the current table to work on"""
@@ -70,9 +74,8 @@ class LoadDBSession(SciBase):
         """
         Loop for the tables in the schema.
         """
-        table_names = self._dbcolumns[SchemaColumnNames.table_name].unique()
         #
-        for table_name in table_names:
+        for table_name in self.table_names:
             self._define_generic_table(table_name)
 
     def _define_generic_table(self, table_name):
@@ -134,7 +137,9 @@ class LoadDBSession(SciBase):
             f"""
             SELECT LOWER(TABLE_NAME) as {SchemaColumnNames.table_name},
                 LOWER(COLUMN_NAME) as {SchemaColumnNames.column_name},
-                DATA_TYPE as {SchemaColumnNames.data_type}
+                DATA_TYPE as {SchemaColumnNames.data_type},
+                CHARACTER_MAXIMUM_LENGTH as {SchemaColumnNames.max_len},
+                NUMERIC_PRECISION as {SchemaColumnNames.num_prec}
             FROM INFORMATION_SCHEMA.COLUMNS
             WHERE TABLE_SCHEMA = 'dbo'
             """

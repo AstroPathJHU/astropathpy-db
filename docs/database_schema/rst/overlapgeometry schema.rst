@@ -1,16 +1,75 @@
-:orphan:
+.. include:: ./../defs/short_description.txt
 
 .. _overlapgeometry_schema:
-.. include:: ./../defs/short_description.txt
-.. include:: ./../defs/terms.txt
 
-Overlapgeometry Schema
+=======================
+Overlapgeometry Table
 =======================
 
 \ |overlapgeometry_short_description|
 
-.. csv-table:: Overlapgeometry Schema
-   :file: ./../csv/overlapgeometry schema.csv
-   :widths: 10, 10, 5, 70
-   :header-rows: 1
-   :class: longtable
+.. tab-set::
+
+   .. tab-item:: WSI01
+
+      .. csv-table:: WSI01 Overlapgeometry Schema
+         :file: ./../csv/wsi01/overlapgeometry schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI02
+
+      .. csv-table:: WSI02 Overlapgeometry Schema
+         :file: ./../csv/wsi02/overlapgeometry schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI03
+
+      .. csv-table:: WSI03 Overlapgeometry Schema
+         :file: ./../csv/wsi03/overlapgeometry schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI04
+
+      .. csv-table:: WSI04 Overlapgeometry Schema
+         :file: ./../csv/wsi04/overlapgeometry schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI06
+
+      .. csv-table:: WSI06 Overlapgeometry Schema
+         :file: ./../csv/wsi06/overlapgeometry schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI09
+
+      .. csv-table:: WSI09 Overlapgeometry Schema
+         :file: ./../csv/wsi09/overlapgeometry schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI11
+
+      .. csv-table:: WSI11 Overlapgeometry Schema
+         :file: ./../csv/wsi11/overlapgeometry schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI13
+
+      .. csv-table:: WSI13 Overlapgeometry Schema
+         :file: ./../csv/wsi13/overlapgeometry schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable

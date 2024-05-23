@@ -1,16 +1,75 @@
-:orphan:
+.. include:: ./../defs/short_description.txt
 
 .. _cellpos_schema:
-.. include:: ./../defs/short_description.txt
-.. include:: ./../defs/terms.txt
 
-Cellpos Schema
+=======================
+Cellpos Table
 =======================
 
 \ |cellpos_short_description|
 
-.. csv-table:: Cellpos Schema
-   :file: ./../csv/cellpos schema.csv
-   :widths: 10, 10, 5, 70
-   :header-rows: 1
-   :class: longtable
+.. tab-set::
+
+   .. tab-item:: WSI01
+
+      .. csv-table:: WSI01 Cellpos Schema
+         :file: ./../csv/wsi01/cellpos schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI02
+
+      .. csv-table:: WSI02 Cellpos Schema
+         :file: ./../csv/wsi02/cellpos schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI03
+
+      .. csv-table:: WSI03 Cellpos Schema
+         :file: ./../csv/wsi03/cellpos schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI04
+
+      .. csv-table:: WSI04 Cellpos Schema
+         :file: ./../csv/wsi04/cellpos schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI06
+
+      .. csv-table:: WSI06 Cellpos Schema
+         :file: ./../csv/wsi06/cellpos schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI09
+
+      .. csv-table:: WSI09 Cellpos Schema
+         :file: ./../csv/wsi09/cellpos schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI11
+
+      .. csv-table:: WSI11 Cellpos Schema
+         :file: ./../csv/wsi11/cellpos schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI13
+
+      .. csv-table:: WSI13 Cellpos Schema
+         :file: ./../csv/wsi13/cellpos schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
