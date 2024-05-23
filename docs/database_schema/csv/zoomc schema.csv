@@ -1,7 +1,0 @@
-\ |table_name|,\ |table_type|,\ |table_length|,\ |table_description|
-\ |sampleid_name|,\ |sampleid_type|,\ |sampleid_length|,\ |sampleid_description|
-\ |ztype_name|,\ |ztype_type|,\ |ztype_length|,\ |ztype_description|
-\ |zindex_level_name|,\ |zindex_level_type|,\ |zindex_level_length|,\ |zindex_level_description|
-\ |zindex_x_name|,\ |zindex_x_type|,\ |zindex_x_length|,\ |zindex_x_description|
-\ |zindex_y_name|,\ |zindex_y_type|,\ |zindex_y_length|,\ |zindex_y_description|
-\ |img_name|,\ |img_type|,\ |img_length|,\ |img_description|

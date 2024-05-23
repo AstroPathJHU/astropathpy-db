@@ -23,7 +23,7 @@ class CellMeta(WsiMirrorBase):  # pylint: disable=too-few-public-methods
     )
     batch = _sql_tbl_property(mirrored_tables[0])
     """
-    batch table, see :ref:`batch schema` for more details
+    batch table, see :ref:`batch_schema` for more details
     """
     boundarytype = _sql_tbl_property(mirrored_tables[1])
     exprmarkers = _sql_tbl_property(mirrored_tables[2])

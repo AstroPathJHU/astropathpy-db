@@ -13,8 +13,7 @@ SciServer through both `R` and `python`. Using `CasJobs` we have developed *astr
 specialized for users to query the AstroPath databases. 
 
 .. toctree::
-   :maxdepth: 2
-   :caption: Additional Resources:
+   :hidden:
 
    where_to_start
    contributing

@@ -1,0 +1,3 @@
+name, type, length, description
+sampleid, int, 4, "The id used in the database for this sample's data."
+resp, int, 4, "logical indicating response (1) or non response (2)"

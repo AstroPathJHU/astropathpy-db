@@ -101,7 +101,7 @@ class ResolutionLevel:
     The image resolution plane of the current image.
 
     At each resolution tiles of 256x256 pixels are stored in the
-    :ref:`zoomC table<zoomc schema>`.
+    :ref:`zoomC table<zoomc_schema>`.
 
     resolutions:
         - 9: true magnifcation (.5 um / pixel)
@@ -248,7 +248,7 @@ class BoundingBox(SampleBase):
         Performs the basic operation of
         floor(value / :attr:`~.ResolutionLevel.tile_size`) for both
         x and y values passed. The output tuple can be passed to the
-        :ref:`zoomC table<zoomc schema>` to look up the tiles referenced.
+        :ref:`zoomC table<zoomc_schema>` to look up the tiles referenced.
 
         The opposite of this operation is performed by
         :meth:`~.BoundingBox.tile_to_pixel`.

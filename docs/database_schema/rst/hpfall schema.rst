@@ -1,17 +1,76 @@
-:orphan:
-
-.. _hpfall_schema:
 .. include:: ./../defs/short_description.txt
 .. include:: ./../defs/long_description.txt
-.. include:: ./../defs/terms.txt
 
-Hpfall Schema
+.. _hpfall_schema:
+
+=======================
+Hpfall Table
 =======================
 
 \ |hpfall_short_description| \ |hpfall_long_description|
 
-.. csv-table:: Hpfall Schema
-   :file: ./../csv/hpfall schema.csv
-   :widths: 10, 10, 5, 70
-   :header-rows: 1
-   :class: longtable
+.. tab-set::
+
+   .. tab-item:: WSI01
+
+      .. csv-table:: WSI01 Hpfall Schema
+         :file: ./../csv/wsi01/hpfall schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI02
+
+      .. csv-table:: WSI02 Hpfall Schema
+         :file: ./../csv/wsi02/hpfall schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI03
+
+      .. csv-table:: WSI03 Hpfall Schema
+         :file: ./../csv/wsi03/hpfall schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI04
+
+      .. csv-table:: WSI04 Hpfall Schema
+         :file: ./../csv/wsi04/hpfall schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI06
+
+      .. csv-table:: WSI06 Hpfall Schema
+         :file: ./../csv/wsi06/hpfall schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI09
+
+      .. csv-table:: WSI09 Hpfall Schema
+         :file: ./../csv/wsi09/hpfall schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI11
+
+      .. csv-table:: WSI11 Hpfall Schema
+         :file: ./../csv/wsi11/hpfall schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI13
+
+      .. csv-table:: WSI13 Hpfall Schema
+         :file: ./../csv/wsi13/hpfall schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable

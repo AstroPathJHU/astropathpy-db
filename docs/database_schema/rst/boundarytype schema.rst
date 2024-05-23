@@ -1,16 +1,43 @@
-:orphan:
+.. include:: ./../defs/short_description.txt
 
 .. _boundarytype_schema:
-.. include:: ./../defs/short_description.txt
-.. include:: ./../defs/terms.txt
 
-Boundarytype Schema
+=======================
+Boundarytype Table
 =======================
 
 \ |boundarytype_short_description|
 
-.. csv-table:: Boundarytype Schema
-   :file: ./../csv/boundarytype schema.csv
-   :widths: 10, 10, 5, 70
-   :header-rows: 1
-   :class: longtable
+.. tab-set::
+
+   .. tab-item:: WSI02
+
+      .. csv-table:: WSI02 Boundarytype Schema
+         :file: ./../csv/wsi02/boundarytype schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI03
+
+      .. csv-table:: WSI03 Boundarytype Schema
+         :file: ./../csv/wsi03/boundarytype schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI06
+
+      .. csv-table:: WSI06 Boundarytype Schema
+         :file: ./../csv/wsi06/boundarytype schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI11
+
+      .. csv-table:: WSI11 Boundarytype Schema
+         :file: ./../csv/wsi11/boundarytype schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable

@@ -1,5 +1,0 @@
-\ |table_name|,\ |table_type|,\ |table_length|,\ |table_description|
-\ |sampleid_name|,\ |sampleid_type|,\ |sampleid_length|,\ |sampleid_description|
-\ |affine_n_name|,\ |affine_n_type|,\ |affine_n_length|,\ |affine_n_description|
-\ |affine_value_name|,\ |affine_value_type|,\ |affine_value_length|,\ |affine_value_description|
-\ |affine_description_name|,\ |affine_description_type|,\ |affine_description_length|,\ |affine_description_description|

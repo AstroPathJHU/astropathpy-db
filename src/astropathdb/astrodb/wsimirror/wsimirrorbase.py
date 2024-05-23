@@ -68,12 +68,12 @@ class WsiMirror(SciBase):
         A collection of properties that mirrors data related to cohort cells.
 
         Has the following table attributes:
-            - :ref:`batch<batch schema>`
-            - :ref:`boundarytype<boundarytype schema>`
-            - :ref:`exprmarkers<exprmarkers schema>`
-            - :ref:`exprphenotype<exprphenotype schema>`
-            - :ref:`mergeconfig<mergeconfig schema>`
-            - :ref:`phenotype<phenotype schema>`
+            - :ref:`batch<batch_schema>`
+            - :ref:`boundarytype<boundarytype_schema>`
+            - :ref:`exprmarkers<exprmarkers_schema>`
+            - :ref:`exprphenotype<exprphenotype_schema>`
+            - :ref:`mergeconfig<mergeconfig_schema>`
+            - :ref:`phenotype<phenotype_schema>`
         """
         self.metadata: MetaData = MetaData(
             database=self.database, db_connect=False
@@ -82,13 +82,12 @@ class WsiMirror(SciBase):
         A collection of properties that mirrors data related to cohort metadata.
 
         Has the following table attributes:
-            - :ref:`annotationsinfo<annotationsinfo schema>`
-            - :ref:`clinical<clinical schema>`
-            - :ref:`cohort<cohort schema>`
-            - :ref:`constants<constants schema>`
-            - :ref:`extendedclinical<extendedclinical schema>`
-            - :ref:`samples<samples schema>`
-            - :ref:`slides<slides schema>`
+            - :ref:`clinical<clinical_schema>`
+            - :ref:`cohort<cohort_schema>`
+            - :ref:`constants<constants_schema>`
+            - :ref:`extendedclinical<extendedclinical_schema>`
+            - :ref:`samples<samples_schema>`
+            - :ref:`slides<slides_schema>`
         """
         self.schema: WsiSchema = WsiSchema(
             database=self.database, db_connect=False
@@ -145,7 +144,7 @@ class WsiMirror(SciBase):
 
         If input ``mixing_matrix`` was not set, then the mixing matrix
         is grabbed from the :attr:`~.SciBase.database` using the default
-        values in the :ref:`mergeconfig schema`.
+        values in the :ref:`mergeconfig_schema`.
 
         Note:
             The mixing matrix will not change if the :attr:`~.SciBase.database`

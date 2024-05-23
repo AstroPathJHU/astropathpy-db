@@ -1,17 +1,76 @@
-:orphan:
-
-.. _mergeconfig_schema:
 .. include:: ./../defs/short_description.txt
 .. include:: ./../defs/long_description.txt
-.. include:: ./../defs/terms.txt
 
-Mergeconfig Schema
+.. _mergeconfig_schema:
+
+=======================
+Mergeconfig Table
 =======================
 
 \ |mergeconfig_short_description| \ |mergeconfig_long_description|
 
-.. csv-table:: Mergeconfig Schema
-   :file: ./../csv/mergeconfig schema.csv
-   :widths: 10, 10, 5, 70
-   :header-rows: 1
-   :class: longtable
+.. tab-set::
+
+   .. tab-item:: WSI01
+
+      .. csv-table:: WSI01 Mergeconfig Schema
+         :file: ./../csv/wsi01/mergeconfig schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI02
+
+      .. csv-table:: WSI02 Mergeconfig Schema
+         :file: ./../csv/wsi02/mergeconfig schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI03
+
+      .. csv-table:: WSI03 Mergeconfig Schema
+         :file: ./../csv/wsi03/mergeconfig schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI04
+
+      .. csv-table:: WSI04 Mergeconfig Schema
+         :file: ./../csv/wsi04/mergeconfig schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI06
+
+      .. csv-table:: WSI06 Mergeconfig Schema
+         :file: ./../csv/wsi06/mergeconfig schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI09
+
+      .. csv-table:: WSI09 Mergeconfig Schema
+         :file: ./../csv/wsi09/mergeconfig schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI11
+
+      .. csv-table:: WSI11 Mergeconfig Schema
+         :file: ./../csv/wsi11/mergeconfig schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI13
+
+      .. csv-table:: WSI13 Mergeconfig Schema
+         :file: ./../csv/wsi13/mergeconfig schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable

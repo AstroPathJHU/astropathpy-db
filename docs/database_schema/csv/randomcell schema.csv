@@ -1,9 +1,0 @@
-\ |table_name|,\ |table_type|,\ |table_length|,\ |table_description|
-\ |sampleid_name|,\ |sampleid_type|,\ |sampleid_length|,\ |sampleid_description|
-\ |cellid_name|,\ |cellid_type|,\ |cellid_length|,\ |cellid_description|
-\ |hpfid_name|,\ |hpfid_type|,\ |hpfid_length|,\ |hpfid_description|
-\ |px_name|,\ |px_type|,\ |px_length|,\ |px_description|
-\ |py_name|,\ |py_type|,\ |py_length|,\ |py_description|
-\ |pos_name|,\ |pos_type|,\ |pos_length|,\ |pos_description|
-\ |tdist_name|,\ |tdist_type|,\ |tdist_length|,\ |tdist_description|
-\ |rdist_name|,\ |rdist_type|,\ |rdist_length|,\ |rdist_description|

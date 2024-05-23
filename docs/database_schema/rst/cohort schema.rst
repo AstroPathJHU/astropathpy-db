@@ -1,16 +1,75 @@
-:orphan:
+.. include:: ./../defs/short_description.txt
 
 .. _cohort_schema:
-.. include:: ./../defs/short_description.txt
-.. include:: ./../defs/terms.txt
 
-Cohort Schema
+=======================
+Cohort Table
 =======================
 
 \ |cohort_short_description|
 
-.. csv-table:: Cohort Schema
-   :file: ./../csv/cohort schema.csv
-   :widths: 10, 10, 5, 70
-   :header-rows: 1
-   :class: longtable
+.. tab-set::
+
+   .. tab-item:: WSI01
+
+      .. csv-table:: WSI01 Cohort Schema
+         :file: ./../csv/wsi01/cohort schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI02
+
+      .. csv-table:: WSI02 Cohort Schema
+         :file: ./../csv/wsi02/cohort schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI03
+
+      .. csv-table:: WSI03 Cohort Schema
+         :file: ./../csv/wsi03/cohort schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI04
+
+      .. csv-table:: WSI04 Cohort Schema
+         :file: ./../csv/wsi04/cohort schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI06
+
+      .. csv-table:: WSI06 Cohort Schema
+         :file: ./../csv/wsi06/cohort schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI09
+
+      .. csv-table:: WSI09 Cohort Schema
+         :file: ./../csv/wsi09/cohort schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI11
+
+      .. csv-table:: WSI11 Cohort Schema
+         :file: ./../csv/wsi11/cohort schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI13
+
+      .. csv-table:: WSI13 Cohort Schema
+         :file: ./../csv/wsi13/cohort schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable

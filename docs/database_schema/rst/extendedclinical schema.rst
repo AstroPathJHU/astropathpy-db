@@ -1,16 +1,43 @@
-:orphan:
+.. include:: ./../defs/short_description.txt
 
 .. _extendedclinical_schema:
-.. include:: ./../defs/short_description.txt
-.. include:: ./../defs/terms.txt
 
-Extendedclinical Schema
+=======================
+Extendedclinical Table
 =======================
 
 \ |extendedclinical_short_description|
 
-.. csv-table:: Extendedclinical Schema
-   :file: ./../csv/extendedclinical schema.csv
-   :widths: 10, 10, 5, 70
-   :header-rows: 1
-   :class: longtable
+.. tab-set::
+
+   .. tab-item:: WSI01
+
+      .. csv-table:: WSI01 Extendedclinical Schema
+         :file: ./../csv/wsi01/extendedclinical schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI02
+
+      .. csv-table:: WSI02 Extendedclinical Schema
+         :file: ./../csv/wsi02/extendedclinical schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI04
+
+      .. csv-table:: WSI04 Extendedclinical Schema
+         :file: ./../csv/wsi04/extendedclinical schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI06
+
+      .. csv-table:: WSI06 Extendedclinical Schema
+         :file: ./../csv/wsi06/extendedclinical schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable

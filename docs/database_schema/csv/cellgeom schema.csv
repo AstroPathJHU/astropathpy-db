@@ -1,6 +1,0 @@
-\ |table_name|,\ |table_type|,\ |table_length|,\ |table_description|
-\ |cellid_name|,\ |cellid_type|,\ |cellid_length|,\ |cellid_description|
-\ |tileindex_name|,\ |tileindex_type|,\ |tileindex_length|,\ |tileindex_description|
-\ |ptype_name|,\ |ptype_type|,\ |ptype_length|,\ |ptype_description|
-\ |btype_name|,\ |btype_type|,\ |btype_length|,\ |btype_description|
-\ |gpos_name|,\ |gpos_type|,\ |gpos_length|,\ |gpos_description|

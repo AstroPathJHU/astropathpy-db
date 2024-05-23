@@ -1,12 +1,13 @@
+============
 BaseClasses
-===============================================================================
+============
 
 Here we provided an introduction to some of the base classes. 
 Full descriptions can be found in the API section of the documentation.
 
 
 ``SciBase`` Intro
--------------------------------------------------------------------------------
+==================
 
 ``SciBase`` is the base class for all objects in the package. It authenticates
 a connection the `SciServer` through ``CasJobs``. Accessing this package
@@ -37,12 +38,12 @@ methods.
     * description: is a helper function that adds quotes to a string used for easier function input
 
 ``WSI`` Intro
--------------------------------------------------------------------------------
+==================
 
 The ``astropathdb.WSI`` class is awesome, try it out.
 
 ``SampleObj`` Intro
--------------------------------------------------------------------------------
+===================
 
 The last class denoted here is the ``SampleObj`` class 
 (all other class definitions can be found in the full documentation).
