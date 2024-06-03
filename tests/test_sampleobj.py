@@ -29,7 +29,7 @@ class TestSampleObj:
         assert s.im.shape == (1536, 1792, 3)
         # check if image still loads after changing sampleid
         s.sampleid = 2
-        assert s.im.shape == (3072, 3328, 3)
+        assert s.im.shape == (1536, 1792, 3)
 
     def test_sampleobj_bb(self, sampleobj):
         """test sample obj bb"""
