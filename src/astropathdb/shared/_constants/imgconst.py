@@ -6,24 +6,33 @@ import numpy
 class IMGCONST:  # pylint: disable=too-few-public-methods
     """basic constants for dealing with the images"""
 
-    XMIN = "xmin"
-    YMIN = "ymin"
-    XMAX = "xmax"
-    YMAX = "ymax"
-
-    EDGE_MIN = "min"
-    EDGE_MAX = "max"
-
-    APDB_IMG = "img"
-    APDB_ZTYPE = "ztype"
-    APDB_X = "x"
-    APDB_Y = "y"
-    APDB_LEVEL = "level"
-
-    IMG_NP = "image_np"
-
     PIXELS = "pixels"
     TILES = "tiles"
+    #
+    MIN = "min"
+    MAX = "max"
+    #
+    FRACTIONAL = "fr"
+    OFFSET = "offset"
+    #
+    XY_TILES = f"xy_{TILES}"
+    Z_TILES = f"z_{TILES}"
+    XMIN_PIXELS = f"x{MIN}_{PIXELS}"
+    YMIN_PIXELS = f"y{MIN}_{PIXELS}"
+    XMAX_PIXELS = f"x{MAX}_{PIXELS}"
+    YMAX_PIXELS = f"y{MAX}_{PIXELS}"
+    XMIN_PIXELS_OFFSET = f"x{MAX}_{PIXELS}_{OFFSET}"
+    YMIN_PIXELS_OFFSET = f"y{MAX}_{PIXELS}_{OFFSET}"
+    XMIN_TILES = f"x{MIN}_{TILES}"
+    YMIN_TILES = f"y{MIN}_{TILES}"
+    XMAX_TILES = f"x{MAX}_{TILES}"
+    YMAX_TILES = f"y{MAX}_{TILES}"
+    XMIN_TILES_FRACTIONAL = f"x{MIN}_{TILES}_{FRACTIONAL}"
+    YMIN_TILES_FRACTIONAL = f"y{MIN}_{TILES}_{FRACTIONAL}"
+    XMAX_TILES_FRACTIONAL = f"x{MAX}_{TILES}_{FRACTIONAL}"
+    YMAX_TILES_FRACTIONAL = f"y{MAX}_{TILES}_{FRACTIONAL}"
+    #
+    IMG_NP = "image_np"
 
     BB_PX_OFFSET_INIT = [0, 0]
 

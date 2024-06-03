@@ -11,6 +11,7 @@ import pandas
 
 from ...astrodb.astrodbutils import AstroDB
 from ...shared._constants import IMGCONST
+from ...shared._constants import APDBTCONST
 from ...shared.utils.resolution_mapping import BoundingBox
 
 
@@ -57,7 +58,7 @@ class ImgQueries(BoundingBox):
         """
         #
         a = self.query(sql)
-        c = bytes.fromhex(a[IMGCONST.APDB_IMG][0][2::])
+        c = bytes.fromhex(a[APDBTCONST.IMG][0][2::])
         png = Image.open(io.BytesIO(c))
         img = numpy.ubyte(numpy.array(png))
         #
@@ -79,10 +80,10 @@ class ImgQueries(BoundingBox):
         #
         # extract the image hex to bytes for each image layer
         #
-        for n_layer in img_tile[IMGCONST.APDB_ZTYPE]:
+        for n_layer in img_tile[APDBTCONST.ZTYPE]:
             c = bytes.fromhex(
-                img_tile.loc[img_tile[IMGCONST.APDB_ZTYPE] == n_layer][
-                    IMGCONST.APDB_IMG
+                img_tile.loc[img_tile[APDBTCONST.ZTYPE] == n_layer][
+                    APDBTCONST.IMG
                 ].values[0][2::]
             )
             png = Image.open(io.BytesIO(c))
@@ -164,7 +165,7 @@ class ImgQueries(BoundingBox):
             and x >= {xmin_tile}
             and x <= {xmax_tile}
             and y >= {ymin_tile}
-            and y <={ymax_tile}
+            and y <= {ymax_tile}
             and ztype < 9
             order by ztype asc
         """
@@ -332,35 +333,60 @@ class ImgBase(ImgQueries, AstroDB):
             ymax: the maximum y pixel value for the image region
         """
         #
-        self.bb = {"xmin": xmin, "xmax": xmax, "ymin": ymin, "ymax": ymax}
+        dd = {
+            IMGCONST.XMIN_PIXELS: xmin,
+            IMGCONST.XMAX_PIXELS: xmax,
+            IMGCONST.YMIN_PIXELS: ymin,
+            IMGCONST.YMAX_PIXELS: ymax,
+        }
         #
-        xmin_tile, ymin_tile, xmin_f, ymin_f = self.pixel_to_tile(xmin, ymin)
-        xmax_tile, ymax_tile, xmax_f, ymax_f = self.pixel_to_tile(xmax, ymax)
+        (
+            dd[IMGCONST.XMIN_TILES],
+            dd[IMGCONST.YMIN_TILES],
+            dd[IMGCONST.XMIN_TILES_FRACTIONAL],
+            dd[IMGCONST.YMIN_TILES_FRACTIONAL],
+        ) = self.pixel_to_tile(xmin, ymin)
         #
-        if xmin_tile == xmax_tile and ymin_tile == ymax_tile:
+        (
+            dd[IMGCONST.XMAX_TILES],
+            dd[IMGCONST.YMAX_TILES],
+            dd[IMGCONST.XMAX_TILES_FRACTIONAL],
+            dd[IMGCONST.YMAX_TILES_FRACTIONAL],
+        ) = self.pixel_to_tile(xmax, ymax)
+        #
+        if (
+            dd[IMGCONST.XMIN_TILES] == dd[IMGCONST.XMAX_TILES]
+            and dd[IMGCONST.YMIN_TILES] == dd[IMGCONST.YMAX_TILES]
+        ):
             untiled_image = self.get_cube_img(xmin, ymin)
         else:
             untiled_image = self.get_large_image_cube_region(
-                xmin_tile, xmax_tile, ymin_tile, ymax_tile
+                dd[IMGCONST.XMIN_TILES],
+                dd[IMGCONST.XMAX_TILES],
+                dd[IMGCONST.YMIN_TILES],
+                dd[IMGCONST.YMAX_TILES],
             )
         #
-        tile_edges = self._get_fractional_tile_edges(
-            xmin_f, ymin_f, xmax_f, ymax_f, xmin_tile, ymin_tile
-        )
+        self.bb = dd
         #
-        self.bb_px_offset = self._get_bb_px_offset(xmin_f, ymin_f)
+        tile_edges = self._get_fractional_tile_edges()
         #
-        self.im_cube = untiled_image[
-            tile_edges[0] : tile_edges[2], tile_edges[1] : tile_edges[3], :
-        ]
+        # self.bb_px_offset = self._get_bb_px_offset()
+        self._get_bb_px_offset()
+        #
+        self.im_cube = untiled_image[tile_edges[0], tile_edges[1], :]
 
     def set_cube_img_full(self):
         """
         get the full image cube at the image @level
         (separate layers)
         """
-        xmin, xmax, ymin, ymax = self.get_pixel_bb()
-        self.set_cube_img_region(xmin, xmax, ymin, ymax)
+        self.set_cube_img_region(
+            self.bb[IMGCONST.XMIN_PIXELS],
+            self.bb[IMGCONST.XMAX_PIXELS],
+            self.bb[IMGCONST.YMIN_PIXELS],
+            self.bb[IMGCONST.YMAX_PIXELS],
+        )
 
     def set_color_img_region(self, xmin, xmax, ymin, ymax, **kwargs):
         """

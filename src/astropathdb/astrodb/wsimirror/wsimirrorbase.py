@@ -3,62 +3,27 @@ This builds a wsi mirror where the table data is reflected
 as properties of the classes.
 """
 
-from typing import Optional
-from typing import Union
-
-import numpy
 import pandas
 
-from ...shared._constants import APDBQCONST
 from ...shared._constants import APDBTCONST
-from ...shared._constants import APDBREF
-from ...shared._constants import DCONST
 from ...shared.utils.sciserver import SciBase
 from .cellmeta import CellMeta
 from .metadata import MetaData
 from .wsischema import WsiSchema
 
 
-def _default_mixing_matrix() -> pandas.DataFrame:
-    """
-    The mixing matrix that was used for the foundational AstroPath paper.
-
-    This was the publication in Science, 2021. Set the
-    ``input_mixing_matrix`` to 'default' to use this mixing matrix.
-    """
-    mixing_data = APDBREF.DEFAULT_MIXING_MATRIX
-    return pandas.DataFrame(
-        mixing_data, columns=(APDBTCONST.LAYER, APDBTCONST.COLOR)
-    )
-
-
 class WsiMirror(SciBase):
     """
     Class to change/modify things at the wsi/database level
-
-    Args:
-        mixing_matrix: use an inputted mixing_matrix (a pandas df:
-            (layer #, hexcolor)).
     """
 
     def __init__(
         self,
         *args,
-        mixing_matrix: Optional[Union[str, pandas.DataFrame]] = None,
         **kwargs,
     ):
         super().__init__(*args, **kwargs)
-        #
-        self.__mixing_matrix = None
-        #
-        if (
-            isinstance(mixing_matrix, str)
-            and mixing_matrix == DCONST.DEFAULT_ID
-        ):
-            self.mixing_matrix = _default_mixing_matrix()
-        elif mixing_matrix is not None:
-            self.mixing_matrix = mixing_matrix
-        #
+
         self.__ptype_i = None
         self.__phenotype_i = None
         self.cellmeta: CellMeta = CellMeta(
@@ -112,84 +77,11 @@ class WsiMirror(SciBase):
         remove all table properties when switching to a new database
         """
         super()._database_setter(value)
-        self.__mixing_matrix = None
         self.__phenotype_i = None
         self.__ptype_i = None
         self.cellmeta.database = value
         self.metadata.database = value
         self.schema.database = value
-
-    @property
-    def db_mixing_matrix(self) -> pandas.DataFrame:
-        """
-        the mixing matrix in the database choosen as a pandas df
-        """
-        return self.query(APDBQCONST.SELECT_MIXING_MATRIX)
-
-    @property
-    def mixing_matrix(self):
-        """
-        A ``mxnx3`` matrix for converting images to rgb.
-
-        Setter takes a dataframe with two columns, ``layer`` and ``color``.
-        It converts hex values from the ``color`` column to colors and
-        organizes them into a mixing matrix to apply to an image.
-
-        If mixing matrix is not set, it is defined based on the inputs at
-        initialization. If input ``mixing_matrix`` is set to 'default',
-        it will use the mixing matrix for the foundational AstroPath
-        paper published in Science, 2021. If a dataframe for a matrix was
-        supplied to input ``mixing_matrix`` that dataframe is transformed
-        into an appropriate numpy array.
-
-        If input ``mixing_matrix`` was not set, then the mixing matrix
-        is grabbed from the :attr:`~.SciBase.database` using the default
-        values in the :ref:`mergeconfig_schema`.
-
-        Note:
-            The mixing matrix will not change if the :attr:`~.SciBase.database`
-            is changed. This behavior is divergent from most of the other
-            properties in the objects and is done on purpose as we cannot
-            be sure if the user has manually set the matrix. If this behavior
-            is not desired set the mixing matrix to ``None`` after changing the
-            :attr:`~.SciBase.database`.
-        """
-        #
-        if self.__mixing_matrix is None:
-            self.mixing_matrix = self.db_mixing_matrix
-        #
-        return self.__mixing_matrix
-
-    @mixing_matrix.setter
-    def mixing_matrix(self, value):
-        if value is None:
-            self.__mixing_matrix = value
-        else:
-            self.__mixing_matrix = self._mixing_matrix_from_pandas(value)
-
-    def _mixing_matrix_from_pandas(self, hexcolors_df: pandas.DataFrame):
-        """
-        Convert a dataframe to a mixing matrix.
-
-        The dataframe should have two columns,
-        ``layer`` and ``color``. The dataframe should have the
-        same number of rows as the current :attr:`~.SciBase.database`
-        image layers.
-
-        Args:
-            hexcolors_df: the pandas dataframe to convert to a numpy
-                array in the form of a mixing matrix.
-        """
-        #
-        m = numpy.zeros((len(hexcolors_df), 3))
-        #
-        for n in numpy.arange(len(hexcolors_df)):
-            c1 = hexcolors_df[APDBTCONST.COLOR].iloc[n][1:]
-            for a in range(3):
-                idx = 2 * a
-                m[n, a] = 16 * int(c1[idx], 16) + int(c1[idx + 1], 16)
-        m = m / 256
-        return m
 
     @property
     def ptype_i(self) -> pandas.DataFrame:

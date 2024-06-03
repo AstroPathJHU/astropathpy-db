@@ -1,6 +1,16 @@
 """queries generic for AstroPath"""
 
 
+class APDCONST:  # pylint: disable=too-few-public-methods
+    """
+    data constants for astropath objects
+    """
+
+    SAMPLE_LABEL = "sampleid_"
+    SHAPES_ANNOTATIONS_LABEL = "_anno_"
+    SHAPES_IMAGE_LABEL = "_image_"
+
+
 class APDBQCONST:  # pylint: disable=too-few-public-methods
     """
     sql queries generic for AstroPath
@@ -35,6 +45,9 @@ class APDBTCONST:  # pylint: disable=too-few-public-methods
     SAMPLEID = "sampleid"
     X = "x"
     Y = "y"
+    ZTYPE = "ztype"
+    IMG = "img"
+    LEVEL = "level"
 
 
 class APDBWSICONST:  # pylint: disable=too-few-public-methods

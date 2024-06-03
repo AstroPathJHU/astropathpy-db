@@ -577,7 +577,8 @@ generated-members=cv2.CC_STAT_AREA,
                   torch.tensor,
                   torch.as_tensor,
                   cv2.UMat,
-                  cv2.imdecode
+                  cv2.imdecode,
+                  cv2.IMREAD_UNCHANGED
 
 # Tells whether to warn about missing members when the owner of the attribute
 # is inferred to be None.

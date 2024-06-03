@@ -6,22 +6,22 @@ from typing import Optional
 from typing import Union
 
 import dask
-import dask.dataframe as dd
 import dask.array as da
+import dask.delayed
 import cv2
 import numpy
 import pandas
-import xarray
 
 from spatialdata.models import Image2DModel
 from spatialdata.transformations.transformations import Identity
 
 from ...shared.utils.resolution_mapping import BoundingBox
-from ...shared._constants import IMGCONST
-from ...shared._constants import DCONST
-from ...shared._constants import SQLQCONST
-from ...shared._constants import APDBTCONST
-from ...shared._constants import DREF
+from ...shared._constants import IMGCONST, DCONST, APDBTCONST
+
+from ...logging import (
+    InvalidImageQuery,
+    InvalidImageDataFrame,
+)
 
 
 class ImageBase(BoundingBox):
@@ -47,7 +47,6 @@ class ImageBase(BoundingBox):
         self,
         coord_id: str,
         coord: Optional[Union[int, tuple]] = None,
-        coords_type: Optional[str] = IMGCONST.TILES,
     ) -> str:
         """
         For a ``coord_id`` determine the tile filter clause to pass to sql.
@@ -63,44 +62,37 @@ class ImageBase(BoundingBox):
         EX:
             'and x == 4'
 
-        If the ``coords_type`` is set to 'pixels' it will convert to 'tiles'
-        at the given level. The clause returned is always an 'AND' clause.
-
         Args:
             coord_id: Indicates the tile axis of interest. Should be
                 either 'x' or 'y'.
             coord: Indicates either a range of tiles (as a tuple) or specific
                 tile for the tile filter clause.
-            coords_type: Indicates if the input coordinates are in 'tiles' or
-                'pixels'.
         """
         if coord is None:
             return DCONST.EMPTY_STRING
         if isinstance(coord, tuple):
-            if coords_type == IMGCONST.PIXELS:
-                coord = self.pixel_to_tile(coord[0], coord[1])[0:2]
-            return f"""{SQLQCONST.AND} {coord_id}
-                    {SQLQCONST.GREATER_OR_EQUAL_TO} {coord[0]}
-                {SQLQCONST.AND} {coord_id}
-                    {SQLQCONST.LESS_OR_EQUAL_TO} {coord[1]}"""
-        if coords_type == IMGCONST.PIXELS:
-            coord = self.pixel_to_tile(coord[0], coord[1])[0]
-        return f"{SQLQCONST.AND} {coord_id} {SQLQCONST.EQUAL_TO} {coord}"
+            if coord[0] == coord[1]:
+                return f"AND {coord_id} = {coord[0]}"
+            return " ".join(
+                (
+                    f"AND {coord_id} >= {coord[0]}",
+                    f"AND {coord_id} <= {coord[1]}",
+                )
+            )
+        return f"AND {coord_id} = {coord}"
 
-    def query_image(
+    def _build_image_query(
         self,
         x: Optional[Union[int, tuple]] = None,
         y: Optional[Union[int, tuple]] = None,
-        coords_type: Optional[str] = IMGCONST.TILES,
         ztype: Optional[Union[str, int]] = DCONST.EMPTY_STRING,
-        **_,
     ):
         """
-        Gets the image hex values from a particular region from the database.
+        Gets the query for images from a particular region from the database.
 
         The basic query for a single tile is:
             select ztype, x*256 x, y*256 y, img from ZoomC
-            where sampleid in ({self.sampleid}) and ztype={ztype}
+            where sampleid in ({self.sampleid})
             and level={self.level} and x={x} and y={y}
 
         The basic query for multiple tiles is:
@@ -119,34 +111,163 @@ class ImageBase(BoundingBox):
             y: Indicates either a range of tiles (as a tuple) or specific
                 tile for the tile filter clause in the y dimension. If left
                 empty, a filter on the y dimension will not be applied.
+            ztype: The component image layer from the image. If left empty,
+                it will return all component layers.
+        """
+        x = self.__get_bounds_sql_clause(APDBTCONST.X, x)
+        y = self.__get_bounds_sql_clause(APDBTCONST.Y, y)
+        #
+        if ztype != DCONST.EMPTY_STRING:
+            ztype = f"""AND {APDBTCONST.ZTYPE} = {ztype}"""
+        #
+        sql = f"""
+        SELECT {APDBTCONST.ZTYPE},
+            {APDBTCONST.X},
+            {APDBTCONST.Y},
+            {APDBTCONST.IMG}
+        FROM {APDBTCONST.DBO}.{APDBTCONST.ZOOMC}
+        WHERE {APDBTCONST.SAMPLEID} IN ({self.sampleid})
+        AND {APDBTCONST.LEVEL} = {self.resolution.level}
+        {x} {y} {ztype}
+        """
+        #
+        return sql
+
+    def _build_image_slice_queries(
+        self, parallel_level, force_parallel
+    ) -> list:
+        """
+        Builds a list of queries for a samples image.
+
+        The queries are separated by distinct x values.
+        """
+        #
+        tiles_to_query = self.bb[IMGCONST.XY_TILES][
+            self.bb[IMGCONST.XY_TILES][APDBTCONST.X].between(
+                self.bb[IMGCONST.XMIN_TILES], self.bb[IMGCONST.XMAX_TILES]
+            )
+            & self.bb[IMGCONST.XY_TILES][APDBTCONST.Y].between(
+                self.bb[IMGCONST.YMIN_TILES], self.bb[IMGCONST.YMAX_TILES]
+            )
+        ]
+        #
+        if len(tiles_to_query) == 0:
+            raise InvalidImageQuery(
+                self.database,
+                self.sampleid,
+                self.resolution.level,
+                x=(self.bb[IMGCONST.XMIN_TILES], self.bb[IMGCONST.XMAX_TILES]),
+                y=(self.bb[IMGCONST.YMIN_TILES], self.bb[IMGCONST.YMAX_TILES]),
+            )
+        #
+        iqueries = [
+            self._build_image_query(
+                x=x,
+                y=(
+                    row[APDBTCONST.Y][IMGCONST.MIN],
+                    row[APDBTCONST.Y][IMGCONST.MAX],
+                ),
+            )
+            for x, row in tiles_to_query.groupby(APDBTCONST.X)
+            .agg([IMGCONST.MIN, IMGCONST.MAX])
+            .iterrows()
+        ]
+        #
+        if self.resolution.level < parallel_level and not force_parallel:
+            return self._merge_queries(iqueries)
+        #
+        return iqueries
+
+    @staticmethod
+    def _set_coord_dict(
+        bb_dict,
+        coord_id: str,
+        coords_type=str,
+        coord: Optional[Union[int, tuple]] = None,
+    ):
+        #
+        if coord is not None:
+            if isinstance(coord, int):
+                coord = (coord, coord)
+            bb_dict[f"{coord_id}{IMGCONST.MIN}_{coords_type}"] = coord[0]
+            bb_dict[f"{coord_id}{IMGCONST.MAX}_{coords_type}"] = coord[1]
+        #
+        return bb_dict
+
+    def _set_bb_xy(
+        self,
+        x: Optional[Union[int, tuple]] = None,
+        y: Optional[Union[int, tuple]] = None,
+        coords_type: Optional[str] = IMGCONST.TILES,
+    ):
+        #
+        new_bb = self._set_coord_dict({}, APDBTCONST.X, coords_type, x)
+        new_bb = self._set_coord_dict(new_bb, APDBTCONST.Y, coords_type, y)
+        #
+        self.bb = new_bb
+
+    def query_image(
+        self,
+        x: Optional[Union[int, tuple]] = None,
+        y: Optional[Union[int, tuple]] = None,
+        coords_type: Optional[str] = IMGCONST.TILES,
+        ztype: Optional[Union[str, int]] = DCONST.EMPTY_STRING,
+        parallel_level: Optional[int] = 7,
+        force_parallel: Optional[bool] = False,
+        **kwargs,
+    ):
+        """
+        Gets the image hex values from a particular region from the database.
+
+        Runs :meth:`~.ImageBase._build_image_query`.
+
+        If the ``coords_type`` is set to 'pixels' it will convert to 'tiles'
+        at the given level.
+
+        By default if the level is greater than 3 we query as a list. If the
+        level is less than 7 we conncatenate that list and only send one query,
+        if the level is greater than or equal to 7 we submit the queries in as
+        ``futures`` in parallel. Use the option ``force_parallel`` to submit
+        image queries greater than 3 in parallel.
+
+        Args:
+            x: Indicates either a range of tiles (as a tuple) or specific
+                tile for the tile filter clause in the x dimension. If left
+                empty, a filter on the x dimension will not be applied.
+            y: Indicates either a range of tiles (as a tuple) or specific
+                tile for the tile filter clause in the y dimension. If left
+                empty, a filter on the y dimension will not be applied.
             coords_type: Indicates if the input coordinates are in 'tiles' or
                 'pixels'.
             ztype: The component image layer from the image. If left empty,
                 it will return all component layers.
-        """
-        x = self.__get_bounds_sql_clause(IMGCONST.APDB_X, x, coords_type)
-        y = self.__get_bounds_sql_clause(IMGCONST.APDB_Y, y, coords_type)
-        #
-        if ztype != DCONST.EMPTY_STRING:
-            ztype = f"""{SQLQCONST.AND} {IMGCONST.APDB_ZTYPE}
-                {SQLQCONST.EQUAL_TO} {ztype}"""
-        #
-        sql = f"""
-        {SQLQCONST.SELECT} {IMGCONST.APDB_ZTYPE},
-            {IMGCONST.APDB_X}*{IMGCONST.N_PIXELS_IN_TILE} {IMGCONST.APDB_X},
-            {IMGCONST.APDB_Y}*{IMGCONST.N_PIXELS_IN_TILE} {IMGCONST.APDB_Y},
-            {IMGCONST.APDB_IMG}
-        {SQLQCONST.FROM} {APDBTCONST.DBO}.{APDBTCONST.ZOOMC}
-        {SQLQCONST.WHERE} {APDBTCONST.SAMPLEID} {SQLQCONST.IN} ({self.sampleid})
-        {SQLQCONST.AND} {IMGCONST.APDB_LEVEL} {SQLQCONST.EQUAL_TO}
-            {self.resolution.level}
-        {x} {y} {ztype}
+            parallel_level: Level at which to submit queries in parallel, the
+                default is >7.
+            force_parallel: If set to ``True`` this will force all queries
+                greater than 3 to be submitted in parallel.
+            kwargs: keyword arguments for :meth:`~.SciBase.query`.
         """
         #
-        return self.query(sql)
+        self._set_bb_xy(x, y, coords_type)
+        #
+        if self.resolution.level > 3:
+            return self.query(
+                self._build_image_slice_queries(parallel_level, force_parallel),
+                **kwargs,
+            )
+        #
+        #
+        return self.query(
+            self._build_image_query(
+                (self.bb[IMGCONST.XMIN_TILES], self.bb[IMGCONST.XMAX_TILES]),
+                (self.bb[IMGCONST.YMIN_TILES], self.bb[IMGCONST.YMAX_TILES]),
+                ztype,
+            ),
+            **kwargs,
+        )
 
-    @staticmethod
-    def __hex_to_image(x: str, image_dtype=IMGCONST.DTYPE, **_):
+    @dask.delayed
+    def __hex_to_image(self, x: str, image_dtype=IMGCONST.DTYPE):
         """
         Convert image hex string to an image.
 
@@ -155,118 +276,99 @@ class ImageBase(BoundingBox):
 
         """
         return cv2.imdecode(
-            numpy.frombuffer(bytes.fromhex(x[2::]), dtype=image_dtype), -1
+            numpy.frombuffer(bytes.fromhex(x[2:]), dtype=image_dtype),
+            cv2.IMREAD_UNCHANGED,
         )
 
-    def __image_pandas_to_dask(
-        self,
-        data: pandas.DataFrame,
-        npartitions: Optional[int] = DREF.DEFAULT_DASK_PARITIONS,
-        **_,
-    ):
-        """
-        Convert a pandas dataframe to dask and convert hex values to an image.
-
-        After converting to dask, the method uses the
-        :meth:`~.ImageBase.__hex_to_image` to convert the 'img' column
-        to numpy arrays which are stored in a column named 'image_np'.
-
-        Args:
-            data: The image data frame to convert.
-            npartitions: The number of partions to chunk to in the dask
-                dataframe.
-        """
-        ddf = dd.from_pandas(data, npartitions=npartitions)
-        ddf[IMGCONST.IMG_NP] = ddf[IMGCONST.APDB_IMG].apply(
-            self.__hex_to_image,
-            meta=(IMGCONST.APDB_IMG, DCONST.DASK_OBJECT_DTYPE),
-        )
-        return ddf
-
-    def _get_pixel_min_from_query(self, ddf, coord_id):
-        return (
-            ddf[coord_id].min().compute() / IMGCONST.N_PIXELS_IN_TILE
-        ) * self.resolution.tile_size
-
-    def _get_pixel_max_from_query(self, ddf, coord_id):
-        return (
-            (ddf[coord_id].max().compute() / IMGCONST.N_PIXELS_IN_TILE) + 1
-        ) * self.resolution.tile_size
-
-    def _set_bb_from_image_query(self, ddf) -> None:
-        """Set the bounding box from the image query dask dataframe"""
-        self.bb = {
-            IMGCONST.XMIN: self._get_pixel_min_from_query(ddf, IMGCONST.APDB_X),
-            IMGCONST.XMAX: self._get_pixel_max_from_query(ddf, IMGCONST.APDB_X),
-            IMGCONST.YMIN: self._get_pixel_min_from_query(ddf, IMGCONST.APDB_Y),
-            IMGCONST.YMAX: self._get_pixel_max_from_query(ddf, IMGCONST.APDB_Y),
-        }
-
-    @staticmethod
-    def __zero_center(ddf, coord_id: str):
-        """
-        Shift a column in a dask dataframe by the min to zero center it.
-
-        Args:
-            ddf: The dask dataframe output from
-                :meth:`~.ImageBase.__image_pandas_to_dask`.
-            coord_id: Indicates the tile axis of interest. Should be
-                either 'x' or 'y'.
-        """
-        ddf[coord_id] = ddf[coord_id] - ddf[coord_id].min().compute()
-        return ddf
-
-    @staticmethod
-    def __compute_maximums(ddf):
-        """
-        Compute the maximum 'x', 'y', and 'ztype' for the image ddf.
-
-        Args:
-            ddf: The dask dataframe output from
-                :meth:`~.ImageBase.__image_pandas_to_dask`.
-        """
-        max_x = (
-            ddf[IMGCONST.APDB_X].max().compute()
-            + ddf.compute()[IMGCONST.IMG_NP][0].shape[1]
-        )
-        max_y = (
-            ddf[IMGCONST.APDB_Y].max().compute()
-            + ddf.compute()[IMGCONST.IMG_NP][0].shape[0]
-        )
-        max_z = ddf[IMGCONST.APDB_ZTYPE].max().compute()
-
-        return max_x, max_y, max_z
-
-    def __stitch_images_xarray(self, ddf):
-        """
-        Stitch images back together into xarray Dataset
-        """
-        ddf = self.__zero_center(ddf, IMGCONST.APDB_X)
-        ddf = self.__zero_center(ddf, IMGCONST.APDB_Y)
-        #
-        max_x, max_y, max_z = self.__compute_maximums(ddf)
-        #
-        stitched_image = da.zeros(
-            (max_z, max_y, max_x),
+    def __empty_image(self, tile_size):
+        return da.zeros(
+            (
+                (
+                    self.bb[IMGCONST.YMAX_TILES]
+                    - self.bb[IMGCONST.YMIN_TILES]
+                    + 1
+                )
+                * tile_size,
+                (
+                    self.bb[IMGCONST.XMAX_TILES]
+                    - self.bb[IMGCONST.XMIN_TILES]
+                    + 1
+                )
+                * tile_size,
+            ),
             dtype=numpy.uint8,
-            chunks=DCONST.DASK_AUTOCHUNK,
         )
 
-        for _, row in ddf.iterrows():
-            x, y, z = (
-                row[IMGCONST.APDB_X],
-                row[IMGCONST.APDB_Y],
-                row[IMGCONST.APDB_ZTYPE],
-            )
-            image = row[IMGCONST.IMG_NP]
-            h, w = image.shape
-            stitched_image[z - 1, y : y + h, x : x + w] = da.from_array(
-                image, chunks=(h, w)
-            )
-
-        return xarray.DataArray(
-            stitched_image, dims=IMGCONST.SPATIAL_IMAGE_DIMS
+    def __xy_range(self, x, y, tile_size):
+        y_range = slice(
+            (y - self.bb[IMGCONST.YMIN_TILES]) * tile_size,
+            (y - self.bb[IMGCONST.YMIN_TILES] + 1) * tile_size,
         )
+        x_range = slice(
+            (x - self.bb[IMGCONST.XMIN_TILES]) * tile_size,
+            (x - self.bb[IMGCONST.XMIN_TILES] + 1) * tile_size,
+        )
+        return x_range, y_range
+
+    def _daskarray_to_image(self, arrays):
+        layers = sorted(arrays.keys())
+        stacked_array = da.stack(
+            [arrays[layer] for layer in layers], axis=0
+        ).rechunk((1, 256, 256))
+        #
+        tile_edges = self._get_fractional_tile_edges()
+        if any(slice(None) != edge for edge in tile_edges):
+            stacked_array = stacked_array[:, tile_edges[0], tile_edges[1]]
+        #
+        return Image2DModel.parse(
+            stacked_array,
+            dims=IMGCONST.SPATIAL_IMAGE_DIMS,
+            transformations={str(self.resolution.level): Identity()},
+        )
+
+    def _df_to_image(
+        self, df: pandas.DataFrame, tile_size: Optional[int] = 256
+    ):
+        #
+        if not isinstance(df, pandas.DataFrame) or len(df) == 0:
+            raise InvalidImageDataFrame(
+                self.database, self.sampleid, self.resolution.level
+            )
+        #
+        arrays = {}
+        # Group the DataFrame by layer
+        grouped_df = df.groupby(df.iloc[:, 0])
+
+        for layer, group in grouped_df:
+            arrays[layer] = self.__empty_image(tile_size)
+
+            for tile in group.itertuples(index=False):
+                _, x, y, img_data = tile
+                x_range, y_range = self.__xy_range(x, y, tile_size)
+                arrays[layer][y_range, x_range] = da.from_delayed(
+                    self.__hex_to_image(img_data),
+                    shape=(tile_size, tile_size),
+                    dtype=numpy.uint8,
+                )
+        #
+        return self._daskarray_to_image(arrays)
+
+    def _list_to_image(self, df, tile_size=256):
+        #
+        arrays = {}
+        for layer in set(tile[0] for tile in df):
+            arrays[layer] = self.__empty_image(tile_size)
+        #
+        for tile in df:
+            layer, x, y, img_data = tile
+            x_range, y_range = self.__xy_range(x, y, tile_size)
+            arrays[layer][y_range, x_range] = da.from_delayed(
+                self.__hex_to_image(img_data),
+                shape=(tile_size, tile_size),
+                dtype=numpy.uint8,
+            )
+        #
+        return self._daskarray_to_image(arrays)
 
     def load_image(self, *args, level=None, **kwargs):
         """
@@ -276,17 +378,12 @@ class ImageBase(BoundingBox):
             args: Positional arguments that will be passed to
                 :meth:`~.ImageBase.query_image`.
             kwargs: Keyword arguments that will be passed to
-                :meth:`~.ImageBase.query_image` and
-                :meth:`~.ImageBase.__image_pandas_to_dask`
-                (specifically ``npartitions``).
+                :meth:`~.ImageBase.query_image`.
         """
+        #
         if level is not None:
             self.resolution = level
-        dask.config.set(DCONST.DASK_CONVERT_STRING_FALSE)
-        img = self.query_image(*args, **kwargs)
-        ddf = self.__image_pandas_to_dask(img, **kwargs)
-        self._set_bb_from_image_query(ddf)
-        im = self.__stitch_images_xarray(ddf)
-        return Image2DModel.parse(
-            im, transformations={str(self.resolution.level): Identity()}
+        #
+        return self._df_to_image(
+            self.query_image(*args, output_format="pandas_concat", **kwargs)
         )
