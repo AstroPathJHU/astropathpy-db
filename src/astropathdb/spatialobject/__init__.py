@@ -1,5 +1,5 @@
 """build spatial objects"""
 
-from .spatialsample import SpatialSample
+from .spatialsample import AstroSample
 
-__all__ = ("SpatialSample",)
+__all__ = ("AstroSample",)

@@ -12,6 +12,7 @@ class DCONST:  # pylint: disable=too-few-public-methods
     TBCR_MODALITY_ID = "tbcr"
     MIF_MODALITY_ID = "mIF"
     SPATIALDATA_TABLE_ID = "table"
+    SPATIALDATA_GLOBAL_COORD_SYS = "global"
     #
     DEFAULT_ID = "default"
     DASK_OBJECT_DTYPE = "object"

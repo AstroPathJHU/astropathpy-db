@@ -50,8 +50,6 @@ class AstroDB(WsiMirror, SQL):
     used throughout the code and may be useful elsewhere.
 
     Other properties and methods inherited from :class:`.WsiMirror`:
-        - :attr:`~.WsiMirror.mixing_matrix`: A ``mxnx3`` matrix for converting
-          images to rgb.
         - :attr:`~.WsiMirror.ptype_i`: phenotype table from the database with
           the ptype as the index
         - :attr:`~.WsiMirror.phenotype_i`: phenotype table from the database

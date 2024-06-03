@@ -8,6 +8,7 @@
    {% endif %}
    {% set visible_children = obj.children|selectattr("display")|list %}
    {% set do_not_inherit_from = 'spatialdata.SpatialData' %}
+   {% set do_not_inherit_from2 = 'Exception' %}
 
 .. py:{{ obj.type }}:: {% if is_own_page %}{{ obj.id }}{% else %}{{ obj.id }}{% endif %}{% if obj.args %}({{ obj.args }}){% endif %}
 
@@ -22,8 +23,9 @@
       {% endif %}
       
       {% set do_not_inherit = obj.bases | select("equalto", do_not_inherit_from)|list %}
+      {% set do_not_inherit2 = obj.bases | select("equalto", do_not_inherit_from2)|list %}
 
-      {% if do_not_inherit %}
+      {% if do_not_inherit or do_not_inherit2 %}
          {% set own_page_children = visible_children|selectattr("inherited", "equalto", False)|list %}
       {% else %}
          {% set own_page_children = visible_children %}

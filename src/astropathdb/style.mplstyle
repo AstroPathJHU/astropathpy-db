@@ -34,13 +34,13 @@ xtick.direction: out
 ytick.color: 555555
 ytick.direction: out
 
-figure.facecolor: white
+figure.facecolor: black
 figure.edgecolor: 0.50
 
 lines.markeredgecolor: 555555
 lines.linewidth: 1.5
 scatter.edgecolors: black
 
-figure.figsize: 6,4
-figure.dpi: 100
+figure.figsize: 5,4
+figure.dpi: 200
 figure.autolayout: True

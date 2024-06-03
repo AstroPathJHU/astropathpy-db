@@ -3,7 +3,7 @@
 import os
 import pytest
 
-from astropathdb.sample.sampletools import SampleObj
+from astropathdb.deprecated.sample import SampleObj
 from astropathdb import AstroDB
 
 
