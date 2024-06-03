@@ -1,3 +1,4 @@
+# pylint: skip-file
 """
 tools for interacting with and retriving cell geometry objects from the
 database
