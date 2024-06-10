@@ -338,6 +338,7 @@ class AstroSample(ImageBase, CellBase, SpatialData):
 
     def load_cells(self, *args, data_type: Optional[str] = "geoms", **kwargs):
         """load cells"""
+        cells = None
         if data_type in ("geoms", "all"):
             cells = self._load_cell_geoms(*args, **kwargs)
         #
@@ -346,6 +347,9 @@ class AstroSample(ImageBase, CellBase, SpatialData):
         #
         if data_type in ("table", "all"):
             cells = self._load_cell_table(*args, **kwargs)
+        #
+        if cells is None:
+            return
         #
         cells["cellid"] = cells["cellid"].astype(str)
         cells["sampleid"] = cells["sampleid"].astype(str)

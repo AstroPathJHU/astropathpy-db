@@ -22,6 +22,7 @@ class TestImageBase:
         )
         # check if we can lower the resolution
         astrosample.resolution = 3
+        astrosample.load_image()
         assert astrosample.images["sampleid_1_images_3"].shape == (8, 768, 1024)
         # check if we can increase resolution
         #

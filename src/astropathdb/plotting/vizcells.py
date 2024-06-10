@@ -156,8 +156,8 @@ class ShowCells(ShowAnno):
             lbl_color = "black"
             include_ncols = False
         #
-        if "column" in cells_kwargs and "legend" not in cells_kwargs:
-            cells_kwargs["legend"] = True
+        # if "column" in cells_kwargs and "legend" not in cells_kwargs:
+        #    cells_kwargs["legend"] = True
         if cells_df is not None:
             if (
                 "column" in cells_kwargs
