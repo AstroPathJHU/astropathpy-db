@@ -368,6 +368,7 @@ class SciBase:
             Union[str, sqlalchemy.sql.expression.ClauseElement, Iterable[str]]
         ] = None,
         construct: Optional[bool] = False,
+        as_string: Optional[bool] = False,
     ) -> None:
         """
         Print the sql statement to the console.
@@ -380,18 +381,22 @@ class SciBase:
                 construct.
             construct: If the sql statement is an sqlalchemy construct
                 should it be parsed or printed as is.
+            as_string: Should the sql be returned as a string or printed
+                directly to std out.
         """
         if sql is None:
             if self._sql_alchemy_contruct is not None:
-                if not construct:
-                    print(self.__sql_compile(sql))
-                    return
+                sql = self._sql_alchemy_contruct
             else:
                 sql = self.sql
-        #
         if not construct and not isinstance(sql, Iterable):
             sql = self.__sql_compile(sql)
+        #
+        if as_string:
+            return sql
+        #
         print(str(sql))
+        return None
         #
 
     @staticmethod
@@ -416,26 +421,37 @@ class SciBase:
             column: The column name with the geoseries data.
         """
         #
-        geom = geopandas.GeoDataFrame(
+        if df[column][0][0:2] == "0x":
+            return geopandas.GeoDataFrame(
+                df,
+                geometry=df[column].apply(
+                    lambda x: shapely.wkb.loads(bytes.fromhex(x[2:]))
+                ),
+            )
+        #
+        return geopandas.GeoDataFrame(
             df, geometry=df[column].apply(shapely.wkt.loads)
         )
-        #
-        return geom
 
-    def gquery(self, *args, **kwargs) -> geopandas.GeoDataFrame:
+    def gquery(
+        self,
+        *args,
+        column: Optional[str] = APDBREF.DEFAULT_GEOM_WKT_NAME,
+        **kwargs,
+    ) -> geopandas.GeoDataFrame:
         """
         Run :meth:`~.SciBase.query` and convert 'wkt' to a geometry type.
 
         Args:
             args: Positional arguments for :meth:`~.SciBase.query`.
+            column: Argument to specify the name of the geometry
+                column (default: 'wkt').
             kwargs: keyword arguments for :meth:`~.SciBase.query`
 
         SeeAlso:
             :meth:`~.SciBase.query`
         """
-        return self.convert_to_geom(
-            self.query(*args, **kwargs), APDBREF.DEFAULT_GEOM_WKT_NAME
-        )
+        return self.convert_to_geom(self.query(*args, **kwargs), column)
 
     def get_sql_table(self, table_name: str) -> pandas.DataFrame:
         """

@@ -19,6 +19,7 @@ class TestAstroDB:
                 username=os.environ["SCISERVER_USERNAME"],
                 password=os.environ["SCISERVER_PASSWORD"],
                 database=db,
+                autobuild=True,
             )
 
     def test_astrodb_load_db_session(self, astrodb):
@@ -57,3 +58,15 @@ class TestAstroDB:
     def test_astrodb_get_ptype(self, astrodb):
         """test the get_ptype method"""
         assert 1 == astrodb.get_ptype("CD8")
+
+    def test_astrodb_sample_filter(self, astrodb):
+        """test the get_ptype method"""
+        astrodb.load_db_session()
+        test_stmt = astrodb.print_sql(
+            astrodb.select("cellid", table_name="celltag").sampleid_filter(1),
+            as_string=True,
+        )
+        assert (
+            "SELECT celltag.cellid \nFROM celltag \nWHERE sampleid = 1"
+            == test_stmt
+        )

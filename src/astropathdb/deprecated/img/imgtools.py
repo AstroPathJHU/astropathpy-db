@@ -9,7 +9,6 @@ import numpy
 from PIL import Image
 import pandas
 
-from ...astrodb.astrodbutils import AstroDB
 from ...shared._constants import IMGCONST
 from ...shared._constants import APDBTCONST
 from ...shared.utils.resolution_mapping import BoundingBox
@@ -241,7 +240,7 @@ class ImgQueries(BoundingBox):
         )
 
 
-class ImgBase(ImgQueries, AstroDB):
+class ImgBase(ImgQueries):
     """
     Class to set the image data from the database for a ``sampleid``.
     This class has two signficant properties; the image,``im``, and the
@@ -372,7 +371,7 @@ class ImgBase(ImgQueries, AstroDB):
         tile_edges = self._get_fractional_tile_edges()
         #
         # self.bb_px_offset = self._get_bb_px_offset()
-        self._get_bb_px_offset()
+        # self._get_bb_px_offset()
         #
         self.im_cube = untiled_image[tile_edges[0], tile_edges[1], :]
 

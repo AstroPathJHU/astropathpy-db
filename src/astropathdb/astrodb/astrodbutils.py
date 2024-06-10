@@ -115,6 +115,7 @@ class AstroDB(WsiMirror, SQL):
         if not hasattr(self, f"{db}"):
             self._create_db_attr(db=db, **kwargs)
 
+    # is this needed?
     def reload_db_session(self, *args, **kwargs):
         """
         Reset the database sqlalchemy mapping instance.
