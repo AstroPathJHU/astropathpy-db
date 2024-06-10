@@ -317,42 +317,9 @@ class BoundingBox(SampleBase):
         #
         return self.query(sql)
 
-    def _get_global_tile_bb(self, xytiles: pandas.DataFrame) -> tuple:
-        """
-        Queries for the samples bounding box of image tiles.
-
-        Useful for determining the query bounds for a
-        particular image :attr:`~.ResolutionLevel.level`.
-
-        Args:
-            xytiles: Output from the :attr:`~.BoundingBox._get_tile_dims`,
-                or a dataframe with columns 'x' and 'y' for the dims.
-
-        Returns:
-            (tuple): tuple containing:
-
-                xmin: the left most tile of the image.
-                xmax: the right most tile of the image.
-                ymin: the bottom most tile of the image.
-                ymax: the top most tile of the image.
-        """
-        if len(xytiles) == 0:
-            raise InvalidImageQuery(
-                self.database,
-                self.sampleid,
-                self.resolution.level,
-            )
-        #
-        return (
-            xytiles["x"].min(),
-            xytiles["x"].max(),
-            xytiles["y"].min(),
-            xytiles["y"].max(),
-        )
-
     def _get_tile_bb(self, xytiles: pandas.DataFrame) -> tuple:
         """
-        Queries for the samples bounding box of image tiles.
+        Gets the max and min for the samples bounding box of image tiles.
 
         Useful for determining the query bounds for a
         particular image :attr:`~.ResolutionLevel.level`.
@@ -389,48 +356,12 @@ class BoundingBox(SampleBase):
         #    math.ceil(xytiles["y"].max() * self.resolution.scale),
         # )
 
-    def _get_pixel_bb(
-        self, xmin_tile: int, xmax_tile: int, ymin_tile: int, ymax_tile: int
-    ) -> tuple:
-        """
-        Converts the tile bounding box query to pixel coordinates.
-
-        Args:
-            xmin_tile: min tile in x edge
-            xmax_tile: max tile in x edge
-            ymin_tile: min tile in y edge
-            ymax_tile: max tile in y edge
-
-        SeeAlso:
-            :meth:`~.BoundingBox._get_tile_bb`.
-
-        Returns:
-            (tuple): tuple containing:
-
-                xmin: the left pixel of the image.
-                xmax: the right side pixel of the image.
-                ymin: the left pixel of the image.
-                ymax: the right side pixel of the image.
-        """
-        #
-        return self.tile_to_pixel(
-            xmin_tile, xmax_tile + 1, ymin_tile, ymax_tile + 1
-        )
-
     def _default_bb_dict(self) -> dict:
         """
-        Collect the bounding box dictionary.
+        Collect the default bounding box dictionary at a level.
         """
         xytiles = self._get_tile_dims()
-        # all are xmin, xmax, ymin, ymax
-        # global_tile_bounds = self._get_global_tile_bb(xytiles[0])
-        # global_pixel_bounds = self.tile_to_pixel(
-        #    global_tile_bounds[0],
-        #    global_tile_bounds[1] + 1,
-        #    global_tile_bounds[2],
-        #    global_tile_bounds[3] + 1,
-        # )
-        #
+        # xmin, xmax, ymin, ymax
         tile_bounds = self._get_tile_bb(xytiles[0])
         pixel_bounds = self.tile_to_pixel(
             tile_bounds[0],

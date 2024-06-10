@@ -50,19 +50,24 @@ class CellBase(BoundingBox):
             :func:`~.SQL._create_dynamic_filters`.
         """
         if in_bounding_box and len(dict(px)) == 0 and len(dict(py)) == 0:
-            px = {
-                "px": [
-                    float(self.bb[IMGCONST.XMIN_PIXELS_OFFSET]),
-                    float(self.bb[IMGCONST.XMAX_PIXELS_OFFSET]),
-                ]
-            }
+            return f"""
+                declare @two bigint=2;
+                declare @a table (cellid bigint);
+                insert @a
+                select distinct cellid
+                from dbo.cellZIndex z1 join dbo.zIndexLookup z2
+                on z1.zindex between power(@two,2*(17-{self.resolution.level}))*
+                    z2.zindex and power(@two,2*(17-{self.resolution.level}))*
+                    z2.zindex + power(@two,2*(17-{self.resolution.level}))-1
+                and sampleid={self.sampleid}
+                and z2.x between {self.bb[IMGCONST.XMIN_TILES]} and
+                    {self.bb[IMGCONST.XMAX_TILES]}
+                and z2.y between {self.bb[IMGCONST.YMIN_TILES]} and
+                    {self.bb[IMGCONST.YMAX_TILES]};
 
-            py = {
-                "py": [
-                    float(self.bb[IMGCONST.YMIN_PIXELS_OFFSET]),
-                    float(self.bb[IMGCONST.YMAX_PIXELS_OFFSET]),
-                ]
-            }
+                {self.print_sql(construct, as_string = True)}
+                and celltag.cellid in (select cellid from @a)
+                """
 
         return construct.px_filter(**self._default_between("px", px)).py_filter(
             **self._default_between("py", py)
@@ -205,6 +210,23 @@ class CellBase(BoundingBox):
             **kwargs,
         )
 
+    def _build_cells_query(self, *columns, table_name, top_n, where, **kwargs):
+        #
+        q = self.select(*columns, table_name=table_name)
+        q = self._add_sampleid_filter(q, **kwargs)
+        q = self._add_ptype_filter(q, **kwargs)
+        q = self._add_exprphenotype_filter(q, **kwargs)
+        # q = self._add_cell_position_filter(q, **kwargs)
+        q = self._add_btype_filter(q, **kwargs)
+        #
+        if where is not None:
+            q = q.where(where)
+        #
+        if top_n is not None:
+            q = q.limit(top_n)
+        #
+        return q
+
     def _load_cells(
         self,
         *columns,
@@ -266,7 +288,6 @@ class CellBase(BoundingBox):
         q = self._add_sampleid_filter(q, **kwargs)
         q = self._add_ptype_filter(q, **kwargs)
         q = self._add_exprphenotype_filter(q, **kwargs)
-        q = self._add_cell_position_filter(q, **kwargs)
         q = self._add_btype_filter(q, **kwargs)
         #
         if where is not None:
@@ -274,6 +295,8 @@ class CellBase(BoundingBox):
         #
         if top_n is not None:
             q = q.limit(top_n)
+        #
+        q = self._add_cell_position_filter(q, **kwargs)
         #
         if geom_column is not None:
             return self.gquery(q, column=geom_column)

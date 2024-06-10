@@ -154,9 +154,9 @@ class ImageBase(BoundingBox):
         #
         if len(tiles_to_query) == 0:
             raise InvalidImageQuery(
-                self.database,
-                self.sampleid,
-                self.resolution.level,
+                database=self.database,
+                sampleid=self.sampleid,
+                level=self.resolution.level,
                 x=(self.bb[IMGCONST.XMIN_TILES], self.bb[IMGCONST.XMAX_TILES]),
                 y=(self.bb[IMGCONST.YMIN_TILES], self.bb[IMGCONST.YMAX_TILES]),
             )
