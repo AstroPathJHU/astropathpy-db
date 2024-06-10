@@ -48,7 +48,9 @@ class BB(Mapping):
         IMGCONST.YMIN_PIXELS,
         IMGCONST.YMAX_PIXELS,
         IMGCONST.XMIN_PIXELS_OFFSET,
+        IMGCONST.XMAX_PIXELS_OFFSET,
         IMGCONST.YMIN_PIXELS_OFFSET,
+        IMGCONST.YMAX_PIXELS_OFFSET,
         IMGCONST.XMIN_TILES,
         IMGCONST.XMAX_TILES,
         IMGCONST.YMIN_TILES,
@@ -185,16 +187,6 @@ class BoundingBox(SampleBase):
         #
         super().__init__(*args, **kwargs)
         #
-        self.bb_px_offset: list[int, int] = IMGCONST.BB_PX_OFFSET_INIT
-        """
-        The offset when a pixel at a higher res lies inside one at a lower res.
-
-        When the requested coordinates line in the middle of a pixel in the
-        downscaled image, we need to get the difference between the requested
-        locations and the true locations to reference later on (specifically
-        when translating/downscaling the annotations). This stores those x and
-        y offsets.
-        """
         self.__bb = BB()
         self.__resolution = ResolutionLevel()
 
@@ -210,7 +202,6 @@ class BoundingBox(SampleBase):
         """
         if self._bb_isnone():
             self.bb = self._default_bb_dict()
-            self._reset_bb_px_offset()
         #
         return self.__bb
 
@@ -271,7 +262,7 @@ class BoundingBox(SampleBase):
         #
         return x_tile, y_tile, x_fraction, y_fraction
 
-    def tile_to_pixel(self, x_tile: int, y_tile: int = None) -> tuple:
+    def tile_to_pixel(self, *args) -> tuple:
         """
         Converts image tile coordinates to pixel coordinates.
 
@@ -293,14 +284,7 @@ class BoundingBox(SampleBase):
                 y: An integer indicating the y pixel location.
         """
         #
-        x = x_tile * self.resolution.tile_size
-        #
-        if y_tile is None:
-            return x
-        #
-        y = y_tile * self.resolution.tile_size
-        #
-        return x, y
+        return numpy.dot(args, self.resolution.tile_size)
 
     def _get_tile_dims(self) -> pandas.DataFrame:
         """
@@ -333,6 +317,39 @@ class BoundingBox(SampleBase):
         #
         return self.query(sql)
 
+    def _get_global_tile_bb(self, xytiles: pandas.DataFrame) -> tuple:
+        """
+        Queries for the samples bounding box of image tiles.
+
+        Useful for determining the query bounds for a
+        particular image :attr:`~.ResolutionLevel.level`.
+
+        Args:
+            xytiles: Output from the :attr:`~.BoundingBox._get_tile_dims`,
+                or a dataframe with columns 'x' and 'y' for the dims.
+
+        Returns:
+            (tuple): tuple containing:
+
+                xmin: the left most tile of the image.
+                xmax: the right most tile of the image.
+                ymin: the bottom most tile of the image.
+                ymax: the top most tile of the image.
+        """
+        if len(xytiles) == 0:
+            raise InvalidImageQuery(
+                self.database,
+                self.sampleid,
+                self.resolution.level,
+            )
+        #
+        return (
+            xytiles["x"].min(),
+            xytiles["x"].max(),
+            xytiles["y"].min(),
+            xytiles["y"].max(),
+        )
+
     def _get_tile_bb(self, xytiles: pandas.DataFrame) -> tuple:
         """
         Queries for the samples bounding box of image tiles.
@@ -358,12 +375,19 @@ class BoundingBox(SampleBase):
                 self.sampleid,
                 self.resolution.level,
             )
+        #
         return (
             xytiles["x"].min(),
             xytiles["x"].max(),
             xytiles["y"].min(),
             xytiles["y"].max(),
         )
+        # return (
+        #    math.floor(xytiles["x"].min() * self.resolution.scale),
+        #    math.ceil(xytiles["x"].max() * self.resolution.scale),
+        #    math.floor(xytiles["y"].min() * self.resolution.scale),
+        #    math.ceil(xytiles["y"].max() * self.resolution.scale),
+        # )
 
     def _get_pixel_bb(
         self, xmin_tile: int, xmax_tile: int, ymin_tile: int, ymax_tile: int
@@ -389,50 +413,52 @@ class BoundingBox(SampleBase):
                 ymax: the right side pixel of the image.
         """
         #
-        xmin, ymin = self.tile_to_pixel(xmin_tile, ymin_tile)
-        xmax, ymax = self.tile_to_pixel(xmax_tile + 1, ymax_tile + 1)
-        #
-        return xmin, xmax, ymin, ymax
+        return self.tile_to_pixel(
+            xmin_tile, xmax_tile + 1, ymin_tile, ymax_tile + 1
+        )
 
     def _default_bb_dict(self) -> dict:
         """
         Collect the bounding box dictionary.
         """
         xytiles = self._get_tile_dims()
-        xmin_tile, xmax_tile, ymin_tile, ymax_tile = self._get_tile_bb(
-            xytiles[0]
+        # all are xmin, xmax, ymin, ymax
+        # global_tile_bounds = self._get_global_tile_bb(xytiles[0])
+        # global_pixel_bounds = self.tile_to_pixel(
+        #    global_tile_bounds[0],
+        #    global_tile_bounds[1] + 1,
+        #    global_tile_bounds[2],
+        #    global_tile_bounds[3] + 1,
+        # )
+        #
+        tile_bounds = self._get_tile_bb(xytiles[0])
+        pixel_bounds = self.tile_to_pixel(
+            tile_bounds[0],
+            tile_bounds[1] + 1,
+            tile_bounds[2],
+            tile_bounds[3] + 1,
         )
-        xmin, xmax, ymin, ymax = self._get_pixel_bb(
-            xmin_tile, xmax_tile, ymin_tile, ymax_tile
-        )
+        #
         return {
             IMGCONST.XY_TILES: xytiles[0],
             IMGCONST.Z_TILES: xytiles[1],
-            IMGCONST.XMIN_PIXELS: xmin,
-            IMGCONST.XMAX_PIXELS: xmax,
-            IMGCONST.YMIN_PIXELS: ymin,
-            IMGCONST.YMAX_PIXELS: ymax,
-            IMGCONST.XMIN_PIXELS_OFFSET: 0,
-            IMGCONST.YMIN_PIXELS_OFFSET: 0,
-            IMGCONST.XMIN_TILES: xmin_tile,
-            IMGCONST.XMAX_TILES: xmax_tile,
-            IMGCONST.YMIN_TILES: ymin_tile,
-            IMGCONST.YMAX_TILES: ymax_tile,
-            IMGCONST.XMIN_TILES_FRACTIONAL: xmin_tile,
-            IMGCONST.XMAX_TILES_FRACTIONAL: xmax_tile,
-            IMGCONST.YMIN_TILES_FRACTIONAL: ymin_tile,
-            IMGCONST.YMAX_TILES_FRACTIONAL: ymax_tile,
+            IMGCONST.XMIN_PIXELS: pixel_bounds[0],
+            IMGCONST.XMAX_PIXELS: pixel_bounds[1],
+            IMGCONST.YMIN_PIXELS: pixel_bounds[2],
+            IMGCONST.YMAX_PIXELS: pixel_bounds[3],
+            IMGCONST.XMIN_PIXELS_OFFSET: pixel_bounds[0],
+            IMGCONST.XMAX_PIXELS_OFFSET: pixel_bounds[1],
+            IMGCONST.YMIN_PIXELS_OFFSET: pixel_bounds[2],
+            IMGCONST.YMAX_PIXELS_OFFSET: pixel_bounds[3],
+            IMGCONST.XMIN_TILES: tile_bounds[0],
+            IMGCONST.XMAX_TILES: tile_bounds[1],
+            IMGCONST.YMIN_TILES: tile_bounds[2],
+            IMGCONST.YMAX_TILES: tile_bounds[3],
+            IMGCONST.XMIN_TILES_FRACTIONAL: tile_bounds[0],
+            IMGCONST.XMAX_TILES_FRACTIONAL: tile_bounds[1] + 1,
+            IMGCONST.YMIN_TILES_FRACTIONAL: tile_bounds[2],
+            IMGCONST.YMAX_TILES_FRACTIONAL: tile_bounds[3] + 1,
         }
-
-    def _reset_bb_px_offset(self) -> None:
-        """
-        Reset the BB pixel offset from requested and actual coordinates.
-
-        Difference occurs when coordinates requested lie in the center of a
-        pixel at a high resolution. stored in
-        :attr:`~.BoundingBox.bb_px_offset`.
-        """
-        self.bb_px_offset = IMGCONST.BB_PX_OFFSET_INIT
 
     def _bb_setter(self, value: dict) -> None:
         """
@@ -469,6 +495,8 @@ class BoundingBox(SampleBase):
             if k.endswith(IMGCONST.TILES) and tile_fraction_id not in value:
                 self.__bb[tile_fraction_id] = v
         #
+        self._get_bb_px_offset()
+        #
         # if the user sets the bounding box, they may only set
         # some of the dimensions, the other dimensions will be the
         # true edges by default
@@ -479,7 +507,6 @@ class BoundingBox(SampleBase):
                 if v is None:
                     self.__bb[k] = d[k]
         #
-        self._get_bb_px_offset()
 
     def _reset_bb(self, hard: Optional[bool] = True) -> None:
         """
@@ -500,7 +527,6 @@ class BoundingBox(SampleBase):
             if not hard:
                 self.__bb[IMGCONST.XY_TILES] = xy_tiles
                 self.__bb[IMGCONST.Z_TILES] = z_tiles
-            self._reset_bb_px_offset()
 
     @property
     def resolution(self) -> ResolutionLevel:
@@ -523,8 +549,8 @@ class BoundingBox(SampleBase):
         #
         translation = Translation(
             [
-                self.bb_px_offset[0],
-                self.bb_px_offset[1],
+                self.bb[IMGCONST.XMIN_PIXELS_OFFSET],
+                self.bb[IMGCONST.YMIN_PIXELS_OFFSET],
             ],
             axes=(APDBTCONST.X, APDBTCONST.Y),
         )
@@ -546,14 +572,14 @@ class BoundingBox(SampleBase):
         """
         Get the downscaled reference pixel locations.
 
-        SeeAlso:
-            :attr:`~.BoundingBox.bb_px_offset`
-
         Args:
             fractional_tile_position: the fractional tile position
                 of the edge
             edge: 'min' or 'max'
         """
+        if fractional_tile_position is None:
+            return fractional_tile_position
+        #
         if edge == IMGCONST.MAX:
             return (
                 math.ceil(
@@ -573,38 +599,32 @@ class BoundingBox(SampleBase):
             / self.resolution.scale
         )
 
-    def _get_bb_px_offset(self):
+    def _get_bb_px_offset(self) -> None:
         """
         Gets the x and y offsets for pixels.
-
-        SeeAlso:
-            :attr:`~.BoundingBox.bb_px_offset`
-
-        Returns:
-            (list): list containing:
-
-                left_px_location: The left pixel of the image.
-                bottom_px_location: The bottom pixel of the image.
         """
         #
-        bottom = self._get_region_pixel_location(
-            self.bb[IMGCONST.YMIN_TILES_FRACTIONAL]
+        self.__bb[IMGCONST.YMIN_PIXELS_OFFSET] = (
+            self._get_region_pixel_location(
+                self.__bb[IMGCONST.YMIN_TILES_FRACTIONAL]
+            )
         )
-        left = self._get_region_pixel_location(
-            self.bb[IMGCONST.XMIN_TILES_FRACTIONAL]
+        self.__bb[IMGCONST.XMIN_PIXELS_OFFSET] = (
+            self._get_region_pixel_location(
+                self.__bb[IMGCONST.XMIN_TILES_FRACTIONAL]
+            )
         )
-        top = self._get_region_pixel_location(
-            self.bb[IMGCONST.YMAX_TILES_FRACTIONAL], "max"
+        self.__bb[IMGCONST.YMAX_PIXELS_OFFSET] = (
+            self._get_region_pixel_location(
+                self.__bb[IMGCONST.YMAX_TILES_FRACTIONAL], "max"
+            )
         )
-        right = self._get_region_pixel_location(
-            self.bb[IMGCONST.XMAX_TILES_FRACTIONAL], "max"
+        self.__bb[IMGCONST.XMAX_PIXELS_OFFSET] = (
+            self._get_region_pixel_location(
+                self.__bb[IMGCONST.XMAX_TILES_FRACTIONAL], "max"
+            )
         )
         #
-        # return = [
-        # self.bb[IMGCONST.XMIN_PIXELS] - left,
-        # self.bb[IMGCONST.YMIN_PIXELS] - bottom,
-        # ]
-        self.bb_px_offset = [left, bottom, right, top]
 
     def _get_fractional_min(self, min_f: float) -> int:
         """
@@ -659,29 +679,21 @@ class BoundingBox(SampleBase):
                 requested from inside a tile. Returned as
                 [botton, left, top, right].
         """
-        if self.bb[IMGCONST.YMIN_TILES] == self.bb[IMGCONST.YMAX_TILES]:
-            y = slice(None)
-        else:
-            bottom = self._get_fractional_min(
-                self.bb[IMGCONST.YMIN_TILES_FRACTIONAL]
-            )
-            top = self._get_fractional_max(
-                self.bb[IMGCONST.YMAX_TILES_FRACTIONAL],
-                self.bb[IMGCONST.YMIN_TILES],
-            )
-            y = slice(bottom, top)
-        #
-        if self.bb[IMGCONST.XMIN_TILES] == self.bb[IMGCONST.XMAX_TILES]:
-            x = slice(None)
-        else:
-            left = self._get_fractional_min(
-                self.bb[IMGCONST.XMIN_TILES_FRACTIONAL]
-            )
-            right = self._get_fractional_max(
-                self.bb[IMGCONST.XMAX_TILES_FRACTIONAL],
-                self.bb[IMGCONST.XMIN_TILES],
-            )
-            x = slice(left, right)
+        bottom = self._get_fractional_min(
+            self.bb[IMGCONST.YMIN_TILES_FRACTIONAL]
+        )
+        top = self._get_fractional_max(
+            self.bb[IMGCONST.YMAX_TILES_FRACTIONAL],
+            self.bb[IMGCONST.YMIN_TILES],
+        )
+        y = slice(bottom, top)
+
+        left = self._get_fractional_min(self.bb[IMGCONST.XMIN_TILES_FRACTIONAL])
+        right = self._get_fractional_max(
+            self.bb[IMGCONST.XMAX_TILES_FRACTIONAL],
+            self.bb[IMGCONST.XMIN_TILES],
+        )
+        x = slice(left, right)
         #
         return (y, x)
 
@@ -703,10 +715,10 @@ class BoundingBox(SampleBase):
             gdf = geopandas.clip(
                 gdf,
                 (
-                    self.bb_px_offset[0],
-                    self.bb_px_offset[1],
-                    self.bb_px_offset[2],
-                    self.bb_px_offset[3],
+                    self.bb[IMGCONST.XMIN_PIXELS_OFFSET],
+                    self.bb[IMGCONST.YMIN_PIXELS_OFFSET],
+                    self.bb[IMGCONST.XMAX_PIXELS_OFFSET],
+                    self.bb[IMGCONST.YMAX_PIXELS_OFFSET],
                     # self.bb[IMGCONST.XMAX_PIXELS],
                     # self.bb[IMGCONST.YMAX_PIXELS],
                 ),
@@ -714,7 +726,8 @@ class BoundingBox(SampleBase):
         #
         if shift:
             gdf = gdf.geometry.translate(
-                -self.bb_px_offset[0], -self.bb_px_offset[1]
+                -self.bb[IMGCONST.XMIN_PIXELS_OFFSET],
+                -self.bb[IMGCONST.YMIN_PIXELS_OFFSET],
             )
         #
         gdf = gdf.scale(

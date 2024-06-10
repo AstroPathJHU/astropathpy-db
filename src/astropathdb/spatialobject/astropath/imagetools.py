@@ -21,6 +21,7 @@ from ...shared._constants import IMGCONST, DCONST, APDBTCONST
 from ...logging import (
     InvalidImageQuery,
     InvalidImageDataFrame,
+    astropathdb_logger,
 )
 
 
@@ -188,7 +189,7 @@ class ImageBase(BoundingBox):
         #
         if coord is not None:
             if isinstance(coord, int):
-                coord = (coord, coord)
+                coord = (coord, coord + 1)
             bb_dict[f"{coord_id}{IMGCONST.MIN}_{coords_type}"] = coord[0]
             bb_dict[f"{coord_id}{IMGCONST.MAX}_{coords_type}"] = coord[1]
         #
@@ -314,9 +315,13 @@ class ImageBase(BoundingBox):
         layers = sorted(arrays.keys())
         stacked_array = da.stack(
             [arrays[layer] for layer in layers], axis=0
-        ).rechunk((1, 256, 256))
+        )  # .rechunk((1, 256, 256))
         #
         tile_edges = self._get_fractional_tile_edges()
+        #
+        astropathdb_logger.debug(stacked_array.shape)
+        astropathdb_logger.debug(tile_edges)
+        #
         if any(slice(None) != edge for edge in tile_edges):
             stacked_array = stacked_array[:, tile_edges[0], tile_edges[1]]
         #

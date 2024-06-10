@@ -18,9 +18,20 @@ class APDBREF:  # pylint: disable=too-few-public-methods
         [1, "#7BC043"],
         [2, "#F4E76F"],
         [3, "#EE4035"],
-        [4, "#F37736"],
+        [4, "#de8f05"],  # #E8692B #F37736
         [5, "#2CBECC"],
         [6, "#B361B4"],
+        [7, "#000000"],
+    ]
+
+    DEFAULT_MIXING_MATRIX = [
+        [0, "#89CFF0"],
+        [1, "#7BC043"],
+        [2, "#FFFF00"],
+        [3, "#FF0000"],
+        [4, "#de8f05"],  # #E8692B
+        [5, "#00FFFF"],
+        [6, "#FF00FF"],
         [7, "#000000"],
     ]
 

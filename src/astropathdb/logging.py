@@ -38,6 +38,29 @@ class EXCEPT:  # pylint: disable=too-few-public-methods
             "databasec context.",
         )
     )
+    #
+    SPECIFY_IMAGE_KEY = " ".join(
+        (
+            "More than one image key found for sample.",
+            "Please specify an image_key.",
+        )
+    )
+    #
+    INVALID_PHENOTYPE_FILTER = " ".join(
+        (
+            "Only one of 'val'/'ptype', or 'phenotype' should be",
+            "specified. If using the 'phenotype' string use the 'phenotype'",
+            "key. \nOtherwise use 'val' or 'ptype'. filter applied: %s",
+        )
+    )
+    #
+    INVALID_PTYPE_FILTER = " ".join(
+        (
+            "Both 'val' and 'ptype' were supplied to the filter,",
+            "but they do not match. Either one key should be indicated",
+            "or they should match. Filter applied: %s",
+        )
+    )
 
 
 def _set_log_level(log_level=None):
@@ -132,4 +155,48 @@ class InvalidImageDataFrame(AstroPathImageValueError):
 
     def __init__(self, *args, **kwargs):
         astropathdb_logger.error(EXCEPT.IMG_DF_EMPTY)
+        super().__init__(*args, **kwargs)
+
+
+class InvalidImageKeyError(AstroPathImageValueError):
+    """Exception raised"""
+
+    def __init__(self, *args, **kwargs):
+        astropathdb_logger.error(EXCEPT.SPECIFY_IMAGE_KEY)
+        super().__init__(*args, **kwargs)
+
+
+class AstroPathCellError(Exception):
+    """
+    General AstroPath Cell Exceptions
+    """
+
+    def __init__(
+        self,
+        database: str,
+        sampleid: int,
+        message: str = EXCEPT.STD_ASTROPATHDB_ERROR,
+        post: str = None,
+    ):
+        astropathdb_logger.error(message, database, sampleid)
+        pre = f"database: {database}, sampleid: {sampleid}"
+        if post is not None:
+            super().__init__(pre, post)
+        else:
+            super().__init__(pre)
+
+
+class InvalidPhenotypeFilterError(AstroPathImageValueError):
+    """Exception raised"""
+
+    def __init__(self, *args, ptype_filter: dict, **kwargs):
+        astropathdb_logger.error(EXCEPT.INVALID_PHENOTYPE_FILTER, ptype_filter)
+        super().__init__(*args, **kwargs)
+
+
+class InvalidPtypeFilterError(AstroPathImageValueError):
+    """Exception raised"""
+
+    def __init__(self, *args, ptype_filter: dict, **kwargs):
+        astropathdb_logger.error(EXCEPT.INVALID_PTYPE_FILTER, ptype_filter)
         super().__init__(*args, **kwargs)

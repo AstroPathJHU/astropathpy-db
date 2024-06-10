@@ -52,12 +52,14 @@ class LoadDBSession(SciBase):
 
     def __init__(self, *args, db, **kwargs):
         #
-        super().__init__(*args, database=db, **kwargs)
+        kwargs["database"] = db
+        super().__init__(*args, **kwargs)
         #
-        self._primary_keys = self.__get_primary_keys()
-        """dataframe of the primary keys for all tables in the database"""
-        self._dbcolumns = self.__get_all_columns()
+        datas = self.__get_columns_and_primary_keys()
+        self._dbcolumns = datas[0]
         """dataframe of columns and table names in the database"""
+        self._primary_keys = datas[1]
+        """dataframe of the primary keys for all tables in the database"""
         self.table_names = self._dbcolumns[
             SchemaColumnNames.table_name
         ].unique()
@@ -108,30 +110,11 @@ class LoadDBSession(SciBase):
         )
 
     #
-    def __get_primary_keys(self):
+    def __get_columns_and_primary_keys(self):
         """
         get the primary keys for all tables in the database
         https://stackoverflow.com/questions/3930338/sql-server-get-
         table-primary-key-using-sql-query
-        """
-        return self.query(
-            f"""
-            SELECT LOWER(KU.table_name) as {SchemaColumnNames.table_name},
-                LOWER(column_name) as {SchemaColumnNames.primary_key}
-            FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS AS TC
-                INNER JOIN INFORMATION_SCHEMA.KEY_COLUMN_USAGE AS KU
-                    ON TC.CONSTRAINT_TYPE = 'PRIMARY KEY'
-                    AND TC.CONSTRAINT_NAME = KU.CONSTRAINT_NAME
-                    AND TC.CONSTRAINT_SCHEMA = 'dbo'
-            ORDER BY KU.TABLE_NAME,KU.ORDINAL_POSITION
-            """
-        )
-
-    #
-    def __get_all_columns(self):
-        """
-        Get all the columns from the information schema and the tables they
-        belong to.
         """
         return self.query(
             f"""
@@ -141,7 +124,15 @@ class LoadDBSession(SciBase):
                 CHARACTER_MAXIMUM_LENGTH as {SchemaColumnNames.max_len},
                 NUMERIC_PRECISION as {SchemaColumnNames.num_prec}
             FROM INFORMATION_SCHEMA.COLUMNS
-            WHERE TABLE_SCHEMA = 'dbo'
+            WHERE TABLE_SCHEMA = 'dbo';
+            SELECT LOWER(KU.table_name) as {SchemaColumnNames.table_name},
+                LOWER(column_name) as {SchemaColumnNames.primary_key}
+            FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS AS TC
+                INNER JOIN INFORMATION_SCHEMA.KEY_COLUMN_USAGE AS KU
+                    ON TC.CONSTRAINT_TYPE = 'PRIMARY KEY'
+                    AND TC.CONSTRAINT_NAME = KU.CONSTRAINT_NAME
+                    AND TC.CONSTRAINT_SCHEMA = 'dbo'
+            ORDER BY KU.TABLE_NAME,KU.ORDINAL_POSITION
             """
         )
 

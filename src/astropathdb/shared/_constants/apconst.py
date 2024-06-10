@@ -3,12 +3,18 @@
 
 class APDCONST:  # pylint: disable=too-few-public-methods
     """
-    data constants for astropath objects
+    Data constants for astrosample keys.
     """
 
     SAMPLE_LABEL = "sampleid_"
-    SHAPES_ANNOTATIONS_LABEL = "_anno_"
-    SHAPES_IMAGE_LABEL = "_image_"
+    ANNOTATIONS_LABEL = "_annos_"
+    IMAGES_LABEL = "_images_"
+    RGBS_LABEL = "_rgbs_"
+    CELLS_LABEL = "_cell"
+    CELLS_GEOMS_LABEL = f"{CELLS_LABEL}_geoms"
+    CELLS_POINTS_LABEL = f"{CELLS_LABEL}_points"
+    CELLS_TABLE_LABEL = "mIF"
+    RADIUS_LABEL = "radius"
 
 
 class APDBQCONST:  # pylint: disable=too-few-public-methods
@@ -48,6 +54,16 @@ class APDBTCONST:  # pylint: disable=too-few-public-methods
     ZTYPE = "ztype"
     IMG = "img"
     LEVEL = "level"
+    LNAME = "lname"
+    CELL_POSITIONS = ["py", "px"]
+    CELL_EXPRESSIONS = [
+        "cmembrane520",
+        "cmembrane540",
+        "cnucleus570",
+        "centirecell620",
+        "cmembrane650",
+        "centirecell690",
+    ]
 
 
 class APDBWSICONST:  # pylint: disable=too-few-public-methods

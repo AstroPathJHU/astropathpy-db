@@ -7,8 +7,8 @@ import pandas
 
 from ...shared._constants import APDBTCONST
 from ...shared.utils.sciserver import SciBase
-from .cellmeta import CellMeta
-from .metadata import MetaData
+from .mirrors import CellMeta
+from .mirrors import MetaData
 from .wsischema import WsiSchema
 
 

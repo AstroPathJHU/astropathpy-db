@@ -2,20 +2,14 @@
 classes for graphing and visualizing things
 """
 
-from .vizbase import VizBase
-from .visbase import ShowImage
-from .visbase import ShowSamMask
-from .visbase import ShowGeoms
-from .visbase import ShowAnnos
-from .visbase import ShowSpatialHeatmap
-from .visbase import ShowRegionMaps
+from .vizimage import ShowImg
+from .vizanno import ShowAnno
+from .vizcells import ShowCells
+from .vizbase import SubPlots
 
 __all__ = (
-    "VizBase",
-    "ShowImage",
-    "ShowSamMask",
-    "ShowGeoms",
-    "ShowAnnos",
-    "ShowSpatialHeatmap",
-    "ShowRegionMaps",
+    "ShowImg",
+    "ShowAnno",
+    "ShowCells",
+    "SubPlots",
 )
