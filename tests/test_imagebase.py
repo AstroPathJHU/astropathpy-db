@@ -29,6 +29,7 @@ class TestImageBase:
         # change sampleid
         #
         astrosample.sampleid = 58
+        astrosample.resolution = 4
         astrosample.load_image()
         assert astrosample.images["sampleid_58_images_4"].shape == (
             8,
