@@ -1,8 +1,0 @@
-\ |table_name|,\ |table_type|,\ |table_length|,\ |table_description|
-\ |sampleid_name|,\ |sampleid_type|,\ |sampleid_length|,\ |sampleid_description|
-\ |cellid_name|,\ |cellid_type|,\ |cellid_length|,\ |cellid_description|
-\ |cellzindex_n_name|,\ |cellzindex_n_type|,\ |cellzindex_n_length|,\ |cellzindex_n_description|
-\ |zindex_name|,\ |zindex_type|,\ |zindex_length|,\ |zindex_description|
-\ |ptype_name|,\ |ptype_type|,\ |ptype_length|,\ |ptype_description|
-\ |pzindex_name|,\ |pzindex_type|,\ |pzindex_length|,\ |pzindex_description|
-\ |random_name|,\ |random_type|,\ |random_length|,\ |random_description|

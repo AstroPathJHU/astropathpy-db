@@ -1,9 +1,0 @@
-\ |table_name|,\ |table_type|,\ |table_length|,\ |table_description|
-\ |sampleid_name|,\ |sampleid_type|,\ |sampleid_length|,\ |sampleid_description|
-\ |hpfid_name|,\ |hpfid_type|,\ |hpfid_length|,\ |hpfid_description|
-\ |imstat_mean_name|,\ |imstat_mean_type|,\ |imstat_mean_length|,\ |imstat_mean_description|
-\ |imstat_min_name|,\ |imstat_min_type|,\ |imstat_min_length|,\ |imstat_min_description|
-\ |imstat_max_name|,\ |imstat_max_type|,\ |imstat_max_length|,\ |imstat_max_description|
-\ |imstat_std_name|,\ |imstat_std_type|,\ |imstat_std_length|,\ |imstat_std_description|
-\ |cx_name|,\ |cx_type|,\ |cx_length|,\ |cx_description|
-\ |cy_name|,\ |cy_type|,\ |cy_length|,\ |cy_description|

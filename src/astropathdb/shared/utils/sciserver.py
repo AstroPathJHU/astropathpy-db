@@ -1,0 +1,468 @@
+"""
+Basic database utilities for setting up and launching queries.
+"""
+
+from typing import Optional
+from typing import Union
+import pathlib
+from collections.abc import Iterable
+from time import time
+
+import pandas
+import geopandas
+import shapely
+import sqlalchemy
+import SciServer.CasJobs as cj
+
+from .casjobs_exten import CasJobsUrllib3
+from .casjobs_exten import CASJOBSDCONST
+from .._constants import APDBREF
+from .._constants import DCONST
+from .._constants import FCONST
+from .._constants import SQLINCONST
+from .._constants import SQLQCONST
+
+from ...logging import (
+    astropathdb_logger,
+    CredFileNotFoundError,
+    InvalidCredsInputError,
+)
+
+
+class SciBase:
+    """Base class for working with the db.
+
+    Class to create a login link to the database and other
+    lowing lying interactions with CasJobs/database utilities.
+    """
+
+    def __init__(
+        self,
+        *args,
+        database: str = APDBREF.DEFAULT_ASTRO_DATABASE,
+        username: Optional[str] = None,
+        password: Optional[str] = None,
+        credential_filename: Optional[Union[str, pathlib.Path]] = None,
+        db_connect: bool = True,
+        **kwargs,
+    ):
+        """
+        Gets the sciserver authentication key for a user. If no input is added
+        the script checks for a '_/src/astropathdb/creds/sciserver_creds.txt'
+        and expects the file to have two lines: username, and password.
+        Optionally, one can input a ``username`` and ``password`` for the
+        SciServer or a ``credentials_filename``.
+
+        Args:
+            database: the database to link to (default: ``'wsi01'``)
+            username: the username for sciserver (default: ``None``)
+            password: the password for sciserver (default: ``None``)
+            credential_filename: the full path to a .txt file with the
+                username and password on two lines of the file.
+            db_connect: whether or not to build a database connection
+        """
+        #
+        super().__init__(*args, **kwargs)
+        #
+        if db_connect:
+            self.__sci_login(username, password, credential_filename)
+        self.__database = database
+        self.sql = APDBREF.DEFAULT_SQL_QUERY
+        """
+        This attribute stores the last run query.
+
+        The attribute will store the string that was directly passed to the
+        database. We can also set this attribute directly, with either a sql
+        query as a string or an sqlalchemy construct, then run
+        :meth:`~.SciBase.query`, without an ``sql`` argument, to pass the query
+        to the database. In either case the attribute will revert to the string
+        that was directly passed to the database.
+        """
+        self._sql_alchemy_contruct = None
+        self.__casjobs_urllib3 = CasJobsUrllib3()
+
+    @property
+    def database(self) -> str:
+        """
+        This stores the database to interact with.
+
+        This is always used to stored the primary database. The property
+        is set using a wrapper method :meth:`~.SciBase._database_setter`.
+        See that method documentation for further details.
+        """
+        return self.__database
+
+    @database.setter
+    def database(self, value: str):
+        self._database_setter(value)
+
+    def _database_setter(self, value: str) -> None:
+        """
+        Sets the current active database for use.
+
+        A separate setter method was used so that the setter can be overriden
+        by child classes but we can still access the previous using
+        ``super().database_setter(value)``.
+
+        An alternative approach was to use @SciBase.database.setter in child
+        classes to replace the setter, then access the intermediate parent
+        setters using ``[parentclassname].database.fset(self, value)``. This had
+        three draw backs: first, this creates a new property in the child
+        class vs. modifying the existing parent property; second,
+        we have to import SciBase and the intermediate parent (where
+        the setter was last redefined); finally, pylint couldn't
+        find the member and threw a warning. We use this logic
+        for other properties as well and refer here for rationale.
+
+        Args:
+            value: the new database to link to
+        """
+        self.__database = value
+
+    def _check_authentication(self) -> bool:
+        """
+        Checks for access to the sciserver.
+        """
+        #
+        if cj.Authentication.token.value is None:
+            return False
+        #
+        return True
+
+    def __sci_login(
+        self,
+        username: Optional[str] = None,
+        password: Optional[str] = None,
+        credential_filename: Optional[Union[str, pathlib.Path]] = None,
+    ) -> None:
+        """
+        Private method to login to the SciServer.
+
+        First, checks for an authentication token. If no token, looks, in order
+        for username / password, creds file from input, creds file at default
+        location ('_/src/astropathdb/creds/sciserver_creds.txt'). Returns a
+        warning if it fails.
+
+        Args:
+            username: the username for sciserver (default: None)
+            password: the password for sciserver (default: None)
+            credential_filename: the full path to a txt file with the
+                username and password on two lines of the file.
+        """
+        #
+        # first check if we have already authenticated
+        #
+        if self._check_authentication():
+            return
+        #
+        # if provided, login with supplied creds
+        #
+        if username is not None and password is not None:
+            cj.Authentication.login(username, password)
+            return
+        #
+        # if no input, try to determine the path to creds file.
+        #
+        if credential_filename is not None:
+            if isinstance(credential_filename, str):
+                credential_filename = pathlib.Path(credential_filename)
+            if not credential_filename.is_file():
+                raise CredFileNotFoundError(credential_filename)
+        else:
+            here = pathlib.Path(__file__).parent
+            credential_filename = here / APDBREF.DEFAULT_CREDS_FILEPATH
+        #
+        # if creds file exists use it otherwise pass an error.
+        #
+        if credential_filename.is_file():
+            with open(
+                credential_filename, FCONST.READ_ONLY, encoding=FCONST.UTF_8
+            ) as f:
+                username = f.readline()
+                password = f.readline()
+            cj.Authentication.login(
+                username.replace(
+                    FCONST.NEWLINE_CHAR, DCONST.EMPTY_STRING
+                ).strip(),
+                password.replace(
+                    FCONST.NEWLINE_CHAR, DCONST.EMPTY_STRING
+                ).strip(),
+            )
+        else:
+            raise InvalidCredsInputError
+
+    @staticmethod
+    def __sql_compile(sql: sqlalchemy.sql.expression.ClauseElement) -> str:
+        """
+        Run the sqlalchemy compile method on an sql input and return it.
+
+        Args:
+            sql: The sqlalchemy construct.
+        """
+        return str(
+            sql.compile(
+                dialect=sqlalchemy.dialects.mssql.dialect(),
+                compile_kwargs={SQLINCONST.LITERAL_BINDS: True},
+            )
+        )
+
+    def __handle_sql(
+        self,
+        sql: Optional[
+            Union[str, Iterable[str], sqlalchemy.sql.expression.ClauseElement]
+        ] = None,
+    ) -> None:
+        """
+        Handle the sql argument for :meth:`~.SciBase.query`.
+
+        Will get the sql statement from :attr:`~.SciBase.sql` if no statment
+        is supplied. If the statement is not a string or iterable, we assume
+        that it is an SQLAlchemy construct, we extract the string and store it
+        in :attr:`~.SciBase.sql`.
+
+        Args:
+            sql: The sql statement as a string, list, or sqlalchemy construct.
+        """
+        if sql is None:
+            sql = self.sql
+        #
+        if not isinstance(sql, Iterable):
+            self._sql_alchemy_contruct = sql
+            self.sql = self.__sql_compile(sql)
+        else:
+            self._sql_alchemy_contruct = None
+            self.sql = sql
+
+    @staticmethod
+    def _merge_queries(sql: list):
+        """
+        Merge a list of queries with ";" as the separator.
+        """
+        return ";".join(sql)
+
+    def query(
+        self,
+        sql: Optional[
+            Union[str, sqlalchemy.sql.expression.ClauseElement, Iterable[str]]
+        ] = None,
+        long: Optional[bool] = False,
+        db: Optional[str] = None,
+        output_format: Optional[str] = CASJOBSDCONST.DEFAULT_RETURNTYPE,
+        nthreads: Optional[int] = CASJOBSDCONST.DEFAULT_THREADS,
+        _force_sciscript: Optional[bool] = False,
+    ):
+        """
+        Queries a specified database with an input sql statement.
+
+        The input ``sql`` can be a string, iterable (like a list or tuple),
+        or an sqlalchemy construct. If ``sql`` is a string it is passed
+        to ``CasJobs`` directly. If``sql`` is passed as an iterable, we
+        assume these are a list of separate queries and queries are passed
+        in parallel to ``CasJobs``. If ``sql`` is an sqlalchemy contruct it
+        is converted to a string and passed to ``CasJobs``.
+
+        Note:
+            Passing queries as a list or by passing multiple queries separated
+            by a ';' that all have output will improve the return speed of
+            the query. However, the return speed will always be dependent on
+            the client's internet speed.
+
+        Once queries the data is parsed based on the ``output_format``
+        argument. By default, the data is parsed into a pandas dataframe.
+        If more that one query returns output, the data is parsed into a list
+        of dataframes. See below for other format options.
+
+        Valid ``output_format`` inputs:
+            - "pandas": For a single with output, formats as a dataframe.
+              If multiple queries with output are passed (joined by ';') will
+              output a list of dataframes.
+            - "json": outputs a json dictionary.
+            - "dict": same as "json"
+            - "list": A list of two where the first dim is the columns and
+              the second is the data for the output queries. To use this
+              all queries must have the same output columns.
+            - "pandas_concat": If multiple queries without put are passed
+              (joined by ';'), this will concatenate the final dataframes.
+              To use this all queries must have the same output columns.
+            - "csv": See the ``SciScript-Python`` for more details. This option
+              is not supported by this package and may lead to unexpected
+              results. Please use the ``_force_sciscript`` option.
+            - "readable": See the ``SciScript-Python`` for more details. This
+              option is not supported by this package and may lead to
+              unexpected results. Please use the ``_force_sciscript`` option.
+            - "StringIO": See the ``SciScript-Python`` for more details. This
+              option is not supported by this package and may lead to
+              unexpected results. Please use the ``_force_sciscript`` option.
+            - "fits": See the ``SciScript-Python`` for more details. This
+              option is not supported by this package and may lead to
+              unexpected results. Please use the ``_force_sciscript`` option.
+            - "BytesIO": See the ``SciScript-Python`` for more details. This
+              option is not supported by this package and may lead to
+              unexpected results. Please use the ``_force_sciscript`` option.
+
+        Note:
+            We allow for an option to use a 'long' ``CasJobs`` query. The 'long'
+            query through ``CasJobs`` has some subtle intricacies. 'long'
+            queries should be used when the computation time of the query is
+            longer than normal. Results must be stored in a table in 'MyDB' and
+            retrieved by a later query. See the ``CasJobs`` documentation for
+            more details on how to run long queries, check on/wait for queries,
+            and cancel long queries.
+
+        Note:
+            An implementation of ``SciScript-Python`` has been recreated with
+            some performance improvements in this package and to allow parallel
+            running of queries for retrieval of larger data chuncks faster. This
+            implementation is still experimental and may lead to errors. To use
+            the ``SciScript-Python`` implementation set ``_force_sciscript`` to
+            ``True``.
+
+        Args:
+            sql: The sql statement to use.
+            long: Logical to use a long cas jobs query or not
+                (default = ``FALSE`` )
+            db: Database context (example: "MyDB").
+            output_format: The output format for the data, valid
+                entries are 'pandas', 'list', 'json' as well as the other
+                formats accepted by the ``Cas.Jobs`` python script.
+            nthreads: Number of threads to use when running parallel queries
+                to the database by passing a list of queries.
+            _force_sciscript: Force using the ``SciScript-Python`` API
+                to run the query vs the internal methods. Will be removed
+                in the future.
+
+        Returns:
+            The output query results in the specified formatting.
+        """
+        #
+        self.__handle_sql(sql)
+        #
+        start = time()
+        if isinstance(self.sql, str):
+            astropathdb_logger.debug("start sql: %s", self.sql)
+        else:
+            astropathdb_logger.debug("start sql: %s", ";".join(self.sql))
+        #
+        if db is None:
+            db = self.__database
+        #
+        if long:
+            job_id = cj.submitJob(self.sql, context=db)
+            df = cj.waitForJob(job_id, verbose=False)
+        elif _force_sciscript:
+            df = cj.executeQuery(self.sql, context=db, format=output_format)
+        else:
+            df = self.__casjobs_urllib3.execute_query(
+                self.sql,
+                context=db,
+                format=output_format,
+                nthreads=nthreads,
+            )
+        end = time()
+        astropathdb_logger.debug("finish sql: %s", round(end - start, 2))
+        return df
+
+    def print_sql(
+        self,
+        sql: Optional[
+            Union[str, sqlalchemy.sql.expression.ClauseElement, Iterable[str]]
+        ] = None,
+        construct: Optional[bool] = False,
+        as_string: Optional[bool] = False,
+    ) -> None:
+        """
+        Print the sql statement to the console.
+
+        Will get the sql statement from :attr:`~.SciBase.sql` if no
+        statment is applied.
+
+        Args:
+            sql: The sql statement to use as a string or sqlalchemy
+                construct.
+            construct: If the sql statement is an sqlalchemy construct
+                should it be parsed or printed as is.
+            as_string: Should the sql be returned as a string or printed
+                directly to std out.
+        """
+        if sql is None:
+            if self._sql_alchemy_contruct is not None:
+                sql = self._sql_alchemy_contruct
+            else:
+                sql = self.sql
+        if not construct and not isinstance(sql, Iterable):
+            sql = self.__sql_compile(sql)
+        #
+        if as_string:
+            return sql
+        #
+        print(str(sql))
+        return None
+        #
+
+    @staticmethod
+    def dbstring(sql_str: str) -> str:
+        """
+        A helper function that wraps quotes to a string.
+
+        This can be used for passing strings into the sql statement.
+
+        Args:
+            sql_str: A string to add quotes to.
+        """
+        return f"'{sql_str}'"
+
+    @staticmethod
+    def convert_to_geom(df, column: str) -> geopandas.GeoDataFrame:
+        """
+        Convert a pandas dataframe of geoseries data to a geopandas dataframe.
+
+        Args:
+            df: The input data frame.
+            column: The column name with the geoseries data.
+        """
+        #
+        if df[column][0][0:2] == "0x":
+            return geopandas.GeoDataFrame(
+                df,
+                geometry=df[column].apply(
+                    lambda x: shapely.wkb.loads(bytes.fromhex(x[2:]))
+                ),
+            )
+        #
+        return geopandas.GeoDataFrame(
+            df, geometry=df[column].apply(shapely.wkt.loads)
+        )
+
+    def gquery(
+        self,
+        *args,
+        column: Optional[str] = APDBREF.DEFAULT_GEOM_WKT_NAME,
+        **kwargs,
+    ) -> geopandas.GeoDataFrame:
+        """
+        Run :meth:`~.SciBase.query` and convert 'wkt' to a geometry type.
+
+        Args:
+            args: Positional arguments for :meth:`~.SciBase.query`.
+            column: Argument to specify the name of the geometry
+                column (default: 'wkt').
+            kwargs: keyword arguments for :meth:`~.SciBase.query`
+
+        SeeAlso:
+            :meth:`~.SciBase.query`
+        """
+        return self.convert_to_geom(self.query(*args, **kwargs), column)
+
+    def get_sql_table(self, table_name: str) -> pandas.DataFrame:
+        """
+        Selects a specified table from a database.
+
+        Converts all column names to lowercase.
+
+        Args:
+            table_name: the name of the table to pull
+        """
+        #
+        df = self.query(f"{SQLQCONST.SELECT_STAR_FROM}{table_name}")
+        df.columns = map(str.lower, df.columns)
+        return df

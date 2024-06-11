@@ -1,16 +1,51 @@
-:orphan:
+.. include:: ./../defs/short_description.txt
 
 .. _griddefinition_schema:
-.. include:: ./../defs/short_description.txt
-.. include:: ./../defs/terms.txt
 
-Griddefinition Schema
+=======================
+Griddefinition Table
 =======================
 
 \ |griddefinition_short_description|
 
-.. csv-table:: Griddefinition Schema
-   :file: ./../csv/griddefinition schema.csv
-   :widths: 10, 10, 5, 70
-   :header-rows: 1
-   :class: longtable
+.. tab-set::
+
+   .. tab-item:: WSI02
+
+      .. csv-table:: WSI02 Griddefinition Schema
+         :file: ./../csv/wsi02/griddefinition schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI03
+
+      .. csv-table:: WSI03 Griddefinition Schema
+         :file: ./../csv/wsi03/griddefinition schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI06
+
+      .. csv-table:: WSI06 Griddefinition Schema
+         :file: ./../csv/wsi06/griddefinition schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI11
+
+      .. csv-table:: WSI11 Griddefinition Schema
+         :file: ./../csv/wsi11/griddefinition schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI13
+
+      .. csv-table:: WSI13 Griddefinition Schema
+         :file: ./../csv/wsi13/griddefinition schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable

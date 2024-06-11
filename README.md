@@ -28,7 +28,7 @@ Once the package is installed, the user should import one of the base classes to
 - ```password```: `SciServer` password (Default: `None`)
 - ```credential_filename```: a full path to a text file with the username and password on the first two lines
 
-On initialization for every base class, we attempt to connect to the `SciServer`. By default the function searchs in the *./astropathdb/creds/* folder for a *sciserver_creds.txt* file. This file should contain the user's `SciServer` username and password on lines 1 and 2 respectively. There is a template file loaded in the directory for convenience, the actual file itself is in the *.gitignore* file to prevent accidentally loading the credentials file to github. Note that the file must be present before `pip install` for it to be activated. 
+On initialization for every base class, we attempt to connect to the `SciServer`. By default the function searchs in the *./astropathdpy-db/scicreds/* folder for a *sciserver_creds.txt* file. This file should contain the user's `SciServer` username and password on lines 1 and 2 respectively. There is a template file loaded in the directory for convenience, the actual file itself is in the *.gitignore* file to prevent accidentally loading the credentials file to github. Note that the file must be present before `pip install` for it to be activated. 
 
 The package provides two alternatives to using the default file. First, the user can add `username` AND `password` arguments. Second, the user can add the full path to a credentials file using the `credential_filename` argument. <br>
 

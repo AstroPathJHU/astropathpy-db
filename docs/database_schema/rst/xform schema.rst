@@ -1,16 +1,19 @@
-:orphan:
+.. include:: ./../defs/short_description.txt
 
 .. _xform_schema:
-.. include:: ./../defs/short_description.txt
-.. include:: ./../defs/terms.txt
 
-Xform Schema
+=======================
+Xform Table
 =======================
 
 \ |xform_short_description|
 
-.. csv-table:: Xform Schema
-   :file: ./../csv/xform schema.csv
-   :widths: 10, 10, 5, 70
-   :header-rows: 1
-   :class: longtable
+.. tab-set::
+
+   .. tab-item:: WSI03
+
+      .. csv-table:: WSI03 Xform Schema
+         :file: ./../csv/wsi03/xform schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable

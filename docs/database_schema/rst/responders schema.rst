@@ -1,17 +1,76 @@
-:orphan:
-
-.. _responders_schema:
 .. include:: ./../defs/short_description.txt
 .. include:: ./../defs/long_description.txt
-.. include:: ./../defs/terms.txt
 
-Responders Schema
+.. _responders_schema:
+
+=======================
+Responders Table
 =======================
 
 \ |responders_short_description| \ |responders_long_description|
 
-.. csv-table:: Responders Schema
-   :file: ./../csv/responders schema.csv
-   :widths: 10, 10, 5, 70
-   :header-rows: 1
-   :class: longtable
+.. tab-set::
+
+   .. tab-item:: WSI01
+
+      .. csv-table:: WSI01 Responders Schema
+         :file: ./../csv/wsi01/responders schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI02
+
+      .. csv-table:: WSI02 Responders Schema
+         :file: ./../csv/wsi02/responders schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI03
+
+      .. csv-table:: WSI03 Responders Schema
+         :file: ./../csv/wsi03/responders schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI04
+
+      .. csv-table:: WSI04 Responders Schema
+         :file: ./../csv/wsi04/responders schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI06
+
+      .. csv-table:: WSI06 Responders Schema
+         :file: ./../csv/wsi06/responders schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI09
+
+      .. csv-table:: WSI09 Responders Schema
+         :file: ./../csv/wsi09/responders schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI11
+
+      .. csv-table:: WSI11 Responders Schema
+         :file: ./../csv/wsi11/responders schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI13
+
+      .. csv-table:: WSI13 Responders Schema
+         :file: ./../csv/wsi13/responders schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable

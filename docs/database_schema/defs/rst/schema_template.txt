@@ -1,16 +1,11 @@
-:orphan:
+.. include:: ./../defs/short_description.txt
 
 .. _template_schema:
-.. include:: ./../defs/short_description.txt
-.. include:: ./../defs/terms.txt
 
-TEMPLATE Schema
+=======================
+TEMPLATE Table
 =======================
 
 \ |template_short_description|
 
-.. csv-table:: TEMPLATE Schema
-   :file: ./../csv/template schema.csv
-   :widths: 10, 10, 5, 70
-   :header-rows: 1
-   :class: longtable
+.. tab-set::

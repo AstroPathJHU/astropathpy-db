@@ -1,0 +1,7 @@
+   .. tab-item:: DATABASE
+
+      .. csv-table:: DATABASE TEMPLATE Schema
+         :file: ./../csv/database/template schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable

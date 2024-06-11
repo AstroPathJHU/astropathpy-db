@@ -1,17 +1,76 @@
-:orphan:
-
-.. _samples_schema:
 .. include:: ./../defs/short_description.txt
 .. include:: ./../defs/long_description.txt
-.. include:: ./../defs/terms.txt
 
-Samples Schema
+.. _samples_schema:
+
+=======================
+Samples Table
 =======================
 
 \ |samples_short_description| \ |samples_long_description|
 
-.. csv-table:: Samples Schema
-   :file: ./../csv/samples schema.csv
-   :widths: 10, 10, 5, 70
-   :header-rows: 1
-   :class: longtable
+.. tab-set::
+
+   .. tab-item:: WSI01
+
+      .. csv-table:: WSI01 Samples Schema
+         :file: ./../csv/wsi01/samples schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI02
+
+      .. csv-table:: WSI02 Samples Schema
+         :file: ./../csv/wsi02/samples schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI03
+
+      .. csv-table:: WSI03 Samples Schema
+         :file: ./../csv/wsi03/samples schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI04
+
+      .. csv-table:: WSI04 Samples Schema
+         :file: ./../csv/wsi04/samples schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI06
+
+      .. csv-table:: WSI06 Samples Schema
+         :file: ./../csv/wsi06/samples schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI09
+
+      .. csv-table:: WSI09 Samples Schema
+         :file: ./../csv/wsi09/samples schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI11
+
+      .. csv-table:: WSI11 Samples Schema
+         :file: ./../csv/wsi11/samples schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI13
+
+      .. csv-table:: WSI13 Samples Schema
+         :file: ./../csv/wsi13/samples schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable

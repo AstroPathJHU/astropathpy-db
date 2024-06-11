@@ -1,16 +1,75 @@
-:orphan:
+.. include:: ./../defs/short_description.txt
 
 .. _exprmarkers_schema:
-.. include:: ./../defs/short_description.txt
-.. include:: ./../defs/terms.txt
 
-Exprmarkers Schema
+=======================
+Exprmarkers Table
 =======================
 
 \ |exprmarkers_short_description|
 
-.. csv-table:: Exprmarkers Schema
-   :file: ./../csv/exprmarkers schema.csv
-   :widths: 10, 10, 5, 70
-   :header-rows: 1
-   :class: longtable
+.. tab-set::
+
+   .. tab-item:: WSI01
+
+      .. csv-table:: WSI01 Exprmarkers Schema
+         :file: ./../csv/wsi01/exprmarkers schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI02
+
+      .. csv-table:: WSI02 Exprmarkers Schema
+         :file: ./../csv/wsi02/exprmarkers schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI03
+
+      .. csv-table:: WSI03 Exprmarkers Schema
+         :file: ./../csv/wsi03/exprmarkers schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI04
+
+      .. csv-table:: WSI04 Exprmarkers Schema
+         :file: ./../csv/wsi04/exprmarkers schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI06
+
+      .. csv-table:: WSI06 Exprmarkers Schema
+         :file: ./../csv/wsi06/exprmarkers schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI09
+
+      .. csv-table:: WSI09 Exprmarkers Schema
+         :file: ./../csv/wsi09/exprmarkers schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI11
+
+      .. csv-table:: WSI11 Exprmarkers Schema
+         :file: ./../csv/wsi11/exprmarkers schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI13
+
+      .. csv-table:: WSI13 Exprmarkers Schema
+         :file: ./../csv/wsi13/exprmarkers schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable

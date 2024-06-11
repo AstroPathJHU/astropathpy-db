@@ -1,0 +1,6 @@
+name, type, length, description
+fid, int, 4, "NA"
+sampleid, int, 4, "The id used in the database for this sample's data."
+loadfile, varchar, 1024, "The full path to a file to be loaded for the database."
+level, int, 4, "The resolution level for the image (1-9 with 9 being the highest  resolution of .5 px/um2)"
+targettable, varchar, 1024, "The target table in the database for an input file."

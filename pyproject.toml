@@ -17,13 +17,17 @@ requires-python = ">=3.9"
 license = {file = "LICENSE"}
 readme = "README.md"
 dependencies = [
+    "aiohttp[speedups]",
     "dataclasses",
     "geoalchemy2 @ git+https://github.com/beng1290/geoalchemy2.git",
     "geopandas",
     "imantics",
+    "IPython",
+    "nest_asyncio",
     "numba",
     "matplotlib",
     "opencv-python",
+    "orjson",
     "Pillow",
     "requests",
     "scikit-image",
@@ -35,22 +39,22 @@ dependencies = [
     "sqlalchemy",
     "torch",
     "torchvision",
+    "urllib3",
 ]
 
 [project.optional-dependencies]
 scipy = ["scipy"]
 docs = [
-    "sphinx",
-    "pydata-sphinx-theme",
-    "sphinx-design",
+    "ipykernel",
     "nbsphinx",
     "pandoc",
-    "IPython",
-    "ipykernel",
-    "sphinx-autoapi==3.1.0b0",
     "py2puml",
+    "pydata-sphinx-theme",
+    "sphinx",
     "sphinxcontrib-plantuml",
+    "sphinx-autoapi==3.1.0b0",
     "sphinx-autodoc-typehints",
+    "sphinx-design",
 ]
 
 test = [
