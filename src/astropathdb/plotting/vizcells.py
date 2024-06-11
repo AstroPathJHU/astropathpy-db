@@ -72,6 +72,12 @@ class ShowCells(ShowAnno):
         #
         self.__cells = ganno
 
+    def __global_cell_defaults(self, cells_kwargs):
+        cells_kwargs = dict(cells_kwargs)
+        if "lw" not in cells_kwargs:
+            cells_kwargs["lw"] = 0.25
+        return cells_kwargs
+
     def __points_defaults(self, cells_kwargs):
         if "alpha" not in cells_kwargs:
             cells_kwargs["alpha"] = 1
@@ -84,21 +90,18 @@ class ShowCells(ShowAnno):
     def __geoms_defaults(self, cells_kwargs):
         if "alpha" not in cells_kwargs:
             cells_kwargs["alpha"] = 0.25
+        # if "edgecolor" not in cells_kwargs:
+        #    cells_kwargs["edgecolor"] = "black"
         return cells_kwargs
 
     def __cells_defaults(self, cells_kwargs, cells_df=None):
         #
-        cells_kwargs = dict(cells_kwargs)
+        cells_kwargs = self.__global_cell_defaults(cells_kwargs)
         #
         if self.__data_type == "points" and cells_df is None:
             cells_kwargs = self.__points_defaults(cells_kwargs)
         if self.__data_type == "geoms" and cells_df is None:
             cells_kwargs = self.__geoms_defaults(cells_kwargs)
-        # if "edgecolor" not in cells_kwargs:
-        #    cells_kwargs["edgecolor"] = "black"
-        #
-        if "lw" not in cells_kwargs:
-            cells_kwargs["lw"] = 0.25
         ##
         if (
             cells_df is not None
@@ -156,8 +159,8 @@ class ShowCells(ShowAnno):
             lbl_color = "black"
             include_ncols = False
         #
-        # if "column" in cells_kwargs and "legend" not in cells_kwargs:
-        #    cells_kwargs["legend"] = True
+        if "column" in cells_kwargs and "legend" not in cells_kwargs:
+            cells_kwargs["legend"] = True
         if cells_df is not None:
             if (
                 "column" in cells_kwargs

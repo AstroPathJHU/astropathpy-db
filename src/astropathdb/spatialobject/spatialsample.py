@@ -29,9 +29,57 @@ from ..logging import InvalidImageKeyError
 
 
 class AstroSample(ImageBase, CellBase, SpatialData):
-    """Base class for the astropath sample.
+    """This is the base class for AstroPath sample data.
 
-    Inherits from :class:`~spatialdata.SpatialData`.
+    Inherits from :class:`~spatialdata.SpatialData` and provides methods to
+    load AstroPath image, annotation, and cell data into the object. By default
+    no data will be loaded and data can be loaded with
+    :meth:`~.AstroSample.load_images`, :meth:`~.AstroSample.load_annos`,
+    and :meth:`~.AstroSample.load_cells`. To automatically load all data
+    for a sample use the ``autoload`` option.
+
+    Image Data:
+        The image data will be stored in
+        :attr`~spatialdata.SpatialData.images` and is always loaded at the
+        :attr:`~.BoundingBox.resolution`, a bounding box for the image can
+        be supplied by passing ``x`` and/or ``y`` input into
+        :meth:`~.AstroSample.load_images`.  Labels for the images are
+        formatted as 'sampleid _ :attr:`~.SampleBase.sampleid` _ images _
+        :attr:`~.ResolutionLevel.level`'. By default ``x`` or ``y``
+        values are interpreted as 'tiles' coordinates
+        (see :ref:`zoomC table<zoomc_schema>` for more details about tiles)
+        or they can be passed as 'pixels' by setting the ``coords_type`` to
+        'pixels`. The resolution value can be changed by the ``resolution``
+        input value or by setting :attr:`~.BoundingBox.resolution` to the
+        appropriate :attr:`~.ResolutionLevel.level`. Valid resolution levels
+        are 1-9 (9: true magnifcation (.5 um / pixel), 8: 1/2, ... 1: 1/256).
+        A transformation to and from the 'global' coordinate systems for the
+        images are stored in the ``coordinate_systems`` for the object,
+        transformations are generated for all shapes when a new image is
+        loaded. See the ``spatialdata`` documentation for more details on
+        how to manage the ``coordinate systems``.
+
+    Annotations Data:
+        Annotations are stored in :attr`~spatialdata.SpatialData.shapes`.
+        Labels for the annotations are formatted as 'sampleid _
+        :attr:`~.SampleBase.sampleid` _ annos _
+        <lname>' (Ex: 'sampleid _ :attr:`~.SampleBase.sampleid` _annos _
+        tumor'). The annotations are always stored in the 'global' coordinate
+        system and additional coordinate systems for images are generated
+        when they are loaded.
+
+    Cell Data:
+        Cell points and geometries are stored in
+        :attr`~spatialdata.SpatialData.shapes`. Labels for the cell shapes
+        are formatted as 'sampleid _ :attr:`~.SampleBase.sampleid` _ cell _
+        points' and 'sampleid _ :attr:`~.SampleBase.sampleid` _ cell _
+        geoms'. The coordinate systems are managed the same way as the
+        annotations data. Cell table data will be loaded into
+        :attr`~spatialdata.SpatialData.tables` and given the moniker
+        'mIF'. When loading cells, use the ``data_type`` input variable
+        to specify 'all', 'points', 'geoms', or 'tables'. See
+        :meth:`~.AstroSample.load_cells` for details on how to filter the
+        cell data when reading it in.
 
     Args:
         autoload: Automatically load all sample data from the
@@ -41,8 +89,8 @@ class AstroSample(ImageBase, CellBase, SpatialData):
     def __init__(
         self,
         *args,
-        autoload: bool = False,
-        level=None,
+        autoload: Optional[bool] = False,
+        resolution: Optional[int] = None,
         **kwargs,
     ):
         #
@@ -56,7 +104,7 @@ class AstroSample(ImageBase, CellBase, SpatialData):
         # """
         #
         if autoload:
-            self.load_image(level=level)
+            self.load_image(level=resolution)
             self.load_annos()
 
     @property
@@ -70,11 +118,30 @@ class AstroSample(ImageBase, CellBase, SpatialData):
 
     def lookup_element(self, label: str, element) -> list:
         """
-        Lookup a key with a specific label in a spatial data element.
+        Lookup a key for a sample with a label in a spatial data element.
+
+        :class:`.AstroSample` labels the elements by prefixing with
+        'sampleid _ :attr:`~.SampleBase.sampleid` _ <element_type> _
+        identifier'.
+
+        Images Lables:
+            'sampleid _ :attr:`~.SampleBase.sampleid` _ images _
+            :attr:`~.ResolutionLevel.level`'
+
+        Annotations Lables:
+            'sampleid _ :attr:`~.SampleBase.sampleid` _ annos _ <lname>'
+            (Ex: 'sampleid _ :attr:`~.SampleBase.sampleid` _annos _ tumor')
+
+        Cells Lables:
+            - 'sampleid _ :attr:`~.SampleBase.sampleid` _ cell_geoms'
+            - 'sampleid _ :attr:`~.SampleBase.sampleid` _ cell_points'
+            - 'sampleid _ :attr:`~.SampleBase.sampleid` _ cell_geoms'
 
         Args:
-            label: The keys specific label (e.g. '_images_', '_rgb_',...)
-            element: The spatial data element to perform the lookup on.
+            label: The keys specific label (e.g. '_images_', '_rgb_',
+                '_cell_geoms, '_annos_', ...)
+            element: The spatial data element to perform the lookup on
+            (e.g. 'images', 'shapes', 'tables').
 
         Returns:
             A list of all matching keys.
@@ -136,7 +203,7 @@ class AstroSample(ImageBase, CellBase, SpatialData):
                 for the given sample in the object.
             kwargs: keyword arguments to :meth:`.ImageBase.query_image` and
                 :meth:`~.ImageBase.query_image`. Of note, these arguments
-                include ``level``, ``x``, ``y``, ``coods_type``, and ``ztype``.
+                include ``level``, ``x``, ``y``, ``coords_type``, and ``ztype``.
                 Documentation for the latter arguments can be found at
                 :meth:`~.ImageBase.query_image`.
         """
