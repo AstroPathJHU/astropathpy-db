@@ -37,15 +37,15 @@ methods.
 * ``dbstring()``:
     * description: is a helper function that adds quotes to a string used for easier function input
 
-``WSI`` Intro
+``AstroDB`` Intro
 ==================
 
-The ``astropathdb.WSI`` class is awesome, try it out.
+The ``astropathdb.AstroDB`` class is awesome, try it out.
 
-``SampleObj`` Intro
-===================
+``AstroSample`` Intro
+======================
 
-The last class denoted here is the ``SampleObj`` class 
+The last class denoted here is the ``AstroSample`` class 
 (all other class definitions can be found in the full documentation).
 
-The ``astropathdb.SampleObj`` class is awesome, try it out.
+The ``astropathdb.AstroSample`` class is awesome, try it out.

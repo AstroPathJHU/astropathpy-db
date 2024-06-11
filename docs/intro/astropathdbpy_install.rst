@@ -30,7 +30,7 @@ begin. All classes have the following inputs (along with inputs for the respecti
 - *credential_filename*: a full path to a text file with the username and password on the first two lines (Default: ``None``)
 
 On initialization for every base class, we attempt to connect to the ``SciServer``. 
-By default the function searchs in the *./astropathdb/creds/* folder for a 
+By default the function searchs in the *./astropathpy-db/scicreds/* folder for a 
 *sciserver_creds.txt* file. This file should contain the user's ``SciServer`` 
 username and password on lines 1 and 2 respectively. There is a template file loaded 
 in the directory for convenience, the actual file itself is in the *.gitignore* file 

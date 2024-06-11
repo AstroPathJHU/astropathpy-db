@@ -7,7 +7,7 @@ class APDCONST:  # pylint: disable=too-few-public-methods
     """
 
     SAMPLE_LABEL = "sampleid_"
-    ANNOTATIONS_LABEL = "_annos"
+    ANNOTATIONS_LABEL = "_annos_"
     IMAGES_LABEL = "_images_"
     RGBS_LABEL = "_rgbs_"
     CELLS_LABEL = "_cell"

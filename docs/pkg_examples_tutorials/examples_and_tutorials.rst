@@ -9,4 +9,5 @@ Examples and tutorials for getting started.
    
    base_classes
    astropathdb_example_1
+   astropathdb_example_with_sampleobj
    astropathdb_example_2
