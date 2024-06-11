@@ -130,7 +130,7 @@ class AstroSample(ImageBase, CellBase, SpatialData):
 
         Annotations Lables:
             'sampleid _ :attr:`~.SampleBase.sampleid` _ annos _ <lname>'
-            (Ex: 'sampleid _ :attr:`~.SampleBase.sampleid` _annos _ tumor')
+            (EX: 'sampleid _ :attr:`~.SampleBase.sampleid` _annos _ tumor')
 
         Cells Lables:
             - 'sampleid _ :attr:`~.SampleBase.sampleid` _ cell_geoms'
@@ -138,10 +138,10 @@ class AstroSample(ImageBase, CellBase, SpatialData):
             - 'sampleid _ :attr:`~.SampleBase.sampleid` _ cell_geoms'
 
         Args:
-            label: The keys specific label ( e.g. '_images_', '_rgb_',
+            label: The keys specific label (EX: '_images_', '_rgb_',
                 '_cell_geoms, '_annos_', ...)
             element: The spatial data element to perform the lookup on
-            ( e.g. 'images', 'shapes', 'tables').
+            (EX: 'images', 'shapes', 'tables').
 
         Returns:
             A list of all matching keys.
