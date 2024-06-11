@@ -7,6 +7,7 @@ from .defaultconst import DREF
 from .sqlconst import SQLTYPECONST
 from .sqlconst import SQLINCONST
 from .sqlconst import SQLQCONST
+from .apconst import APDCONST
 from .apconst import APDBQCONST
 from .apconst import APDBTCONST
 from .apconst import APDBWSICONST
@@ -19,6 +20,7 @@ __all__ = (
     "SQLTYPECONST",
     "SQLINCONST",
     "SQLQCONST",
+    "APDCONST",
     "APDBQCONST",
     "APDBTCONST",
     "APDBWSICONST",

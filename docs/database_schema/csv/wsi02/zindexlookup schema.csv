@@ -1,0 +1,5 @@
+name, type, length, description
+zindex, int, 4, "references an x and y image tile of the image from the zoomC table.  Tiles are specified in the `zindexlookup` table."
+x, smallint, 4, "The x grid coordinate for an image tile"
+y, smallint, 4, "The y grid coordinate for an image tile"
+r, smallint, 4, "A rank assigned to a unique set."

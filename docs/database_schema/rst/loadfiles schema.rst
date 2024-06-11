@@ -1,16 +1,75 @@
-:orphan:
+.. include:: ./../defs/short_description.txt
 
 .. _loadfiles_schema:
-.. include:: ./../defs/short_description.txt
-.. include:: ./../defs/terms.txt
 
-Loadfiles Schema
+=======================
+Loadfiles Table
 =======================
 
 \ |loadfiles_short_description|
 
-.. csv-table:: Loadfiles Schema
-   :file: ./../csv/loadfiles schema.csv
-   :widths: 10, 10, 5, 70
-   :header-rows: 1
-   :class: longtable
+.. tab-set::
+
+   .. tab-item:: WSI01
+
+      .. csv-table:: WSI01 Loadfiles Schema
+         :file: ./../csv/wsi01/loadfiles schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI02
+
+      .. csv-table:: WSI02 Loadfiles Schema
+         :file: ./../csv/wsi02/loadfiles schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI03
+
+      .. csv-table:: WSI03 Loadfiles Schema
+         :file: ./../csv/wsi03/loadfiles schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI04
+
+      .. csv-table:: WSI04 Loadfiles Schema
+         :file: ./../csv/wsi04/loadfiles schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI06
+
+      .. csv-table:: WSI06 Loadfiles Schema
+         :file: ./../csv/wsi06/loadfiles schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI09
+
+      .. csv-table:: WSI09 Loadfiles Schema
+         :file: ./../csv/wsi09/loadfiles schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI11
+
+      .. csv-table:: WSI11 Loadfiles Schema
+         :file: ./../csv/wsi11/loadfiles schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI13
+
+      .. csv-table:: WSI13 Loadfiles Schema
+         :file: ./../csv/wsi13/loadfiles schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable

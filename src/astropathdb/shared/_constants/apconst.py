@@ -1,6 +1,22 @@
 """queries generic for AstroPath"""
 
 
+class APDCONST:  # pylint: disable=too-few-public-methods
+    """
+    Data constants for astrosample keys.
+    """
+
+    SAMPLE_LABEL = "sampleid_"
+    ANNOTATIONS_LABEL = "_annos_"
+    IMAGES_LABEL = "_images_"
+    RGBS_LABEL = "_rgbs_"
+    CELLS_LABEL = "_cell"
+    CELLS_GEOMS_LABEL = f"{CELLS_LABEL}_geoms"
+    CELLS_POINTS_LABEL = f"{CELLS_LABEL}_points"
+    CELLS_TABLE_LABEL = "mIF"
+    RADIUS_LABEL = "radius"
+
+
 class APDBQCONST:  # pylint: disable=too-few-public-methods
     """
     sql queries generic for AstroPath
@@ -33,6 +49,21 @@ class APDBTCONST:  # pylint: disable=too-few-public-methods
     PX = "px"
     PY = "py"
     SAMPLEID = "sampleid"
+    X = "x"
+    Y = "y"
+    ZTYPE = "ztype"
+    IMG = "img"
+    LEVEL = "level"
+    LNAME = "lname"
+    CELL_POSITIONS = ["py", "px"]
+    CELL_EXPRESSIONS = [
+        "cmembrane520",
+        "cmembrane540",
+        "cnucleus570",
+        "centirecell620",
+        "cmembrane650",
+        "centirecell690",
+    ]
 
 
 class APDBWSICONST:  # pylint: disable=too-few-public-methods

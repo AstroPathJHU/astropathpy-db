@@ -1,16 +1,19 @@
-:orphan:
+.. include:: ./../defs/short_description.txt
 
 .. _calibration_schema:
-.. include:: ./../defs/short_description.txt
-.. include:: ./../defs/terms.txt
 
-Calibration Schema
+=======================
+Calibration Table
 =======================
 
 \ |calibration_short_description|
 
-.. csv-table:: Calibration Schema
-   :file: ./../csv/calibration schema.csv
-   :widths: 10, 10, 5, 70
-   :header-rows: 1
-   :class: longtable
+.. tab-set::
+
+   .. tab-item:: WSI13
+
+      .. csv-table:: WSI13 Calibration Schema
+         :file: ./../csv/wsi13/calibration schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable

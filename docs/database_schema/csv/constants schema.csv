@@ -1,6 +1,0 @@
-\ |table_name|,\ |table_type|,\ |table_length|,\ |table_description|
-\ |sampleid_name|,\ |sampleid_type|,\ |sampleid_length|,\ |sampleid_description|
-\ |constants_name_name|,\ |constants_name_type|,\ |constants_name_length|,\ |constants_name_description|
-\ |constants_value_name|,\ |constants_value_type|,\ |constants_value_length|,\ |constants_value_description|
-\ |constants_units_name|,\ |constants_units_type|,\ |constants_units_length|,\ |constants_units_description|
-\ |constants_description_name|,\ |constants_description_type|,\ |constants_description_length|,\ |constants_description_description|

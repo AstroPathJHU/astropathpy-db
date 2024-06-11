@@ -1,9 +1,0 @@
-\ |table_name|,\ |table_type|,\ |table_length|,\ |table_description|
-\ |projectid_name|,\ |projectid_type|,\ |projectid_length|,\ |projectid_description|
-\ |cohortid_name|,\ |cohortid_type|,\ |cohortid_length|,\ |cohortid_description|
-\ |ctrl_tma_core_id_name|,\ |ctrl_tma_core_id_type|,\ |ctrl_tma_core_id_length|,\ |ctrl_tma_core_id_description|
-\ |ctrl_tma_id_name|,\ |ctrl_tma_id_type|,\ |ctrl_tma_id_length|,\ |ctrl_tma_id_description|
-\ |batchid_name|,\ |batchid_type|,\ |batchid_length|,\ |batchid_description|
-\ |ctrl_marker_name|,\ |ctrl_marker_type|,\ |ctrl_marker_length|,\ |ctrl_marker_description|
-\ |ctrl_m1_name|,\ |ctrl_m1_type|,\ |ctrl_m1_length|,\ |ctrl_m1_description|
-\ |ctrl_m2_name|,\ |ctrl_m2_type|,\ |ctrl_m2_length|,\ |ctrl_m2_description|

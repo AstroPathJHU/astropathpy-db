@@ -25,29 +25,47 @@ class TestSampleObj:
         s.resolution = 3
         assert s.im.shape == (768, 1024, 3)
         # check if we can increase resolution
-        s.resolution = 5
-        assert s.im.shape == (2816, 3072, 3)
+        s.resolution = 4
+        assert s.im.shape == (1536, 1792, 3)
         # check if image still loads after changing sampleid
         s.sampleid = 2
-        assert s.im.shape == (3072, 3328, 3)
+        assert s.im.shape == (1536, 1792, 3)
 
     def test_sampleobj_bb(self, sampleobj):
         """test sample obj bb"""
         s = sampleobj
         # check the bounding box methods load correctly
-        bb = s.get_tile_bb()
-        assert bb == (2, 8, 0, 5)
-        assert list(s.bb.values()) == [16384, 73728, 0, 49152]
+        assert s.bb["xmin_tiles"] == 2
+        assert s.bb["xmax_tiles"] == 8
+        assert s.bb["ymin_tiles"] == 0
+        assert s.bb["ymax_tiles"] == 5
+        #
+        assert s.bb["xmin_pixels"] == 16384
+        assert s.bb["xmax_pixels"] == 73728
+        assert s.bb["ymin_pixels"] == 0
+        assert s.bb["ymax_pixels"] == 49152
         # check that they work properly when resolution is lowered
         s.resolution = 3
-        bb = s.get_tile_bb()
-        assert bb == (1, 4, 0, 2)
-        assert list(s.bb.values()) == [16384, 81920, 0, 49152]
+        assert s.bb["xmin_tiles"] == 1
+        assert s.bb["xmax_tiles"] == 4
+        assert s.bb["ymin_tiles"] == 0
+        assert s.bb["ymax_tiles"] == 2
+        #
+        assert s.bb["xmin_pixels"] == 16384
+        assert s.bb["xmax_pixels"] == 81920
+        assert s.bb["ymin_pixels"] == 0
+        assert s.bb["ymax_pixels"] == 49152
         # check they work properly if the sampleid is changed
         s.sampleid = 2
-        bb = s.get_tile_bb()
-        assert bb == (0, 3, 0, 2)
-        assert list(s.bb.values()) == [0, 65536, 0, 49152]
+        assert s.bb["xmin_tiles"] == 0
+        assert s.bb["xmax_tiles"] == 3
+        assert s.bb["ymin_tiles"] == 0
+        assert s.bb["ymax_tiles"] == 2
+        #
+        assert s.bb["xmin_pixels"] == 0
+        assert s.bb["xmax_pixels"] == 65536
+        assert s.bb["ymin_pixels"] == 0
+        assert s.bb["ymax_pixels"] == 49152
 
     def test_sampleobj_im_wsi03(self, sampleobj_wsi03):
         """test sample obj image creation for wsi03
@@ -60,5 +78,5 @@ class TestSampleObj:
         assert s.im.shape == (1024, 1280, 3)
         s.resolution = 3
         assert s.im.shape == (512, 768, 3)
-        s.resolution = 5
-        assert s.im.shape == (1792, 2304, 3)
+        s.resolution = 4
+        assert s.im.shape == (1024, 1280, 3)

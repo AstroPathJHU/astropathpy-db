@@ -1,16 +1,75 @@
-:orphan:
+.. include:: ./../defs/short_description.txt
 
 .. _neighborsrr_schema:
-.. include:: ./../defs/short_description.txt
-.. include:: ./../defs/terms.txt
 
-Neighborsrr Schema
+=======================
+Neighborsrr Table
 =======================
 
 \ |neighborsrr_short_description|
 
-.. csv-table:: Neighborsrr Schema
-   :file: ./../csv/neighborsrr schema.csv
-   :widths: 10, 10, 5, 70
-   :header-rows: 1
-   :class: longtable
+.. tab-set::
+
+   .. tab-item:: WSI01
+
+      .. csv-table:: WSI01 Neighborsrr Schema
+         :file: ./../csv/wsi01/neighborsrr schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI02
+
+      .. csv-table:: WSI02 Neighborsrr Schema
+         :file: ./../csv/wsi02/neighborsrr schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI03
+
+      .. csv-table:: WSI03 Neighborsrr Schema
+         :file: ./../csv/wsi03/neighborsrr schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI04
+
+      .. csv-table:: WSI04 Neighborsrr Schema
+         :file: ./../csv/wsi04/neighborsrr schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI06
+
+      .. csv-table:: WSI06 Neighborsrr Schema
+         :file: ./../csv/wsi06/neighborsrr schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI09
+
+      .. csv-table:: WSI09 Neighborsrr Schema
+         :file: ./../csv/wsi09/neighborsrr schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI11
+
+      .. csv-table:: WSI11 Neighborsrr Schema
+         :file: ./../csv/wsi11/neighborsrr schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI13
+
+      .. csv-table:: WSI13 Neighborsrr Schema
+         :file: ./../csv/wsi13/neighborsrr schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable

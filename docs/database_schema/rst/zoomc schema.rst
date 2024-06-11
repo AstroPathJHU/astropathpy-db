@@ -1,16 +1,75 @@
-:orphan:
+.. include:: ./../defs/short_description.txt
 
 .. _zoomc_schema:
-.. include:: ./../defs/short_description.txt
-.. include:: ./../defs/terms.txt
 
-Zoomc Schema
+=======================
+Zoomc Table
 =======================
 
 \ |zoomc_short_description|
 
-.. csv-table:: Zoomc Schema
-   :file: ./../csv/zoomc schema.csv
-   :widths: 10, 10, 5, 70
-   :header-rows: 1
-   :class: longtable
+.. tab-set::
+
+   .. tab-item:: WSI01
+
+      .. csv-table:: WSI01 Zoomc Schema
+         :file: ./../csv/wsi01/zoomc schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI02
+
+      .. csv-table:: WSI02 Zoomc Schema
+         :file: ./../csv/wsi02/zoomc schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI03
+
+      .. csv-table:: WSI03 Zoomc Schema
+         :file: ./../csv/wsi03/zoomc schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI04
+
+      .. csv-table:: WSI04 Zoomc Schema
+         :file: ./../csv/wsi04/zoomc schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI06
+
+      .. csv-table:: WSI06 Zoomc Schema
+         :file: ./../csv/wsi06/zoomc schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI09
+
+      .. csv-table:: WSI09 Zoomc Schema
+         :file: ./../csv/wsi09/zoomc schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI11
+
+      .. csv-table:: WSI11 Zoomc Schema
+         :file: ./../csv/wsi11/zoomc schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI13
+
+      .. csv-table:: WSI13 Zoomc Schema
+         :file: ./../csv/wsi13/zoomc schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable

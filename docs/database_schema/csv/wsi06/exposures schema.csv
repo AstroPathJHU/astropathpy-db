@@ -1,0 +1,7 @@
+name, type, length, description
+sampleid, int, 4, "The id used in the database for this sample's data."
+hpfid, int, 4, "The id used in the database for this high powered field's (hpf) data."
+cx, int, 4, "The hpf center x position."
+cy, int, 4, "The hpf center y position."
+layer, smallint, 4, "NA"
+exp, real, 4, "The exposure time (ms)."

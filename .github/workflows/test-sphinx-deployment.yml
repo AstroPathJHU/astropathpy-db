@@ -20,6 +20,8 @@ jobs:
     steps:
     - name: install pandoc
       uses: pandoc/actions/setup@main
+    - name: sudo update
+      run: sudo apt-get update
     - name: install graphviz
       run: sudo apt-get install -y default-jre graphviz
     - name: checkout code

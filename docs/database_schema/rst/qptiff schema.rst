@@ -1,16 +1,75 @@
-:orphan:
+.. include:: ./../defs/short_description.txt
 
 .. _qptiff_schema:
-.. include:: ./../defs/short_description.txt
-.. include:: ./../defs/terms.txt
 
-Qptiff Schema
+=======================
+Qptiff Table
 =======================
 
 \ |qptiff_short_description|
 
-.. csv-table:: Qptiff Schema
-   :file: ./../csv/qptiff schema.csv
-   :widths: 10, 10, 5, 70
-   :header-rows: 1
-   :class: longtable
+.. tab-set::
+
+   .. tab-item:: WSI01
+
+      .. csv-table:: WSI01 Qptiff Schema
+         :file: ./../csv/wsi01/qptiff schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI02
+
+      .. csv-table:: WSI02 Qptiff Schema
+         :file: ./../csv/wsi02/qptiff schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI03
+
+      .. csv-table:: WSI03 Qptiff Schema
+         :file: ./../csv/wsi03/qptiff schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI04
+
+      .. csv-table:: WSI04 Qptiff Schema
+         :file: ./../csv/wsi04/qptiff schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI06
+
+      .. csv-table:: WSI06 Qptiff Schema
+         :file: ./../csv/wsi06/qptiff schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI09
+
+      .. csv-table:: WSI09 Qptiff Schema
+         :file: ./../csv/wsi09/qptiff schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI11
+
+      .. csv-table:: WSI11 Qptiff Schema
+         :file: ./../csv/wsi11/qptiff schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI13
+
+      .. csv-table:: WSI13 Qptiff Schema
+         :file: ./../csv/wsi13/qptiff schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable

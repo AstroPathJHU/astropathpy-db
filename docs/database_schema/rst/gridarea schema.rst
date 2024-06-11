@@ -1,16 +1,51 @@
-:orphan:
+.. include:: ./../defs/short_description.txt
 
 .. _gridarea_schema:
-.. include:: ./../defs/short_description.txt
-.. include:: ./../defs/terms.txt
 
-Gridarea Schema
+=======================
+Gridarea Table
 =======================
 
 \ |gridarea_short_description|
 
-.. csv-table:: Gridarea Schema
-   :file: ./../csv/gridarea schema.csv
-   :widths: 10, 10, 5, 70
-   :header-rows: 1
-   :class: longtable
+.. tab-set::
+
+   .. tab-item:: WSI02
+
+      .. csv-table:: WSI02 Gridarea Schema
+         :file: ./../csv/wsi02/gridarea schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI03
+
+      .. csv-table:: WSI03 Gridarea Schema
+         :file: ./../csv/wsi03/gridarea schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI06
+
+      .. csv-table:: WSI06 Gridarea Schema
+         :file: ./../csv/wsi06/gridarea schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI11
+
+      .. csv-table:: WSI11 Gridarea Schema
+         :file: ./../csv/wsi11/gridarea schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI13
+
+      .. csv-table:: WSI13 Gridarea Schema
+         :file: ./../csv/wsi13/gridarea schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable

@@ -3,11 +3,11 @@ References general upkeeping things about the databases including what
 tables, functions, and/or procedures exist.
 """
 
-from .common import WsiMirrorBase
-from ...dbutils.utils import ClassUtils
+from ...shared.utils.sciserver import SciBase
+from ...shared.utils.sharedutils import ClassUtils
 
 
-class WsiSchema(WsiMirrorBase):
+class WsiSchema(SciBase):
     """
     References general upkeeping things about the databases, allowing
     reference to them as class properties.
@@ -45,6 +45,12 @@ class WsiSchema(WsiMirrorBase):
         """
         self.__init_wsibase_table("functions")
         return self.__wsi_functions
+
+    def _database_setter(self, value):
+        super()._database_setter(value)
+        self.__mirror_clutils.setattr_byname("wsi_functions", None)
+        self.__mirror_clutils.setattr_byname("wsi_tables", None)
+        self.__mirror_clutils.setattr_byname("wsi_procedures", None)
 
     def __init_wsibase_table(self, table_type):
         """

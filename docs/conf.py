@@ -69,6 +69,12 @@ intersphinx_mapping = dict(
     geopandas=("https://geopandas.org/en/stable", None),
     sqlalchemy=("https://docs.sqlalchemy.org/en/20", None),
     # numpy=("https://numpy.org/devdocs/", None),
+    anndata=("https://anndata.readthedocs.io/en/stable/", None),
+    spatialdata=("https://spatialdata.scverse.org/en/stable/", None),
+    spatialdata_io=(
+        "https://spatialdata.scverse.org/projects/io/en/stable/",
+        None,
+    ),
 )
 #
 # -- Options for HTML output ---------------------------
