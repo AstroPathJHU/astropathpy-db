@@ -34,7 +34,7 @@ class AstroSample(ImageBase, CellBase, SpatialData):
     Inherits from :class:`~spatialdata.SpatialData` and provides methods to
     load AstroPath image, annotation, and cell data into the object. By default
     no data will be loaded and data can be loaded with
-    :meth:`~.AstroSample.load_images`, :meth:`~.AstroSample.load_annos`,
+    :meth:`~.AstroSample.load_image`, :meth:`~.AstroSample.load_annos`,
     and :meth:`~.AstroSample.load_cells`. To automatically load all data
     for a sample use the ``autoload`` option.
 
@@ -43,7 +43,7 @@ class AstroSample(ImageBase, CellBase, SpatialData):
         :attr`~spatialdata.SpatialData.images` and is always loaded at the
         :attr:`~.BoundingBox.resolution`, a bounding box for the image can
         be supplied by passing ``x`` and/or ``y`` input into
-        :meth:`~.AstroSample.load_images`.  Labels for the images are
+        :meth:`~.AstroSample.load_image`.  Labels for the images are
         formatted as 'sampleid _ :attr:`~.SampleBase.sampleid` _ images _
         :attr:`~.ResolutionLevel.level`'. By default ``x`` or ``y``
         values are interpreted as 'tiles' coordinates
@@ -138,10 +138,10 @@ class AstroSample(ImageBase, CellBase, SpatialData):
             - 'sampleid _ :attr:`~.SampleBase.sampleid` _ cell_geoms'
 
         Args:
-            label: The keys specific label (e.g. '_images_', '_rgb_',
+            label: The keys specific label ( e.g. '_images_', '_rgb_',
                 '_cell_geoms, '_annos_', ...)
             element: The spatial data element to perform the lookup on
-            (e.g. 'images', 'shapes', 'tables').
+            ( e.g. 'images', 'shapes', 'tables').
 
         Returns:
             A list of all matching keys.
