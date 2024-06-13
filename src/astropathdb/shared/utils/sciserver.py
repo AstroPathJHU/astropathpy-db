@@ -8,10 +8,11 @@ import pathlib
 from collections.abc import Iterable
 from time import time
 
-import pandas
-import geopandas
+from pandas import DataFrame
+from geopandas import GeoDataFrame
 import shapely
-import sqlalchemy
+from sqlalchemy.dialects.mssql import dialect
+from sqlalchemy.sql.expression import ClauseElement
 import SciServer.CasJobs as cj
 
 from .casjobs_exten import CasJobsUrllib3
@@ -22,8 +23,8 @@ from .._constants import FCONST
 from .._constants import SQLINCONST
 from .._constants import SQLQCONST
 
-from ...logging import (
-    astropathdb_logger,
+from ...logging.astropathdb_logging import astropathdb_logger
+from ...logging.exceptions import (
     CredFileNotFoundError,
     InvalidCredsInputError,
 )
@@ -39,7 +40,7 @@ class SciBase:
     def __init__(
         self,
         *args,
-        database: str = APDBREF.DEFAULT_ASTRO_DATABASE,
+        database: str = APDBREF.ASTRO_DATABASE,
         username: Optional[str] = None,
         password: Optional[str] = None,
         credential_filename: Optional[Union[str, pathlib.Path]] = None,
@@ -67,7 +68,7 @@ class SciBase:
         if db_connect:
             self.__sci_login(username, password, credential_filename)
         self.__database = database
-        self.sql = APDBREF.DEFAULT_SQL_QUERY
+        self.sql = APDBREF.SQL_QUERY
         """
         This attribute stores the last run query.
 
@@ -170,7 +171,7 @@ class SciBase:
                 raise CredFileNotFoundError(credential_filename)
         else:
             here = pathlib.Path(__file__).parent
-            credential_filename = here / APDBREF.DEFAULT_CREDS_FILEPATH
+            credential_filename = here / APDBREF.CREDS_FILEPATH
         #
         # if creds file exists use it otherwise pass an error.
         #
@@ -192,7 +193,7 @@ class SciBase:
             raise InvalidCredsInputError
 
     @staticmethod
-    def __sql_compile(sql: sqlalchemy.sql.expression.ClauseElement) -> str:
+    def __sql_compile(sql: ClauseElement) -> str:
         """
         Run the sqlalchemy compile method on an sql input and return it.
 
@@ -201,16 +202,14 @@ class SciBase:
         """
         return str(
             sql.compile(
-                dialect=sqlalchemy.dialects.mssql.dialect(),
+                dialect=dialect(),
                 compile_kwargs={SQLINCONST.LITERAL_BINDS: True},
             )
         )
 
     def __handle_sql(
         self,
-        sql: Optional[
-            Union[str, Iterable[str], sqlalchemy.sql.expression.ClauseElement]
-        ] = None,
+        sql: Optional[Union[str, Iterable[str], ClauseElement]] = None,
     ) -> None:
         """
         Handle the sql argument for :meth:`~.SciBase.query`.
@@ -242,9 +241,7 @@ class SciBase:
 
     def query(
         self,
-        sql: Optional[
-            Union[str, sqlalchemy.sql.expression.ClauseElement, Iterable[str]]
-        ] = None,
+        sql: Optional[Union[str, ClauseElement, Iterable[str]]] = None,
         long: Optional[bool] = False,
         db: Optional[str] = None,
         output_format: Optional[str] = CASJOBSDCONST.DEFAULT_RETURNTYPE,
@@ -364,9 +361,7 @@ class SciBase:
 
     def print_sql(
         self,
-        sql: Optional[
-            Union[str, sqlalchemy.sql.expression.ClauseElement, Iterable[str]]
-        ] = None,
+        sql: Optional[Union[str, ClauseElement, Iterable[str]]] = None,
         construct: Optional[bool] = False,
         as_string: Optional[bool] = False,
     ) -> None:
@@ -412,48 +407,56 @@ class SciBase:
         return f"'{sql_str}'"
 
     @staticmethod
-    def convert_to_geom(df, column: str) -> geopandas.GeoDataFrame:
+    def convert_to_geom(df, column: str) -> GeoDataFrame:
         """
         Convert a pandas dataframe of geoseries data to a geopandas dataframe.
 
         Args:
             df: The input data frame.
-            column: The column name with the geoseries data.
+            column: The column name with the geoseries data, will be
+                converted to column named 'geometry' and removed. Name
+                cannot be 'geometry'
         """
         #
+        if column == "geometry":
+            raise ValueError("column cannot equal geometry")
+        #
         if df[column][0][0:2] == "0x":
-            return geopandas.GeoDataFrame(
+            return GeoDataFrame(
                 df,
                 geometry=df[column].apply(
                     lambda x: shapely.wkb.loads(bytes.fromhex(x[2:]))
                 ),
-            )
+            ).drop(columns=column)
         #
-        return geopandas.GeoDataFrame(
+        return GeoDataFrame(
             df, geometry=df[column].apply(shapely.wkt.loads)
-        )
+        ).drop(columns=column)
 
     def gquery(
         self,
         *args,
-        column: Optional[str] = APDBREF.DEFAULT_GEOM_WKT_NAME,
+        column: Optional[str] = APDBREF.GEOM_WKT_NAME,
         **kwargs,
-    ) -> geopandas.GeoDataFrame:
+    ) -> Union[DataFrame, GeoDataFrame]:
         """
         Run :meth:`~.SciBase.query` and convert 'wkt' to a geometry type.
 
         Args:
             args: Positional arguments for :meth:`~.SciBase.query`.
             column: Argument to specify the name of the geometry
-                column (default: 'wkt').
+                column (default: 'wkt'), if ``None`` query will
+                be returned as normal.
             kwargs: keyword arguments for :meth:`~.SciBase.query`
 
         SeeAlso:
             :meth:`~.SciBase.query`
         """
+        if column is None:
+            return self.query(*args, **kwargs)
         return self.convert_to_geom(self.query(*args, **kwargs), column)
 
-    def get_sql_table(self, table_name: str) -> pandas.DataFrame:
+    def get_sql_table(self, table_name: str) -> DataFrame:
         """
         Selects a specified table from a database.
 

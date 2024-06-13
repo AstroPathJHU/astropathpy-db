@@ -2,18 +2,18 @@
 build a spatial sample object.
 """
 
-from typing import Optional
+from typing import Optional, Union
 import re
 
-import anndata
+from anndata import AnnData
 import dask.array as da
-import geopandas
-import numpy
-import pandas
+from geopandas import GeoDataFrame
+from pandas import DataFrame
 import shapely
 from spatialdata import SpatialData
 from spatialdata.transformations import set_transformation, get_transformation
 from spatialdata.models import ShapesModel, Image2DModel
+from spatialdata.transformations.transformations import Identity
 
 from .astropath.annotools import AnnoBase
 from .astropath.imagetools import ImageBase
@@ -25,16 +25,16 @@ from ..shared._constants import (
     APDBTCONST,
     SQLTYPECONST,
 )
-from ..logging import InvalidImageKeyError
+from ..logging.exceptions import InvalidImageKeyError
 
 
-class AstroSample(ImageBase, CellBase, SpatialData):
+class AstroSample(ImageBase, CellBase, AnnoBase, SpatialData):
     """This is the base class for AstroPath sample data.
 
     Inherits from :class:`~spatialdata.SpatialData` and provides methods to
     load AstroPath image, annotation, and cell data into the object. By default
     no data will be loaded and data can be loaded with
-    :meth:`~.AstroSample.load_image`, :meth:`~.AstroSample.load_annos`,
+    :meth:`~.AstroSample.load_image`, :meth:`~.AstroSample.load_annotations`,
     and :meth:`~.AstroSample.load_cells`. To automatically load all data
     for a sample use the ``autoload`` option.
 
@@ -62,18 +62,18 @@ class AstroSample(ImageBase, CellBase, SpatialData):
     Annotations Data:
         Annotations are stored in :attr`~spatialdata.SpatialData.shapes`.
         Labels for the annotations are formatted as 'sampleid _
-        :attr:`~.SampleBase.sampleid` _ annos _
-        <lname>' (Ex: 'sampleid _ :attr:`~.SampleBase.sampleid` _annos _
-        tumor'). The annotations are always stored in the 'global' coordinate
+        :attr:`~.SampleBase.sampleid` _annos_<lname>'
+        (Ex: 'sampleid _ :attr:`~.SampleBase.sampleid` _annos_tumor').
+        The annotations are always stored in the 'global' coordinate
         system and additional coordinate systems for images are generated
         when they are loaded.
 
     Cell Data:
         Cell points and geometries are stored in
         :attr`~spatialdata.SpatialData.shapes`. Labels for the cell shapes
-        are formatted as 'sampleid _ :attr:`~.SampleBase.sampleid` _ cell _
-        points' and 'sampleid _ :attr:`~.SampleBase.sampleid` _ cell _
-        geoms'. The coordinate systems are managed the same way as the
+        are formatted as 'sampleid _ :attr:`~.SampleBase.sampleid` _cell_points'
+        and 'sampleid _ :attr:`~.SampleBase.sampleid` _cell_geoms'.
+        The coordinate systems are managed the same way as the
         annotations data. Cell table data will be loaded into
         :attr`~spatialdata.SpatialData.tables` and given the moniker
         'mIF'. When loading cells, use the ``data_type`` input variable
@@ -105,7 +105,8 @@ class AstroSample(ImageBase, CellBase, SpatialData):
         #
         if autoload:
             self.load_image(level=resolution)
-            self.load_annos()
+            self.load_annotations()
+            self.load_cells(data_type="all")
 
     @property
     def _sampleid_label(self) -> str:
@@ -149,23 +150,6 @@ class AstroSample(ImageBase, CellBase, SpatialData):
         searchable = re.compile(f"{self._sampleid_label}{label}").match
         return list(filter(searchable, list(element.keys())))
 
-    @property
-    def _image_label(self) -> str:
-        """
-        Returns a label for the image at a provided level.
-
-        The will be ' :attr:`~.SampleBase.sampleid` _image_<level> '.
-        Replacing the <level> with the input level for the loaded
-        image.
-        """
-        return "".join(
-            (
-                f"{self._sampleid_label}",
-                f"{APDCONST.IMAGES_LABEL}",
-                f"{self.resolution.level}",
-            )
-        )
-
     def _remove_keys(self, rtype: str = "all") -> None:
         """
         Used to clear out the image and annotation keys
@@ -188,13 +172,43 @@ class AstroSample(ImageBase, CellBase, SpatialData):
         self._remove_keys()
         super()._sampleid_setter(value)
 
+    def add_astro_image(
+        self, image, label=None, dims=None, transformations=None
+    ):
+        """
+        Add an image with specified coordinate systems.
+
+        This is useful for adding altered images to the object.
+        """
+        if dims is None:
+            dims = IMGCONST.SPATIAL_IMAGE_DIMS
+        #
+        if transformations is None:
+            transformations = {
+                str(self.resolution.level): Identity(),
+                DCONST.SPATIALDATA_GLOBAL_COORD_SYS: self.global_transformation,
+            }
+        #
+        if label is None:
+            label = "".join(
+                (
+                    f"{self._sampleid_label}",
+                    f"{APDCONST.IMAGES_LABEL}",
+                    f"{self.resolution.level}",
+                )
+            )
+        #
+        self.images[label] = Image2DModel.parse(
+            image, dims=dims, transformations=transformations
+        )
+
     def load_image(self, *args, keep_image: bool = False, **kwargs):
         """
         Load an image into :attr:`spatialdata.SpatialData.images`.
 
-        The label for the key in the image dictionary is created from
-        :meth:`~.AstroSample._image_label`. Arguments to this method
-        will be passed to :meth:`.ImageBase.load_image` which uses
+        The label for the key in the image dictionary is created according to
+        :meth:`~.AstroSample.lookup_element`. Arguments to this method
+        will be passed to :meth:`.ImageBase.query_and_stitch_image` which uses
         :meth:`.ImageBase.query_image` to query the image from the database.
 
         Args:
@@ -202,7 +216,7 @@ class AstroSample(ImageBase, CellBase, SpatialData):
             keep_image: whether or not to keep any previously loaded images
                 for the given sample in the object.
             kwargs: keyword arguments to :meth:`.ImageBase.query_image` and
-                :meth:`~.ImageBase.query_image`. Of note, these arguments
+                :meth:`~.ImageBase.query_and_stitch_image`. The arguments
                 include ``level``, ``x``, ``y``, ``coords_type``, and ``ztype``.
                 Documentation for the latter arguments can be found at
                 :meth:`~.ImageBase.query_image`.
@@ -211,13 +225,9 @@ class AstroSample(ImageBase, CellBase, SpatialData):
         if not keep_image:
             self._remove_keys("images")
         #
-        self.images[self._image_label] = super().load_image(*args, **kwargs)
+        self.add_astro_image(self.query_and_stitch_image(*args, **kwargs))
         #
-        set_transformation(
-            self.images[self._image_label],
-            self.global_transformation,
-            to_coordinate_system=DCONST.SPATIALDATA_GLOBAL_COORD_SYS,
-        )
+        # for each shape add the new coordinate system
         #
         for key in self.lookup_element("", self.shapes):
             set_transformation(
@@ -226,7 +236,14 @@ class AstroSample(ImageBase, CellBase, SpatialData):
                 to_coordinate_system=str(self.resolution.level),
             )
 
-    def compute_rgb(self, contrast=3, scaling=50, image_element_id=None):
+    def compute_rgb(
+        self,
+        contrast=2.25,
+        scaling=60,
+        eps=1e-6,
+        image_element_id: str = None,
+        rgb_key: str = None,
+    ):
         """
         Compute the rgb color mapping for a spatial image.
 
@@ -239,11 +256,18 @@ class AstroSample(ImageBase, CellBase, SpatialData):
             compute: compute the color transformation or maintain the
                 pre-computed dask array
         """
+        #
         if image_element_id is None:
-            if (
-                len(self.lookup_element(APDCONST.IMAGES_LABEL, self.images))
-                == 1
-            ):
+            #
+            n_images = len(
+                self.lookup_element(APDCONST.IMAGES_LABEL, self.images)
+            )
+            #
+            if n_images == 0:
+                self.load_image()
+                n_images = 1
+            #
+            if n_images == 1:
                 image_element_id = self.lookup_element(
                     APDCONST.IMAGES_LABEL, self.images
                 )[0]
@@ -252,51 +276,37 @@ class AstroSample(ImageBase, CellBase, SpatialData):
                     self.database, self.sampleid, self.resolution.level
                 )
         #
-        # if image_element_id not in self.__image_layer_max_dict:
-        #    self.__image_layer_max_dict[image_element_id] =
-        #       self.images[image_element_id].max(dim=("x", "y"))
-        max_val = self.images[image_element_id].max(
-            dim=(APDBTCONST.X, APDBTCONST.Y)
+        colvector = (
+            self.images[image_element_id]
+            .stack(spatial=["y", "x"])
+            .transpose("spatial", "c")
+        )
+        max_vals = colvector.max(dim="spatial")
+        rgb_vec = (
+            scaling * da.sinh(contrast * colvector / (max_vals + eps)).compute()
+        )
+        rgb_vec = da.dot(rgb_vec.data, self.mixing_matrix)
+        rgb_vec = da.clip(rgb_vec / 255, 0, 1)
+        rgb_vec = rgb_vec.transpose(1, 0).reshape(
+            3,
+            self.images[image_element_id].shape[1],
+            self.images[image_element_id].shape[2],
         )
         #
-        im = scaling * numpy.sinh(
-            contrast * (self.images[image_element_id] / max_val)
-        )
-        im = da.tensordot(im.data, self.mixing_matrix, axes=(0, 0))
-        rgb_data_dask = da.moveaxis(im, -1, 0)
-
-        rgb_data = numpy.clip(rgb_data_dask.compute(), 0, 255).astype(
-            numpy.uint8
-        )
-        #
-        rgb_key = image_element_id.replace(
-            APDCONST.IMAGES_LABEL, APDCONST.RGBS_LABEL
-        )
+        if rgb_key is None:
+            rgb_key = image_element_id.replace(
+                APDCONST.IMAGES_LABEL, APDCONST.RGBS_LABEL
+            )
         #
         if rgb_key in self.lookup_element(APDCONST.RGBS_LABEL, self.images):
             del self.images[rgb_key]
         #
-        self.images[rgb_key] = Image2DModel.parse(
-            rgb_data,
-            dims=IMGCONST.SPATIAL_IMAGE_DIMS,
+        self.add_astro_image(
+            rgb_vec.compute(),
+            label=rgb_key,
             transformations=get_transformation(
                 self.images[image_element_id], get_all=True
             ),
-        )
-
-    def __anno_label(self, lname) -> str:
-        """
-        Returns a label for the annotation
-
-        The label will be ':attr:`~.SampleBase.sampleid` _anno_<lname>'.
-        Replacing the <lname> with the layer name for the annotations.
-        """
-        return "".join(
-            (
-                f"{self._sampleid_label}",
-                f"{APDCONST.ANNOTATIONS_LABEL}",
-                f"{lname}",
-            )
         )
 
     def _add_image_coordinate_systems_to_shapes(self, shape):
@@ -327,40 +337,31 @@ class AstroSample(ImageBase, CellBase, SpatialData):
                         to_coordinate_system=str(coordinate_system),
                     )
 
-    def load_annos(self):
-        """load annotations"""
-        anno_obj = AnnoBase(database=self.database, sampleid=self.sampleid)
+    def add_astro_shapes(self, shape, label, with_coordinate_systems=True):
+        """
+        Add shapes with the current image coordinate systems.
+        """
         #
-        for lname in anno_obj.annos[APDBTCONST.LNAME]:
-            self.shapes[self.__anno_label(lname)] = ShapesModel.parse(
-                anno_obj.annos.loc[anno_obj.annos[APDBTCONST.LNAME] == lname]
+        self.shapes[label] = ShapesModel.parse(shape)
+        if with_coordinate_systems:
+            self._add_image_coordinate_systems_to_shapes(label)
+
+    def load_annotations(self, **kwargs):
+        """
+        Load annotations and add the image coordinate systems.
+
+        Annotations will be labeled using the 'lname' column.
+
+        Args:
+            kwargs: keyword arguments for :meth:`~.AnnoBase.query_annotations`.
+        """
+        anno_obj = self.query_annotations(**kwargs)
+        #
+        for lname in anno_obj[APDBTCONST.LNAME]:
+            self.add_astro_shapes(
+                anno_obj.loc[anno_obj[APDBTCONST.LNAME] == lname],
+                f"{self._sampleid_label}{APDCONST.ANNOTATIONS_LABEL}{lname}",
             )
-            #
-            self._add_image_coordinate_systems_to_shapes(
-                self.__anno_label(lname)
-            )
-
-    @property
-    def _cell_geoms_label(self) -> str:
-        """
-        Returns a label for the image at a provided level.
-
-        The will be ' :attr:`~.SampleBase.sampleid` _image_<level> '.
-        Replacing the <level> with the input level for the loaded
-        image.
-        """
-        return f"{self._sampleid_label}{APDCONST.CELLS_GEOMS_LABEL}"
-
-    @property
-    def _cell_points_label(self) -> str:
-        """
-        Returns a label for the image at a provided level.
-
-        The will be ' :attr:`~.SampleBase.sampleid` _image_<level> '.
-        Replacing the <level> with the input level for the loaded
-        image.
-        """
-        return f"{self._sampleid_label}{APDCONST.CELLS_POINTS_LABEL}"
 
     @property
     def _cell_tables_label(self) -> str:
@@ -373,54 +374,63 @@ class AstroSample(ImageBase, CellBase, SpatialData):
         """
         return APDCONST.CELLS_TABLE_LABEL
 
-    def _add_cell_geoms(self, cells):
+    def _add_cell_geoms(self, cells, **_):  # , append
         """ """
         if isinstance(
             cells[SQLTYPECONST.GEOMETERY][0], shapely.geometry.point.Point
         ):
             cells[APDCONST.RADIUS_LABEL] = 10
-            label = self._cell_points_label
+            label = f"{self._sampleid_label}{APDCONST.CELLS_POINTS_LABEL}"
         else:
-            label = self._cell_geoms_label
+            label = f"{self._sampleid_label}{APDCONST.CELLS_GEOMS_LABEL}"
         #
         if label in self.shapes:
             del self.shapes[label]
         #
-        self.shapes[label] = ShapesModel.parse(cells)
-        self._add_image_coordinate_systems_to_shapes(label)
+        self.add_astro_shapes(cells, label)
 
-    def _add_cell_tables(self, cells):
+    def _add_cell_tables(self, cells, instance_id, **_):  # , append
         #
         if APDCONST.CELLS_TABLE_LABEL in self.tables:
             del self.tables[APDCONST.CELLS_TABLE_LABEL]
         #
-        self.tables[APDCONST.CELLS_TABLE_LABEL] = anndata.AnnData(
+        self.tables[APDCONST.CELLS_TABLE_LABEL] = AnnData(
             X=cells[APDBTCONST.CELL_EXPRESSIONS].to_numpy(),
             obs=cells.drop(
                 columns=APDBTCONST.CELL_EXPRESSIONS + APDBTCONST.CELL_POSITIONS
-            ).set_index("cellid"),
-            var=pandas.DataFrame(index=APDBTCONST.CELL_EXPRESSIONS),
+            ).set_index(instance_id),
+            var=DataFrame(index=APDBTCONST.CELL_EXPRESSIONS),
             obsm={"spatial": cells[APDBTCONST.CELL_POSITIONS].to_numpy()},
         )
 
-    def load_cells(self, *args, data_type: Optional[str] = "geoms", **kwargs):
+    def load_cells(
+        self,
+        *args,
+        data_type: Optional[str] = "geoms",
+        cell_df: Optional[Union[DataFrame, GeoDataFrame]] = None,
+        region_id: Optional[str] = "sampleid",
+        instance_id: Optional[str] = "cellid",
+        append: Optional[bool] = False,
+        **kwargs,
+    ):
         """load cells"""
-        cells = None
-        if data_type in ("geoms", "all"):
-            cells = self._load_cell_geoms(*args, **kwargs)
-        #
-        if data_type in ("points", "all"):
-            cells = self._load_cell_points(*args, **kwargs)
-        #
-        if data_type in ("table", "all"):
-            cells = self._load_cell_table(*args, **kwargs)
-        #
-        if cells is None:
-            return
-        #
-        cells["cellid"] = cells["cellid"].astype(str)
-        cells["sampleid"] = cells["sampleid"].astype(str)
-        if isinstance(cells, geopandas.GeoDataFrame):
-            self._add_cell_geoms(cells)
+        if cell_df is None:
+            cells = None
+            if data_type in ("geoms", "all"):
+                cells = self.query_cell_geoms(*args, **kwargs)
+            if data_type in ("points", "all"):
+                cells = self.query_cell_points(*args, **kwargs)
+            if data_type in ("table", "all"):
+                cells = self.query_cell_table(*args, **kwargs)
+            if cells is None:
+                return
         else:
-            self._add_cell_tables(cells)
+            cells = cell_df
+        #
+        for cell_ids in (region_id, instance_id):
+            cells[cell_ids] = cells[cell_ids].astype(str)
+        #
+        if isinstance(cells, GeoDataFrame):
+            self._add_cell_geoms(cells, append=append)
+        else:
+            self._add_cell_tables(cells, instance_id=instance_id, append=append)

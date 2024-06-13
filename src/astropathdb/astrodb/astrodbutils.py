@@ -6,8 +6,7 @@ Mirroring some of the objects from the database.
 
 from .dbsession.builddbsession import LoadDBSession
 from .wsimirror.wsimirrorbase import WsiMirror
-from ..logging import astropathdb_logger
-from ..logging import EXCEPT
+from ..logging.exceptions import DatabaseNotValidError
 from ..shared._constants import APDBWSICONST
 from ..shared.utils.sql import SQL
 
@@ -154,4 +153,4 @@ class AstroDB(WsiMirror, SQL):
         """
         #
         if database not in APDBWSICONST.WSI_DATABASES:
-            astropathdb_logger.error(EXCEPT.DATABASE_NOT_INIT, database)
+            raise DatabaseNotValidError(database)

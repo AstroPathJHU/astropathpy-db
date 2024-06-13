@@ -15,7 +15,7 @@ class TestImageBase:
         # load image
         #
         astrosample.load_image()
-        assert astrosample.images["sampleid_1_images_4"].shape == (
+        assert astrosample.images["sampleid_1_image_4"].shape == (
             8,
             1536,
             1792,
@@ -23,7 +23,7 @@ class TestImageBase:
         # check if we can lower the resolution
         astrosample.resolution = 3
         astrosample.load_image()
-        assert astrosample.images["sampleid_1_images_3"].shape == (8, 768, 1024)
+        assert astrosample.images["sampleid_1_image_3"].shape == (8, 768, 1024)
         # check if we can increase resolution
         #
         # change sampleid
@@ -31,7 +31,7 @@ class TestImageBase:
         astrosample.sampleid = 58
         astrosample.resolution = 4
         astrosample.load_image()
-        assert astrosample.images["sampleid_58_images_4"].shape == (
+        assert astrosample.images["sampleid_58_image_4"].shape == (
             8,
             1280,
             1280,
@@ -43,7 +43,7 @@ class TestImageBase:
         astrosample.load_image(
             x=(16384, 19000), y=(15000, 37000), coords_type="pixels"
         )
-        assert astrosample.images["sampleid_58_images_5"].shape == (
+        assert astrosample.images["sampleid_58_image_5"].shape == (
             8,
             1376,
             164,
@@ -55,7 +55,7 @@ class TestImageBase:
         astrosample.load_image(
             x=(16384, 19000), y=(15000, 37000), coords_type="pixels"
         )
-        assert astrosample.images["sampleid_58_images_6"].shape == (
+        assert astrosample.images["sampleid_58_image_6"].shape == (
             8,
             2750,
             327,
@@ -64,4 +64,4 @@ class TestImageBase:
         # single tile
         #
         astrosample.load_image(x=8, y=8)
-        assert astrosample.images["sampleid_58_images_6"].shape == (8, 256, 256)
+        assert astrosample.images["sampleid_58_image_6"].shape == (8, 256, 256)

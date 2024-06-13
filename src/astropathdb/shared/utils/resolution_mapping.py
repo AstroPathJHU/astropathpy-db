@@ -4,15 +4,14 @@ Base classes for defining a spatial region
 Includes classes for defining resolution and bounding box coordinates.
 """
 
-from typing import Optional
-from typing import Annotated
 from collections.abc import Mapping
 from dataclasses import dataclass
+from typing import Optional, Annotated
 
-import math
+from math import floor, ceil
 import numpy
-import pandas
-import geopandas
+from pandas import DataFrame
+from geopandas import clip as gclip
 from spatialdata.transformations.transformations import (
     Scale,
     Translation,
@@ -21,7 +20,7 @@ from spatialdata.transformations.transformations import (
 
 from ...spatialobject.astropath.samplebase import SampleBase
 from .._constants import APDBREF, IMGCONST, APDBTCONST
-from ...logging import InvalidImageQuery
+from ...logging.exceptions import InvalidImageQueryError
 
 
 class BB(Mapping):
@@ -111,9 +110,7 @@ class ResolutionLevel:
 
     __tile_size: int = None
     __scale: float = None
-    level: Annotated[int, ResolutionRange()] = (
-        APDBREF.DEFAULT_IMAGE_RESOLUTION_LEVEL
-    )
+    level: Annotated[int, ResolutionRange()] = APDBREF.IMAGE_RESOLUTION_LEVEL
     """
     The image resolution plane of the current image.
 
@@ -214,7 +211,7 @@ class BoundingBox(SampleBase):
         Check if the secret bounding box property is None.
         """
         for v in self.__bb.values():
-            if isinstance(v, pandas.DataFrame):
+            if isinstance(v, DataFrame):
                 continue
             if v is None:
                 return True
@@ -252,13 +249,13 @@ class BoundingBox(SampleBase):
         """
         #
         x_fraction = x / self.resolution.tile_size
-        x_tile = math.floor(x_fraction)
+        x_tile = floor(x_fraction)
         #
         if y is None:
             return x_tile, x_fraction
         #
         y_fraction = y / self.resolution.tile_size
-        y_tile = math.floor(y_fraction)
+        y_tile = floor(y_fraction)
         #
         return x_tile, y_tile, x_fraction, y_fraction
 
@@ -286,7 +283,7 @@ class BoundingBox(SampleBase):
         #
         return numpy.dot(args, self.resolution.tile_size)
 
-    def _get_tile_dims(self) -> pandas.DataFrame:
+    def _get_tile_dims(self) -> DataFrame:
         """
         Get the image tiles x and y values for a sample and level.
 
@@ -301,7 +298,7 @@ class BoundingBox(SampleBase):
             and sampleid = {self.sampleid}
         """
         #
-        if isinstance(self.__bb[IMGCONST.XY_TILES], pandas.DataFrame):
+        if isinstance(self.__bb[IMGCONST.XY_TILES], DataFrame):
             return self.__bb[IMGCONST.XY_TILES], self.__bb[IMGCONST.Z_TILES]
         sql = f"""
             SELECT DISTINCT {APDBTCONST.X}, {APDBTCONST.Y}
@@ -317,7 +314,7 @@ class BoundingBox(SampleBase):
         #
         return self.query(sql)
 
-    def _get_tile_bb(self, xytiles: pandas.DataFrame) -> tuple:
+    def _get_tile_bb(self, xytiles: DataFrame) -> tuple:
         """
         Gets the max and min for the samples bounding box of image tiles.
 
@@ -337,7 +334,7 @@ class BoundingBox(SampleBase):
                 ymax: the top most tile of the image.
         """
         if len(xytiles) == 0:
-            raise InvalidImageQuery(
+            raise InvalidImageQueryError(
                 self.database,
                 self.sampleid,
                 self.resolution.level,
@@ -350,10 +347,10 @@ class BoundingBox(SampleBase):
             xytiles["y"].max(),
         )
         # return (
-        #    math.floor(xytiles["x"].min() * self.resolution.scale),
-        #    math.ceil(xytiles["x"].max() * self.resolution.scale),
-        #    math.floor(xytiles["y"].min() * self.resolution.scale),
-        #    math.ceil(xytiles["y"].max() * self.resolution.scale),
+        #    floor(xytiles["x"].min() * self.resolution.scale),
+        #    ceil(xytiles["x"].max() * self.resolution.scale),
+        #    floor(xytiles["y"].min() * self.resolution.scale),
+        #    ceil(xytiles["y"].max() * self.resolution.scale),
         # )
 
     def _default_bb_dict(self) -> dict:
@@ -513,7 +510,7 @@ class BoundingBox(SampleBase):
         #
         if edge == IMGCONST.MAX:
             return (
-                math.ceil(
+                ceil(
                     self.resolution.tile_size
                     * fractional_tile_position
                     * self.resolution.scale
@@ -522,7 +519,7 @@ class BoundingBox(SampleBase):
             )
         #
         return (
-            math.floor(
+            floor(
                 self.resolution.tile_size
                 * fractional_tile_position
                 * self.resolution.scale
@@ -567,7 +564,7 @@ class BoundingBox(SampleBase):
         Args:
             min_f: the fraction edge of the region in tile units
         """
-        return math.floor(
+        return floor(
             (min_f - numpy.floor(min_f))
             * self.resolution.tile_size
             * self.resolution.scale
@@ -584,7 +581,7 @@ class BoundingBox(SampleBase):
             max_f: the fraction edge of the region in tile units
             min_tile: the minimum tile of the image (int)
         """
-        return math.ceil(
+        return ceil(
             (max_f - min_tile)
             * self.resolution.tile_size
             * self.resolution.scale
@@ -643,7 +640,7 @@ class BoundingBox(SampleBase):
         """
         #
         if clip:
-            gdf = geopandas.clip(
+            gdf = gclip(
                 gdf,
                 (
                     self.bb[IMGCONST.XMIN_PIXELS_OFFSET],

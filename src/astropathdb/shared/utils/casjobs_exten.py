@@ -10,17 +10,17 @@ child classes for querying the databases. For queries not related to
 """
 
 import asyncio
-from typing import Union
-from typing import Optional
 from collections.abc import Iterable
 from concurrent import futures
+import sys
+from typing import Union, Optional
 
-import urllib3
 import aiohttp
-import orjson
-import pandas
 from IPython import get_ipython
 import nest_asyncio
+import orjson
+import pandas
+import urllib3
 
 from SciServer import Authentication
 from SciServer import Config
@@ -131,6 +131,12 @@ class CASJOBSEXCEPT:  # pylint: disable=too-few-public-methods
     ILLEGAL_SQL_ERROR = _join_str(
         "Error when executing query. Illegal sql format specification",
         "Format must be a string or Iterable.",
+    )
+    STALE_TOKEN_ERROR = _join_str(
+        "\nResponse indicates a stale authentication token.",
+        "The token has been reset, please try to login again.",
+        "\nEither using CasJobs.Authentication or by building a",
+        "new astropathdb class object with appropriate credentials input.",
     )
 
 
@@ -517,6 +523,19 @@ class CasJobsUrllib3(CasJobsTask):
             self.establish_pool(accept_format)
 
     @staticmethod
+    def _handle_stale_token() -> None:
+        """
+        If 'Unauthorized' error is thrown in the response the token is stale.
+
+        We remove the token from the sys args and set the python instance
+        to ``None``.
+        """
+        for arg in sys.argv:
+            if arg.startswith(Authentication.identArgIdentifier()):
+                sys.argv.remove(arg)
+        Authentication.token.value = None
+
+    @staticmethod
     def _validate_response(response) -> None:
         """
         Validates that the response code for a request is 200.
@@ -524,6 +543,22 @@ class CasJobsUrllib3(CasJobsTask):
         Will throw an error if response code is not valid.
         """
         if response.status != 200:
+            #
+            #  If 'Unauthorized' error is thrown in the response the token is
+            # stale. We remove the token from the sys args and set the python
+            # instance to ``None``, then pass an error.
+            #
+            isstale = ""
+            if (
+                response.status == 401
+                and Config.isSciServerComputeEnvironment()
+            ):
+                for arg in sys.argv:
+                    if arg.startswith(Authentication.identArgIdentifier()):
+                        sys.argv.remove(arg)
+                Authentication.token.value = None
+                isstale = CASJOBSEXCEPT.STALE_TOKEN_ERROR
+            #
             raise ValueError(
                 _join_str(
                     CASJOBSEXCEPT.EXECUTE_QUERY_ERROR,
@@ -532,6 +567,7 @@ class CasJobsUrllib3(CasJobsTask):
                         str(response.status),
                     ),
                     response.data.decode(),
+                    isstale,
                 )
             )
 

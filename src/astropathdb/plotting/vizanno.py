@@ -12,10 +12,10 @@ import pandas
 import spatialdata
 
 from ..shared._constants import APDCONST, IMGCONST
-from .vizimage import ShowImg
+from .vizimage import ShowImage
 
 
-class ShowAnno(ShowImg):
+class ShowAnno(ShowImage):
     """
     class to hold image visualization methods
     """
