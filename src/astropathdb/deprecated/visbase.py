@@ -193,7 +193,7 @@ class VisBase:
         self.ax.set_ylim(self.ax.get_ylim()[::-1])
 
 
-class ShowImage(VisBase):
+class ShowImg(VisBase):
     """
     class to hold image visualization methods
     """
@@ -216,7 +216,7 @@ class ShowImage(VisBase):
         #
 
 
-class ShowSamMask(ShowImage):
+class ShowSamMask(ShowImg):
     """
     From SAM model github
     https://github.com/facebookresearch/segment-anything/blob/main/notebooks/predictor_example.ipynb
@@ -243,7 +243,7 @@ class ShowSamMask(ShowImage):
         #
 
 
-class ShowGeoms(ShowImage):
+class ShowGeo(ShowImg):
     """
     Show a geometery on a provided axis.
     """
@@ -270,7 +270,7 @@ class ShowGeoms(ShowImage):
         #
 
 
-class ShowAnnos(ShowImage):
+class ShowAnn(ShowImg):
     """
     Method to show annotations on an axis with some built in defaults.
     """
@@ -294,7 +294,7 @@ class ShowAnnos(ShowImage):
         #
 
 
-class ShowSpatialHeatmap(ShowImage):
+class ShowSH(ShowImg):
     """
     show spatial heatmap over an image
     """
@@ -309,7 +309,7 @@ class ShowSpatialHeatmap(ShowImage):
         #
 
 
-class ShowRegionMaps(ShowImage):
+class ShowRM(ShowImg):
     """
     show spatial heatmap over an image
     """

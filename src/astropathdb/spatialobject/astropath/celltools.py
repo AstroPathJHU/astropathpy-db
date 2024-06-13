@@ -7,12 +7,17 @@ from collections.abc import Mapping
 from types import MappingProxyType
 from typing import Any, Optional, Union
 
-import pandas
-import sqlalchemy
+from pandas import DataFrame
+from geopandas import GeoDataFrame
+from sqlalchemy.orm.decl_api import DeclarativeBase
+from sqlalchemy.sql.selectable import Select
 
 from ...shared.utils.resolution_mapping import BoundingBox
-from ...shared._constants import APDBTCONST, IMGCONST
-from ...logging import InvalidPhenotypeFilterError
+from ...shared._constants import APDCONST, APDBTCONST, IMGCONST
+from ...logging.exceptions import (
+    InvalidPhenotypeFilterError,
+    InvalidCellFilterError,
+)
 
 
 class CellBase(BoundingBox):
@@ -148,17 +153,36 @@ class CellBase(BoundingBox):
         ptype = dict(ptype)
         if "phenotype" in ptype:
             if "val" in ptype or "ptype" in ptype:
-                raise InvalidPhenotypeFilterError
+                raise InvalidPhenotypeFilterError(
+                    ptype_filter=ptype,
+                    database=self.database,
+                    sampleid=self.sampleid,
+                )
             #
             ptype["val"] = int(self.get_ptype(ptype["phenotype"]))
             #
         return construct.ptype_filter(**ptype)
 
-    def _load_cell_geoms(self, *columns, geom_column="geom", **kwargs):
+    def _validate_cell_filters(self, **kwargs):
+        """
+        Check that all of the filters passed are allowed.
+
+        Args:
+            kwargs: The filter mappings passed to the query methods.
+        """
+        for cell_filter in kwargs:
+            if cell_filter not in APDCONST.CELL_FILTERS:
+                raise InvalidCellFilterError(
+                    cell_filter=cell_filter,
+                    database=self.database,
+                    sampleid=self.sampleid,
+                )
+
+    def query_cell_geoms(self, *columns, geom_column="geom", **kwargs):
         """
         Merge the celltag and cellgeom tables to get geoms at locations.
 
-        Calls :meth:`~.CellBase._load_cells`.
+        Calls :meth:`~.CellBase.query_cells`.
         """
         if len(columns) == 0:
             columns = [
@@ -168,9 +192,11 @@ class CellBase(BoundingBox):
                 "cellgeom.geom",
                 "cellgeom.btype",
             ]
-        # if "btype" not in kwargs:
-        #    kwargs["btype"] = {"btype": 1, "table_name": "cellgeom"}
-        return self._load_cells(
+        #
+        if "btype" not in kwargs:
+            kwargs["btype"] = {"btype": 1, "table_name": "cellgeom"}
+        #
+        return self.query_cells(
             *columns,
             table_name=None,
             where=self._get_table(self.database, "celltag").cellid
@@ -179,65 +205,47 @@ class CellBase(BoundingBox):
             **kwargs,
         )
 
-    def _load_cell_points(self, *columns, geom_column="pos", **kwargs):
+    def query_cell_points(self, *columns, geom_column="pos", **kwargs):
         """
         Merge the celltag and cellgeom tables to get geoms at locations.
 
-        Calls :meth:`~.CellBase._load_cells`.
+        Calls :meth:`~.CellBase.query_cells`.
         """
         if len(columns) == 0:
             columns = ["cellid", "ptype", "exprphenotype", "pos"]
         #
-        return self._load_cells(
+        return self.query_cells(
             *columns,
             geom_column=geom_column,
             **kwargs,
         )
 
-    def _load_cell_table(self, *columns, **kwargs):
+    def query_cell_table(self, *columns, **kwargs):
         """
         Merge the celltag and cellgeom tables to get geoms at locations.
 
-        Calls :meth:`~.CellBase._load_cells`.
+        Calls :meth:`~.CellBase.query_cells`.
         """
         if len(columns) == 0:
             columns = ("cellid", "ptype", "exprphenotype")
         for c in APDBTCONST.CELL_POSITIONS + APDBTCONST.CELL_EXPRESSIONS:
             if c not in columns:
                 columns += (c,)
-        return self._load_cells(
+        return self.query_cells(
             *columns,
             **kwargs,
         )
 
-    def _build_cells_query(self, *columns, table_name, top_n, where, **kwargs):
-        #
-        q = self.select(*columns, table_name=table_name)
-        q = self._add_sampleid_filter(q, **kwargs)
-        q = self._add_ptype_filter(q, **kwargs)
-        q = self._add_exprphenotype_filter(q, **kwargs)
-        # q = self._add_cell_position_filter(q, **kwargs)
-        q = self._add_btype_filter(q, **kwargs)
-        #
-        if where is not None:
-            q = q.where(where)
-        #
-        if top_n is not None:
-            q = q.limit(top_n)
-        #
-        return q
-
-    def _load_cells(
+    def query_cells(
         self,
         *columns,
-        table_name: Optional[str] = APDBTCONST.CELLTAG,
+        table_name: Optional[Union[str, DeclarativeBase]] = APDBTCONST.CELLTAG,
         top_n: Optional[int] = None,
-        df: Optional[pandas.DataFrame] = None,
-        sql: Optional[Union[str, sqlalchemy.sql.selectable.Select]] = None,
         where: Optional[Any] = None,
+        sql: Optional[Union[str, Select]] = None,
         geom_column: Optional[str] = None,
         **kwargs,
-    ):
+    ) -> Union[GeoDataFrame, DataFrame]:
         """
         Query cells in the sample from the database.
 
@@ -250,13 +258,14 @@ class CellBase(BoundingBox):
         Args:
             columns: A list of columns to select from. All positional
                 arguments will be processed as columns.
-            top_n: If applied will only return the top n rows.
-            df: Provide a dataframe for the cells (will be used in a child
-                class)
-            sql: Provide a custom sql query for the cells instead of using the
-                default filters options.
+            table_name: The table name to query, either passed as a string
+                or as the attribute itself. If the string is passed
+                it will lookup the attribute. (ex. 'celltag').
             where: Provide a custom 'where' clause to filter the cells, the
                 'select' and 'from' clauses will be applied.
+            top_n: If applied will only return the top n rows.
+            sql: Provide a custom sql query for the cells instead of using the
+                default filters options.
             kwargs: keyword arguments for the filters. The following filters
                 can be passed: ``sampleid``, ``ptype``, ``exprphenotype``. By
                 default we select on the current :attr:`~.SampleBase.sampleid`.
@@ -275,30 +284,24 @@ class CellBase(BoundingBox):
             :meth:`~.CellBase._add_exprphenotype_filter` and
             :meth:`~.SampleBase._add_sampleid_filter`
         """
-        if df is not None:
-            return df
         #
-        if sql is not None:
-            return self.query(sql)
+        self._validate_cell_filters(**kwargs)
         #
-        if "sampleid" not in columns:
-            columns += ("sampleid",)
+        q = self._load_query_init(
+            *columns,
+            table_name=table_name,
+            top_n=top_n,
+            where=where,
+            sql=sql,
+            **kwargs,
+        )
         #
-        q = self.select(*columns, table_name=table_name)
-        q = self._add_sampleid_filter(q, **kwargs)
+        if isinstance(q, (GeoDataFrame, DataFrame)):
+            return q
+        #
         q = self._add_ptype_filter(q, **kwargs)
         q = self._add_exprphenotype_filter(q, **kwargs)
         q = self._add_btype_filter(q, **kwargs)
-        #
-        if where is not None:
-            q = q.where(where)
-        #
-        if top_n is not None:
-            q = q.limit(top_n)
-        #
         q = self._add_cell_position_filter(q, **kwargs)
         #
-        if geom_column is not None:
-            return self.gquery(q, column=geom_column)
-        #
-        return self.query(q)
+        return self.gquery(q, column=geom_column)

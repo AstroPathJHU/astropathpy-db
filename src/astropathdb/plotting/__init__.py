@@ -2,13 +2,13 @@
 classes for graphing and visualizing things
 """
 
-from .vizimage import ShowImg
+from .vizimage import ShowImage
 from .vizanno import ShowAnno
 from .vizcells import ShowCells
 from .vizbase import SubPlots
 
 __all__ = (
-    "ShowImg",
+    "ShowImage",
     "ShowAnno",
     "ShowCells",
     "SubPlots",

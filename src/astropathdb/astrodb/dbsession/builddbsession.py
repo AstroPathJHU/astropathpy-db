@@ -132,7 +132,7 @@ class LoadDBSession(SciBase):
                     ON TC.CONSTRAINT_TYPE = 'PRIMARY KEY'
                     AND TC.CONSTRAINT_NAME = KU.CONSTRAINT_NAME
                     AND TC.CONSTRAINT_SCHEMA = 'dbo'
-            ORDER BY KU.TABLE_NAME,KU.ORDINAL_POSITION
+            ORDER BY KU.TABLE_NAME,KU.ORDINAL_POSITION;
             """
         )
 

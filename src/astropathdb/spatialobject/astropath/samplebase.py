@@ -4,19 +4,17 @@ basic sample class
 
 from collections.abc import Mapping
 from types import MappingProxyType
-from typing import Any
-from typing import Optional
-from typing import Union
+from typing import Any, Optional, Union
 
 import numpy
 import pandas
-import sqlalchemy
+from sqlalchemy.orm.decl_api import DeclarativeBase
+from sqlalchemy.sql.selectable import Select
 
-from ...shared._constants import APDBQCONST
-from ...shared._constants import APDBTCONST
-from ...shared._constants import APDBREF
-from ...shared._constants import DCONST
 from ...astrodb.astrodbutils import AstroDB
+from ...logging.astropathdb_logging import astropathdb_logger
+from ...logging._log_constants import WARN
+from ...shared._constants import APDBQCONST, APDBTCONST, APDBREF, DCONST
 
 
 def _default_mixing_matrix() -> pandas.DataFrame:
@@ -26,7 +24,7 @@ def _default_mixing_matrix() -> pandas.DataFrame:
     This was the publication in Science, 2021. Set the
     ``input_mixing_matrix`` to 'default' to use this mixing matrix.
     """
-    mixing_data = APDBREF.DEFAULT_MIXING_MATRIX
+    mixing_data = APDBREF.MIXING_MATRIX
     return pandas.DataFrame(
         mixing_data, columns=(APDBTCONST.LAYER, APDBTCONST.COLOR)
     )
@@ -41,7 +39,7 @@ class SampleBase(AstroDB):
             (layer #, hexcolor)).
     """
 
-    CLINICAL_TABLE_NAME = "dbo.ExtendedClinical"
+    # CLINICAL_TABLE_NAME = "dbo.ExtendedClinical"
 
     def __init__(
         self,
@@ -64,7 +62,7 @@ class SampleBase(AstroDB):
             self.mixing_matrix = mixing_matrix
         #
         self.__sampleid = sampleid
-        self.__sample_clinical = None
+        # self.__sample_clinical = None
         #
 
     def _database_setter(self, value):
@@ -87,39 +85,13 @@ class SampleBase(AstroDB):
         sets the sampleid; uses a separate method to allow for child overrides
         and super()
         """
+        if not self._is_sampleid_in_database():
+            astropathdb_logger.warning(
+                WARN.SAMPLEID_NOT_IN_DATABASE, value, self.database
+            )
         self.__sampleid = value
-        if self.__sample_clinical is not None:
-            self.sample_clinical = None
-
-    @property
-    def sample_clinical(self):
-        """
-        the sample level clincial information, from the dbo.ExtendedClinical
-        table
-        """
-        if self.__sample_clinical is None:
-            self.sample_clinical = self.__sampleid
-        #
-        return self.__sample_clinical
-
-    @sample_clinical.setter
-    def sample_clinical(self, value):
-        #
-        self.__sample_clinical = None
-        #
-        if value is None:
-            return
-        #
-        d = self.query(
-            f"""
-            SELECT *
-            FROM {self.CLINICAL_TABLE_NAME}
-            WHERE sampleid = {value}
-            """
-        )
-        #
-        if not d.empty:
-            self.__sample_clinical = d.to_dict(orient="records")[0]
+        # if self.__sample_clinical is not None:
+        #    self.sample_clinical = None
 
     @property
     def _db_mixing_matrix(self) -> pandas.DataFrame:
@@ -195,7 +167,7 @@ class SampleBase(AstroDB):
 
     def _add_sampleid_filter(
         self,
-        construct: sqlalchemy.sql.selectable.Select,
+        construct: Select,
         sampleid: Optional[Mapping[str, Any]] = MappingProxyType({}),
         **_,
     ):
@@ -217,6 +189,67 @@ class SampleBase(AstroDB):
         if len(sampleid) == 0:
             return construct.sampleid_filter(val=self.sampleid)
         return construct.sampleid_filter(**sampleid)
+
+    def _is_sampleid_in_database(self):
+        """check if the :attr:`~.SampleBase.sampleid` is in the database"""
+        if len(
+            self.metadata.samples[
+                self.metadata.samples["sampleid"] == self.sampleid
+            ]
+        ):
+            return True
+        return False
+
+    def _load_query_init(
+        self,
+        *columns,
+        table_name: Optional[Union[str, DeclarativeBase]] = None,
+        top_n: Optional[int] = None,
+        where: Optional[Any] = None,
+        sql: Optional[Union[str, Select]] = None,
+        **kwargs,
+    ):
+        """
+        The basic initialization for load_<element>_queries.
+
+        If ``sql`` is not empty, will run the query against the database
+        and return it. Otherwise it will append the 'sampleid' to the
+        list of columns to query, add the sampleid filter, and add the
+        ``where``/``top_n`` clauses if specified.
+
+        Args:
+            columns: A list of columns to select from. All positional
+                arguments will be processed as columns, by default the
+                'sampleid' column is always added.
+            table_name: The table name to query, either passed as a string
+                or as the attribute itself. If the string is passed
+                it will lookup the attribute. (ex. 'celltag').
+            where: Provide a custom 'where' clause to filter the cells, the
+                'select' and 'from' clauses will be applied.
+            top_n: If applied will only return the top n rows.
+            sql: Provide a custom sql query for the cells instead of using the
+                default filters options, supersedes and skips all other
+                arguments.
+
+        Returns:
+            If ``sql`` is not empty, will return a dataframe, otherwise it will
+            return the update sqlalchemy construct.
+        """
+        if sql is not None:
+            return self.query(sql)
+        #
+        if "sampleid" not in columns:
+            columns += ("sampleid",)
+        #
+        q = self.select(*columns, table_name=table_name)
+        #
+        if where is not None:
+            q = q.where(where)
+        #
+        if top_n is not None:
+            q = q.limit(top_n)
+        #
+        return self._add_sampleid_filter(q, **kwargs)
 
     def get_hpf_count(self):
         """

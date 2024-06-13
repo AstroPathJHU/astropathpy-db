@@ -7,14 +7,26 @@ class APDCONST:  # pylint: disable=too-few-public-methods
     """
 
     SAMPLE_LABEL = "sampleid_"
-    ANNOTATIONS_LABEL = "_annos_"
-    IMAGES_LABEL = "_images_"
-    RGBS_LABEL = "_rgbs_"
+    ANNOTATIONS_LABEL = "_anno_"
+    IMAGES_LABEL = "_image_"
+    RGBS_LABEL = "_rgb_"
     CELLS_LABEL = "_cell"
     CELLS_GEOMS_LABEL = f"{CELLS_LABEL}_geoms"
     CELLS_POINTS_LABEL = f"{CELLS_LABEL}_points"
     CELLS_TABLE_LABEL = "mIF"
     RADIUS_LABEL = "radius"
+    #
+    CELL_FILTERS = (
+        "sampleid",
+        "px",
+        "py",
+        "in_bounding_box",
+        "ptype",
+        "btype",
+        "exprphenotype",
+    )
+    #
+    ANNOTATION_FILTERS = ("sampleid", "lname")
 
 
 class APDBQCONST:  # pylint: disable=too-few-public-methods
@@ -38,6 +50,7 @@ class APDBTCONST:  # pylint: disable=too-few-public-methods
     DBO = "dbo"
 
     # TABLE NAMES
+    ANNOTATIONS = "annotations"
     CELLTAG = "celltag"
     ZOOMC = "zoomC"
 

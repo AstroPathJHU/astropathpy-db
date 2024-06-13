@@ -6,14 +6,14 @@ from .dataconst import DCONST
 class APDBREF:  # pylint: disable=too-few-public-methods
     """defaults for database things"""
 
-    DEFAULT_ASTRO_DATABASE = "wsi01"
-    DEFAULT_SQL_QUERY = DCONST.EMPTY_STRING
+    ASTRO_DATABASE = "wsi01"
+    SQL_QUERY = DCONST.EMPTY_STRING
 
-    DEFAULT_CREDS_FILEPATH = "../../../../scicreds/sciserver_creds.txt"
+    CREDS_FILEPATH = "../../../../scicreds/sciserver_creds.txt"
 
-    DEFAULT_GEOM_WKT_NAME = "wkt"
+    GEOM_WKT_NAME = "wkt"
 
-    DEFAULT_MIXING_MATRIX = [
+    MIXING_MATRIX = [
         [0, "#0000FF"],
         [1, "#7BC043"],
         [2, "#F4E76F"],
@@ -24,7 +24,7 @@ class APDBREF:  # pylint: disable=too-few-public-methods
         [7, "#000000"],
     ]
 
-    DEFAULT_MIXING_MATRIX = [
+    MIXING_MATRIX = [
         [0, "#89CFF0"],
         [1, "#7BC043"],
         [2, "#FFFF00"],
@@ -35,7 +35,7 @@ class APDBREF:  # pylint: disable=too-few-public-methods
         [7, "#000000"],
     ]
 
-    DEFAULT_IMAGE_RESOLUTION_LEVEL = 4
+    IMAGE_RESOLUTION_LEVEL = 4
 
 
 class DREF:  # pylint: disable=too-few-public-methods
