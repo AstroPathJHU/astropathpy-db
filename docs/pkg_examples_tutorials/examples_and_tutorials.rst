@@ -11,10 +11,21 @@ how to use them to query the database.
 
 .. toctree::
    :hidden:
+   :caption: AstroDB
    
    astrodb_example
+
+.. toctree::
+   :hidden:
+   :caption: AstroSample
+   
    load_astrosample_example
    showimage_example
    showannotations_example
    showcells_example
+
+.. toctree::
+   :hidden:
+   :caption: Deprecated
+   
    astropathdb_example_with_sampleobj
