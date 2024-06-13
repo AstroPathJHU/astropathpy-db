@@ -80,7 +80,6 @@ astropathdb API:
 
    astropathdb.shared.utils.sciserver.SciBase
    astropathdb.astrodb.astrodbutils.AstroDB
-   astropathdb.deprecated.sample.sampletools.SampleObj
    astropathdb.plotting
 
 .. toctree::

@@ -8,12 +8,12 @@ from typing import Optional, Any
 
 import xarray
 
-from ..logging import InvalidImageKeyError
+from ..logging.exceptions import InvalidImageKeyError
 from ..shared._constants import APDCONST
 from .vizbase import VizBase
 
 
-class ShowImg(VizBase):  # pylint: disable=too-few-public-methods
+class ShowImage(VizBase):  # pylint: disable=too-few-public-methods
     """
     class to hold image visualization methods
     """
@@ -38,11 +38,7 @@ class ShowImg(VizBase):  # pylint: disable=too-few-public-methods
             return
         #
         if image_element_id is not None:
-            rgb_keys = [
-                image_element_id.replace(
-                    APDCONST.IMAGES_LABEL, APDCONST.RGBS_LABEL
-                )
-            ]
+            rgb_keys = [image_element_id]
         else:
             rgb_keys = self.spatial.lookup_element(
                 APDCONST.RGBS_LABEL, self.spatial.images
@@ -50,9 +46,9 @@ class ShowImg(VizBase):  # pylint: disable=too-few-public-methods
         #
         if len(rgb_keys) == 0 or contrast is not None or scaling is not None:
             if contrast is None:
-                contrast = 1.5
+                contrast = 2.25
             if scaling is None:
-                scaling = 80
+                scaling = 60
             self.spatial.compute_rgb(
                 contrast=contrast,
                 scaling=scaling,
@@ -78,7 +74,10 @@ class ShowImg(VizBase):  # pylint: disable=too-few-public-methods
         imshow_kwargs = dict(imshow_kwargs)
         #
         if "yincrease" not in imshow_kwargs:
-            imshow_kwargs["yincrease"] = False
+            imshow_kwargs["yincrease"] = None
+        #
+        if "robust" not in imshow_kwargs:
+            imshow_kwargs["robust"] = False
         #
         self.__imshow_kwargs = imshow_kwargs
 
