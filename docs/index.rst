@@ -78,8 +78,8 @@ astropathdb API:
 .. autoapisummary::
    :recursive:
 
-   astropathdb.shared.utils.sciserver.SciBase
    astropathdb.astrodb.astrodbutils.AstroDB
+   astropathdb.spatialobject.spatialsample.AstroSample
    astropathdb.plotting
 
 .. toctree::
