@@ -2,26 +2,21 @@
 tools for interacting with and retriving images from the database
 """
 
-from typing import Optional
-from typing import Union
+from typing import Optional, Union
 
 import dask
 import dask.array as da
 import dask.delayed
 import cv2
 import numpy
-import pandas
-
-from spatialdata.models import Image2DModel
-from spatialdata.transformations.transformations import Identity
+from pandas import DataFrame
 
 from ...shared.utils.resolution_mapping import BoundingBox
 from ...shared._constants import IMGCONST, DCONST, APDBTCONST
 
-from ...logging import (
-    InvalidImageQuery,
-    InvalidImageDataFrame,
-    astropathdb_logger,
+from ...logging.exceptions import (
+    InvalidImageQueryError,
+    InvalidImageDataFrameError,
 )
 
 
@@ -153,7 +148,7 @@ class ImageBase(BoundingBox):
         ]
         #
         if len(tiles_to_query) == 0:
-            raise InvalidImageQuery(
+            raise InvalidImageQueryError(
                 database=self.database,
                 sampleid=self.sampleid,
                 level=self.resolution.level,
@@ -311,7 +306,8 @@ class ImageBase(BoundingBox):
         )
         return x_range, y_range
 
-    def _daskarray_to_image(self, arrays):
+    def _stitch_tiles(self, arrays):
+        #
         layers = sorted(arrays.keys())
         stacked_array = da.stack(
             [arrays[layer] for layer in layers], axis=0
@@ -319,24 +315,15 @@ class ImageBase(BoundingBox):
         #
         tile_edges = self._get_fractional_tile_edges()
         #
-        astropathdb_logger.debug(stacked_array.shape)
-        astropathdb_logger.debug(tile_edges)
-        #
         if any(slice(None) != edge for edge in tile_edges):
-            stacked_array = stacked_array[:, tile_edges[0], tile_edges[1]]
+            return stacked_array[:, tile_edges[0], tile_edges[1]]
         #
-        return Image2DModel.parse(
-            stacked_array,
-            dims=IMGCONST.SPATIAL_IMAGE_DIMS,
-            transformations={str(self.resolution.level): Identity()},
-        )
+        return stacked_array
 
-    def _df_to_image(
-        self, df: pandas.DataFrame, tile_size: Optional[int] = 256
-    ):
+    def _df_to_image(self, df: DataFrame, tile_size: Optional[int] = 256):
         #
-        if not isinstance(df, pandas.DataFrame) or len(df) == 0:
-            raise InvalidImageDataFrame(
+        if not isinstance(df, DataFrame) or len(df) == 0:
+            raise InvalidImageDataFrameError(
                 self.database, self.sampleid, self.resolution.level
             )
         #
@@ -356,7 +343,7 @@ class ImageBase(BoundingBox):
                     dtype=numpy.uint8,
                 )
         #
-        return self._daskarray_to_image(arrays)
+        return self._stitch_tiles(arrays)
 
     def _list_to_image(self, df, tile_size=256):
         #
@@ -373,11 +360,11 @@ class ImageBase(BoundingBox):
                 dtype=numpy.uint8,
             )
         #
-        return self._daskarray_to_image(arrays)
+        return self._stitch_tiles(arrays)
 
-    def load_image(self, *args, level=None, **kwargs):
+    def query_and_stitch_image(self, *args, level=None, **kwargs):
         """
-        Query an image from the database and return it as an xarray.
+        Query an image from the database, stitch it, and return it.
 
         Args:
             args: Positional arguments that will be passed to

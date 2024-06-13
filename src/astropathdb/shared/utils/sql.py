@@ -17,6 +17,7 @@ AP_FILTERS = {
     "px": "Filter on px column.",
     "py": "Filter on py column.",
     "btype": "Filter on btype column (0: Nuclei and 1:EntireCell).",
+    "lname": "Filter on the annotation layer names.",
 }
 
 
@@ -68,6 +69,7 @@ def _create_dynamic_filter(name: str) -> None:
     ) -> sqlalchemy.sql.selectable.Select:
 
         fname = name
+        #
         if fname in kwargs and val is not None:
             raise ValueError(
                 f"Only one of 'val' or '{fname}' should be passed not both"
