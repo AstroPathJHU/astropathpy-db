@@ -53,11 +53,11 @@ class TestAstroDB:
 
     def test_astrodb_get_phenotype(self, astrodb):
         """test the get_phenotype method"""
-        assert "CD8" == astrodb.get_phenotype(1)
+        assert "CD8" == astrodb.cellmeta.get_phenotype(1)
 
     def test_astrodb_get_ptype(self, astrodb):
         """test the get_ptype method"""
-        assert 1 == astrodb.get_ptype("CD8")
+        assert 1 == astrodb.cellmeta.get_ptype("CD8")
 
     def test_astrodb_sample_filter(self, astrodb):
         """test the get_ptype method"""
