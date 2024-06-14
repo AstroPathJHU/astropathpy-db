@@ -86,7 +86,7 @@ class TestImageBase:
         astrosample.sampleid = 201
         astrosample.load_image()
         assert astrosample.images["sampleid_201_image_4"].shape == (
-            8,
+            11,
             1024,
             1280,
         )
