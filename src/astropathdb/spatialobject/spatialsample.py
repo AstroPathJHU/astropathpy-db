@@ -160,8 +160,6 @@ class AstroSample(ImageBase, CellBase, AnnoBase, SpatialData):
         if rtype in ("all", "images"):
             for key in self.lookup_element(APDCONST.IMAGES_LABEL, self.images):
                 del self.images[key]
-                # if key in self.__image_layer_max_dict:
-                #    del self.__image_layer_max_dict[key]
             for key in self.lookup_element(APDCONST.RGBS_LABEL, self.images):
                 del self.images[key]
         if rtype in ("all", "shapes"):
@@ -238,9 +236,9 @@ class AstroSample(ImageBase, CellBase, AnnoBase, SpatialData):
 
     def compute_rgb(
         self,
-        contrast=2.25,
-        scaling=60,
-        eps=1e-6,
+        contrast: float = 3,
+        scaling: float = 60,
+        eps: float = 1e-6,
         image_element_id: str = None,
         rgb_key: str = None,
     ):
@@ -283,9 +281,10 @@ class AstroSample(ImageBase, CellBase, AnnoBase, SpatialData):
         )
         max_vals = colvector.max(dim="spatial")
         rgb_vec = (
-            scaling * da.sinh(contrast * colvector / (max_vals + eps)).compute()
+            float(scaling)
+            * da.sinh(float(contrast) * colvector / (max_vals + eps)).compute()
         )
-        rgb_vec = da.dot(rgb_vec.data, self.mixing_matrix)
+        rgb_vec = da.dot(rgb_vec.data, self.cellmeta.mixing_matrix)
         rgb_vec = da.clip(rgb_vec / 255, 0, 1)
         rgb_vec = rgb_vec.transpose(1, 0).reshape(
             3,
@@ -379,7 +378,7 @@ class AstroSample(ImageBase, CellBase, AnnoBase, SpatialData):
         if isinstance(
             cells[SQLTYPECONST.GEOMETERY][0], shapely.geometry.point.Point
         ):
-            cells[APDCONST.RADIUS_LABEL] = 10
+            cells[APDCONST.RADIUS_LABEL] = 0.03
             label = f"{self._sampleid_label}{APDCONST.CELLS_POINTS_LABEL}"
         else:
             label = f"{self._sampleid_label}{APDCONST.CELLS_GEOMS_LABEL}"

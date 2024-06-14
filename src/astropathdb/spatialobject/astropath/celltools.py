@@ -159,7 +159,7 @@ class CellBase(BoundingBox):
                     sampleid=self.sampleid,
                 )
             #
-            ptype["val"] = int(self.get_ptype(ptype["phenotype"]))
+            ptype["val"] = int(self.cellmeta.get_ptype(ptype["phenotype"]))
             #
         return construct.ptype_filter(**ptype)
 
@@ -192,9 +192,15 @@ class CellBase(BoundingBox):
                 "cellgeom.geom",
                 "cellgeom.btype",
             ]
+        if "celltag.cellid" not in columns:
+            columns += ("celltag.cellid",)
+        if "cellgeom.geom" not in columns and "geom" not in columns:
+            columns += ("cellgeom.geom",)
+        if "cellgeom.btype" not in columns and "btype" not in columns:
+            columns += ("cellgeom.btype",)
         #
         if "btype" not in kwargs:
-            kwargs["btype"] = {"btype": 1, "table_name": "cellgeom"}
+            kwargs["btype"] = {"btype": 0, "table_name": "cellgeom"}
         #
         return self.query_cells(
             *columns,
@@ -214,6 +220,11 @@ class CellBase(BoundingBox):
         if len(columns) == 0:
             columns = ["cellid", "ptype", "exprphenotype", "pos"]
         #
+        if "cellid" not in columns:
+            columns += ("cellid",)
+        if "pos" not in columns:
+            columns += ("pos",)
+        #
         return self.query_cells(
             *columns,
             geom_column=geom_column,
@@ -228,7 +239,9 @@ class CellBase(BoundingBox):
         """
         if len(columns) == 0:
             columns = ("cellid", "ptype", "exprphenotype")
-        for c in APDBTCONST.CELL_POSITIONS + APDBTCONST.CELL_EXPRESSIONS:
+        if "cellid" not in columns:
+            columns += ("cellid",)
+        for c in APDBTCONST.CELL_POSITIONS + self.cellmeta.expression_columns:
             if c not in columns:
                 columns += (c,)
         return self.query_cells(
