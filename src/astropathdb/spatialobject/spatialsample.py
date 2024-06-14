@@ -275,7 +275,7 @@ class AstroSample(ImageBase, CellBase, AnnoBase, SpatialData):
                 )
         #
         colvector = (
-            self.images[image_element_id]
+            self[image_element_id]
             .stack(spatial=["y", "x"])
             .transpose("spatial", "c")
         )
@@ -284,12 +284,15 @@ class AstroSample(ImageBase, CellBase, AnnoBase, SpatialData):
             float(scaling)
             * da.sinh(float(contrast) * colvector / (max_vals + eps)).compute()
         )
-        rgb_vec = da.dot(rgb_vec.data, self.cellmeta.mixing_matrix)
+        rgb_vec = da.dot(
+            rgb_vec.data,
+            self.cellmeta.mixing_matrix[: self[image_element_id].shape[0]],
+        )
         rgb_vec = da.clip(rgb_vec / 255, 0, 1)
         rgb_vec = rgb_vec.transpose(1, 0).reshape(
             3,
-            self.images[image_element_id].shape[1],
-            self.images[image_element_id].shape[2],
+            self[image_element_id].shape[1],
+            self[image_element_id].shape[2],
         )
         #
         if rgb_key is None:

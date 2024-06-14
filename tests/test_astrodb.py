@@ -24,7 +24,7 @@ class TestAstroDB:
 
     def test_astrodb_load_db_session(self, astrodb):
         """test load db session method"""
-        astrodb.load_db_session("wsi02")
+        astrodb.load_db_session("wsi03")
 
     def test_astrodb_cellmeta(self, astrodb):
         """test cellmeta attributes load"""
@@ -61,7 +61,6 @@ class TestAstroDB:
 
     def test_astrodb_sample_filter(self, astrodb):
         """test the get_ptype method"""
-        astrodb.load_db_session()
         test_stmt = astrodb.print_sql(
             astrodb.select("cellid", table_name="celltag").sampleid_filter(1),
             as_string=True,
