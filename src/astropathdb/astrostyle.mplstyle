@@ -4,6 +4,7 @@ patch.linewidth: 0.5
 patch.facecolor: 348ABD  # blue
 # patch.edgecolor: EEEEEE
 patch.antialiased: True
+image.interpolation: antialiased
 
 font.size: 8.0
 font.family: Arial
@@ -43,7 +44,7 @@ lines.linewidth: 1.5
 scatter.edgecolors: black
 
 figure.figsize: 3,3
-figure.dpi:300
+figure.dpi:200
 figure.autolayout: True
 
 legend.loc: lower center

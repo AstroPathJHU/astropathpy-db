@@ -2,6 +2,14 @@
 Basic database utilities for setting a wsi access point
 """
 
+from collections.abc import Mapping
+from typing import Any, Union
+
+import numpy
+
+# from pandas import DataFrame
+
+from ...shared._constants import APDBTCONST, APDBREF, DCONST
 from ...shared.utils.sciserver import SciBase
 
 
@@ -51,6 +59,119 @@ class CellMeta(WsiMirrorBase):  # pylint: disable=too-few-public-methods
         "mergeconfig",
         "phenotype",
     )
+
+    @property
+    def mixing_matrix(self):
+        """
+        A ``layerx3`` matrix for converting images to rgb.
+
+        By default the mixing matrix in the
+        ref:`mergeconfig<mergeconfig_schema>` table will be used. The matrix
+        can be changed by passing either 'default' or a mapping of
+        ``{layer: hex color}`` to the property. If input ``mixing_matrix``
+        is set to 'default', it will use the mixing matrix for the
+        foundational AstroPath paper published in *Science, 2021*. If a
+        mapping for a matrix is supplied the ``mixing_matrix``, that mapping
+        will be applied to the :ref:`mergeconfig<mergeconfig_schema>` table
+        stored in the :attr:`~.WsiMirror.cellmeta` property and used for
+        visualization.
+
+        Note:
+            The mixing matrix will default back to the database mixing matrix
+            if the :attr:`~.SciBase.database` is updated.
+        """
+        hexcolors_df = self.mergeconfig[
+            self.mergeconfig[APDBTCONST.BATCHID]
+            == self.mergeconfig[APDBTCONST.BATCHID].min()
+        ]
+        #
+        m = numpy.zeros((len(hexcolors_df), 3))
+        #
+        for n in numpy.arange(len(hexcolors_df)):
+            c1 = hexcolors_df[APDBTCONST.COLOR].iloc[n][1:]
+            for a in range(3):
+                idx = 2 * a
+                m[n, a] = 16 * int(c1[idx], 16) + int(c1[idx + 1], 16)
+        return m / 256
+
+    @mixing_matrix.setter
+    def mixing_matrix(self, value: Union[str, Mapping[str, Any]]):
+        #
+        if value is None:
+            setattr(self, "mergeconfig", None)
+            self.set_ptype_colors()
+            return
+        #
+        if isinstance(value, str) and value == DCONST.DEFAULT_ID:
+            value = APDBREF.MIXING_MATRIX
+        #
+        self.mergeconfig[APDBTCONST.COLOR] = self.mergeconfig[
+            APDBTCONST.LAYER
+        ].map(value)
+        #
+        self.set_ptype_colors()
+
+    def set_ptype_colors(self):
+        """
+        Set the ptype colors to the mixing matrix colors
+        """
+        filtered_config = self._filtered_mergeconfig
+        filtered_config["phenotype"] = filtered_config["target"]
+        filtered_config.loc[
+            filtered_config["imageqa"] == "Tumor", "phenotype"
+        ] = "Tumor"
+        filtered_config.loc[
+            filtered_config["phenotype"] == "DNA", "phenotype"
+        ] = "Other"
+        cmap = self.phenotype["phenotype"].map(
+            filtered_config.set_index("phenotype")["color"]
+        )
+        self.phenotype["color"] = cmap.fillna(self.phenotype["color"].str[:-2])
+        self.phenotype["color"] = self.phenotype["color"] + "FF"
+
+    @property
+    def expression_columns(self) -> list:
+        """
+        Get the target expression column names from the mergeconfig table.
+        """
+        filtered_mergeconfig = self._filtered_mergeconfig
+
+        def merge_and_clean(compartment, opal):
+            merged = f"c{compartment}{opal}"
+            cleaned = "".join(e for e in merged if e.isalnum())
+            return cleaned.lower()
+
+        return filtered_mergeconfig.apply(
+            lambda row: merge_and_clean(row["compartment"], row["opal"]), axis=1
+        ).tolist()
+
+    @property
+    def _filtered_mergeconfig(self):
+        return self.mergeconfig[
+            (
+                self.mergeconfig[APDBTCONST.BATCHID]
+                == self.mergeconfig[APDBTCONST.BATCHID].min()
+            )
+            & (self.mergeconfig["opal"] != "AF")
+        ].copy()
+
+    def get_phenotype(self, ptype: int) -> str:
+        """
+        select a phenotype string from a ptype
+
+        Args:
+            ptype: a single ptype
+        """
+        return self.phenotype.set_index("ptype").loc[ptype].phenotype
+
+    def get_ptype(self, phenotype: str):
+        """
+        select the ptype number from a phenotype input
+
+        Args:
+            phenotype: a single phenotype
+        """
+        return self.phenotype.set_index("phenotype").loc[phenotype].ptype
 
 
 class Cells(WsiMirrorBase):  # pylint: disable=too-few-public-methods

@@ -24,7 +24,7 @@ class TestAstroDB:
 
     def test_astrodb_load_db_session(self, astrodb):
         """test load db session method"""
-        astrodb.load_db_session("wsi02")
+        astrodb.load_db_session("wsi03")
 
     def test_astrodb_cellmeta(self, astrodb):
         """test cellmeta attributes load"""
@@ -53,15 +53,14 @@ class TestAstroDB:
 
     def test_astrodb_get_phenotype(self, astrodb):
         """test the get_phenotype method"""
-        assert "CD8" == astrodb.get_phenotype(1)
+        assert "CD8" == astrodb.cellmeta.get_phenotype(1)
 
     def test_astrodb_get_ptype(self, astrodb):
         """test the get_ptype method"""
-        assert 1 == astrodb.get_ptype("CD8")
+        assert 1 == astrodb.cellmeta.get_ptype("CD8")
 
     def test_astrodb_sample_filter(self, astrodb):
         """test the get_ptype method"""
-        astrodb.load_db_session()
         test_stmt = astrodb.print_sql(
             astrodb.select("cellid", table_name="celltag").sampleid_filter(1),
             as_string=True,

@@ -23,6 +23,7 @@ on the :ref:`installation page<install py package>`.
    :target: https://www.python.org
    :alt: Python 3.9
 
+
 .. image:: https://img.shields.io/badge/Python-3.10-3776AB?style=plastic&logo=python&logoColor=ffdd54
    :target: https://www.python.org
    :alt: Python 3.10
@@ -78,8 +79,8 @@ astropathdb API:
 .. autoapisummary::
    :recursive:
 
-   astropathdb.shared.utils.sciserver.SciBase
    astropathdb.astrodb.astrodbutils.AstroDB
+   astropathdb.spatialobject.spatialsample.AstroSample
    astropathdb.plotting
 
 .. toctree::

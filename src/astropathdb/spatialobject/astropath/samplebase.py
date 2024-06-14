@@ -6,28 +6,12 @@ from collections.abc import Mapping
 from types import MappingProxyType
 from typing import Any, Optional, Union
 
-import numpy
-import pandas
 from sqlalchemy.orm.decl_api import DeclarativeBase
 from sqlalchemy.sql.selectable import Select
 
 from ...astrodb.astrodbutils import AstroDB
 from ...logging.astropathdb_logging import astropathdb_logger
 from ...logging._log_constants import WARN
-from ...shared._constants import APDBQCONST, APDBTCONST, APDBREF, DCONST
-
-
-def _default_mixing_matrix() -> pandas.DataFrame:
-    """
-    The mixing matrix that was used for the foundational AstroPath paper.
-
-    This was the publication in Science, 2021. Set the
-    ``input_mixing_matrix`` to 'default' to use this mixing matrix.
-    """
-    mixing_data = APDBREF.MIXING_MATRIX
-    return pandas.DataFrame(
-        mixing_data, columns=(APDBTCONST.LAYER, APDBTCONST.COLOR)
-    )
 
 
 class SampleBase(AstroDB):
@@ -35,35 +19,17 @@ class SampleBase(AstroDB):
     Class that holds sample level information.
 
     Args:
-        mixing_matrix: use an inputted mixing_matrix (a pandas df:
-            (layer #, hexcolor)).
+        args: Positional arguments for :class:`.AstroDB` and :class:`.SciBase`.
+        sampleid: The sampleid to use, see :ref:`samples_schema` for samples.
+        kwargs: Keyword arguments for :class:`.AstroDB` and :class:`.SciBase`.
+
+    SeeAlso:
+        :class:`.AstroDB` and :class:`.SciBase`
     """
 
-    # CLINICAL_TABLE_NAME = "dbo.ExtendedClinical"
-
-    def __init__(
-        self,
-        *args,
-        sampleid=1,
-        mixing_matrix: Optional[Union[str, pandas.DataFrame]] = None,
-        **kwargs,
-    ):
-        #
+    def __init__(self, *args, sampleid: Optional[int] = 1, **kwargs):
         super().__init__(*args, **kwargs)
-        #
-        self.__mixing_matrix = None
-        #
-        if (
-            isinstance(mixing_matrix, str)
-            and mixing_matrix == DCONST.DEFAULT_ID
-        ):
-            self.mixing_matrix = _default_mixing_matrix()
-        elif mixing_matrix is not None:
-            self.mixing_matrix = mixing_matrix
-        #
         self.__sampleid = sampleid
-        # self.__sample_clinical = None
-        #
 
     def _database_setter(self, value):
         super()._database_setter(value)
@@ -82,88 +48,16 @@ class SampleBase(AstroDB):
 
     def _sampleid_setter(self, value):
         """
-        sets the sampleid; uses a separate method to allow for child overrides
-        and super()
+        Sets the sampleid; uses a separate method to allow for child overrides.
+
+        SeeAlso:
+            :meth:`~.SciBase._database_setter`
         """
         if not self._is_sampleid_in_database():
             astropathdb_logger.warning(
                 WARN.SAMPLEID_NOT_IN_DATABASE, value, self.database
             )
         self.__sampleid = value
-        # if self.__sample_clinical is not None:
-        #    self.sample_clinical = None
-
-    @property
-    def _db_mixing_matrix(self) -> pandas.DataFrame:
-        """
-        the mixing matrix in the database as a pandas df
-        """
-        return self.query(APDBQCONST.SELECT_MIXING_MATRIX)
-
-    @property
-    def mixing_matrix(self):
-        """
-        A ``mxnx3`` matrix for converting images to rgb.
-
-        Setter takes a dataframe with two columns, ``layer`` and ``color``.
-        It converts hex values from the ``color`` column to colors and
-        organizes them into a mixing matrix to apply to an image.
-
-        If mixing matrix is not set, it is defined based on the inputs at
-        initialization. If input ``mixing_matrix`` is set to 'default',
-        it will use the mixing matrix for the foundational AstroPath
-        paper published in Science, 2021. If a dataframe for a matrix was
-        supplied to input ``mixing_matrix`` that dataframe is transformed
-        into an appropriate numpy array.
-
-        If input ``mixing_matrix`` was not set, then the mixing matrix
-        is grabbed from the :attr:`~.SciBase.database` using the default
-        values in the :ref:`mergeconfig_schema`.
-
-        Note:
-            The mixing matrix will not change if the :attr:`~.SciBase.database`
-            is changed. This behavior is divergent from most of the other
-            properties in the objects and is done on purpose as we cannot
-            be sure if the user has manually set the matrix. If this behavior
-            is not desired set the mixing matrix to ``None`` after changing the
-            :attr:`~.SciBase.database`.
-        """
-        #
-        if self.__mixing_matrix is None:
-            self.mixing_matrix = self._db_mixing_matrix
-        #
-        return self.__mixing_matrix
-
-    @mixing_matrix.setter
-    def mixing_matrix(self, value):
-        if value is None:
-            self.__mixing_matrix = value
-        else:
-            self.__mixing_matrix = self._mixing_matrix_from_pandas(value)
-
-    def _mixing_matrix_from_pandas(self, hexcolors_df: pandas.DataFrame):
-        """
-        Convert a dataframe to a mixing matrix.
-
-        The dataframe should have two columns,
-        ``layer`` and ``color``. The dataframe should have the
-        same number of rows as the current :attr:`~.SciBase.database`
-        image layers.
-
-        Args:
-            hexcolors_df: the pandas dataframe to convert to a numpy
-                array in the form of a mixing matrix.
-        """
-        #
-        m = numpy.zeros((len(hexcolors_df), 3))
-        #
-        for n in numpy.arange(len(hexcolors_df)):
-            c1 = hexcolors_df[APDBTCONST.COLOR].iloc[n][1:]
-            for a in range(3):
-                idx = 2 * a
-                m[n, a] = 16 * int(c1[idx], 16) + int(c1[idx + 1], 16)
-        m = m / 256
-        return m
 
     def _add_sampleid_filter(
         self,
