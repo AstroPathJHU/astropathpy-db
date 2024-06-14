@@ -45,12 +45,16 @@ class AstroDB(WsiMirror, SQL):
     properties. Examples of accessing these variables are at the end of the
     Connecting to *AstroPath* with ``AstroDB`` in the
     :ref:`Examples and Tutorials` section of the documentation. The
-    :attr:``~.WsiMirror.cellmeta` also supplies a few other distinct properties
+    :attr:`~.WsiMirror.cellmeta` also supplies a few other distinct properties
     which are used throughout the code and may be useful elsewhere.
 
-    Other methods inherited from :attr:`.WsiMirror.cellmeta`:
+    Other methods and attributes inherited from :attr:`.WsiMirror.cellmeta`:
         - ``get_phenotype``: select a phenotype string from a ptype
         - ``get_ptype``: select the ptype number from a phenotype input
+        - :attr:`~.CellMeta.mixing_matrix`: mx3 color matrix for images.
+        - :attr:`~.CellMeta.expression_columns`
+        - :meth:`~.CellMeta.set_ptype_colors`: Set colors for phenotype to
+          mixing matrix.
 
     Args:
         autobuild: Whether or not to autobuild the sqlalchemy mappings.
