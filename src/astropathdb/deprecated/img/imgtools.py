@@ -435,7 +435,7 @@ class ImgBase(ImgQueries):
         # apply color matrix and reshape to normal
         #
         rgb_vec = numpy.clip(
-            numpy.dot(b, self.cellmeta.mixing_matrix) / 256, 0, 1
+            numpy.dot(b, self.cellmeta.mixing_matrix[: b.shape[1]]) / 256, 0, 1
         )
         #
         return numpy.reshape(rgb_vec, (imga.shape[0], imga.shape[1], 3))
