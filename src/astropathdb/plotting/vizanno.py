@@ -9,6 +9,7 @@ from typing import Optional, Any
 import matplotlib.pyplot as plt
 import geopandas
 import pandas
+from shapely.affinity import affine_transform
 import spatialdata
 
 from ..shared._constants import APDCONST, IMGCONST
@@ -84,7 +85,7 @@ class ShowAnno(ShowImage):
 
     def __get_transform(self, element_id):
         transform = spatialdata.transformations.get_transformation(
-            self.spatial.shapes[element_id], get_all=True
+            self.spatial[element_id], get_all=True
         )[self.coordinate_system]
         return transform.to_affine_matrix(
             input_axes=("x", "y"), output_axes=("x", "y")
@@ -94,10 +95,8 @@ class ShowAnno(ShowImage):
         """
         Apply the transformation in self.coordinate_system to the anno.
         """
-
-        return ganno.affine_transform(
-            [aff[0, 0], aff[0, 1], aff[1, 0], aff[1, 1], aff[0, 2], aff[1, 2]]
-        )
+        m = [aff[0, 0], aff[0, 1], aff[1, 0], aff[1, 1], aff[0, 2], aff[1, 2]]
+        return ganno["geometry"].apply(lambda x: affine_transform(x, m))
 
     def __clip_geom(self, ganno):
         #

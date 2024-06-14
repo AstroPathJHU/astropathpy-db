@@ -10,7 +10,6 @@ class TestAstroSample:
 
     def test_astrosample_load_db(self, astrosample):
         """test astrodb obj"""
-        astrosample.load_db_session()
         test_stmt = astrosample.print_sql(
             astrosample.select("cellid", table_name="celltag").sampleid_filter(
                 astrosample.sampleid

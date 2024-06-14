@@ -8,9 +8,8 @@ class TestImageBase:
         """test imagebase via astrosample init"""
         assert astrosample.database == "wsi01"
 
-    def test_astrosample_load_db(self, astrosample):
+    def test_astrosample_load_image(self, astrosample):
         """test astrodb obj"""
-        astrosample.load_db_session()
         #
         # load image
         #
@@ -20,10 +19,14 @@ class TestImageBase:
             1536,
             1792,
         )
+        astrosample.compute_rgb()
+        assert astrosample.images["sampleid_1_rgb_4"].shape == (3, 1536, 1792)
         # check if we can lower the resolution
         astrosample.resolution = 3
         astrosample.load_image()
         assert astrosample.images["sampleid_1_image_3"].shape == (8, 768, 1024)
+        astrosample.compute_rgb()
+        assert astrosample.images["sampleid_1_rgb_3"].shape == (3, 768, 1024)
         # check if we can increase resolution
         #
         # change sampleid
@@ -33,6 +36,12 @@ class TestImageBase:
         astrosample.load_image()
         assert astrosample.images["sampleid_58_image_4"].shape == (
             8,
+            1280,
+            1280,
+        )
+        astrosample.compute_rgb()
+        assert astrosample.images["sampleid_58_rgb_4"].shape == (
+            3,
             1280,
             1280,
         )
@@ -65,3 +74,21 @@ class TestImageBase:
         #
         astrosample.load_image(x=8, y=8)
         assert astrosample.images["sampleid_58_image_6"].shape == (8, 256, 256)
+
+    def test_astrosample_imload_wsi03(self, astrosample):
+        """test sample obj image creation for wsi03
+
+        wsi03 is different b/c we are piloting the
+        IHC image layers. check that we can extract the image
+        and change resolution levels appropriately.
+        """
+        astrosample.database = "wsi03"
+        astrosample.sampleid = 201
+        astrosample.load_image()
+        assert astrosample.images["sampleid_201_image_4"].shape == (
+            11,
+            1024,
+            1280,
+        )
+        astrosample.compute_rgb()
+        assert astrosample.images["sampleid_201_rgb_4"].shape == (3, 1024, 1280)
