@@ -13,27 +13,16 @@ class APDBREF:  # pylint: disable=too-few-public-methods
 
     GEOM_WKT_NAME = "wkt"
 
-    MIXING_MATRIX = [
-        [0, "#0000FF"],
-        [1, "#7BC043"],
-        [2, "#F4E76F"],
-        [3, "#EE4035"],
-        [4, "#de8f05"],  # #E8692B #F37736
-        [5, "#2CBECC"],
-        [6, "#B361B4"],
-        [7, "#000000"],
-    ]
-
-    MIXING_MATRIX = [
-        [0, "#89CFF0"],
-        [1, "#7BC043"],
-        [2, "#FFFF00"],
-        [3, "#FF0000"],
-        [4, "#de8f05"],  # #E8692B
-        [5, "#00FFFF"],
-        [6, "#FF00FF"],
-        [7, "#000000"],
-    ]
+    MIXING_MATRIX = {
+        1: "#005592",  # "#0000FF" "#89CFF0",
+        2: "#7BC043",
+        3: "#b3b300",  # "#FFF300" "#F4E76F" "#928600" "#FFFF00"
+        4: "#D10000",  # "#FF0000" "#EE4035"
+        5: "#923D00",  # "#de8f05" "#E8692B" "#F37736"
+        6: "#00FFFF",  # "#2CBECC"
+        7: "#cc00cc",  # "#e76ff4" "#FF00FF" "#B361B4"
+        8: "#000000",
+    }
 
     IMAGE_RESOLUTION_LEVEL = 4
 

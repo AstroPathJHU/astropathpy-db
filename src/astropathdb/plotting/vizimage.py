@@ -46,7 +46,7 @@ class ShowImage(VizBase):  # pylint: disable=too-few-public-methods
         #
         if len(rgb_keys) == 0 or contrast is not None or scaling is not None:
             if contrast is None:
-                contrast = 2.25
+                contrast = 3
             if scaling is None:
                 scaling = 60
             self.spatial.compute_rgb(
@@ -76,8 +76,8 @@ class ShowImage(VizBase):  # pylint: disable=too-few-public-methods
         if "yincrease" not in imshow_kwargs:
             imshow_kwargs["yincrease"] = None
         #
-        if "robust" not in imshow_kwargs:
-            imshow_kwargs["robust"] = False
+        if "interpolation" not in imshow_kwargs:
+            imshow_kwargs["interpolation"] = "antialiased"
         #
         self.__imshow_kwargs = imshow_kwargs
 

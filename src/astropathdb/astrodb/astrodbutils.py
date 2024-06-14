@@ -43,20 +43,14 @@ class AstroDB(WsiMirror, SQL):
     The property names above link to the :class:`.WsiMirror` References which
     lists the specific table naming/methods available in each of the
     properties. Examples of accessing these variables are at the end of the
-    *astropathdb* Database Connection Example in the
+    Connecting to *AstroPath* with ``AstroDB`` in the
     :ref:`Examples and Tutorials` section of the documentation. The
-    :class:`.WsiMirror` also supplies a few other distinct properties which are
-    used throughout the code and may be useful elsewhere.
+    :attr:``~.WsiMirror.cellmeta` also supplies a few other distinct properties
+    which are used throughout the code and may be useful elsewhere.
 
-    Other properties and methods inherited from :class:`.WsiMirror`:
-        - :attr:`~.WsiMirror.ptype_i`: phenotype table from the database with
-          the ptype as the index
-        - :attr:`~.WsiMirror.phenotype_i`: phenotype table from the database
-          with the phenotype as the index
-        - :meth:`~.WsiMirror.get_phenotype`: select a phenotype string from a
-          ptype
-        - :meth:`~.WsiMirror.get_ptype`: select the ptype number from a
-          phenotype input
+    Other methods inherited from :attr:`.WsiMirror.cellmeta`:
+        - ``get_phenotype``: select a phenotype string from a ptype
+        - ``get_ptype``: select the ptype number from a phenotype input
 
     Args:
         autobuild: Whether or not to autobuild the sqlalchemy mappings.
@@ -86,7 +80,7 @@ class AstroDB(WsiMirror, SQL):
         slide.
     """
 
-    def __init__(self, *args, autobuild: bool = False, **kwargs):
+    def __init__(self, *args, autobuild: bool = True, **kwargs):
         #
         super().__init__(*args, **kwargs)
         #

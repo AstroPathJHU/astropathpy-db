@@ -55,6 +55,7 @@ class APDBTCONST:  # pylint: disable=too-few-public-methods
     ZOOMC = "zoomC"
 
     # COLUMN NAMES
+    BATCHID = "batchid"
     PTYPE = "ptype"
     PHENOTYPE = "phenotype"
     LAYER = "layer"
