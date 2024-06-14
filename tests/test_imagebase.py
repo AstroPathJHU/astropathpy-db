@@ -20,13 +20,13 @@ class TestImageBase:
             1792,
         )
         astrosample.compute_rgb()
-        assert astrosample.images["sampleid_1_image_4"].shape == (3, 1536, 1792)
+        assert astrosample.images["sampleid_1_rgb_4"].shape == (3, 1536, 1792)
         # check if we can lower the resolution
         astrosample.resolution = 3
         astrosample.load_image()
         assert astrosample.images["sampleid_1_image_3"].shape == (8, 768, 1024)
         astrosample.compute_rgb()
-        assert astrosample.images["sampleid_1_image_3"].shape == (3, 768, 1024)
+        assert astrosample.images["sampleid_1_rgb_3"].shape == (3, 768, 1024)
         # check if we can increase resolution
         #
         # change sampleid
@@ -40,7 +40,7 @@ class TestImageBase:
             1280,
         )
         astrosample.compute_rgb()
-        assert astrosample.images["sampleid_58_image_4"].shape == (
+        assert astrosample.images["sampleid_58_rgb_4"].shape == (
             3,
             1280,
             1280,
