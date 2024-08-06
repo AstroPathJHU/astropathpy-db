@@ -4,7 +4,7 @@ Methods and classes for visualizing images
 
 from collections.abc import Mapping
 from types import MappingProxyType
-from typing import Optional, Any
+from typing import Optional, Any, Union
 
 import xarray
 
@@ -23,15 +23,23 @@ class ShowImage(VizBase):  # pylint: disable=too-few-public-methods
         *args,
         contrast: Optional[float] = None,
         scaling: Optional[float] = None,
+        sampleid=None,
         image_element_id: Optional[str] = None,
         imvisible: Optional[bool] = True,
+        coordinate_system: Optional[str] = "global",
+        bb: Optional[Union[tuple[int], list[int]]] = None,
         imshow_kwargs: Mapping[str, Any] = MappingProxyType({}),
         **kwargs,
     ):
         #
+        kwargs = self.__imshow_defaults(imshow_kwargs, kwargs)
         super().__init__(*args, **kwargs)
-        self.__imshow_defaults(imshow_kwargs)
+        #
         self.__imvisible = imvisible
+        self._sampleid = sampleid
+        self.coordinate_system = coordinate_system
+        self._bb = bb
+        self._transform = None
         #
         if not imvisible:
             self._img = None
@@ -69,7 +77,12 @@ class ShowImage(VizBase):  # pylint: disable=too-few-public-methods
                 self.spatial.resolution.level,
             )
 
-    def __imshow_defaults(self, imshow_kwargs):
+    def __imshow_defaults(self, imshow_kwargs, kwargs):
+        #
+        kwargs = dict(kwargs)
+        #
+        if "axes_visible" not in kwargs:
+            kwargs["axes_visible"] = False
         #
         imshow_kwargs = dict(imshow_kwargs)
         #
@@ -80,13 +93,15 @@ class ShowImage(VizBase):  # pylint: disable=too-few-public-methods
             imshow_kwargs["interpolation"] = "antialiased"
         #
         self.__imshow_kwargs = imshow_kwargs
+        #
+        return kwargs
 
-    def render(self):
+    def show(self):
         """
         show the plt
         """
         #
-        super().render()
+        super().show()
         #
         if self.__imvisible:
             #
@@ -96,3 +111,4 @@ class ShowImage(VizBase):  # pylint: disable=too-few-public-methods
                 **self.__imshow_kwargs,
             )
             #
+            self.ax.set(**self._axes_kwargs)

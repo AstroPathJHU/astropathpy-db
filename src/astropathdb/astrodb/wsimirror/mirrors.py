@@ -3,11 +3,10 @@ Basic database utilities for setting a wsi access point
 """
 
 from collections.abc import Mapping
-from typing import Any, Union
+from typing import Any, Union, Iterable
 
 import numpy
-
-# from pandas import DataFrame
+from pandas import DataFrame
 
 from ...shared._constants import APDBTCONST, APDBREF, DCONST
 from ...shared.utils.sciserver import SciBase
@@ -132,7 +131,7 @@ class CellMeta(WsiMirrorBase):  # pylint: disable=too-few-public-methods
     @property
     def expression_columns(self) -> list:
         """
-        Get the target expression column names from the mergeconfig table.
+        Get the target expression column names from mergeconfig for celltag.
         """
         filtered_mergeconfig = self._filtered_mergeconfig
 
@@ -146,32 +145,66 @@ class CellMeta(WsiMirrorBase):  # pylint: disable=too-few-public-methods
         ).tolist()
 
     @property
-    def _filtered_mergeconfig(self):
+    def _filtered_mergeconfig(self) -> DataFrame:
         return self.mergeconfig[
             (
                 self.mergeconfig[APDBTCONST.BATCHID]
                 == self.mergeconfig[APDBTCONST.BATCHID].min()
             )
             & (self.mergeconfig["opal"] != "AF")
+            & (self.mergeconfig["opal"] != "DAPI")
         ].copy()
 
-    def get_phenotype(self, ptype: int) -> str:
+    def get_phenotype(self, ptype: Union[int, Iterable]) -> Union[str, list]:
         """
-        select a phenotype string from a ptype
+        Select the phenotype string from ptype.
 
         Args:
-            ptype: a single ptype
+            ptype: A ptype or list of ptypes.
         """
-        return self.phenotype.set_index("ptype").loc[ptype].phenotype
+        if isinstance(ptype, str):
+            raise TypeError(
+                " ".join(
+                    (
+                        f"ptype should be int or iterable not {type(ptype)}",
+                        "you may need ``get_ptype``",
+                    )
+                )
+            )
+        if isinstance(ptype, int):
+            return (
+                self.phenotype.set_index(APDBTCONST.PTYPE).loc[ptype].phenotype
+            )
+        ptype = list(ptype)
+        return (
+            self.phenotype.set_index(APDBTCONST.PTYPE)
+            .loc[ptype]
+            .phenotype.tolist()
+        )
 
-    def get_ptype(self, phenotype: str):
+    def get_ptype(self, phenotype: Union[str, Iterable]) -> Union[int, list]:
         """
-        select the ptype number from a phenotype input
+        Select the ptype number from phenotype input.
 
         Args:
-            phenotype: a single phenotype
+            phenotype: A phenotype or list of phenotypes
         """
-        return self.phenotype.set_index("phenotype").loc[phenotype].ptype
+        if isinstance(phenotype, int):
+            raise TypeError(
+                " ".join(
+                    (
+                        "phenotype should be str or iterable not",
+                        f"{type(phenotype)} you may need ``get_phenotype``",
+                    )
+                )
+            )
+        if not isinstance(phenotype, str) and isinstance(phenotype, Iterable):
+            phenotype = list(phenotype)
+        return (
+            self.phenotype.set_index(APDBTCONST.PHENOTYPE)
+            .loc[phenotype]
+            .ptype.tolist()
+        )
 
 
 class Cells(WsiMirrorBase):  # pylint: disable=too-few-public-methods

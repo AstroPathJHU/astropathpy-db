@@ -77,7 +77,6 @@ astropathdb API:
 ----------------------
 
 .. autoapisummary::
-   :recursive:
 
    astropathdb.astrodb.astrodbutils.AstroDB
    astropathdb.spatialobject.spatialsample.AstroSample

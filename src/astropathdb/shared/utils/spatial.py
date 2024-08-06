@@ -55,24 +55,24 @@ class SpatialUtils:
         return hd, ji, dsc
 
     @staticmethod
-    def create_2d_mesh(x, y, sc=64):
+    def create_2d_mesh(x, y, scale=64, density=True, weights=None):
         """
         create a square 2d mesh of the provided data space
 
         Args:
             x: the x coordinates
             y: the y coordinates
-            sc: the size of the 2d mesh bins to create
+            scale: the size of the 2d mesh bins to create
         """
         #
-        sc1 = sc / 2
+        sc1 = scale / 2
         #
-        limits = numpy.squeeze(numpy.array([max(y), max(x)]) / sc)
+        limits = numpy.squeeze(numpy.array([max(y), max(x)]) / scale)
         bins = ((numpy.floor(limits / sc1) + 1) * sc1).astype("int32")
-        rng = [[0, bins[0] * sc], [0, bins[1] * sc]]
+        rng = [[0, bins[0] * scale], [0, bins[1] * scale]]
         #
         cnt, x_edges, y_edges = numpy.histogram2d(
-            y, x, bins=bins, range=rng, density=True
+            y, x, bins=bins, range=rng, density=density, weights=weights
         )
         #
         xdiff = abs(x_edges[2] - x_edges[1]) / 2
