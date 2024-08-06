@@ -14,6 +14,7 @@ from spatialdata import SpatialData
 from spatialdata.transformations import set_transformation, get_transformation
 from spatialdata.models import ShapesModel, Image2DModel
 from spatialdata.transformations.transformations import Identity
+import xarray
 
 from .astropath.annotools import AnnoBase
 from .astropath.imagetools import ImageBase
@@ -157,14 +158,25 @@ class AstroSample(ImageBase, CellBase, AnnoBase, SpatialData):
         Args:
             rtype: keys to remove ('all', 'shapes', 'images')
         """
-        if rtype in ("all", "images"):
+        if rtype == "all":
+            #
+            for key in self.lookup_element("", self.images):
+                del self.images[key]
+            for key in self.lookup_element("", self.shapes):
+                del self.shapes[key]
+            return
+        #
+        if rtype == "images":
             for key in self.lookup_element(APDCONST.IMAGES_LABEL, self.images):
                 del self.images[key]
             for key in self.lookup_element(APDCONST.RGBS_LABEL, self.images):
                 del self.images[key]
-        if rtype in ("all", "shapes"):
+            return
+        #
+        if rtype == "shapes":
             for key in self.lookup_element("", self.shapes):
-                del self.images[key]
+                del self.shapes[key]
+            return
 
     def _sampleid_setter(self, value):
         self._remove_keys()
@@ -179,7 +191,8 @@ class AstroSample(ImageBase, CellBase, AnnoBase, SpatialData):
         This is useful for adding altered images to the object.
         """
         if dims is None:
-            dims = IMGCONST.SPATIAL_IMAGE_DIMS
+            if not isinstance(image, xarray.DataArray):
+                dims = IMGCONST.SPATIAL_IMAGE_DIMS
         #
         if transformations is None:
             transformations = {
@@ -362,7 +375,13 @@ class AstroSample(ImageBase, CellBase, AnnoBase, SpatialData):
         for lname in anno_obj[APDBTCONST.LNAME]:
             self.add_astro_shapes(
                 anno_obj.loc[anno_obj[APDBTCONST.LNAME] == lname],
-                f"{self._sampleid_label}{APDCONST.ANNOTATIONS_LABEL}{lname}",
+                "".join(
+                    [
+                        self._sampleid_label,
+                        APDCONST.ANNOTATIONS_LABEL,
+                        lname.replace(" ", "_"),
+                    ]
+                ),
             )
 
     @property
