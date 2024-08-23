@@ -59,7 +59,7 @@ class ShowCells(ShowAnno):
         #
         if cells_element_id is not None:
             #
-            self.__cells_data = self.spatial.shapes[cells_element_id]
+            self.__cells_data = self.spatial.shapes[cells_element_id].copy()
             #
         elif len(cell_keys) > 0:
             cells_element_id = cell_keys[0]
@@ -79,8 +79,8 @@ class ShowCells(ShowAnno):
         if self.__data_type != "geoms":
             return
         #
-        self.__cells_kwargs.setdefault("alpha", 0.05)
-        self.__cells_kwargs.setdefault("lw", 0.25)
+        self.__cells_kwargs.setdefault("alpha", 0.25)
+        self.__cells_kwargs.setdefault("lw", 0.45)
         #
 
     def __points_defaults(self):
