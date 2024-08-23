@@ -1,35 +1,10 @@
 """queries generic for AstroPath"""
 
-
-class APDCONST:  # pylint: disable=too-few-public-methods
-    """
-    Data constants for astrosample keys.
-    """
-
-    SAMPLE_LABEL = "sampleid_"
-    ANNOTATIONS_LABEL = "_anno_"
-    IMAGES_LABEL = "_image_"
-    RGBS_LABEL = "_rgb_"
-    CELLS_LABEL = "_cell"
-    CELLS_GEOMS_LABEL = f"{CELLS_LABEL}_geoms"
-    CELLS_POINTS_LABEL = f"{CELLS_LABEL}_points"
-    CELLS_TABLE_LABEL = "mIF"
-    RADIUS_LABEL = "radius"
-    #
-    CELL_FILTERS = (
-        "sampleid",
-        "px",
-        "py",
-        "in_bounding_box",
-        "ptype",
-        "btype",
-        "exprphenotype",
-    )
-    #
-    ANNOTATION_FILTERS = ("sampleid", "lname")
+from dataclasses import dataclass
 
 
-class APDBQCONST:  # pylint: disable=too-few-public-methods
+@dataclass
+class APDBQCONST:
     """
     sql queries generic for AstroPath
     """
@@ -40,9 +15,13 @@ class APDBQCONST:  # pylint: disable=too-few-public-methods
         WHERE batchid = (SELECT min(batchid) FROM dbo.MergeConfig)
         AND LAYER < 9
         """
+    """
+    Query to select the mixing matrix from the database.
+    """
 
 
-class APDBTCONST:  # pylint: disable=too-few-public-methods
+@dataclass
+class APDBTCONST:
     """
     constants related to the astropath tables
     """
@@ -58,29 +37,100 @@ class APDBTCONST:  # pylint: disable=too-few-public-methods
     BATCHID = "batchid"
     PTYPE = "ptype"
     PHENOTYPE = "phenotype"
+    EXPRPHENOTYPE = "exprphenotype"
     LAYER = "layer"
     COLOR = "color"
     PX = "px"
     PY = "py"
     SAMPLEID = "sampleid"
+    CELLID = "sampleid"
     X = "x"
     Y = "y"
     ZTYPE = "ztype"
     IMG = "img"
     LEVEL = "level"
     LNAME = "lname"
+    GANNO = "ganno"
     CELL_POSITIONS = ["py", "px"]
-    CELL_EXPRESSIONS = [
-        "cmembrane520",
-        "cmembrane540",
-        "cnucleus570",
-        "centirecell620",
-        "cmembrane650",
-        "centirecell690",
-    ]
 
 
-class APDBWSICONST:  # pylint: disable=too-few-public-methods
+@dataclass
+class APDCONST:
+    """
+    Data constants for :class:`.AstroSample` keys.
+    """
+
+    LABEL_SPACER = "_"
+    """
+    Spacer used when building labels for elements.
+    """
+
+    SAMPLE_LABEL = APDBTCONST.SAMPLEID
+    """
+    Label used to identify a sample's data.
+    """
+    ANNOTATIONS_LABEL = "annotations"
+    """
+    Label used to identify a sample's annotations.
+    """
+    IMAGES_LABEL = "image"
+    """
+    Label used to identify a sample's image.
+    """
+    RGBS_LABEL = "rgb"
+    """
+    Label used to identify a sample's rgb image.
+    """
+    CELLS_LABEL = "cell"
+    """
+    Label used to identify a sample's cell data.
+    """
+    CELLS_GEOMETRIES_LABEL = f"{CELLS_LABEL}_geometries"
+    """
+    Label used to identify a sample's cell geometry data.
+    """
+    CELLS_POINTS_LABEL = f"{CELLS_LABEL}_points"
+    """
+    Label used to identify a sample's cell point data.
+    """
+    CELLS_TABLE_LABEL = "mIF"
+    """
+    Label used to identify a sample's cell table data.
+    """
+    RADIUS_LABEL = "radius"
+    """
+    Label used for the points 'radius' column.
+    """
+    CELL_FILTERS = (
+        "sampleid",
+        "px",
+        "py",
+        "in_bounding_box",
+        "ptype",
+        "btype",
+        "exprphenotype",
+        "tdist",
+    )
+    #
+    # ANNOTATION_FILTERS = ("sampleid", "lname")
+    #
+    FILTER_DEFAULTS = {
+        "lname": {
+            "lname": ("SegError", "outline"),
+            "table_name": "annotations",
+            "include": False,
+        },
+        "sampleid": {"sampleid": "<self>"},
+    }
+    #
+    TABLE_NAME = "table_name"
+    """
+    Variable indicating the ``table_name`` used in various locations.
+    """
+
+
+@dataclass
+class APDBWSICONST:
     """
     The available wsi databases and some metadata about them
     """

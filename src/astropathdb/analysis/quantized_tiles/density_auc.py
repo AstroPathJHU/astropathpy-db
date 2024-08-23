@@ -187,7 +187,7 @@ class HotSpotAUC:  # pylint: disable=too-few-public-methods
         ] = "less"
         # set groups and get auc
         auc_data = hdata_with_groups.groupby([self.__x, "run", "mytype"]).apply(
-            _estimate_auc, include_groups=False
+            estimate_auc, include_groups=False
         )
         # format and sort
         auc_data_formatted = auc_data.apply(pandas.Series).reset_index()
@@ -224,7 +224,10 @@ class HotSpotAUC:  # pylint: disable=too-few-public-methods
         return self.__sort_auc_pivot_data(auc_pivot_data)
 
 
-def _estimate_auc(this_group, ranksum=False):
+def estimate_auc(this_group, ranksum=False):
+    """
+    estimate AUC of data groups
+    """
     #
     alternative = this_group.loc[:, "alternative"].iloc[0]
     #

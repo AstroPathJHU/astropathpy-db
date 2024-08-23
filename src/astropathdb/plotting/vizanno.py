@@ -48,7 +48,10 @@ class ShowAnno(ShowImage):
         #
         annos_kwargs = dict(annos_kwargs)
         annos_kwargs.setdefault("alpha", 0.05)
-        annos_kwargs.setdefault("column", "lname")
+        if "color" not in annos_kwargs:
+            annos_kwargs.setdefault("column", "lname")
+        else:
+            annos_kwargs.setdefault("column", None)
         if annos_kwargs["column"] is not None:
             annos_kwargs.setdefault("cmap", "tab10")
             if isinstance(annos_kwargs["cmap"], list):
@@ -80,6 +83,15 @@ class ShowAnno(ShowImage):
         elif isinstance(annotation_element_id, list):
             annotations = annotation_element_id
             annotation_element_id = annotations[0]
+        elif isinstance(annotation_element_id, geopandas.GeoDataFrame):
+            #
+            ganno = annotation_element_id.copy()
+            #
+            annotations = self.spatial.lookup_element("", self.spatial.shapes)
+            #
+            annotation_element_id = annotations[0]
+            annotations = []
+            #
         else:
             annotations = [annotation_element_id]
         #

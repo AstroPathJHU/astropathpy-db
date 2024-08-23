@@ -1,7 +1,9 @@
 {% if obj.display %}
    {% if is_own_page %}
-:py:property:`{{ obj.id }}`
-==============={{ "=" * obj.id | length }}
+:html_theme.sidebar_secondary.remove:
+
+:py:attr:`~{{ obj.id }}`
+====================={{ "=" * obj.id | length }}
 
    {% endif %}
 .. py:property:: {{ obj.id}}

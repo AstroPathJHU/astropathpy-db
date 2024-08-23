@@ -1,12 +1,14 @@
 """
-tools and methods for building a AstroDB object, mirroring some of the
-objects from the database
+Tools and methods for building an :class:`.AstroDB` instance.
+
+The class builds an ORM mapping and mirrors some of the objects
+from the database as properties.
 """
 
 from .astrodbutils import AstroDB
-from .wsimirror.wsimirrorbase import WsiMirror
+from .dbconnect import DirectDBConnection
 
 __all__ = (
     "AstroDB",
-    "WsiMirror",
+    "DirectDBConnection",
 )

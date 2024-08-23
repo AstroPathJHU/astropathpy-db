@@ -9,6 +9,8 @@ import sys
 from datetime import datetime
 from importlib.metadata import metadata
 
+from spatialdata import SpatialData
+
 sys.path.insert(
     0, os.path.abspath("../src/astropathdb")
 )  # Source code dir relative to this file
@@ -31,6 +33,7 @@ nitpicky = True
 nitpick_ignore = [
     ("py:class", "anndata._core.aligned_mapping.AxisArrays"),
     ("py:class", "anndata._core.aligned_mapping.AxisArraysView"),
+    ("py:class", "Annotated[int, ResolutionRange()]"),
 ]
 
 extensions = [
@@ -42,7 +45,6 @@ extensions = [
     "autoapi.extension",
     "sphinx_design",
     "sphinx.ext.autosectionlabel",
-    # "sphinx.ext.autosummary",
     "sphinx.ext.extlinks",
     "sphinx.ext.todo",
     # "sphinxcontrib.plantuml",
@@ -73,7 +75,6 @@ intersphinx_mapping = dict(
 # -- Options for HTML output ---------------------------
 
 html_theme = "pydata_sphinx_theme"
-# html_theme = "sphinx_rtd_theme"
 html_title = project_name
 html_static_path = ["_static"]
 html_logo = "./_figs/astropathdb_logo.svg"
@@ -83,11 +84,6 @@ html_theme_options = {
     "header_links_before_dropdown": 4,
     "navigation_with_keys": False,
 }
-
-# html_theme_options = {
-#    "sticky_navigation": False,
-#    "logo_only": True,
-# }
 
 html_css_files = [
     "custom.css",
@@ -105,6 +101,7 @@ html_css_files = [
 python_use_unqualified_type_names = True
 autodoc_typehints = "description"
 autodoc_typehints_description_target = "documented_params"
+autodoc_class_signature = "separated"
 # autodoc_preserve_defaults = False
 #
 # sphinx_autodoc_typehints
@@ -118,7 +115,7 @@ simplify_optional_unions = True
 # autoapi
 autoapi_root = str("_generated")
 autoapi_dirs = [pathlib.Path("../src/astropathdb")]
-autoapi_own_page_level = "function"
+autoapi_own_page_level = "attribute"
 autoapi_keep_files = False
 autoapi_options = [
     "members",
@@ -128,7 +125,7 @@ autoapi_options = [
     "private-members",
 ]
 autoapi_generate_api_docs = True
-autoapi_add_toctree_entry = False
+autoapi_add_toctree_entry = True
 autoapi_template_dir = pathlib.Path(os.path.abspath("./_templates"))
 #
 # plantuml
@@ -138,3 +135,26 @@ autoapi_template_dir = pathlib.Path(os.path.abspath("./_templates"))
 plantuml_jar = f"{os.path.abspath('.')}/_extens/plantuml.jar"
 plantuml = f"java -jar {plantuml_jar}"
 plantuml_output_format = "svg"
+
+# don't document SpatialData elements
+spatialdata_elements = [
+    f".{spatialdata_element}"
+    for spatialdata_element in dir(SpatialData)
+    if spatialdata_element.startswith("_") is False
+    and spatialdata_element != "query"
+]
+
+inherited_elements_to_skip = tuple(["with_traceback"] + spatialdata_elements)
+
+
+def elements_to_skip(app, what, name, obj, skip, options):
+    if what == "package" and "_docs" in name:
+        return True
+    if what in ("attribute", "method", "class") and obj.inherited:
+        if "._" in name or name.endswith(inherited_elements_to_skip):
+            return True
+    return skip
+
+
+def setup(sphinx):
+    sphinx.connect("autoapi-skip-member", elements_to_skip)

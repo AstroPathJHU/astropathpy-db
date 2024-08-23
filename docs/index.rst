@@ -1,3 +1,6 @@
+.. include:: ./defs/external_refs.txt
+
+
 .. _astropathdb_home_page:
 
 .. image:: ./_figs/astropathdb_logo.svg
@@ -6,18 +9,21 @@
 
 =========================================================
 
-The AstroPath databases are a set of Microsoft SQL Server databases that contain multispectral 
-imaging data of whole slide specimens at the single cell level. This documentation contains a 
-schema for these databases and some examples for extracting data from the database for analysis 
-using *astropathdb*. *astropathdb* is an analysis package developed to provide a user friendly 
-api to query the AstroPath databases in the SciServer using the CasJobs API. The package's design
-is to allow data scientists to begin analyzing the AstroPath data in python with limited initial 
-SQL knowledge, as the data scientist becomes more familar with the database format they can then
-use the package to write their own SQL queries and perform unique analyses.
+*astropathdb* is an analysis package developed to provide a user friendly 
+API to query the |astropath| databases from the |sciserver|. The
+|astropath| databases are a set of Microsoft SQL Server databases that
+contain multispectral imaging data of whole slide specimens at the single cell
+level. This documentation contains a schema for the databases and some example
+analyses using *astropathdb*.
 
-To get started, head over to the :ref:`introduction` for a low down on the database. Alternatively 
+The package is designed to help data scientists begin analyzing the |astropath| data in
+|python| with limited initial SQL knowledge. Once more familar with the database
+format we hope users will use the package to write their own SQL queries and
+perform unique analyses.
+
+To get started, head over to the :ref:`introduction`. Alternatively 
 jump straight into downloading and installing the *astropathdb* package with some directions 
-on the :ref:`installation page<install py package>`.
+on the :ref:`installation page<astropathdbpy_install>`.
 
 .. image:: https://img.shields.io/badge/Python-3.9-3776AB?style=plastic&logo=python&logoColor=ffdd54
    :target: https://www.python.org
@@ -73,25 +79,29 @@ on the :ref:`installation page<install py package>`.
    database_schema/database_schema
    pkg_examples_tutorials/examples_and_tutorials
 
-astropathdb API:
+*astropathdb* API:
 ----------------------
+
+*astropathdb* Classes
+^^^^^^^^^^^^^^^^^^^^^^^
 
 .. autoapisummary::
 
    astropathdb.astrodb.astrodbutils.AstroDB
    astropathdb.spatialobject.spatialsample.AstroSample
+
+*astropathdb* Modules
+^^^^^^^^^^^^^^^^^^^^^^^
+
+.. autoapisummary::
+
+   astropathdb.analysis
+   astropathdb.tools
    astropathdb.plotting
 
 .. toctree::
    :hidden:
    :caption: API
 
-   API <_generated/astropathdb/index>
-   _generated/astropathdb/astrodb/index
-   _generated/astropathdb/plotting/index
-   _generated/astropathdb/shared/index
-   _generated/astropathdb/spatialobject/index
-   _generated/astropathdb/deprecated/index
-   _generated/astropathdb/experimental/index
-
+   API <_generated/index>
    

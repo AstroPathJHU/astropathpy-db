@@ -45,27 +45,35 @@ class ShowImage(VizBase):  # pylint: disable=too-few-public-methods
             self._img = None
             return
         #
+        self.__get_image(image_element_id, contrast, scaling)
+
+    def __get_image(self, image_element_id, contrast, scaling):
+        """ """
+        #
+        # if image element id is provided validate it
+        # otherwise check for the default element name
+        #
         if image_element_id is not None:
-            rgb_keys = [image_element_id]
+            if image_element_id in self.spatial:
+                rgb_keys = [image_element_id]
+            else:
+                raise ValueError(image_element_id)
         else:
             rgb_keys = self.spatial.lookup_element(
-                APDCONST.RGBS_LABEL, self.spatial.images
+                self.spatial.images,
+                APDCONST.RGBS_LABEL,
             )
         #
         if len(rgb_keys) == 0 or contrast is not None or scaling is not None:
-            if contrast is None:
-                contrast = 3
-            if scaling is None:
-                scaling = 60
-            self.spatial.compute_rgb(
-                contrast=contrast,
-                scaling=scaling,
-                image_element_id=image_element_id,
+            #
+            contrast = contrast if contrast is not None else 3
+            scaling = scaling if scaling is not None else 60
+            #
+            self.spatial.compute_rgb(contrast=contrast, scaling=scaling)
+            rgb_keys = self.spatial.lookup_element(
+                self.spatial.images,
+                APDCONST.RGBS_LABEL,
             )
-            if image_element_id is None:
-                rgb_keys = self.spatial.lookup_element(
-                    APDCONST.RGBS_LABEL, self.spatial.images
-                )
         #
         if len(rgb_keys) == 1:
             self._img = self.spatial.images[rgb_keys[0]]
