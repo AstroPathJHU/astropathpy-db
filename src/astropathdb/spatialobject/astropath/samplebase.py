@@ -220,8 +220,8 @@ class SampleBase(AstroDB):
         .. seealso::
 
             Implementation examples:
-                - :meth:`.AnnotationsBase.query_annotations`
-                - :meth:`.CellBase.query_cells`
+                - :meth:`~.AstroSample.load_annotations`
+                - :meth:`~.AstroSample.load_cell_tables`
             :meth:`~.SampleBase.add_sql_filters`:
                 - For the dictionary implementation of custom filters.
 

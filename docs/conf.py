@@ -150,7 +150,7 @@ inherited_elements_to_skip = tuple(["with_traceback"] + spatialdata_elements)
 def elements_to_skip(app, what, name, obj, skip, options):
     if what == "package" and "_docs" in name:
         return True
-    if what in ("attribute", "method", "class") and obj.inherited:
+    if what in ("attribute", "method", "data", "property") and obj.inherited:
         if "._" in name or name.endswith(inherited_elements_to_skip):
             return True
     return skip
