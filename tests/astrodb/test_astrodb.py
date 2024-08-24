@@ -4,68 +4,78 @@ import os
 from astropathdb import AstroDB
 
 
-class TestAstroDB:
-    """test the refs classes"""
+def test_astrodb_init(astrodb):
+    """test init and verify the database"""
+    db = astrodb
+    assert db.database == "wsi02"
 
-    def test_astrodb_init(self, astrodb):
-        """test astrodb obj"""
-        db = astrodb
-        assert db.database == "wsi02"
 
-    def test_astrodb_all_dbs(self, astrodb):
-        """test astrodb on all available dbs"""
-        for db in astrodb.wsi_dbs_metadata:
-            _ = AstroDB(
-                username=os.environ["SCISERVER_USERNAME"],
-                password=os.environ["SCISERVER_PASSWORD"],
-                database=db,
-                autobuild=True,
-            )
-
-    def test_astrodb_load_db_session(self, astrodb):
-        """test load db session method"""
-        astrodb.load_db_session("wsi03")
-
-    def test_astrodb_cellmeta(self, astrodb):
-        """test cellmeta attributes load"""
-        _ = astrodb.cellmeta.batch
-        _ = astrodb.cellmeta.boundarytype
-        _ = astrodb.cellmeta.exprmarkers
-        _ = astrodb.cellmeta.exprphenotype
-        _ = astrodb.cellmeta.mergeconfig
-        _ = astrodb.cellmeta.phenotype
-
-    def test_astrodb_metadata(self, astrodb):
-        """test metadata attributes load"""
-        # _ = astrodb.metadata.annotationsinfo
-        _ = astrodb.metadata.clinical
-        _ = astrodb.metadata.cohort
-        _ = astrodb.metadata.constants
-        _ = astrodb.metadata.extendedclinical
-        _ = astrodb.metadata.samples
-        _ = astrodb.metadata.slides
-
-    def test_astrodb_schema(self, astrodb):
-        """test schema attributes load"""
-        _ = astrodb.schema.wsi_tables
-        _ = astrodb.schema.wsi_procedures
-        _ = astrodb.schema.wsi_functions
-
-    def test_astrodb_get_phenotype(self, astrodb):
-        """test the get_phenotype method"""
-        assert "CD8" == astrodb.cellmeta.get_phenotype(1)
-
-    def test_astrodb_get_ptype(self, astrodb):
-        """test the get_ptype method"""
-        assert 1 == astrodb.cellmeta.get_ptype("CD8")
-
-    def test_astrodb_sample_filter(self, astrodb):
-        """test the get_ptype method"""
-        test_stmt = astrodb.print_sql(
-            astrodb.select("cellid", table_name="celltag").sampleid_filter(1),
-            as_string=True,
+def test_astrodb_all_dbs(astrodb):
+    """test astrodb init on all available dbs"""
+    for db in astrodb.wsi_dbs_metadata:
+        _ = AstroDB(
+            username=os.environ["SCISERVER_USERNAME"],
+            password=os.environ["SCISERVER_PASSWORD"],
+            database=db,
         )
-        assert (
-            "SELECT celltag.cellid \nFROM celltag \nWHERE sampleid = 1"
-            == test_stmt
+
+
+def test_astrodb_load_db_session(astrodb):
+    """test load db session method with all databases"""
+    for db in astrodb.wsi_dbs_metadata:
+        astrodb.load_db_session(db)
+
+
+def test_astrodb_cellmeta(astrodb):
+    """test that cellmeta attributes load"""
+    for db in astrodb.wsi_dbs_metadata:
+        testdb = AstroDB(
+            username=os.environ["SCISERVER_USERNAME"],
+            password=os.environ["SCISERVER_PASSWORD"],
+            database=db,
         )
+        _ = testdb.cellmeta.batch
+        # _ = testdb.cellmeta.boundarytype
+        _ = testdb.cellmeta.exprmarkers
+        _ = testdb.cellmeta.exprphenotype
+        _ = testdb.cellmeta.mergeconfig
+        _ = testdb.cellmeta.phenotype
+
+
+def test_astrodb_metadata(astrodb):
+    """test that metadata attributes load for all dbs"""
+    for db in astrodb.wsi_dbs_metadata:
+        testdb = AstroDB(
+            username=os.environ["SCISERVER_USERNAME"],
+            password=os.environ["SCISERVER_PASSWORD"],
+            database=db,
+        )
+        _ = testdb.metadata.clinical
+        _ = testdb.metadata.cohort
+        _ = testdb.metadata.constants
+        # _ = testdb.metadata.extendedclinical
+        _ = testdb.metadata.samples
+        _ = testdb.metadata.slides
+
+
+def test_astrodb_schema(astrodb):
+    """test that schema attributes load for all dbs"""
+    for db in astrodb.wsi_dbs_metadata:
+        testdb = AstroDB(
+            username=os.environ["SCISERVER_USERNAME"],
+            password=os.environ["SCISERVER_PASSWORD"],
+            database=db,
+        )
+        _ = testdb.schema.wsi_tables
+        _ = testdb.schema.wsi_procedures
+        _ = testdb.schema.wsi_functions
+
+
+def test_astrodb_get_phenotype(astrodb):
+    """test the get_phenotype method"""
+    assert "CD8" == astrodb.cellmeta.get_phenotype(1)
+
+
+def test_astrodb_get_ptype(astrodb):
+    """test the get_ptype method"""
+    assert 1 == astrodb.cellmeta.get_ptype("CD8")

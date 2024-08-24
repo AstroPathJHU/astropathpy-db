@@ -33,7 +33,7 @@ class AstroSample(BoundingBox, SpatialData):
     annotation, and cell data into the object. By default no data will be
     loaded. Data can then be loaded with :meth:`~.AstroSample.load_image`,
     :meth:`~.AstroSample.load_annotations`, and
-    :meth:`~.AstroSample.load_cells`. To automatically load all data for a
+    :meth:`~.AstroSample.load_cell_tables`. To automatically load all data for a
     sample on intialization use the ``autoload`` option.
 
     When using the provided methods for loading the data, the data will be
@@ -113,7 +113,7 @@ class AstroSample(BoundingBox, SpatialData):
             The label schema is used by
             :meth:`~.AstroSample.load_image`,
             :meth:`~.AstroSample.load_annotations`, and
-            :meth:`~.AstroSample.load_cells`
+            :meth:`~.AstroSample.load_cell_tables`
 
         Returns:
             A list of all matching keys.
@@ -276,7 +276,7 @@ class AstroSample(BoundingBox, SpatialData):
                         to_coordinate_system=str(coordinate_system),
                     )
 
-    def add_astro_shapes(
+    def add_astro_shape(
         self, shape, label, with_coordinate_systems: bool = True, **kwargs
     ):
         """
@@ -284,7 +284,7 @@ class AstroSample(BoundingBox, SpatialData):
 
         Runs :meth:`spatialdata.models.ShapesModel.parse` and assigns
         the shape to the :class:`.AstroSample`, then adds the coordinate
-        systems for the current :class:`~.AstroSample.sampleid`.
+        systems for the current :attr:`~.AstroSample.sampleid`.
 
         Args:
             shape: The geometry data to parse (see
@@ -294,7 +294,7 @@ class AstroSample(BoundingBox, SpatialData):
                 :class:`.AstroSample`.
             with_coordinate_systems: Logical for whether or not to add the
                 coordinate transformations that exist for the current
-                :class:`~.AstroSample.sampleid`. Note that this option may be
+                :attr:`~.AstroSample.sampleid`. Note that this option may be
                 removed due to redundancy with the direct assignment
                 implmentation from ``SpatialData``.
             **kwargs: Keyword arguments passed to
@@ -324,11 +324,11 @@ class AstroSample(BoundingBox, SpatialData):
         'global' coordinate system and additional coordinate
         systems for new sample images are added when the images are loaded.
 
-        This method and :meth:`~.AstroSample.load_cells` have similar APIs
-        for customizing/subsetting data when loading. Briefly, the methods
-        use positional arguments as "columns" to subset and take optional
-        ``table_name``, ``where``, ``top_n``, and ``sql`` inputs (described
-        in :meth:`~.SampleBase._load_query_init`). By default, the
+        This method and :meth:`~.AstroSample.load_cell_tables` have similar
+        APIs for customizing/subsetting data when loading. Briefly, the
+        methods use positional arguments as "columns" to subset and take
+        optional ``table_name``, ``where``, ``top_n``, and ``sql`` inputs
+        (described in :meth:`~.SampleBase._load_query_init`). By default, the
         ``table_name`` for the method is the :ref:`annotations_schema`, the
         documentation on that table includes a list of all columns in the
         table.
@@ -349,7 +349,7 @@ class AstroSample(BoundingBox, SpatialData):
 
         The output is converted to a :class:`~geopandas.GeoDataFrame` which
         is subsequently added to the :class:`.AstroSample` with
-        :meth:`.AstroSample.add_astro_shapes`, adding the image coordinate
+        :meth:`.AstroSample.add_astro_shape`, adding the image coordinate
         systems for the current :attr:`~.AstroSample.sampleid` in the process.
 
         Args:
@@ -403,7 +403,7 @@ class AstroSample(BoundingBox, SpatialData):
         if label is None:
             label = APDCONST.ANNOTATIONS_LABEL
         #
-        self.add_astro_shapes(
+        self.add_astro_shape(
             anno_obj,
             APDCONST.LABEL_SPACER.join(
                 (APDCONST.SAMPLE_LABEL, str(self.sampleid), label)
@@ -435,7 +435,7 @@ class AstroSample(BoundingBox, SpatialData):
         if label in self.shapes:
             del self.shapes[label]
         #
-        self.add_astro_shapes(cells, label)
+        self.add_astro_shape(cells, label)
 
     def load_cell_tables(
         self,
@@ -478,9 +478,9 @@ class AstroSample(BoundingBox, SpatialData):
             |  from dbo.CellTag
             |  where sampleid in ({self.sampleid})
 
-        The output is converted to a :class:`~anndata.Anndata` which
+        The output is converted to a :class:`~anndata.AnnData` which
         is subsequently added to the :class:`.AstroSample` with
-        :meth:`spatialdata.models.TabelModel.parse`, setting the region
+        :meth:`spatialdata.models.TableModel.parse`, setting the region
         key to the 'sampleid'.
 
         Args:
@@ -488,15 +488,15 @@ class AstroSample(BoundingBox, SpatialData):
                 are the ``instance_id``, ``region_id``, and
                 :attr:`~.AstroSample.sampleid`.
             region_id: The column from the database table to use for the
-                :attr:`~spatialdata.models.TabelModel.REGION_KEY` (Defaults to
+                :attr:`~spatialdata.models.TableModel.REGION_KEY` (Defaults to
                 'sampleid').
             instance_id: The column database table to use for the
-                :attr:`~spatialdata.models.TabelModel.INSTANCE_KEY` (Defaults
+                :attr:`~spatialdata.models.TableModel.INSTANCE_KEY` (Defaults
                 to 'cellid').
             coordinate_ids: A list of coordinate columns to use
                 (Defaults to 'px', 'py')
             expression_ids: A list of expression columns to use in the
-                :class:`~anndata.Anndata (Defaults to all expression columns
+                :class:`~anndata.AnnData` (Defaults to all expression columns
                 in :ref:`celltag_schema`).
             **kwargs:  keyword arguments for
                 :meth:`~.SampleBase._load_query_init` as well as
