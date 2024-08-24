@@ -15,9 +15,7 @@ The full documentation for the package can be found [here](https://laughing-adve
 ## Getting Started
 
 If using [AstroPath](https://www.astropath.org/) datasets you'll need to create a [SciServer](https://sciserver.org/) account and request access
-according to the directions in the [Where to Start](https://laughing-adventure-mzoz3p7.pages.github.io/intro/where_to_start.html) section of the documentation.
-
-If using a local dataset you can skip to the installation instructions below and then head to the [Examples and Tutorials](https://laughing-adventure-mzoz3p7.pages.github.io/pkg_examples_tutorials/examples_and_tutorials.html) section of the documentation.
+according to the directions in the [Where to Start](https://laughing-adventure-mzoz3p7.pages.github.io/intro/where_to_start.html) section of the documentation. If using a local dataset you can skip to the installation instructions below and then head to the [Examples and Tutorials](https://laughing-adventure-mzoz3p7.pages.github.io/pkg_examples_tutorials/examples_and_tutorials.html) or checkout the [API](https://laughing-adventure-mzoz3p7.pages.github.io/_generated/astropathdb/index.html).
 
 For convenience, we have also included a brief introduction describing how to use [SciServer Compute](https://apps.sciserver.org/compute/) to access our datasets, in the [Getting Started with SciServer Compute](https://laughing-adventure-mzoz3p7.pages.github.io/intro/creating_containers.html) section. [SciServer Compute](https://apps.sciserver.org/compute/) is a compute environment offered by the [SciServer](https://sciserver.org/) for public use. 
 
