@@ -45,7 +45,7 @@ class ShowCells(ShowAnno):
     def __get_cells(self, cells_element_id):
         #
         if self.__data_type == "geoms":
-            element_label = APDCONST.CELLS_GEOMS_LABEL
+            element_label = APDCONST.CELLS_GEOMETRIES_LABEL
         elif self.__data_type == "points":
             element_label = APDCONST.CELLS_POINTS_LABEL
         else:

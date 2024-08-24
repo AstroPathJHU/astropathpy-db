@@ -18,7 +18,7 @@ class ShowImage(VizBase):  # pylint: disable=too-few-public-methods
     class to hold image visualization methods
     """
 
-    def __init__(
+    def __init__(  # pylint:disable = too-many-arguments
         self,
         *args,
         contrast: Optional[float] = None,

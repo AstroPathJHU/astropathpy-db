@@ -1,42 +1,43 @@
-# astropathpy-db 
+![astropathdb](./docs/_figs/astropathdb_logo.svg)
 [![python](https://img.shields.io/badge/Python-3.9-3776AB.svg?style=flat&logo=python&logoColor=ffdd54)](https://www.python.org)
 [![python](https://img.shields.io/badge/Python-3.10-3776AB?style=plastic&logo=python&logoColor=ffdd54)](https://www.python.org)
 <br>
 <br>
-Data analysis package which provides user friendly access to the AstroPath databases in the SciServer using the CasJobs API. The full documentation for the package can be found
-[here](https://laughing-adventure-mzoz3p7.pages.github.io/).
+*astropathdb* is an analysis package developed to provide a user friendly 
+[Python](https://www.python.org/) API to query the [AstroPath](https://www.astropath.org/) databases from the [SciServer](https://sciserver.org/). The [AstroPath](https://www.astropath.org/) databases are a set of Microsoft SQL Server databases that contain multispectral imaging data of whole slide specimens at single cell resolution. The documentation contains a full schema for the databases and some example analyses using *astropathdb*.
 
-### Contributing
-See the [Contributing Page](https://laughing-adventure-mzoz3p7.pages.github.io/intro/contributing.html) for details on how to contribute.
+The package is designed to help data scientists begin analyzing the [AstroPath](https://www.astropath.org/) data in
+[Python](https://www.python.org/) with limited initial SQL knowledge. Once more familar with the database format we hope users will use the package to write their own SQL queries and perform unique analyses.
 
-# Installation and Getting Started
+The full documentation for the package can be found [here](https://laughing-adventure-mzoz3p7.pages.github.io/).
+
+
+## Getting Started
+
+If using [AstroPath](https://www.astropath.org/) datasets you'll need to create a [SciServer](https://sciserver.org/) account and request access
+according to the directions in the [Where to Start](https://laughing-adventure-mzoz3p7.pages.github.io/intro/where_to_start.html) section of the documentation.
+
+If using a local dataset you can skip to the installation instructions below and then head to the [Examples and Tutorials](https://laughing-adventure-mzoz3p7.pages.github.io/pkg_examples_tutorials/examples_and_tutorials.html) section of the documentation.
+
+For convenience, we have also included a brief introduction describing how to use [SciServer Compute](https://apps.sciserver.org/compute/) to access our datasets, in the [Getting Started with SciServer Compute](https://laughing-adventure-mzoz3p7.pages.github.io/intro/creating_containers.html) section. [SciServer Compute](https://apps.sciserver.org/compute/) is a compute environment offered by the [SciServer](https://sciserver.org/) for public use. 
+
+Moreover, we include some very basic instructions of how to set up a local [Jupyter](https://jupyter.org/) environment using [VSCode](https://code.visualstudio.com/) in [Setting up A Local Environment](https://laughing-adventure-mzoz3p7.pages.github.io/intro/local_environment.html). Then we extend those instructions to detail how we recommend logging into [SciServer](https://sciserver.org/) locally in the [Logging into SciServer](https://laughing-adventure-mzoz3p7.pages.github.io/intro/logging_into_sciserver_locally.html) section. 
+
+For additional details , please refer to the [documentation](https://laughing-adventure-mzoz3p7.pages.github.io/).
+
 ## Installation
-clone the repository with: <br>
+For local installation, clone the repository with: <br>
 ```
 git clone https://github.com/AstroPathJHU/astropathpy-db.git
 ```
-navigate to the repository in a command prompt and use the following command to install:
+Then navigate to the repository in a command prompt and use the following command to install:
 ```
 pip install .
 ```
 
-## Getting Started
-Once the package is installed, the user should import one of the base classes to begin. All classes inherit the follow name - value paired inputs: 
+Additional builds can be found on the on the [installation page](https://laughing-adventure-mzoz3p7.pages.github.io/intro/astropathdbpy_install.html) of the documentation.
 
-- ```database```: the database to query from (default: `wsi01`)
-- ```username```: `SciServer` username (Default: `None`)
-- ```password```: `SciServer` password (Default: `None`)
-- ```credential_filename```: a full path to a text file with the username and password on the first two lines
+To install the package on the [SciServer](https://sciserver.org/) please refer to the end of the [Getting Started with SciServer Compute](https://laughing-adventure-mzoz3p7.pages.github.io/intro/creating_containers.html) section of the documentation.
 
-On initialization for every base class, we attempt to connect to the `SciServer`. By default the function searchs in the *./astropathdpy-db/scicreds/* folder for a *sciserver_creds.txt* file. This file should contain the user's `SciServer` username and password on lines 1 and 2 respectively. There is a template file loaded in the directory for convenience, the actual file itself is in the *.gitignore* file to prevent accidentally loading the credentials file to github. Note that the file must be present before `pip install` for it to be activated. 
-
-The package provides two alternatives to using the default file. First, the user can add `username` AND `password` arguments. Second, the user can add the full path to a credentials file using the `credential_filename` argument. <br>
-
-Thus an instance of any of the astropathdb classes can be initialized by:
-
-```
-className(<database = [database]>)
-className(<database = [database]>, username = [username], password = [password])
-className(<database = [database]>, credential_filename = [credential_filename])
-```
-with the `<>` surrounding the optional argument (`database`) in each parameter set denoted above. All other classes are defined with default parameters and should initialize as long as the user statisfies the credential requirements using one of those three options.
+## Contributing
+See the [Contributing Page](https://laughing-adventure-mzoz3p7.pages.github.io/intro/contributing.html) for details on how to contribute.
