@@ -40,7 +40,7 @@ class WsiMirrorBase(SciBase):  # pylint: disable=too-few-public-methods
             object.__getattribute__(self, name) is None
             and name in self.mirrored_tables
         ):
-            setattr(self, name, self.get_sql_table(name))
+            setattr(self, name, self._get_sql_table(name))
         return object.__getattribute__(self, name)
 
 

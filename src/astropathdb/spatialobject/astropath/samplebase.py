@@ -221,7 +221,7 @@ class SampleBase(AstroDB):
 
             Implementation examples:
                 - :meth:`~.AstroSample.load_annotations`
-                - :meth:`~.AstroSample.load_cell_tables`
+                - :meth:`~.AstroSample.load_cell_table`
             :meth:`~.SampleBase.add_sql_filters`:
                 - For the dictionary implementation of custom filters.
 
@@ -233,9 +233,6 @@ class SampleBase(AstroDB):
         if sql is not None:
             return sql
         #
-        if "sampleid" not in columns:
-            columns += ("sampleid",)
-        #
         q = self.select(*columns, table_name=table_name)
         #
         if where is not None:
@@ -244,49 +241,4 @@ class SampleBase(AstroDB):
         if top_n is not None:
             q = q.limit(top_n)
         #
-        kwargs.setdefault("sampleid", {"sampleid": self.sampleid})
-        #
         return self.add_sql_filters(q, **kwargs)
-
-    def get_hpf_count(self):
-        """
-        get hpf count for a sample
-        """
-        df = self.query(
-            f"""
-            SELECT count(*) c
-            FROM dbo.hpf
-            WHERE sampleid = {self.sampleid}
-            """
-        )
-        #
-        return df.c[0]
-
-    def get_cell_count(self):
-        """
-        get cell count for a sample
-        """
-        df = self.query(
-            f"""
-            SELECT count(*) c
-            FROM dbo.celltag
-            WHERE sampleid = {self.sampleid}
-            """
-        )
-        #
-        return df.c[0]
-
-    def get_ptype_count(self):
-        """
-        get cell counts for a sample of each phenotypes
-        """
-        df = self.query(
-            f"""
-            SELECT p.phenotype, count(*) c
-            FROM dbo.celltag t, dbo.phenotype p
-            WHERE sampleid = {self.sampleid}
-            AND p.ptype = t.ptype
-            GROUP BY t.ptype, p.phenotype, p.ptype
-            """
-        )
-        return df

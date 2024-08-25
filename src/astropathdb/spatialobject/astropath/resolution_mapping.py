@@ -11,7 +11,7 @@ from typing import Optional, Annotated
 from math import floor, ceil
 import numpy
 from pandas import DataFrame
-from geopandas import clip as gclip
+
 from spatialdata.transformations.transformations import (
     Scale,
     Translation,
@@ -653,47 +653,3 @@ class BoundingBox(SampleBase):
         x = slice(left, right)
         #
         return (y, x)
-
-    def scale_geom(
-        self, gdf, clip: Optional[bool] = True, shift: Optional[bool] = True
-    ):
-        """
-        Scale a geometry object.
-
-        If xmin and ymin are included, will also shift the annotation to
-        that origin. If xmax and ymax are also included will clip the
-        region with a bounding box
-
-        Args:
-            gdf: the geometry object to scale/shift
-        """
-        #
-        if clip:
-            gdf = gclip(
-                gdf,
-                (
-                    self.bb[IMGCONST.XMIN_PIXELS_OFFSET],
-                    self.bb[IMGCONST.YMIN_PIXELS_OFFSET],
-                    self.bb[IMGCONST.XMAX_PIXELS_OFFSET],
-                    self.bb[IMGCONST.YMAX_PIXELS_OFFSET],
-                    # self.bb[IMGCONST.XMAX_PIXELS],
-                    # self.bb[IMGCONST.YMAX_PIXELS],
-                ),
-            )
-        #
-        if shift:
-            gdf = gdf.geometry.translate(
-                -self.bb[IMGCONST.XMIN_PIXELS_OFFSET],
-                -self.bb[IMGCONST.YMIN_PIXELS_OFFSET],
-            )
-        #
-        gdf = gdf.scale(
-            self.resolution.scale,
-            self.resolution.scale,
-            origin=(0, 0, 0),
-        )
-        #
-        # geopandas uses the middle of the pixel for the referencing
-        # but AstroPath uses the edge
-        #
-        return gdf.geometry.translate(-0.5, -0.5)

@@ -6,11 +6,10 @@ from typing import Optional, Union
 import re
 
 from anndata import AnnData
-from pandas import DataFrame
-import shapely
+from pandas import DataFrame, concat
 from spatialdata import SpatialData
 from spatialdata.transformations import set_transformation, get_transformation
-from spatialdata.models import ShapesModel, Image2DModel
+from spatialdata.models import ShapesModel, Image2DModel, TableModel
 from spatialdata.transformations.transformations import Identity
 import xarray
 
@@ -21,7 +20,7 @@ from ..shared._constants import (
     APDCONST,
     IMGCONST,
     APDBTCONST,
-    SQLTYPECONST,
+    SQLQCONST,
 )
 
 
@@ -33,15 +32,15 @@ class AstroSample(BoundingBox, SpatialData):
     annotation, and cell data into the object. By default no data will be
     loaded. Data can then be loaded with :meth:`~.AstroSample.load_image`,
     :meth:`~.AstroSample.load_annotations`, and
-    :meth:`~.AstroSample.load_cell_tables`. To automatically load all data for a
+    :meth:`~.AstroSample.load_cell_table`. To automatically load all data for a
     sample on intialization use the ``autoload`` option.
 
-    When using the provided methods for loading the data, the data will be
-    labeled in the object by prepending the data with the unique sample
-    specifier: "sampleid\\_\\ :attr:`.AstroSample.sampleid`" and followed by a
-    unique element description. The class will then use the unique sample
-    specifier and element description for referencing the elements in more
-    advanced methods. Examples of some common labels are provided in the
+    When using the provided methods for loading, the data will be
+    labeled in the object by prepending the element with the unique sample
+    specifier: "sampleid\\_\\ :attr:`.AstroSample.sampleid`", followed by a
+    unique element description. The package will use the unique sample
+    specifier and element description for referencing the elements later.
+    Examples of some common labels are provided in the
     :meth:`~.AstroSample.lookup_element` method which can be used to lookup
     items in one of the elements (:attr:`~spatialdata.SpatialData.images`,
     :attr:`~spatialdata.SpatialData.shapes`,
@@ -113,7 +112,7 @@ class AstroSample(BoundingBox, SpatialData):
             The label schema is used by
             :meth:`~.AstroSample.load_image`,
             :meth:`~.AstroSample.load_annotations`, and
-            :meth:`~.AstroSample.load_cell_tables`
+            :meth:`~.AstroSample.load_cell_table`
 
         Returns:
             A list of all matching keys.
@@ -277,7 +276,12 @@ class AstroSample(BoundingBox, SpatialData):
                     )
 
     def add_astro_shape(
-        self, shape, label, with_coordinate_systems: bool = True, **kwargs
+        self,
+        shape,
+        label,
+        with_coordinate_systems: bool = True,
+        append: bool = False,
+        **kwargs,
     ):
         """
         Add shapes with the current image coordinate systems.
@@ -302,63 +306,84 @@ class AstroSample(BoundingBox, SpatialData):
 
 
         """
-        self.shapes[label] = ShapesModel.parse(shape, **kwargs)
+        if append:
+            anno = self.shapes[label].copy()
+            del self.shapes[label]
+            self.shapes[label] = ShapesModel.parse(
+                concat([anno, shape]), **kwargs
+            )
+        else:
+            self.shapes[label] = ShapesModel.parse(shape, **kwargs)
         if with_coordinate_systems:
             self._add_image_coordinate_systems_to_shapes(label)
 
     def load_annotations(
         self,
         *columns,
+        region_id: Optional[str] = APDBTCONST.SAMPLEID,
         instance_id: Optional[str] = APDBTCONST.LNAME,
         geometry_id: Optional[str] = APDBTCONST.GANNO,
-        label: str = None,
+        label: Optional[str] = None,
+        append: Optional[bool] = False,
         **kwargs,
     ):
         """
-        Load annotations and add the image coordinate systems to instance.
+        Load annotations and add the image coordinate systems.
 
-        Annotations are stored in :attr:`~spatialdata.SpatialData.shapes`.
-        Labels for the loaded annotations are formatted as indicated in
+        Annotations are stored in the :attr:`~spatialdata.SpatialData.shapes`
+        element. Labels for the annotations are formatted as indicated in
         :meth:`~.AstroSample.lookup_element`, with the default label
-        "annotations". The annotations are then always stored in the
-        'global' coordinate system and additional coordinate
-        systems for new sample images are added when the images are loaded.
+        "annotations" (this can be modified by the ``label`` argument).
+        The annotations are always stored in the "global" coordinate system,
+        additional coordinate systems for new sample images are added when
+        the images are loaded at a given :attr:`~.AstroSample.resolution`.
 
-        This method and :meth:`~.AstroSample.load_cell_tables` have similar
+        This method and a few of the other ``load`` methods have similar
         APIs for customizing/subsetting data when loading. Briefly, the
-        methods use positional arguments as "columns" to subset and take
-        optional ``table_name``, ``where``, ``top_n``, and ``sql`` inputs
-        (described in :meth:`~.SampleBase._load_query_init`). By default, the
-        ``table_name`` for the method is the :ref:`annotations_schema`, the
-        documentation on that table includes a list of all columns in the
-        table.
+        methods use positional arguments as ``columns`` to subset (see below
+        for default columns queried) and take optional ``table_name``,
+        ``where``, ``top_n``, and ``sql`` inputs (described in
+        :meth:`~.SampleBase._load_query_init`). By default, the ``table_name``
+        for the method is the :ref:`annotations_schema`. The documentation on
+        that table includes a list of all columns in the table. We also
+        filter on ``lname`` and ``sampleid`` to exclude some annotations
+        generated during preprocessing and to subset on the current
+        :attr:`~.AstroSample.sampleid` respecitvely.
 
-        We also apply a set of dynamic filters to the query using
-        :meth:`~.AstroSample.add_sql_filters` for ``lname`` and
-        ``sampleid``. To exclude some annotations generated for data
-        processing and to subset on the current :attr:`~.AstroSample.sampleid`
-        respecitvely. These filters are readily modifable by passing
-        keyword\\:mapping arguments. For example, to filter on 'tumor' use
-        ``lname = {'lname':'Tumor'}``.
+        For additional criteria pass either a custom ``where`` clause or an
+        ``sql`` input (see :meth:`~.SampleBase._load_query_init` for additional
+        details on those arguments). Removing the ``sampleid`` filter can
+        be done by passing ``sampleid = {'sampleid':'*'}`` (the same for
+        the ``lname`` filter).
 
-        By default, the method runs the following query:
+        Thus the method runs the following default query:
             |  select sampleid, lname, ganno.STAsBinary() as ganno
             |  from dbo.Annotations
             |  where sampleid in ({self.sampleid})
             |  and lname not in ('SegError', 'outline')
 
-        The output is converted to a :class:`~geopandas.GeoDataFrame` which
-        is subsequently added to the :class:`.AstroSample` with
-        :meth:`.AstroSample.add_astro_shape`, adding the image coordinate
-        systems for the current :attr:`~.AstroSample.sampleid` in the process.
+        .. admonition:: Experimental
+
+            The filters on ``lname`` and ``sampleid`` are generated by
+            :meth:`~.AstroSample.add_sql_filters` and are readily modifable by
+            passing keyword\\:mapping arguments. For example, to filter for
+            just the "tumor" annotation use ``lname = {'lname':'Tumor'}``.
+
+        The query is always passed to the database with
+        :meth:`~.AstroSample.gquery`. Briefly, that method converts the output
+        query to a :class:`~geopandas.GeoDataFrame`, using the ``geometry_id``
+        as the ``geometry`` key. This is subsequently added to the
+        :class:`.AstroSample` with :meth:`.AstroSample.add_astro_shape`, which
+        handles adding the image coordinate systems for the current
+        :attr:`~.AstroSample.sampleid` in the process.
 
         Args:
             *columns: Columns to return in the query, the default columns
                 are the ``instance_id``, ``geometry_id``, and
                 :attr:`~.AstroSample.sampleid`.
-            label: The label for the element which will be appended according
-                to :meth:`~.AstroSample.lookup_element` (Defaults to
-                "annotations").
+            region_id: The column from the database table to use for the
+                :attr:`~spatialdata.models.TableModel.REGION_KEY` (Defaults to
+                'sampleid').
             instance_id: The column from the database to use as the label
                 to differentiate annotations (Defaults to "lname" if
                 the ``table_name`` is ``None`` or ``"annotations"``).
@@ -367,6 +392,9 @@ class AstroSample(BoundingBox, SpatialData):
                 the code will still use this argument with
                 :meth:`~.AstroSample.convert_to_geom` to convert the column to
                 a :class:`~geopandas.GeoDataFrame`.
+            label: The label for the element which will be appended according
+                to :meth:`~.AstroSample.lookup_element` (Defaults to
+                "annotations").
             **kwargs: keyword arguments for
                 :meth:`~.SampleBase._load_query_init` as well as
                 mappings for the ``sampleid`` and ``lname`` filters.
@@ -386,11 +414,14 @@ class AstroSample(BoundingBox, SpatialData):
             Examples of loading annotations:
                 - :ref:`load_annotations_with_astrosample_example`
         """
-        for item in (instance_id, geometry_id):
+        for item in (region_id, instance_id, geometry_id):
             if item not in columns:
                 columns += (item,)
         #
         kwargs.setdefault(APDCONST.TABLE_NAME, APDBTCONST.ANNOTATIONS)
+        kwargs.setdefault(
+            APDBTCONST.SAMPLEID, {APDBTCONST.SAMPLEID: self.sampleid}
+        )
         if kwargs[APDCONST.TABLE_NAME] == APDBTCONST.ANNOTATIONS:
             kwargs.setdefault(
                 APDBTCONST.LNAME, APDCONST.FILTER_DEFAULTS[APDBTCONST.LNAME]
@@ -398,95 +429,70 @@ class AstroSample(BoundingBox, SpatialData):
         #
         q = self._load_query_init(*columns, **kwargs)
         #
-        anno_obj = self.gquery(q, geometry_id=geometry_id)
-        #
         if label is None:
             label = APDCONST.ANNOTATIONS_LABEL
         #
-        self.add_astro_shape(
-            anno_obj,
-            APDCONST.LABEL_SPACER.join(
-                (APDCONST.SAMPLE_LABEL, str(self.sampleid), label)
-            ),
+        anno_obj, _, label = self.__get_spatial_keys_from_dataframe(
+            self.gquery(q, geometry_id=geometry_id),
+            region_id=region_id,
+            instance_id=instance_id,
+            label=label,
         )
-
-    def _add_cell_geometries(self, cells, **_):  # , append
-        """ """
-        if isinstance(
-            cells[SQLTYPECONST.GEOMETERY][0], shapely.geometry.point.Point
-        ):
-            cells[APDCONST.RADIUS_LABEL] = 0.03
-            label = APDCONST.LABEL_SPACER.join(
-                (
-                    APDCONST.SAMPLE_LABEL,
-                    str(self.sampleid),
-                    APDCONST.CELLS_POINTS_LABEL,
-                )
-            )
-        else:
-            label = APDCONST.LABEL_SPACER.join(
-                (
-                    APDCONST.SAMPLE_LABEL,
-                    str(self.sampleid),
-                    APDCONST.CELLS_GEOMETRIES_LABEL,
-                )
-            )
         #
-        if label in self.shapes:
-            del self.shapes[label]
-        #
-        self.add_astro_shape(cells, label)
+        self.add_astro_shape(anno_obj, label=label, append=append)
 
-    def load_cell_tables(
+    def __get_spatial_keys_from_dataframe(
         self,
-        *columns,
+        data: DataFrame,
+        region_id: Optional[str] = APDBTCONST.SAMPLEID,
+        instance_id: Optional[str] = APDBTCONST.CELLID,
+        label: Optional[str] = "",
+    ):
+        """
+        Convert columns to correct types and find distinct regions.
+
+        Args:
+            data: A dataframe to get the keys from
+            region_id: The region key column (Defaults to "sampleid").
+            instance_id: The instance key column (Defaults to "cellid").
+
+        Returns:
+            tuple: Updated dataframe and unique regions
+        """
+        for spatial_ids in (region_id, instance_id):
+            data[spatial_ids] = data[spatial_ids].astype(str)
+        data[region_id] = data[region_id].astype("category")
+        # region_keys
+        regions = list(data[region_id].unique())
+        #
+        if len(regions) == 1:
+            #
+            label = APDCONST.LABEL_SPACER.join(
+                (APDCONST.SAMPLE_LABEL, regions[0], label)
+            )
+        #
+        return data, regions, label
+
+    def add_table_from_dataframe(
+        self,
+        cells,
         region_id: Optional[str] = APDBTCONST.SAMPLEID,
         instance_id: Optional[str] = APDBTCONST.CELLID,
         coordinate_ids: Optional[list[str]] = None,
         expression_ids: Optional[list[str]] = None,
-        **kwargs,
+        label: Optional[str] = None,
     ):
         """
-        Load cells from the database to instance.
+        Add a :class:`~pandas.DataFrame` to the tables element.
 
-        Cells are stored in :attr:`~spatialdata.SpatialData.tables`.
-        Labels for the loaded cells are formatted as indicated in
-        :meth:`~.AstroSample.lookup_element`, with the default label
-        "mIF".
-
-        This method and :meth:`~.AstroSample.load_annotations` have similar
-        APIs for customizing/subsetting data when loading. Briefly, the
-        methods use positional arguments as "columns" to subset and take
-        optional ``table_name``, ``where``, ``top_n``, and ``sql`` inputs
-        (described in :meth:`~.SampleBase._load_query_init`). By default,
-        the ``table_name`` for the method is the :ref:`celltag_schema`, the
-        documentation on that table includes a list of all columns in the
-        table.
-
-        We also apply a set of dynamic filters to the query using
-        :meth:`~.AstroSample.add_sql_filters` for the ``sampleid``.
-        To subset on the current :attr:`~.AstroSample.sampleid`. Filters
-        can be added as the optional ``where`` clause or using mappings
-        for ``ptype`` (see :meth:`~.SampleBase._update_ptype_filter` for
-        details) as well as blah blah blah.
-        These filters are readily modifable by passing
-        keyword\\:mapping arguments. For example, to filter on 'Tumor' cells
-        we can use ``ptype = {'phenotype':'Tumor'}``.
-
-        By default, the method runs the following query:
-            |  select sampleid, cellid, px, py, ptype, exprphenotype, C...
-            |  from dbo.CellTag
-            |  where sampleid in ({self.sampleid})
-
-        The output is converted to a :class:`~anndata.AnnData` which
-        is subsequently added to the :class:`.AstroSample` with
+        The input is converted to a :class:`~anndata.AnnData` which
+        is subsequently added to the :class:`.AstroSample`
+        :attr:`~spatialdata.SpatialData.tables` with
         :meth:`spatialdata.models.TableModel.parse`, setting the region
-        key to the 'sampleid'.
+        key to the ``region_id`` (Defaults to "sampleid").
 
         Args:
-            *columns: Columns to return in the query, the default columns
-                are the ``instance_id``, ``region_id``, and
-                :attr:`~.AstroSample.sampleid`.
+            cells: A :class:`~pandas.DataFrame` to add to the class instance.
             region_id: The column from the database table to use for the
                 :attr:`~spatialdata.models.TableModel.REGION_KEY` (Defaults to
                 'sampleid').
@@ -494,18 +500,132 @@ class AstroSample(BoundingBox, SpatialData):
                 :attr:`~spatialdata.models.TableModel.INSTANCE_KEY` (Defaults
                 to 'cellid').
             coordinate_ids: A list of coordinate columns to use
-                (Defaults to 'px', 'py')
+                (Defaults to 'px', 'py').
             expression_ids: A list of expression columns to use in the
                 :class:`~anndata.AnnData` (Defaults to all expression columns
                 in :ref:`celltag_schema`).
+            label: The label for the element which will be appended according
+                to :meth:`~.AstroSample.lookup_element` (Defaults to "mIF").
+        """
+        #
+        if label is None:
+            label = APDCONST.CELLS_TABLE_LABEL
+        #
+        cells, regions, label = self.__get_spatial_keys_from_dataframe(
+            cells, region_id, instance_id, label
+        )
+        #
+        if expression_ids is None:
+            expression_ids = self.cellmeta.expression_columns
+        if coordinate_ids is None:
+            coordinate_ids = APDBTCONST.CELL_POSITIONS
+        #
+        # add table
+        #
+        self.tables[label] = TableModel.parse(
+            AnnData(
+                X=cells[expression_ids].to_numpy(),
+                obs=cells.drop(
+                    columns=expression_ids + coordinate_ids
+                ).set_index(instance_id, drop=False),
+                var=DataFrame(index=expression_ids),
+                obsm={DCONST.SPATIAL_UNS_KEY: cells[coordinate_ids].to_numpy()},
+            ),
+            instance_key=instance_id,
+            region=regions,
+            region_key=region_id,
+        )
+
+    def load_cell_table(
+        self,
+        *columns,
+        region_id: Optional[str] = APDBTCONST.SAMPLEID,
+        instance_id: Optional[str] = APDBTCONST.CELLID,
+        coordinate_ids: Optional[list[str]] = None,
+        expression_ids: Optional[list[str]] = None,
+        label: Optional[str] = None,
+        **kwargs,
+    ):
+        """
+        Load cell data, convert to :class:`~anndata.AnnData`, add to instance.
+
+        Cells are stored in :attr:`~spatialdata.SpatialData.tables`.
+        Labels for the loaded cells are formatted as indicated in
+        :meth:`~.AstroSample.lookup_element`, with the default label
+        "mIF" (this can be modified by the ``label`` argument).
+
+        This method and a few of the other ``load`` methods have similar
+        APIs for customizing/subsetting data when loading. Briefly, the
+        methods use positional arguments as ``columns`` to subset (see below
+        for default columns queried) and take optional ``table_name``,
+        ``where``, ``top_n``, and ``sql`` inputs (described in
+        :meth:`~.SampleBase._load_query_init`). By default, the ``table_name``
+        for the method is the :ref:`celltag_schema`. The documentation on
+        that table includes a list of all columns in the table. We also
+        filter on the current :attr:`~.AstroSample.sampleid` by default.
+
+        Thus the method runs the following default query:
+            |  select sampleid, cellid, px, py, ptype, exprphenotype, C...
+            |  from dbo.CellTag
+            |  where sampleid in ({self.sampleid})
+
+        To subset data pass either a custom ``where`` clause or an ``sql``
+        input (see :meth:`~.SampleBase._load_query_init` for additional
+        details on those arguments). Removing the ``sampleid`` filter can
+        be done by passing ``sampleid = {'sampleid':'*'}``.
+
+        .. admonition:: Experimental
+
+            We also allow dynamic filters using
+            :meth:`~.AstroSample.add_sql_filters` for some columns in
+            :ref:`celltag_schema` which are readily modifable
+            by passing keyword\\:mapping arguments. For example, to filter
+            on ``tdist`` less than 500 pixels we can use
+            ``tdist = {'tdist':(0, 500), 'between'=True}``. We allow filters
+            on the ``sampleid``, ``ptype``, ``exprphenotype``, ``tdist``,
+            ``px``, and ``py`` columns.
+
+            Also note, that the ``ptype`` filter allows for a ``phenotype``
+            argument, see :meth:`~.SampleBase._update_ptype_filter` for
+            details.
+
+
+        The output is converted to a :class:`~anndata.AnnData` which
+        is subsequently added to the :class:`.AstroSample` with
+        :meth:`spatialdata.models.TableModel.parse`, setting the region
+        key to the ``region_id`` (Defaults to "sampleid").
+
+        Args:
+            *columns: Columns to return in the query, the default columns
+                are the  ``ptype`` and ``exprphenotype``. Columns for the
+                ``instance_id``, ``region_id``, ``coodinate_ids``, and
+                ``expression_ids`` are also always queried as they are required
+                when converting the output to :class:`~anndata.AnnData` and
+                adding to the class instance.
+            region_id: The column from the database table to use for the
+                :attr:`~spatialdata.models.TableModel.REGION_KEY` (Defaults to
+                'sampleid').
+            instance_id: The column database table to use for the
+                :attr:`~spatialdata.models.TableModel.INSTANCE_KEY` (Defaults
+                to 'cellid').
+            coordinate_ids: A list of coordinate columns to use
+                (Defaults to 'px', 'py').
+            expression_ids: A list of expression columns to use in the
+                :class:`~anndata.AnnData` (Defaults to all expression columns
+                in :ref:`celltag_schema`).
+            label: The label for the element which will be appended according
+                to :meth:`~.AstroSample.lookup_element` (Defaults to "mIF").
             **kwargs:  keyword arguments for
                 :meth:`~.SampleBase._load_query_init` as well as
-                mappings for the ``sampleid`` and ``lname`` filters.
+                mappings for the ``sampleid``, ``ptype``, ``exprphenotype``,
+                ``tdist``, ``px``, and ``py`` filters.
 
-        Note:
+        .. tip::
+
             If trying to select cell data from tables other than the
-            :ref:`celltag_schema`, be sure to add a
-            ``instance_id``, ``table_name`` and ``geometry_id``.
+            :ref:`celltag_schema`, be sure to add appropriate
+            ``region_id``, ``instance_id``, ``coordinate_ids``,
+            ``expression_ids``, and ``table_name``.
 
         .. seealso::
 
@@ -519,52 +639,330 @@ class AstroSample(BoundingBox, SpatialData):
         """
         #
         kwargs.setdefault(APDCONST.TABLE_NAME, APDBTCONST.CELLTAG)
+        kwargs.setdefault(
+            APDBTCONST.SAMPLEID, {APDBTCONST.SAMPLEID: self.sampleid}
+        )
         #
-        if APDBTCONST.PTYPE in kwargs:
-            kwargs[APDBTCONST.PTYPE] = self._update_ptype_filter(
-                kwargs[APDBTCONST.PTYPE]
-            )
-        #
-        if len(columns) == 0:  # default columns
+        if (
+            len(columns) == 0
+            and kwargs[APDCONST.TABLE_NAME] == APDBTCONST.CELLTAG
+        ):
             columns = (APDBTCONST.PTYPE, APDBTCONST.EXPRPHENOTYPE)
-        #
-        # require columns
-        # (could define subset of 'expression_columns' to query)
         #
         if expression_ids is None:
             expression_ids = self.cellmeta.expression_columns
         if coordinate_ids is None:
             coordinate_ids = APDBTCONST.CELL_POSITIONS
         #
-        for item in tuple(
+        required_columns = tuple(
             [
                 instance_id,
                 region_id,
             ]
             + coordinate_ids
             + expression_ids
-        ):
+        )
+        #
+        for item in required_columns:
             if item not in columns:
                 columns += (item,)
         #
+        if APDBTCONST.PTYPE in kwargs:
+            kwargs[APDBTCONST.PTYPE] = self._update_ptype_filter(
+                kwargs[APDBTCONST.PTYPE]
+            )
+        #
         q = self._load_query_init(*columns, **kwargs)
         #
-        cells = self.query(q)
-        # convert to strings
-        for spatial_ids in (region_id, instance_id):
-            cells[spatial_ids] = cells[spatial_ids].astype(str)
-        #
-        # self.tables[APDCONST.CELLS_TABLE_LABEL] =
-        return AnnData(
-            X=cells[self.cellmeta.expression_columns].to_numpy(),
-            obs=cells.drop(
-                columns=self.cellmeta.expression_columns
-                + APDBTCONST.CELL_POSITIONS
-            ).set_index(instance_id),
-            var=DataFrame(index=self.cellmeta.expression_columns),
-            obsm={
-                DCONST.SPATIAL_UNS_KEY: cells[
-                    APDBTCONST.CELL_POSITIONS
-                ].to_numpy()
-            },
+        self.add_table_from_dataframe(
+            self.query(q),
+            region_id=region_id,
+            instance_id=instance_id,
+            coordinate_ids=coordinate_ids,
+            expression_ids=expression_ids,
+            label=label,
         )
+
+    def load_cell_positions(
+        self,
+        *columns,
+        region_id: Optional[str] = APDBTCONST.SAMPLEID,
+        instance_id: Optional[str] = APDBTCONST.CELLID,
+        geometry_id: Optional[str] = APDBTCONST.POS,
+        label: Optional[str] = None,
+        append: Optional[bool] = False,
+        **kwargs,
+    ):
+        """
+        Load cell positions as x/y and add the image coordinate systems.
+
+        Cell positions are stored in :attr:`~spatialdata.SpatialData.shapes`.
+        Labels for the loaded cells are formatted as indicated in
+        :meth:`~.AstroSample.lookup_element`, with the default label
+        "positions" (this can be modified by the ``label`` argument).
+
+        This method and a few of the other ``load`` methods have similar
+        APIs for customizing/subsetting data when loading. Briefly, the
+        methods use positional arguments as ``columns`` to subset (see below
+        for default columns queried) and take optional ``table_name``,
+        ``where``, ``top_n``, and ``sql`` inputs (described in
+        :meth:`~.SampleBase._load_query_init`). By default, the ``table_name``
+        for the method is the :ref:`celltag_schema`. The documentation on
+        that table includes a list of all columns in the table. We also
+        filter on the current :attr:`~.AstroSample.sampleid` by default.
+
+        Thus the method runs the following default query:
+            |  select sampleid, cellid, ptype, exprphenotype,
+            |    pos.STAsBinary() pos
+            |  from dbo.CellTag
+            |  where sampleid in ({self.sampleid})
+
+        To subset data pass either a custom ``where`` clause or an ``sql``
+        input (see :meth:`~.SampleBase._load_query_init` for additional
+        details on those arguments). Removing the ``sampleid`` filter can
+        be done by passing ``sampleid = {'sampleid':'*'}``.
+
+        .. admonition:: Experimental
+
+            We also allow dynamic filters using
+            :meth:`~.AstroSample.add_sql_filters` for some columns in
+            :ref:`celltag_schema` which are readily modifable
+            by passing keyword\\:mapping arguments. For example, to filter
+            on ``tdist`` less than 500 pixels we can use
+            ``tdist = {'tdist':(0, 500), 'between'=True}``. We allow filters
+            on the ``sampleid``, ``ptype``, ``exprphenotype``, ``tdist``,
+            ``px``, and ``py`` columns.
+
+            Also note, that the ``ptype`` filter allows for a ``phenotype``
+            argument, see :meth:`~.SampleBase._update_ptype_filter` for
+            details.
+
+
+        The query is always passed to the database with
+        :meth:`~.AstroSample.gquery`. Briefly, that method converts the output
+        query to a :class:`~geopandas.GeoDataFrame`, using the ``geometry_id``
+        as the ``geometry`` key. This is subsequently added to the
+        :class:`.AstroSample` with :meth:`.AstroSample.add_astro_shape`, which
+        handles adding the image coordinate systems for the current
+        :attr:`~.AstroSample.sampleid` in the process.
+
+        Args:
+            *columns: Columns to return in the query, the default columns
+                are the  ``ptype`` and ``exprphenotype``. Columns for the
+                ``instance_id``, ``region_id``, and ``geometry_id`` are
+                also always queried as they are required
+                when adding to the class instance.
+            region_id: The column from the database table to use for the
+                :attr:`~spatialdata.models.TableModel.REGION_KEY` (Defaults to
+                'sampleid').
+            instance_id: The column database table to use for the
+                :attr:`~spatialdata.models.TableModel.INSTANCE_KEY` (Defaults
+                to 'cellid').
+            geometry_id: The column to use as the geometry for the layer
+                (Defaults to "pos"). If an ``sql`` parameter is passed
+                the code will still use this argument with
+                :meth:`~.AstroSample.convert_to_geom` to convert the column to
+                a :class:`~geopandas.GeoDataFrame`.
+            label: The label for the element which will be appended according
+                to :meth:`~.AstroSample.lookup_element`
+                (Defaults to "positions").
+            **kwargs:  keyword arguments for
+                :meth:`~.SampleBase._load_query_init` as well as
+                mappings for the ``sampleid``, ``ptype``, ``exprphenotype``,
+                ``tdist``, ``px``, and ``py`` filters.
+
+        .. tip::
+
+            If trying to select cell data from tables other than the
+            :ref:`celltag_schema`, be sure to add appropriate
+            ``region_id``, ``instance_id``, ``coordinate_ids``,
+            ``expression_ids``, and ``table_name``.
+
+        .. seealso::
+
+            :meth:`~.SampleBase._load_query_init`:
+                - For details on the generic arguments ``table_name``,
+                  ``where``, ``top_n``, and ``sql``
+            :meth:`~.AstroSample.add_sql_filters`:
+                - For details on the mapping filters.
+            Examples of loading cell tables:
+                - :ref:`load_cells_with_astrosample_example`
+        """
+        #
+        if len(columns) == 0:
+            columns = (APDBTCONST.PTYPE, APDBTCONST.EXPRPHENOTYPE)
+        #
+        for item in (region_id, instance_id, geometry_id):
+            if item not in columns:
+                columns += (item,)
+        #
+        kwargs.setdefault(APDCONST.TABLE_NAME, APDBTCONST.CELLTAG)
+        kwargs.setdefault(
+            APDBTCONST.SAMPLEID, {APDBTCONST.SAMPLEID: self.sampleid}
+        )
+        #
+        if APDBTCONST.PTYPE in kwargs:
+            kwargs[APDBTCONST.PTYPE] = self._update_ptype_filter(
+                kwargs[APDBTCONST.PTYPE]
+            )
+        #
+        q = self._load_query_init(*columns, **kwargs)
+        #
+        if label is None:
+            label = APDCONST.CELLS_POINTS_LABEL
+        #
+        cells, _, label = self.__get_spatial_keys_from_dataframe(
+            self.gquery(q, geometry_id=geometry_id),
+            region_id=region_id,
+            instance_id=instance_id,
+            label=label,
+        )
+        #
+        cells[APDCONST.RADIUS_LABEL] = 5
+        #
+        self.add_astro_shape(cells, label=label, append=append)
+
+    def load_cell_boundaries(
+        self,
+        *columns,
+        region_id: Optional[str] = APDBTCONST.SAMPLEID,
+        instance_id: Optional[str] = APDBTCONST.CELLID,
+        geometry_id: Optional[str] = APDBTCONST.GEOM,
+        label: Optional[str] = None,
+        append: Optional[bool] = False,
+        **kwargs,
+    ):
+        """
+        Load cell geometries and add the image coordinate systems.
+
+        Cell geometries are stored in :attr:`~spatialdata.SpatialData.shapes`.
+        Labels for the loaded cells are formatted as indicated in
+        :meth:`~.AstroSample.lookup_element`, with the default label
+        "geometry" (this can be modified by the ``label`` argument).
+
+        This method and a few of the other ``load`` methods have similar
+        APIs for customizing/subsetting data when loading. Briefly, the
+        methods use positional arguments as ``columns`` to subset (see below
+        for default columns queried) and take optional ``table_name``,
+        ``where``, ``top_n``, and ``sql`` inputs (described in
+        :meth:`~.SampleBase._load_query_init`). By default, the ``table_name``
+        for the method is the :ref:`cellgeom_schema`. The documentation on
+        that table includes a list of all columns in the table. We also
+        filter on the current :attr:`~.AstroSample.sampleid` by default.
+
+        Thus the method runs the following default query:
+            |  SELECT floor(cellid * 1e-9) as sampleid, cellid, ptype, geom
+            |  FROM cellgeom
+            |  WHERE cellgeom.cellid BETWEEN 1000000000.0 AND 1999999999.0
+            |  AND cellgeom.btype = 0
+
+        To subset data pass either a custom ``where`` clause or an ``sql``
+        input (see :meth:`~.SampleBase._load_query_init` for additional
+        details on those arguments). Removing the ``sampleid`` filter can
+        be done by passing ``sampleid = {'sampleid':'*'}``.
+
+        .. admonition:: Experimental
+
+            We also allow dynamic filters using
+            :meth:`~.AstroSample.add_sql_filters` for some columns in
+            :ref:`cellgeom` which are readily modifable
+            by passing keyword\\:mapping arguments. For example, to filter
+            on ``btype`` as 1 ``btype = {'btype':1}``.
+
+            Also note, that the ``ptype`` filter allows for a ``phenotype``
+            argument, see :meth:`~.SampleBase._update_ptype_filter` for
+            details.
+
+
+        The query is always passed to the database with
+        :meth:`~.AstroSample.gquery`. Briefly, that method converts the output
+        query to a :class:`~geopandas.GeoDataFrame`, using the ``geometry_id``
+        as the ``geometry`` key. This is subsequently added to the
+        :class:`.AstroSample` with :meth:`.AstroSample.add_astro_shape`, which
+        handles adding the image coordinate systems for the current
+        :attr:`~.AstroSample.sampleid` in the process.
+
+        Args:
+            *columns: Columns to return in the query, the default column
+                is the  ``ptype``. Columns for the
+                ``instance_id``, ``region_id``, and ``geometry_id`` are
+                also always queried as they are required
+                when adding to the class instance.
+            region_id: The column from the database table to use for the
+                :attr:`~spatialdata.models.TableModel.REGION_KEY` (Defaults to
+                'sampleid').
+            instance_id: The column database table to use for the
+                :attr:`~spatialdata.models.TableModel.INSTANCE_KEY` (Defaults
+                to 'cellid').
+            geometry_id: The column to use as the geometry for the layer
+                (Defaults to "pos"). If an ``sql`` parameter is passed
+                the code will still use this argument with
+                :meth:`~.AstroSample.convert_to_geom` to convert the column to
+                a :class:`~geopandas.GeoDataFrame`.
+            label: The label for the element which will be appended according
+                to :meth:`~.AstroSample.lookup_element`
+                (Defaults to "geometries").
+            **kwargs:  keyword arguments for
+                :meth:`~.SampleBase._load_query_init` as well as
+                mappings for the ``ptype`` filter.
+
+        .. tip::
+
+            If trying to select cell data from tables other than the
+            :ref:`cellgeom_schema`, be sure to add appropriate
+            ``region_id``, ``instance_id``, ``coordinate_ids``,
+            ``expression_ids``, and ``table_name``.
+
+        .. seealso::
+
+            :meth:`~.SampleBase._load_query_init`:
+                - For details on the generic arguments ``table_name``,
+                  ``where``, ``top_n``, and ``sql``
+            :meth:`~.AstroSample.add_sql_filters`:
+                - For details on the mapping filters.
+            Examples of loading cell tables:
+                - :ref:`load_cells_with_astrosample_example`
+        """
+        #
+        if len(columns) == 0:
+            columns = (APDBTCONST.PTYPE,)
+        #
+        for item in (instance_id, geometry_id):
+            if item not in columns:
+                columns += (item,)
+        #
+        if region_id == APDBTCONST.SAMPLEID:
+            columns += (f"floor(cellid * 1e-9) as {region_id}",)
+            kwargs.setdefault(
+                SQLQCONST.WHERE.lower(),
+                self._get_table(
+                    self.database, APDBTCONST.CELLGEOM
+                ).cellid.between(
+                    self.sampleid * 1e9, ((self.sampleid + 1) * 1e9) - 1
+                ),
+            )
+        elif region_id not in columns:
+            columns += (region_id,)
+        #
+        if APDBTCONST.PTYPE in kwargs:
+            kwargs[APDBTCONST.PTYPE] = self._update_ptype_filter(
+                kwargs[APDBTCONST.PTYPE]
+            )
+        #
+        kwargs.setdefault(
+            APDBTCONST.BTYPE, APDCONST.FILTER_DEFAULTS[APDBTCONST.BTYPE]
+        )
+        #
+        q = self._load_query_init(*columns, **kwargs)
+        #
+        if label is None:
+            label = APDCONST.CELLS_GEOMETRIES_LABEL
+        #
+        cells, _, label = self.__get_spatial_keys_from_dataframe(
+            self.gquery(q, geometry_id=geometry_id),
+            region_id=region_id,
+            instance_id=instance_id,
+            label=label,
+        )
+        #
+        self.add_astro_shape(cells, label=label, append=append)
