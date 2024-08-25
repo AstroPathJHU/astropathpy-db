@@ -31,19 +31,20 @@ class APDBTCONST:
     # TABLE NAMES
     ANNOTATIONS = "annotations"
     CELLTAG = "celltag"
+    CELLGEOM = "cellgeom"
     ZOOMC = "zoomC"
 
     # COLUMN NAMES
     BATCHID = "batchid"
-    PTYPE = "ptype"
     PHENOTYPE = "phenotype"
-    EXPRPHENOTYPE = "exprphenotype"
     LAYER = "layer"
     COLOR = "color"
     PX = "px"
     PY = "py"
     SAMPLEID = "sampleid"
-    CELLID = "sampleid"
+    CELLID = "cellid"
+    PTYPE = "ptype"
+    EXPRPHENOTYPE = "exprphenotype"
     X = "x"
     Y = "y"
     ZTYPE = "ztype"
@@ -51,7 +52,19 @@ class APDBTCONST:
     LEVEL = "level"
     LNAME = "lname"
     GANNO = "ganno"
+    GEOM = "geom"
     CELL_POSITIONS = ["py", "px"]
+    POS = "pos"
+    #
+    CELLTAG_SAMPLEID = "celltag.sampleid"
+    CELLTAG_CELLID = "celltag.cellid"
+    CELLTAG_PTYPE = "celltag.ptype"
+    CELLTAG_EXPRPHENOTYPE = "celltag.exprphenotype"
+    #
+    CELLGEOM_CELLID = "cellgeom.cellid"
+    CELLGEOM_BTYPE = "cellgeom.btype"
+    BTYPE = "btype"
+    CELLGEOM_GEOM = "cellgeom.geom"
 
 
 @dataclass
@@ -89,7 +102,7 @@ class APDCONST:
     """
     Label used to identify a sample's cell geometry data.
     """
-    CELLS_POINTS_LABEL = f"{CELLS_LABEL}_points"
+    CELLS_POINTS_LABEL = f"{CELLS_LABEL}_positions"
     """
     Label used to identify a sample's cell point data.
     """
@@ -121,6 +134,7 @@ class APDCONST:
             "include": False,
         },
         "sampleid": {"sampleid": "<self>"},
+        "btype": {"btype": 0, "table_name": "cellgeom"},
     }
     #
     TABLE_NAME = "table_name"

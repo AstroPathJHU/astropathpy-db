@@ -412,13 +412,21 @@ class SciBase:
     @staticmethod
     def convert_to_geom(df, geometry_id: str) -> GeoDataFrame:
         """
-        Convert a pandas dataframe of geoseries data to a geopandas dataframe.
+        Convert :class:`~pandas.DataFrame` to :class:`~geopandas.GeoDataFrame`.
 
-        The ``geometry_id`` will be converted to the
-        :class:`~geopandas.GeoDataFrame` ``geometry`` key by first applying
-        ``shapely.wkb.loads`` or ``shapely.wkt.loads`` based on the detected
-        column type. This is important because the ``geometry`` data types
-        can only be returned from the database as either a string or as binary.
+        ``geometry`` data types can only be returned from the database as
+        either a ``string`` or as ``binary``, using the ``mssql`` methods
+        ``.STAsText()`` or ``.STAsBinary()`` to convert respectively.
+
+        :meth:`~.SciBase.convert_to_geom` then detects if the ``geometry_id``
+        column from the query result is a ``string`` or a ``string`` returned
+        in ``binary`` formatting. Next, it appropriately converts the data
+        type to a :class:`~geopandas.GeoSeries` using ``shapely.wkb.loads``
+        or ``shapely.wkt.loads`` and appends the rest of the queries columns
+        to return a :class:`~geopandas.GeoDataFrame`.
+
+        Note:
+            Empty geometries will be removed before returning.
 
         Args:
             df: The input data frame.
@@ -459,21 +467,40 @@ class SciBase:
         """
         Run :meth:`~.SciBase.query` and convert the id to a geometry type.
 
-        Args:
-            args: Positional arguments for :meth:`~.SciBase.query`.
-            geometry_id: Argument to specify the name of the geometry
-                column (default: 'wkt'), if ``None`` query will
-                be returned as normal.
-            kwargs: keyword arguments for :meth:`~.SciBase.query`
+        Passes the resultant query output to
+        :meth:`~.SciBase.convert_to_geom`, which converts the output
+        query to a :class:`~geopandas.GeoDataFrame` using the
+        ``geometry_id`` to specify the name of the ``geometry`` key.
 
-        SeeAlso:
-            :meth:`~.SciBase.query`
+        Note:
+            ``geometry`` data types can only be returned from the database
+            as either a ``string`` or as ``binary``.
+            :meth:`~.SciBase.convert_to_geom` then converts the data type
+            to a :class:`~geopandas.GeoSeries`.
+
+        Note:
+            Empty geometries will be removed before returning.
+
+        Args:
+            *args: Positional arguments for :meth:`~.SciBase.query`.
+            geometry_id: Argument to specify the name of the geometry
+                column (Defaults to 'wkt'). If ``None`` query will
+                be returned as normal.
+            **kwargs: keyword arguments for :meth:`~.SciBase.query`
+
+        .. seealso::
+
+            :meth:`~.SciBase.query`:
+                - For details on the query implementation.
+            :meth:`~.SciBase.convert_to_geom`:
+                - For details on converting the resultant query to
+                  a :class:`~geopandas.GeoDataFrame`.
         """
         if geometry_id is None:
             return self.query(*args, **kwargs)
         return self.convert_to_geom(self.query(*args, **kwargs), geometry_id)
 
-    def get_sql_table(self, table_name: str) -> DataFrame:
+    def _get_sql_table(self, table_name: str) -> DataFrame:
         """
         Selects a specified table from a database.
 
