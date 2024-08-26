@@ -1,7 +1,9 @@
 {% if obj.display %}
    {% if is_own_page %}
-:py:meth:`{{ obj.id }}`
-==========={{ "=" * obj.id | length }}
+:html_theme.sidebar_secondary.remove:
+
+:py:meth:`~{{ obj.id }}`
+================{{ "=" * obj.id | length }}
 
    {% endif %}
 .. py:method:: {{obj.id }}({{ obj.args }})

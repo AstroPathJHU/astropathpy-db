@@ -4,65 +4,60 @@ Builds an AstroDB object.
 Mirroring some of the objects from the database.
 """
 
-from .dbsession.builddbsession import LoadDBSession
-from .wsimirror.wsimirrorbase import WsiMirror
+from typing import Optional
+
+from .builddbsession import LoadDBSession
 from ..logging.exceptions import DatabaseNotValidError
 from ..shared._constants import APDBWSICONST
-from ..shared.utils.sql import SQL
+from .sql import SQL
+from .wsimirror import WsiMirror
 
 
 class AstroDB(WsiMirror, SQL):
     """
-    This is the base class for connecting to the databases.
+    This is the base class for connecting to the AstroPath databases.
 
-    The class creates instance objects for multiple databases by building
-    connections to the database in two ways. First, via an sqlalchemy mapping
-    using :class:`.LoadDBSession`. Second, by mirroring smaller tables in
-    defined properties via it's ``Base`` :class:`.WsiMirror`.
+    The class builds unique connections to the database in a few ways.
+    First, we use the ``credentials`` arguments defined in :class:`.AstroDB`
+    to login into the ``SciServer``. Next,
+    :ref:`sqlalchemy<sqlalchemy:index_toplevel>` is used to create an
+    Object Relational Mapping (ORM), storing the ORMs as attributes in the
+    class instance. Finally smaller utility tables and views are defined
+    as properties within the class for easy referencing downstream and
+    *context* specific caching.
 
-    The sqlalchemy mappings are added as properties with the same name as the
-    database (``self.wsi01``, ``self.wsi02``, etc) and are built when the
-    database name is changed or by :meth:`~.AstroDB.load_db_session`. Since
-    the database mappings are held in a ``self.[context]`` variable we can
-    access multiple databases at once, after the mappings have been
-    generated (ex: ``self.[context1]``, ``self.[context2]``).
+    As described in the :ref:`introduction_doc`, each project in *AstroPath*
+    is typicaly contained in a separate database *context*. The ORMs for
+    each database *context* accessed (or loaded) are added as
+    attributes to the class instance, with the same name as the *context*.
+    For example, for the 'wsi01' and 'wsi02' *contexts* the ORM can be
+    accessed with ``AstroDB.wsi01`` and ``AstroDB.wsi02``, respecitively.
+    Importantly, the only *context* attribute filled on class initialization
+    is the one for the input :attr:`~.AstroDB.database` value. Other ORM
+    attributes can be filled by changing the :attr:`~.AstroDB.database` to a
+    new *context* or by using :meth:`~.AstroDB.load_db_session` (which will
+    keep the current :attr:`~.AstroDB.database` value). Using the *context*
+    specific attributes we can access multiple databases at once
+    after the mappings have been generated to query across projects.
 
-    The :class:`.WsiMirror` properties, when called, populate with data from
-    the table of the same name in the current :attr:`~.SciBase.database`. This
-    allows us to cache some data from the current active database on the fly.
-    These tables are grouped into three properties, shown below.
+    The *context* specific properties noted above, populate with data from
+    the current :attr:`~.AstroDB.database` when called and clear out when
+    the :attr:`~.AstroDB.database` is changed. This allows us to cache some
+    data from the current active database in memory for things like a list
+    of the tables in the database or the markers targeted by a panel. See the
+    properties :attr:`~.AstroDB.cellmeta`, :attr:`~.AstroDB.metadata`, and
+    :attr:`~.AstroDB.schema` below for details on what is stored in the
+    properties.
 
-    Table groups inherited from :class:`.WsiMirror`:
-        - :attr:`~.WsiMirror.cellmeta`: data related to cell types for the
-          current :attr:`~.SciBase.database` context.
-        - :attr:`~.WsiMirror.metadata`: cohort level, such as the clinical
-          data for the current :attr:`~.SciBase.database`.
-        - :attr:`~.WsiMirror.schema`: lists of available tables, procedures,
-          and functions for the current :attr:`~.SciBase.database`.
+    .. seealso::
 
-    The property names above link to the :class:`.WsiMirror` References which
-    lists the specific table naming/methods available in each of the
-    properties. Examples of accessing these variables are at the end of the
-    Connecting to *AstroPath* with ``AstroDB`` in the
-    :ref:`Examples and Tutorials` section of the documentation. The
-    :attr:`~.WsiMirror.cellmeta` also supplies a few other distinct properties
-    which are used throughout the code and may be useful elsewhere.
-
-    Other methods and attributes inherited from :attr:`.WsiMirror.cellmeta`:
-        - ``get_phenotype``: select a phenotype string from a ptype
-        - ``get_ptype``: select the ptype number from a phenotype input
-        - :attr:`~.CellMeta.mixing_matrix`: mx3 color matrix for images.
-        - :attr:`~.CellMeta.expression_columns`
-        - :meth:`~.CellMeta.set_ptype_colors`: Set colors for phenotype to
-          mixing matrix.
+        :ref:`connecting_with_astrodb_example`,
+        :ref:`query_with_raw_sql_example`,
+        :ref:`query_with_sqlalchemy_example`
 
     Args:
-        autobuild: Whether or not to autobuild the sqlalchemy mappings.
-            Applying the sqlalchemy mappings can add extra time when building
-            the objects. Setting ``autoload`` to ``False`` will build the object
-            much faster and may be useful if not using sqlalchemy constructs to
-            query the data. This should not effect most internal functionality
-            as most the queries there are written in raw SQL.
+        args: Positional arguments for :class:`.SciBase`.
+        kwargs: Keyword arguments for :class:`.SciBase`.
     """
 
     wsi_dbs_metadata: dict = APDBWSICONST.WSI_DATABASES
@@ -84,11 +79,11 @@ class AstroDB(WsiMirror, SQL):
         slide.
     """
 
-    def __init__(self, *args, autobuild: bool = True, **kwargs):
+    def __init__(self, *args, **kwargs):
         #
         super().__init__(*args, **kwargs)
         #
-        if autobuild:
+        if "db_connection" not in kwargs:
             self._create_db_attr(*args, **kwargs)
 
     def _database_setter(self, value):
@@ -98,53 +93,58 @@ class AstroDB(WsiMirror, SQL):
         super()._database_setter(value)
         self.load_db_session(db=self.database)
 
-    def load_db_session(self, db=None, **kwargs):
+    def load_db_session(
+        self, db: Optional[str] = None, reload: Optional[bool] = False, **kwargs
+    ) -> None:
         """
-        Create a database sqlalchemy mapping instance.
+        Create an ORM mapping of ``db`` and store as a named attribute.
 
-        Only runs if it previously exist. Will default to the active
-        :attr:`~.SciBase.database` if no db is provided.
+        The ORM attribute will be named by the ``db`` specified.
+
+        Only generates the ORM attribute if it did not previously
+        exist. Will default to the active :attr:`~.AstroDB.database`
+        if no ``db`` is provided.
 
         Args:
-            db: the database to load a new session for.
-                we use db to allow for multiple database stores
+            db: The database to load a new session for (Defaults to the
+                :attr:`~.AstroDB.database` attribute value).
+            reload: Reload the ORM, useful if the database changes
+                during analysis.
         """
-        if not hasattr(self, f"{db}"):
+        if not hasattr(self, f"{db}") or reload:
             self._create_db_attr(db=db, **kwargs)
 
-    # is this needed?
-    def reload_db_session(self, *args, **kwargs):
+    def _create_db_attr(self, *args, db: Optional[str] = None, **kwargs):
         """
-        Reset the database sqlalchemy mapping instance.
+        Private method for an ORM mapping of ``db``, accepting positional args.
 
-        Wraps :meth:`~.AstroDB._create_db_attr` and will
-        accept the ``db`` argument. Will default to the active
-        :attr:`~.SciBase.database` if no db is provided.
+        The ORM attribute will be named by the ``db`` specified.
 
-        This is useful when ``autobuild`` was set to false on first
-        initialization of the mapping instance.
-        """
-        self._create_db_attr(*args, **kwargs)
-
-    def _create_db_attr(self, *args, db: str = None, **kwargs):
-        """
-        Create the database sqlalchemy mapping instance adding it as an
-        attribute to the class. Will default to the active
-        :attr:`~.SciBase.database` if no db is provided.
+        Only generates the ORM attribute if it did not previously
+        exist. Will default to the active :attr:`~.AstroDB.database`
+        if no ``db`` is provided.
 
         Args:
-            db: the database to load a new session for (we use a different
-                name here to allow for multiple database stores).
+            db: The database to load a new session for (Defaults to the
+                :attr:`~.AstroDB.database` attribute value).
         """
         if db is None:
             db = self.database
+        #
         self._check_valid_database(db)
-        setattr(self, f"{db}", LoadDBSession(*args, db=db, **kwargs))
+        #
+        setattr(
+            self,
+            f"{db}",
+            LoadDBSession(
+                *args, db=db, db_connection=self._casjobs_urllib3_pool, **kwargs
+            ),
+        )
 
     @staticmethod
     def _check_valid_database(database: str) -> None:
         """
-        Check if the database has been defined for the package.
+        Check if the database *context* has been defined for the package.
 
         Args:
             database: the database to check

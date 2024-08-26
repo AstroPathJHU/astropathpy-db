@@ -12,7 +12,7 @@ import shutil
 import yaml as yml
 
 from ...astrodb.astrodbutils import AstroDB
-from ...astrodb.dbsession.builddbsession import LoadDBSession
+from ...astrodb.builddbsession import LoadDBSession
 
 
 @dataclass

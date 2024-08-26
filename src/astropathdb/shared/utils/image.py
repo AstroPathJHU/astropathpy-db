@@ -6,6 +6,7 @@ basic utilities classes for images
 from dataclasses import dataclass
 
 import cv2
+from geopandas import clip as gclip
 import numpy
 
 
@@ -292,3 +293,41 @@ class ImageUtils:
             return self.immask(self.imthreshold_image(image, threshold))
         #
         raise ValueError("threshold_method must be max, median, or image")
+
+
+def scale_geom(self, gdf, bb, clip: bool = True, shift: bool = True):
+    """
+    Scale a geometry object.
+
+    If xmin and ymin are included, will also shift the annotation to
+    that origin. If xmax and ymax are also included will clip the
+    region with a bounding box
+
+    Args:
+        gdf: the geometry object to scale/shift
+    """
+    #
+    if clip:
+        gdf = gclip(
+            gdf,
+            (
+                bb["xmin"],
+                bb["ymin"],
+                bb["xmax"],
+                bb["ymax"],
+            ),
+        )
+    #
+    if shift:
+        gdf = gdf.geometry.translate(-bb["xmin_offset"], -bb["ymin_offset"])
+    #
+    gdf = gdf.scale(
+        self.resolution.scale,
+        self.resolution.scale,
+        origin=(0, 0, 0),
+    )
+    #
+    # geopandas uses the middle of the pixel for the referencing
+    # but AstroPath uses the edge
+    #
+    return gdf.geometry.translate(-0.5, -0.5)

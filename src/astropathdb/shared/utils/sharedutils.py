@@ -1,67 +1,8 @@
 """
-basic utilities classes
+Shared utility classes for the package
 """
 
 import re
-import geopandas
-from sqlalchemy import create_engine
-from sqlalchemy import MetaData
-
-
-class DBUtils:
-    """
-    create a direct connection to the database. specifically
-    helpful when we need to write a table to the database.
-    More advanced permissions are needed for this.
-    """
-
-    def __init__(self):
-        self.dbengine = None
-        self.dbmeta = None
-        self.creds = dict.fromkeys({"username", "password", "IP", "port"})
-
-    def open_connection(self, database="test"):
-        """
-        create a direct database connection and return
-        the engine as well as the meta data object
-        for that database.
-
-        Args:
-            creds: a dictionary with username, password,
-                IP and port for the connection.
-            database: database to connect to
-        """
-        #
-        self.dbengine = create_engine(
-            f"""mssql+pymssql://{self.creds['username']}:{
-                self.creds['password']}@{self.creds['IP']}:{
-                self.creds['port']}/{database}""",
-        )
-        self.dbmeta = MetaData()
-        self.dbmeta.reflect(bind=self.dbengine)
-
-    def write_to_database(
-        self, data, table_name, if_exists="append", index=False
-    ):
-        """
-        write data to the database
-
-        Args:
-            data: the data to write
-            table_name: the table name to write to
-            if_exists: how to handle the write if the table
-                already exists
-            index: whether or not to create an index on the table
-        """
-        if self.dbengine is None:
-            self.open_connection()
-        #
-        if isinstance(data, geopandas.GeoDataFrame):
-            data = geopandas.GeoDataFrame.to_wkt(data)
-        #
-        data.to_sql(
-            name=table_name, con=self.dbengine, if_exists=if_exists, index=index
-        )
 
 
 class ClassUtils:

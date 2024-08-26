@@ -32,6 +32,10 @@ class DCONST:  # pylint: disable=too-few-public-methods
     ANNDATA_UNS_MERGE_TYPE = "unique"
     ANNDATA_JOIN_TYPE = OUTER_JOIN
     ANNDATA_FILL_VALUE = 0
+    #
+    # spatial data variable names
+    #
+    SPATIAL_UNS_KEY = "spatial"
 
 
 class FCONST:  # pylint: disable=too-few-public-methods
