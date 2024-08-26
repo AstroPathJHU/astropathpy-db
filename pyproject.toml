@@ -68,7 +68,7 @@ jupyter = [
 
 sciserver = [
     "numexpr==2.8.4",
-    "bottleneck==1.3.6"
+    "bottleneck==1.3.6",
 ]
 
 [tool.black]
