@@ -16,6 +16,7 @@ from sqlalchemy import MetaData
 from sqlalchemy.dialects.mssql import dialect
 from sqlalchemy.sql.expression import ClauseElement
 import SciServer.CasJobs as cj
+import SciServer.Config as cj_config
 
 from .casjobs_exten import CasJobsUrllib3
 from .casjobs_exten import CASJOBSDCONST
@@ -128,7 +129,7 @@ class SciBase:
         Checks for access to the sciserver.
         """
         #
-        if cj.Authentication.token.value is None:
+        if cj.Authentication.token.value is None and not cj_config.isSciServerComputeEnvironment():
             return False
         #
         return True
