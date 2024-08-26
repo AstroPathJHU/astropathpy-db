@@ -142,7 +142,7 @@ def apply_rgb_transformation(*args, **kwargs):
             loading the image if it has not yet been loaded.
         label: The label for the element which will be appended according
                 to :meth:`.AstroSample.lookup_element` (Defaults to
-                "rgb\\_\\ :attr:`.AstroSample.resolution.level`").
+                "rgb\\_\\ :attr:`.AstroSample.resolution`").
         contrast: A value for changing the contrast of the image
             transformation (Defaults to 1).
         scaling: A value for changing the scaling of the image
