@@ -38,11 +38,11 @@ jobs:
         REPO: plantuml/plantuml
         DOWNLOAD_URL: 'http://github.com/plantuml/plantuml/releases/latest/download/plantuml.jar'
       run: |
-        mkdir -p /home/runner/work/astropathpy-db/docs/_extens
+        mkdir -p /home/runner/work/astropathpy-db/astropathpy-db//./docs/_extens
         gh release download --repo "$REPO" \
             --pattern 'plantuml.jar' \
-            --output '/home/runner/work/astropathpy-db/docs/_extens/plantuml.jar'
-        chmod +x /home/runner/work/astropathpy-db/docs/_extens/plantuml.jar
+            --output '/home/runner/work/astropathpy-db/astropathpy-db/./docs/_extens/plantuml.jar'
+        chmod +x /home/runner/work/astropathpy-db/astropathpy-db//./docs/_extens/plantuml.jar
     - id: deployment
       uses: sphinx-notes/pages@v3
       with:

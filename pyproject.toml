@@ -35,6 +35,7 @@ dependencies = [
     "shapely",
     "spatialdata",
     "sqlalchemy>=2",
+    "torch",
     "urllib3",
 ]
 
