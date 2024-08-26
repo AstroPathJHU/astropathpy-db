@@ -129,7 +129,10 @@ class SciBase:
         Checks for access to the sciserver.
         """
         #
-        if cj.Authentication.token.value is None and not cj_config.isSciServerComputeEnvironment():
+        if (
+            cj.Authentication.token.value is None
+            and not cj_config.isSciServerComputeEnvironment()
+        ):
             return False
         #
         return True
