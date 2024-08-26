@@ -132,9 +132,9 @@ autoapi_template_dir = pathlib.Path(os.path.abspath("./_templates"))
 # expects plantuml.jar in _extens folder
 # won't be loaded to github.
 #
-plantuml_jar = f"{os.path.abspath('.')}/_extens/plantuml.jar"
-plantuml = f"java -jar {plantuml_jar}"
-plantuml_output_format = "svg"
+# plantuml_jar = f"{os.path.abspath('.')}/_extens/plantuml.jar"
+# plantuml = f"java -jar {plantuml_jar}"
+# plantuml_output_format = "svg"
 
 # don't document SpatialData elements
 spatialdata_elements = [
