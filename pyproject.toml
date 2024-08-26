@@ -52,7 +52,7 @@ docs = [
     "pydata-sphinx-theme",
     "sphinx",
     "sphinxcontrib-plantuml",
-    "sphinx-autoapi==3.1.0b0",
+    "sphinx-autoapi>=3.2",
     "sphinx-autodoc-typehints",
     "sphinx-design",
 ]

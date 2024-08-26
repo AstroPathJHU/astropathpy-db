@@ -11,8 +11,9 @@ import cv2
 import numpy
 from pandas import DataFrame
 
-from ...shared.utils.resolution_mapping import BoundingBox
+from .resolution_mapping import BoundingBox
 from ...shared._constants import IMGCONST, DCONST, APDBTCONST
+
 
 from ...logging.exceptions import (
     InvalidImageQueryError,
@@ -101,12 +102,12 @@ class ImageBase(BoundingBox):
             and y <={ymax_tile}
 
         Args:
-            x: Indicates either a range of tiles (as a tuple) or specific
-                tile for the tile filter clause in the x dimension. If left
-                empty, a filter on the x dimension will not be applied.
-            y: Indicates either a range of tiles (as a tuple) or specific
-                tile for the tile filter clause in the y dimension. If left
-                empty, a filter on the y dimension will not be applied.
+            x: Indicates either a range of tiles or pixels (as a tuple) or
+                specific tile for the x dimension. If left empty, a filter
+                on the x dimension will not be applied.
+            y: Indicates either a range of tiles or pixels (as a tuple) or
+                specific tile for the y dimension. If left empty, a filter
+                on the y dimension will not be applied.
             ztype: The component image layer from the image. If left empty,
                 it will return all component layers.
         """
@@ -136,6 +137,12 @@ class ImageBase(BoundingBox):
         Builds a list of queries for a samples image.
 
         The queries are separated by distinct x values.
+
+        Args:
+            parallel_level: resolution level at which to submit queries in
+                parallel, the default is >7.
+            force_parallel: If set to ``True`` this will force all queries
+                greater than 3 to be submitted in parallel.
         """
         #
         tiles_to_query = self.bb[IMGCONST.XY_TILES][
@@ -227,21 +234,28 @@ class ImageBase(BoundingBox):
         image queries greater than 3 in parallel.
 
         Args:
-            x: Indicates either a range of tiles (as a tuple) or specific
-                tile for the tile filter clause in the x dimension. If left
-                empty, a filter on the x dimension will not be applied.
-            y: Indicates either a range of tiles (as a tuple) or specific
-                tile for the tile filter clause in the y dimension. If left
-                empty, a filter on the y dimension will not be applied.
+            x: Indicates either a range of tiles or pixels (as a tuple) or
+                specific tile for the x dimension. If left empty, a filter
+                on the x dimension will not be applied.
+            y: Indicates either a range of tiles or pixels (as a tuple) or
+                specific tile for the y dimension. If left empty, a filter
+                on the y dimension will not be applied.
             coords_type: Indicates if the input coordinates are in 'tiles' or
-                'pixels'.
+                'pixels'. See :ref:`zoomC table<zoomc_schema>` for more
+                details about tiles.
             ztype: The component image layer from the image. If left empty,
                 it will return all component layers.
-            parallel_level: Level at which to submit queries in parallel, the
-                default is >7.
+            parallel_level: resolution level at which to submit queries in
+                parallel, the default is >7.
             force_parallel: If set to ``True`` this will force all queries
                 greater than 3 to be submitted in parallel.
-            kwargs: keyword arguments for :meth:`~.SciBase.query`.
+            **kwargs: keyword arguments for :meth:`~.SciBase.query`.
+
+        .. seealso::
+
+            For details on implementation see :meth:`.AstroSample.load_image`
+            and :meth:`~.ImageBase.query_and_stitch_image`. For details
+            regarding ``kwargs`` see :meth:`~.SciBase.query`.
         """
         #
         self._set_bb_xy(x, y, coords_type)
@@ -362,19 +376,26 @@ class ImageBase(BoundingBox):
         #
         return self._stitch_tiles(arrays)
 
-    def query_and_stitch_image(self, *args, level=None, **kwargs):
+    def query_and_stitch_image(self, *args, resolution=None, **kwargs):
         """
         Query an image from the database, stitch it, and return it.
 
         Args:
-            args: Positional arguments that will be passed to
+            *args:: Positional arguments that will be passed to
                 :meth:`~.ImageBase.query_image`.
-            kwargs: Keyword arguments that will be passed to
+            resolution: resolution to set for the image.
+            **kwargs: Keyword arguments that will be passed to
                 :meth:`~.ImageBase.query_image`.
+
+        .. seealso::
+
+            For details on ``kwargs`` see :meth:`~.ImageBase.query_image`
+            and :meth:`~.SciBase.query`. For details on implementation
+            see :meth:`.AstroSample.load_image`.
         """
         #
-        if level is not None:
-            self.resolution = level
+        if resolution is not None:
+            self.resolution = resolution
         #
         return self._df_to_image(
             self.query_image(*args, output_format="pandas_concat", **kwargs)

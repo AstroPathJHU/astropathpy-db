@@ -5,8 +5,7 @@ basic class for graphing and visualizing things
 from collections.abc import Mapping
 from math import ceil
 from types import MappingProxyType
-from typing import Any
-from typing import Optional
+from typing import Any, Optional
 
 from matplotlib import font_manager
 import matplotlib.pyplot as plt
@@ -42,55 +41,51 @@ class VizBase:  # pylint: disable=too-few-public-methods
         self,
         spatial: AstroSample,
         ax=None,
-        axes_visible: Optional[bool] = False,
-        coordinate_system: Optional[str] = "global",
-        sampleid: Optional[int] = None,
+        axes_visible: Optional[bool] = True,
         fig_kwargs: Mapping[str, Any] = MappingProxyType({}),
         **kwargs,
     ):
         self.spatial = spatial
-        self.sampleid = sampleid
-        self.coordinate_system = coordinate_system
         #
         self.__fig_defaults(fig_kwargs)
         self.__axes_visible = axes_visible
         self.ax = ax
         self.fig = None
-        self.__axes_kwargs = kwargs
+        self._axes_kwargs = dict(kwargs)
         #
+
+    @staticmethod
+    def _init_default_kwd_dict(
+        kwargs: Mapping[str, Any], new_kwarg_element: str
+    ) -> dict:
+        #
+        kwargs = dict(kwargs)
+        #
+        if new_kwarg_element in kwargs:
+            return dict(kwargs[new_kwarg_element])
+        #
+        return {}
 
     def __fig_defaults(self, fig_kwargs):
         #
         fig_kwargs = dict(fig_kwargs)
         #
-        self.__fig_kwargs = fig_kwargs
+        self._fig_kwargs = fig_kwargs
 
     def __create_fig(self):
         """
         create a figure if it does not exist
         """
         if self.ax is not None:
-            self.ax.set(**self.__axes_kwargs)
+            self.ax.set(**self._axes_kwargs)
         else:
-            self.fig = plt.figure(**self.__fig_kwargs)
-            self.ax = plt.axes(**self.__axes_kwargs)
+            self.fig = plt.figure(**self._fig_kwargs)
+            self.ax = plt.axes(**self._axes_kwargs)
 
         if not self.__axes_visible:
             self.ax.axis("off")
-        # if ax is not None:
-        #    self.ax = ax
-        #    self.ax.set(**kwargs)
-        # elif plt.get_fignums():
-        #    self.ax = plt.gca()
-        #    self.ax.set(**kwargs)
-        # else:
-        #    self.fig = plt.figure(**self.fig_kwargs)
-        #    self.ax = plt.axes(**kwargs)
-        #
-        # if not self.__axes_visible:
-        #    self.ax.axis("off")
 
-    def render(self):
+    def show(self):
         """
         show the figure
         """
@@ -118,20 +113,21 @@ class SubPlots:  # pylint: disable=too-few-public-methods
     Class to create subplots and apply formatting.
     """
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, columns=2, set_aspect=True, **kwargs):
         #
-        rows = ceil(len(args) / 4)
+        rows = ceil(len(args) / columns)
         self.fig, self.axs = plt.subplots(
-            rows, len(args), **self.__fig_defaults(kwargs)
+            rows, columns, **self.__fig_defaults(kwargs)
         )
         self.axs = self.axs.flatten()
         #
         for i, pl in enumerate(args):
             pl.ax = self.axs[i]
-            pl.render()
+            pl.show()
         #
-        for ax in self.axs:
-            ax.set_aspect("equal", adjustable="box")
+        if set_aspect:
+            for ax in self.axs:
+                ax.set_aspect("equal", adjustable="box")
 
     def __fig_defaults(self, fig_kwargs):
         #

@@ -19,197 +19,212 @@ class ShowCells(ShowAnno):
     use default matrix for the colors of the cells.
     """
 
+    PLOT_PARENT = "CELLS"
+
     def __init__(
         self,
         *args,
         data_type: Optional[str] = "geoms",  # geoms or points
         cells_element_id: Optional[str] = None,
-        cellsvisible: Optional[bool] = True,
         cells_kwargs: Mapping[str, Any] = MappingProxyType({}),
         **kwargs,
     ):
         #
-        if "annovisible" not in kwargs:
-            kwargs["annovisible"] = False
-        #
         super().__init__(*args, **kwargs)
+        # APDCONST.CELLS_GEOMS_LABEL
         #
-        if data_type == "geoms":
-            element_label = APDCONST.CELLS_GEOMS_LABEL
-            self.__data_type = "geoms"
-        elif data_type == "points":
-            element_label = APDCONST.CELLS_POINTS_LABEL
-            self.__data_type = "points"
-        else:
-            raise ValueError(
-                f"data_type must be 'points' or 'geoms' not {data_type}"
-            )
+        self.__cells_data = None
+        self.__data_type = data_type
         #
-        self.__cells_defaults(cells_kwargs)
-        self.__cellsvisible = cellsvisible
-        #
-        if not cellsvisible:
+        if self.PLOT_PARENT != "CELLS" and cells_element_id is None:
             return
         #
+        self.__get_cells(cells_element_id)
+        self.__cells_defaults(cells_kwargs)
+
+    def __get_cells(self, cells_element_id):
+        #
+        if self.__data_type == "geoms":
+            element_label = APDCONST.CELLS_GEOMETRIES_LABEL
+        elif self.__data_type == "points":
+            element_label = APDCONST.CELLS_POINTS_LABEL
+        else:
+            raise ValueError(
+                f"data_type must be 'points' or 'geoms' not {self.__data_type}"
+            )
+
         cell_keys = self.spatial.lookup_element(
-            element_label, self.spatial.shapes
+            self.spatial.shapes, element_label
         )
         #
-        ganno = None
-        #
         if cells_element_id is not None:
-            ganno = self.spatial.shapes[cells_element_id]
+            #
+            self.__cells_data = self.spatial.shapes[cells_element_id].copy()
+            #
         elif len(cell_keys) > 0:
             cells_element_id = cell_keys[0]
-            ganno = pandas.concat(
+            self.__cells_data = pandas.concat(
                 [self.spatial.shapes[cell_id] for cell_id in cell_keys]
             )
         #
-        if ganno is not None:
-            ganno["geometry"] = self._clip_and_transform(
-                ganno, cells_element_id
-            )
+        if self.__cells_data is None:
+            return
         #
-        self.__cells = ganno
+        self.__cells_data["geometry"] = self._clip_and_transform(
+            self.__cells_data, cells_element_id
+        )
 
-    def __global_cell_defaults(self, cells_kwargs):
-        cells_kwargs = dict(cells_kwargs)
-        if "lw" not in cells_kwargs:
-            cells_kwargs["lw"] = 0.25
-        return cells_kwargs
+    def __geoms_defaults(self):
+        #
+        if self.__data_type != "geoms":
+            return
+        #
+        self.__cells_kwargs.setdefault("alpha", 0.25)
+        self.__cells_kwargs.setdefault("lw", 0.45)
+        #
 
-    def __points_defaults(self, cells_kwargs):
-        if "alpha" not in cells_kwargs:
-            cells_kwargs["alpha"] = 0.75
-        if "edgecolor" not in cells_kwargs:
-            cells_kwargs["edgecolor"] = "none"
-        return cells_kwargs
+    def __points_defaults(self):
+        #
+        if self.__data_type != "points":
+            return
+        #
+        self.__cells_kwargs.setdefault("alpha", 0.75)
+        self.__cells_kwargs.setdefault("edgecolor", "none")
+        self.__cells_kwargs.setdefault("lw", 0.25)
+        if "radius" in self.__cells_data.columns:
+            self.__cells_kwargs.setdefault(
+                "markersize", self.__cells_data["radius"]
+            )
 
-    def __geoms_defaults(self, cells_kwargs):
-        if "alpha" not in cells_kwargs:
-            cells_kwargs["alpha"] = 0.6
-        return cells_kwargs
+    def __set_phenotype_color_defaults(self):
+        """
+        By default the cells geoms are plotted based on their phenotypes.
 
-    def __color_defaults(self, cells_kwargs, cells_df):
+        Adding a color, column, or cmap will superceed that formatting.
+        We also set the colors to be the same as the colors in the mixing
+        matrix, using the merge config table to map between the mixing matrix.
+        """
+        if any(
+            key in self.__cells_kwargs for key in ["column", "cmap", "color"]
+        ):
+            return
+        #
+        # update colors in phenotype cellmeta table with mixing matrix colors
         #
         self.spatial.cellmeta.set_ptype_colors()
         #
-        if "phenotype" not in cells_df.columns:
-            cells_df = cells_df.join(
+        # if phenotype column does not exist but ptype does,
+        # join the color dataframe
+        #
+        if "phenotype" not in self.__cells_data.columns:
+            #
+            if "ptype" not in self.__cells_data.columns:
+                return
+            #
+            self.__cells_data = self.__cells_data.join(
                 self.spatial.cellmeta.phenotype.set_index("ptype")[
                     ["phenotype", "color"]
                 ],
                 on="ptype",
             )
-        else:
-            cells_df = cells_df.join(
+            #
+        else:  # join based on phenotype column
+            self.__cells_data = self.__cells_data.join(
                 self.spatial.cellmeta.phenotype.set_index("phenotype")[
                     ["color"]
                 ],
                 on="phenotype",
             )
         #
-        value_counts = cells_df["phenotype"].value_counts()
-        cells_df["frequency"] = cells_df["phenotype"].map(value_counts)
-        cells_df = cells_df.sort_values(by="frequency", ascending=False)
+        self.__cells_kwargs["column"] = "phenotype"
         #
-        cells_df["phenotype"] = cells_df["phenotype"].astype("category")
-        category_to_phenotype = (
-            cells_df.groupby("color")["phenotype"].first().to_dict()
+        # sort by frequency -> need to change to datashader at low res
+        #
+        value_counts = self.__cells_data["phenotype"].value_counts()
+        self.__cells_data["frequency"] = self.__cells_data["phenotype"].map(
+            value_counts
+        )
+        self.__cells_data = self.__cells_data.sort_values(
+            by="frequency", ascending=False
         )
         #
-        cells_kwargs["column"] = "phenotype"
-        cells_kwargs["cmap"] = ListedColormap(
+        self.__cells_data["phenotype"] = self.__cells_data["phenotype"].astype(
+            "category"
+        )
+        category_to_phenotype = (
+            self.__cells_data.groupby("color")["phenotype"].first().to_dict()
+        )
+        #
+        self.__cells_kwargs["cmap"] = ListedColormap(
             sorted(
-                set(cells_df["color"].str[:-2]),
+                set(self.__cells_data["color"].str[:-2]),
                 key=lambda x: category_to_phenotype[x + "FF"],
             )
         )
         #
-        return cells_kwargs, cells_df
 
-    def __legend_defaults(self, cells_kwargs, cells_df):
+    def __legend_defaults(self):
         #
-        if "legend_kwds" in cells_kwargs:
-            legend_kwargs = cells_kwargs["legend_kwds"]
+        if "column" in self.__cells_kwargs:
+            self.__cells_kwargs.setdefault("legend", True)
+        else:
+            self.__cells_kwargs.setdefault("legend", False)
+        #
+        if not self.__cells_kwargs["legend"]:
+            return
+        #
+        if "legend_kwds" in self.__cells_kwargs:
+            legend_kwargs = self.__cells_kwargs["legend_kwds"]
         else:
             legend_kwargs = {}
         #
         # for categorical legend
         #
         if (
-            "column" in cells_kwargs
-            and cells_df[cells_kwargs["column"]].dtype.name == "category"
+            "column" in self.__cells_kwargs
+            and self.__cells_data[self.__cells_kwargs["column"]].dtype.name
+            == "category"
         ):
-            if "ncols" not in legend_kwargs:
-                legend_kwargs["ncols"] = 3
-            if "loc" not in legend_kwargs:
-                legend_kwargs["loc"] = "lower center"
-            if "framealpha" not in legend_kwargs:
-                legend_kwargs["framealpha"] = 0.9
-            if "labelcolor" not in legend_kwargs and "cmap" in cells_kwargs:
-                legend_kwargs["labelcolor"] = cells_kwargs["cmap"].colors
+            legend_kwargs.setdefault("ncols", 3)
+            legend_kwargs.setdefault("loc", "lower center")
+            legend_kwargs.setdefault("framealpha", 0.9)
+            legend_kwargs.setdefault("ncols", 3)
+            #
+            if (
+                "labelcolor" not in legend_kwargs
+                and "cmap" in self.__cells_kwargs
+            ):
+                legend_kwargs["labelcolor"] = self.__cells_kwargs["cmap"].colors
         #
         # for numerical legend
         #
         else:
-            if "fraction" not in legend_kwargs:
-                legend_kwargs["fraction"] = 0.5
-            if "shrink" not in legend_kwargs:
-                legend_kwargs["shrink"] = 0.5
+            legend_kwargs.setdefault("fraction", 0.5)
+            legend_kwargs.setdefault("shrink", 0.5)
         #
-        cells_kwargs["legend_kwds"] = legend_kwargs
+        self.__cells_kwargs["legend_kwds"] = legend_kwargs
         #
-        return cells_kwargs
 
-    def __cells_defaults(self, cells_kwargs, cells_df=None):
+    def __cells_defaults(self, cells_kwargs):
         #
-        cells_kwargs = self.__global_cell_defaults(cells_kwargs)
+        self.__cells_kwargs = dict(cells_kwargs)
         #
-        if self.__data_type == "points" and cells_df is None:
-            cells_kwargs = self.__points_defaults(cells_kwargs)
-        if self.__data_type == "geoms" and cells_df is None:
-            cells_kwargs = self.__geoms_defaults(cells_kwargs)
+        if self.__cells_data is None:
+            return
         #
-        # set colors to phenotypes
-        #
-        if (
-            cells_df is not None
-            and "column" not in cells_kwargs
-            and "cmap" not in cells_kwargs
-        ):
-            cells_kwargs, cells_df = self.__color_defaults(
-                cells_kwargs, cells_df
-            )
-            self.__cells = cells_df
-        #
-        if "column" in cells_kwargs and "legend" not in cells_kwargs:
-            cells_kwargs["legend"] = True
-        #
-        if (
-            cells_df is not None
-            and "legend" in cells_kwargs
-            and cells_kwargs["legend"]
-        ):
-            cells_kwargs = self.__legend_defaults(cells_kwargs, cells_df)
-        #
-        if (
-            self.__data_type == "points"
-            and cells_df is not None
-            and "markersize" not in cells_kwargs
-        ):
-            cells_kwargs["markersize"] = cells_df["radius"]
-        #
-        self.__cells_kwargs = cells_kwargs
+        self.__geoms_defaults()
+        self.__points_defaults()
+        self.__set_phenotype_color_defaults()
+        self.__legend_defaults()
 
-    def render(self):
-        super().render()
-        if not self.__cellsvisible:
+    def show(self):
+        #
+        super().show()
+        #
+        if self.__cells_data is None:
             return
-        if self.__cells is None:
-            return
-        self.__cells_defaults(self.__cells_kwargs, self.__cells)
-        self.__cells.plot(ax=self.ax, **self.__cells_kwargs)
+        #
+        self.__cells_data.plot(ax=self.ax, **self.__cells_kwargs)
         #
         # for geometries plot the boundaries without the alpha shading
         #
@@ -217,11 +232,11 @@ class ShowCells(ShowAnno):
             self.__data_type != "points"
             and "cmap" in self.__cells_kwargs
             and "edgecolor" not in self.__cells_kwargs
-            and "color" in self.__cells.columns
+            and "color" in self.__cells_data.columns
         ):
-            self.__cells.boundary.plot(
+            self.__cells_data.boundary.plot(
                 ax=self.ax,
-                color=self.__cells["color"],
+                color=self.__cells_data["color"],
                 lw=self.__cells_kwargs["lw"],
                 alpha=0.7,
             )

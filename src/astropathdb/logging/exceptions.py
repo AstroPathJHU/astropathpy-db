@@ -139,24 +139,3 @@ class InvalidCellFilterError(AstroPathCellError):
             )
         )
         super().__init__(*args, post=post, **kwargs)
-
-
-class InvalidAnnotationFilterError(AstroPathCellError):
-    """Exception raised"""
-
-    def __init__(self, *args, anno_filter: str, **kwargs):
-        #
-        anno_filters = ",".join(APDCONST.ANNOTATION_FILTERS)
-        #
-        astropathdb_logger.error(EXCEPT.INVALID_ANNOTATION_FILTER, anno_filter)
-        astropathdb_logger.error(
-            EXCEPT.INVALID_ANNOTATION_FILTER_2, anno_filters
-        )
-        #
-        post = " ".join(
-            (
-                f"annotation_filter: {anno_filter} does not exist.\n ",
-                f"Valid filters are {anno_filters}",
-            )
-        )
-        super().__init__(*args, post=post, **kwargs)

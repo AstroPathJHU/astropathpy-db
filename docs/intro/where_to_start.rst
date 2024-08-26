@@ -1,31 +1,36 @@
+.. include:: ./../defs/external_refs.txt
+
+.. _where_to_start:
+
 ======================================
 Where to Start?
 ======================================
 
 If you haven't requested access to the databases, head over to the 
-`SciServer website <https://sciserver.org/>`_ and create a new username and 
-password. Then send that username and password to Benjamin Green (bgreen42@jhu.edu) 
-to request access to our data group. 
+|sciserver| website and create a new username and password. Detailed directions on
+creating an account can be found on the |sciserver| website in their
+`How to use SciServer <https://www.sciserver.org/support/how-to-use-sciserver/>`_ guide.
+This guide also contains a ton of additional information and resources for understanding the
+|sciserver|. Next, send that username and password to Benjamin Green (bgreen42@jhu.edu) to
+request access to our data group. Details on data groups can also be found in the
+`How to use SciServer <https://www.sciserver.org/support/how-to-use-sciserver/>`_ guide.
+
+To start analyzing the |astropath| data, you can either create containter on
+|sciserver| or install the package locally. Details on these two workflows
+:ref:`setting_up_environments`. If you are familar with Python and want
+to analyze data on your local computer or server, you might be able to skip these
+sections and head to the :ref:`installation instructions<astropathdbpy_install>`.
+
+.. note::
+    
+   We recommend using |conda| to create a virtual environment when working locally.
+   The :ref:`local_environment` section contains a brief introduction to virtual
+   environments.
 
 Next, the :ref:`Schema<database schema>` details each table and their respective columns and is 
-a great place for new users to start so that they can familarize themselves with the database. 
-The :ref:`Schema<database schema>` also contains a dictionary of functions and stored procedures 
-installed in most if not all of the databases. 
+a great place for new users to familarize themselves with the |astropath| database schema. In
+the future, the :ref:`Schema<database schema>` will also contain a dictionary of functions and stored
+procedures installed in most if not all of the databases. 
 
-To start analyzing the SciServer data, head over to create a SciServer container and install 
-the *astropathdb* package (:ref:`directions<create containers>`) or open the package locally and 
-jump right in (:ref:`directions<install py package>`). Since the data is all held in a database 
-hosted through the SciServer, most queries can be run from a normal laptop or computer. If 
-you are new to coding or are back from a long time away, head over to (:ref:`intro for dummies`)
-for some tips on getting started.
-
-
-Helpful Resources
-======================================
-
-The `CasJobs` `API documentation <https://www.sciserver.org/support/documentation/>`_ 
-and additional details on how to use `CasJobs` to query data can be found in this
-`CasJobs guide <https://skyserver.sdss.org/CasJobs/Guide.aspx>`_ on the SciServer website. 
-
-Please refer to the `SkyServer help section <https://skyserver.sdss.org/dr17/Support/sql_help>`_ 
-for a great intro to databasing and some of the features that are available in SQL.
+Finally, the :ref:`examples_and_tutorials` section provide detailed examples querying the database
+and accessing datasets.
