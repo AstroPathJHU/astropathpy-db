@@ -75,9 +75,10 @@ directions in the :ref:`where_to_start` section of the documentation. If using a
 dataset you can skip to the :ref:`installation instructions<astropathdbpy_install>`
 and then head to the :ref:`examples_and_tutorials` or checkout the :ref:`api`.
 
+|sciserver_compute| is a compute environment offered by the |sciserver| for public use.
 For convenience, we have also included a brief introduction describing how to use
 |sciserver_compute| to access our datasets, in the :ref:`creating_containers` section. 
-|sciserver_compute| is a compute environment offered by the |sciserver| for public use. 
+
 
 Moreover, we include some very basic instructions of how to set up a local |jupyter|
 environment using |VSCode| in the :ref:`local_environment` section. Then we extend

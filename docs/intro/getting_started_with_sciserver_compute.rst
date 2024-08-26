@@ -32,16 +32,27 @@ sense now, but will become important in the future. Essentially, you will have a
 a few different folders in the container but when and how long files will exist may
 change over time. 
 
-|sciserver_compute| with |astropath| Dataset Access
+|sciserver_compute| with |astropath| Dataset & *astropathdb* Access
 ============================================================================
 
 * Create a |sciserver| account and request access as described in :ref:`where_to_start`
 * navigate to |sciserver_compute|
 * Click on *Create Container*.
 * Give the container a unique name and leave the *Domain* alone
-* Use 'SciServer Essentials 2.0' as the *Compute Image*
-* In *Data Volumes* select *BKI* or *MAGIC*
+* Use **SciServer Essentials 3.0** as the *Compute Image*
+* In *User Volumes* select *AstroPathDocumentation*
 * Click *Create* in the lower right hand corner
 
 To activate the container click on it's name in the drop down table of containers, this should
 open a new window for the container.
+
+Next, you will need to ``pip install`` the package.
+* Open a "Terminal" by clicking on the icon toward the bottom of the "Launcher" window that opens
+* Next, in the terminal add: ``pip install workspace/Storage/bgreen42/AstroPathDocumentation/astropathpy-db/. [sciserver]`` 
+
+This will install the package and may take a few minutes. Once that is finished, You can create a 
+new |jupyter| Notebook by clicking the "+" icon at the top of the |jupyter| Lab window and selecting
+|python| under *Notebook* section.
+
+Next, head over to the :ref:`examples_and_tutorials` section of the documentation to see how to run
+some analyses.

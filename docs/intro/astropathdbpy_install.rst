@@ -21,6 +21,12 @@ and use the following to install:
 
     pip install .
 
+For use in |sciserver_compute| (applies some enforced dependencies) use:
+
+.. code-block:: text
+
+    pip install .[sciserver]
+
 For use in a |jupyter| notebook, with testing and documentation support use:
 
 .. code-block:: text
