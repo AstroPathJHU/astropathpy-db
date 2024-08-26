@@ -36,6 +36,9 @@ class BuildHeatmap(ToolsBase):
         self.density: bool = density
         self.cmap = cmap
         self.alpha = alpha
+        self.table_id = self._spatial.lookup_element(
+            self._spatial.tables, "mIF"
+        )[0]
 
     def get_expression_weights(self):
         """
@@ -45,8 +48,8 @@ class BuildHeatmap(ToolsBase):
         if self.column is None:
             return None
         #
-        ids = self._spatial.tables["mIF"].var.index.get_loc(self.column)
-        d = self._spatial.tables["mIF"].X[:, ids]
+        ids = self._spatial.tables[self.table_id].var.index.get_loc(self.column)
+        d = self._spatial.tables[self.table_id].X[:, ids]
         #
         if self.log_transform:
             d = numpy.log2(d + 1e-6)
@@ -58,8 +61,8 @@ class BuildHeatmap(ToolsBase):
         """
         Use the 2D mesh function with the given params
         """
-        x = self._spatial["mIF"].obsm["spatial"][:, 1]
-        y = self._spatial["mIF"].obsm["spatial"][:, 0]
+        x = self._spatial[self.table_id].obsm["spatial"][:, 1]
+        y = self._spatial[self.table_id].obsm["spatial"][:, 0]
         #
         return self.create_2d_mesh(
             x, y, scale=self.scale, density=self.density, weights=weights
@@ -93,7 +96,7 @@ class BuildHeatmap(ToolsBase):
 
         #
         im_shape = self._spatial[
-            self._spatial.lookup_element("_image_", self._spatial.images)[0]
+            self._spatial.lookup_element(self._spatial.images, "image")[0]
         ].shape
         #
         return cv2.warpAffine(
@@ -124,12 +127,12 @@ class BuildHeatmap(ToolsBase):
         """
         #
         heatmap = numpy.transpose(heatmap, (2, 0, 1))  # reshape
-        heatmap2 = heatmap / heatmap.max()  # renormalize
+        # heatmap2 = heatmap / heatmap.max()  # renormalize
         color_mesh = (1 - self.alpha) * self._spatial[
-            self._spatial.lookup_element("_rgb_", self._spatial.images)[0]
-        ] + self.alpha * heatmap2  # add to image
+            self._spatial.lookup_element(self._spatial.images, "rgb")[0]
+        ] + self.alpha * heatmap  # add to image
         #
-        return color_mesh
+        return numpy.clip(color_mesh, 0, 255).astype("uint8")
 
     def get_heatmap(self):
         """
