@@ -18,7 +18,6 @@ license = {file = "LICENSE"}
 readme = "README.md"
 dependencies = [
     "aiohttp[speedups]",
-    "dataclasses",
     "geoalchemy2 @ git+https://github.com/beng1290/geoalchemy2.git",
     "geopandas",
     "imantics",
@@ -28,7 +27,6 @@ dependencies = [
     "matplotlib",
     "opencv-python",
     "orjson",
-    "Pillow",
     "requests",
     "scikit-image",
     "SciServer @ git+https://github.com/sciserver/SciScript-Python.git/#egg=pkg&subdirectory=py3",
@@ -36,9 +34,7 @@ dependencies = [
     "segment.anything",
     "shapely",
     "spatialdata",
-    "sqlalchemy",
-    "torch",
-    "torchvision",
+    "sqlalchemy>=2",
     "urllib3",
 ]
 
