@@ -127,10 +127,10 @@ class BuildHeatmap(ToolsBase):
         """
         #
         heatmap = numpy.transpose(heatmap, (2, 0, 1))  # reshape
-        # heatmap2 = heatmap / heatmap.max()  # renormalize
+        heatmap2 = 255 * (heatmap / heatmap.max())  # renormalize
         color_mesh = (1 - self.alpha) * self._spatial[
             self._spatial.lookup_element(self._spatial.images, "rgb")[0]
-        ] + self.alpha * heatmap  # add to image
+        ] + self.alpha * heatmap2  # add to image
         #
         return numpy.clip(color_mesh, 0, 255).astype("uint8")
 
