@@ -30,7 +30,7 @@ and is not meant to be a holistic |python| guide.
    :gutter: 4
 
    .. grid-item-card:: :material-outlined:`info;2em;sd-text-info` SciServer Compute
-      :link: creating_containers
+      :link: getting_started_with_sciserver_compute
       :link-type: doc
 
       Learn about creating a
@@ -46,5 +46,5 @@ and is not meant to be a holistic |python| guide.
 .. toctree::
    :hidden:
 
-   creating_containers
+   getting_started_with_sciserver_compute
    local_environment
