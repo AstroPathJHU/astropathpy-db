@@ -47,8 +47,13 @@ To activate the container click on it's name in the drop down table of container
 open a new window for the container.
 
 Next, you will need to ``pip install`` the package.
+
 * Open a "Terminal" by clicking on the icon toward the bottom of the "Launcher" window that opens
-* Next, in the terminal add: ``pip install workspace/Storage/bgreen42/AstroPathDocumentation/astropathpy-db/. [sciserver]`` 
+* Next, in the terminal add the follow as is: 
+
+.. code-block:: text
+
+    pip install workspace/Storage/bgreen42/AstroPathDocumentation/astropathpy-db/.[sciserver]
 
 This will install the package and may take a few minutes. Once that is finished, You can create a 
 new |jupyter| Notebook by clicking the "+" icon at the top of the |jupyter| Lab window and selecting
