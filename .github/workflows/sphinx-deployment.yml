@@ -39,7 +39,7 @@ jobs:
         DOWNLOAD_URL: 'https://github.com/plantuml/plantuml/releases/tag/v1.2024.6/download/plantuml.jar'
       run: |
         mkdir -p /home/runner/work/astropathpy-db/astropathpy-db//./docs/_extens
-        gh release download --repo "$REPO" \
+        gh release download v1.2024.6 --repo "$REPO" \
             --pattern 'plantuml.jar' \
             --output '/home/runner/work/astropathpy-db/astropathpy-db//./docs/_extens/plantuml.jar'
         chmod +x /home/runner/work/astropathpy-db/astropathpy-db//./docs/_extens/plantuml.jar
