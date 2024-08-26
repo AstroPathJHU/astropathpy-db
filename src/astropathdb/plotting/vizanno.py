@@ -48,6 +48,7 @@ class ShowAnno(ShowImage):
         #
         annos_kwargs = dict(annos_kwargs)
         annos_kwargs.setdefault("alpha", 0.05)
+        #
         if "color" not in annos_kwargs:
             annos_kwargs.setdefault("column", "lname")
         else:
@@ -62,7 +63,7 @@ class ShowAnno(ShowImage):
             annos_kwargs.setdefault(
                 "color", [p["color"] for p in plt.rcParams["axes.prop_cycle"]]
             )
-
+        #
         annos_kwargs.setdefault("lw", 0.4)
         #
         self.__annos_kwargs = annos_kwargs
@@ -75,7 +76,7 @@ class ShowAnno(ShowImage):
             # all need to be in the same initial coordinate system
             # for this to work
             annotations = self.spatial.lookup_element(
-                APDCONST.ANNOTATIONS_LABEL, self.spatial.shapes
+                self.spatial.shapes, APDCONST.ANNOTATIONS_LABEL
             )
             #
             annotation_element_id = annotations[0]
@@ -87,7 +88,7 @@ class ShowAnno(ShowImage):
             #
             ganno = annotation_element_id.copy()
             #
-            annotations = self.spatial.lookup_element("", self.spatial.shapes)
+            annotations = self.spatial.lookup_element(self.spatial.shapes, "")
             #
             annotation_element_id = annotations[0]
             annotations = []

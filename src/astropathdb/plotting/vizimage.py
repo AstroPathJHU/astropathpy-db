@@ -10,6 +10,7 @@ import xarray
 
 from ..logging.exceptions import InvalidImageKeyError
 from ..shared._constants import APDCONST
+from ..tools.compute_rgb import apply_rgb_transformation
 from .vizbase import VizBase
 
 
@@ -66,10 +67,12 @@ class ShowImage(VizBase):  # pylint: disable=too-few-public-methods
         #
         if len(rgb_keys) == 0 or contrast is not None or scaling is not None:
             #
-            contrast = contrast if contrast is not None else 3
-            scaling = scaling if scaling is not None else 60
+            contrast = contrast if contrast is not None else 1
+            scaling = scaling if scaling is not None else 150
             #
-            self.spatial.compute_rgb(contrast=contrast, scaling=scaling)
+            apply_rgb_transformation(
+                self.spatial, contrast=contrast, scaling=scaling
+            )
             rgb_keys = self.spatial.lookup_element(
                 self.spatial.images,
                 APDCONST.RGBS_LABEL,

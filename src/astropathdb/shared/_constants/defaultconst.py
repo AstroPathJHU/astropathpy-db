@@ -14,7 +14,7 @@ class APDBREF:  # pylint: disable=too-few-public-methods
     GEOM_WKT_NAME = "wkt"
 
     MIXING_MATRIX = {
-        1: "#005592",  # "#0000FF" "#89CFF0",
+        1: "#005592",  # "#0000FF" "#89CFF0","#005592"
         2: "#11FF00",  # "#7BC043",
         3: "#b3b300",  # "#FFF300" "#F4E76F" "#928600" "#FFFF00"
         4: "#D10000",  # "#FF0000" "#EE4035"
@@ -25,6 +25,9 @@ class APDBREF:  # pylint: disable=too-few-public-methods
     }
 
     IMAGE_RESOLUTION_LEVEL = 4
+
+    CONTRAST = 1
+    SCALING = 150
 
 
 class DREF:  # pylint: disable=too-few-public-methods

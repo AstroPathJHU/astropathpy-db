@@ -54,7 +54,7 @@ class ShowCells(ShowAnno):
             )
 
         cell_keys = self.spatial.lookup_element(
-            element_label, self.spatial.shapes
+            self.spatial.shapes, element_label
         )
         #
         if cells_element_id is not None:
