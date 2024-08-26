@@ -865,7 +865,7 @@ class AstroSample(BoundingBox, SpatialData):
 
             We also allow dynamic filters using
             :meth:`~.AstroSample.add_sql_filters` for some columns in
-            :ref:`cellgeom` which are readily modifable
+            :ref:`cellgeom_schema` which are readily modifable
             by passing keyword\\:mapping arguments. For example, to filter
             on ``btype`` as 1 ``btype = {'btype':1}``.
 

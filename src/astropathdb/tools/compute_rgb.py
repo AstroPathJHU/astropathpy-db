@@ -8,13 +8,20 @@ import dask.array as da
 from spatialdata.transformations import get_transformation
 
 from ..logging.exceptions import InvalidImageKeyError
-from ..shared._constants import APDCONST
+from ..shared._constants import APDCONST, APDBREF
 from .toolutils import ToolsBase
 
 
-class ComputeRGB(ToolsBase):
+class ApplyRGBTransformation(ToolsBase):
     """
-    Class for creating the RGB image and adding it to the object.
+    Private class to apply the color transformation for :class:`.AstroSample`.
+
+    .. seealso::
+
+        :func:`.apply_rgb_transformation`:
+            - For documentation on how the color transformation is applied.
+        :ref:`image_color_transformations_example`:
+            - For examples of applying different color transformations.
     """
 
     def __init__(
@@ -22,13 +29,19 @@ class ComputeRGB(ToolsBase):
         *args,
         image_element_id: Optional[str] = None,
         label: Optional[str] = None,
-        contrast: Optional[float] = 3,
-        scaling: Optional[float] = 60,
+        contrast: Optional[float] = APDBREF.CONTRAST,
+        scaling: Optional[float] = APDBREF.SCALING,
         eps: Optional[float] = 1e-6,
         **kwargs,
     ):
         super().__init__(*args, **kwargs)
-        self.compute_rgb(image_element_id, label, contrast, scaling, eps)
+        #
+        self.image_element_id = self._validate_element_id(
+            self._spatial.images, APDCONST.IMAGES_LABEL, image_element_id
+        )
+        self._img = self._spatial[self.image_element_id]
+        self._get_color_vector()
+        self._apply_transformation(label, contrast, scaling, eps)
 
     def _validate_element_id(self, element, label, element_id):
         # need to update for other things, not just images !!!!!
@@ -60,84 +73,39 @@ class ComputeRGB(ToolsBase):
         )
         #
 
-    def compute_rgb(
+    def _get_color_vector(self):
+        self.colvector = self._img.stack(spatial=["y", "x"]).transpose(
+            "spatial", "c"
+        )
+
+    def _apply_transformation(
         self,
-        image_element_id: Optional[str] = None,
         label: Optional[str] = None,
-        contrast: Optional[float] = 3,
-        scaling: Optional[float] = 60,
+        contrast: Optional[float] = APDBREF.CONTRAST,
+        scaling: Optional[float] = APDBREF.SCALING,
         eps: Optional[float] = 1e-6,
     ):
-        """
-        Compute the rgb color mapping for an image element in the object.
-
-        The method normalizes the image layers for the provided image by the
-        per layer maximum then applies a parameterized ``arcsinh`` transform
-        to the image in the form of
-        ``(scaling + archsinh(contrast * x / (max + eps)))``. Using the input
-        variables where applicable.
-
-        The method then uses the first n colors from the mixing matrix in
-        :attr:`~.WsiMirror.cellmeta`, where n indicates the number of
-        layers in the image.
-
-        Note:
-            Will be moved to an analysis function in a future release.
-
-        SeeAlso:
-            :ref:`image_color_transformations_example`
-
-        Args:
-            image_element_id: The image element key to compute for. If no
-                ``image_element_id`` is supplied the code will search in the
-                ``images`` element for the sample image at the set resolution,
-                loading the image if it has not yet been loaded.
-            label: The label to store the element. by default the label is
-                'sampleid _ :attr:`~.SampleBase.sampleid` _ rgb _
-                :attr:`~.ResolutionLevel.level`
-            contrast: A value for changing the contrast of the image
-                transformation. See details in the method description
-                for additional information.
-            scaling: A value for changing the scaling of the image
-                transformation. See details in the method description
-                for additional information.
-            eps: A value for changing the maximum of the image
-                normalization. See details in the method description
-                for additional information.
-        """
-        #
-        image_element_id = self._validate_element_id(
-            self._spatial.images, APDCONST.IMAGES_LABEL, image_element_id
-        )
-        #
-        colvector = (
-            self._spatial[image_element_id]
-            .stack(spatial=["y", "x"])
-            .transpose("spatial", "c")
-        )
-        max_vals = colvector.max(dim="spatial")
+        max_vals = self.colvector.max(dim="spatial")
         rgb_vec = (
             float(scaling)
             * da.arcsinh(
-                float(contrast) * colvector / (max_vals + eps)
+                float(contrast) * self.colvector / (max_vals + eps)
             ).compute()
         )
         rgb_vec = da.dot(
             rgb_vec.data,
-            self._spatial.cellmeta.mixing_matrix[
-                : self._spatial[image_element_id].shape[0]
-            ],
+            self._spatial.cellmeta.mixing_matrix[: self._img.shape[0]],
         )
         rgb_vec = da.clip(rgb_vec, 0, 255).astype("uint8")
         #
         rgb_vec = rgb_vec.transpose(1, 0).reshape(
             3,
-            self._spatial[image_element_id].shape[1],
-            self._spatial[image_element_id].shape[2],
+            self._img.shape[1],
+            self._img.shape[2],
         )
         #
         if label is None:
-            label = image_element_id.replace(
+            label = self.image_element_id.replace(
                 APDCONST.IMAGES_LABEL, APDCONST.RGBS_LABEL
             )
         #
@@ -149,14 +117,44 @@ class ComputeRGB(ToolsBase):
         self._spatial.add_astro_image(
             rgb_vec.compute(),
             label=label,
-            transformations=get_transformation(
-                self._spatial.images[image_element_id], get_all=True
-            ),
+            transformations=get_transformation(self._img, get_all=True),
         )
 
 
-def get_rgb_transformation(*args, **kwargs):
+def apply_rgb_transformation(*args, **kwargs):
     """
-    User facing interfact for computing the rgb image
+    Compute the color transformation for an image in :class:`.AstroSample`.
+
+    The method normalizes the image layers for the provided image by the
+    per layer maximum then applies a parameterized ``arcsinh`` transform
+    to the image in the form of
+    ``(scaling + archsinh(contrast * x / (max + eps)))``. Using the input
+    variables where applicable.
+
+    The method then uses the first n colors from the mixing matrix in
+    :attr:`~.WsiMirror.cellmeta`, where n indicates the number of
+    layers in the image.
+
+    Args:
+        image_element_id: The image element key to compute for. If no
+            ``image_element_id`` is supplied the code will search in the
+            ``images`` element for the sample image at the set resolution,
+            loading the image if it has not yet been loaded.
+        label: The label for the element which will be appended according
+                to :meth:`.AstroSample.lookup_element` (Defaults to
+                "rgb\\_\\ :attr:`.AstroSample.resolution.level`").
+        contrast: A value for changing the contrast of the image
+            transformation (Defaults to 1).
+        scaling: A value for changing the scaling of the image
+            transformation (Defaults to 150).
+        eps: A value for changing the maximum of the image
+            normalization (Defaults to 1e-6).
+
+    .. seealso::
+
+        :ref:`image_color_transformations_example`:
+            - For examples of applying different color transformations.
+        :class:`.ApplyRGBTransformation`:
+            - Implementation of the transformation.
     """
-    ComputeRGB(*args, **kwargs)
+    ApplyRGBTransformation(*args, **kwargs)
