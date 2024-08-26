@@ -31,7 +31,7 @@ jobs:
       env:
         GITHUB_TOKEN: ${{ github.token }}
         REPO: plantuml/plantuml
-        DOWNLOAD_URL: 'https://github.com/plantuml/plantuml/releases/tag/v1.2024.6/download/plantuml.jar'
+        DOWNLOAD_URL: 'https://github.com/plantuml/plantuml/releases/tag/v1.2024.6/download'
       run: |
         mkdir -p /home/runner/work/astropathpy-db/astropathpy-db//./docs/_extens
         gh release download --repo "$REPO" \
