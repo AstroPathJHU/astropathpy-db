@@ -34,3 +34,37 @@ procedures installed in most if not all of the databases.
 
 Finally, the :ref:`examples_and_tutorials` section provide detailed examples querying the database
 and accessing datasets.
+
+-------------------------------------------------------------------------------
+
+.. grid:: 1 2 2 4
+   :gutter: 2
+
+   .. grid-item-card:: :octicon:`codespaces;2em;sd-text-info` Code Environments
+      :link: setting_up_environments
+      :link-type: doc
+
+      Getting started on a |sciserver|
+      container or a local environment.
+
+   .. grid-item-card:: :material-outlined:`download;2em;sd-text-info` Installation
+      :link: astropathdbpy_install
+      :link-type: doc
+      
+      Learn how to install the package.
+
+   .. grid-item-card:: :material-outlined:`schema;2em;sd-text-info` Schema
+      :link: ../database_schema/database_schema
+      :link-type: doc
+      
+      A complete database schema for the
+      AstroPath databases.
+
+   .. grid-item-card:: :material-outlined:`data_exploration;2em;sd-text-info` Tutorials
+      :link: ../pkg_examples_tutorials/examples_and_tutorials
+      :link-type: doc
+      
+      Get started with some easy
+      examples and tutorials!
+
+-------------------------------------------------------------------------------
