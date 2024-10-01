@@ -94,9 +94,9 @@ class ShowImage(VizBase):  # pylint: disable=too-few-public-methods
         #
         kwargs.setdefault("axes_visible", False)
         kwargs.setdefault("fig_kwargs", {})
-        fig_kwargs = kwargs['fig_kwargs']
-        fig_kwargs.setdefault('facecolor', 'black')
-        kwargs['fig_kwargs'] = fig_kwargs
+        fig_kwargs = kwargs["fig_kwargs"]
+        fig_kwargs.setdefault("facecolor", "black")
+        kwargs["fig_kwargs"] = fig_kwargs
         #
         imshow_kwargs = dict(imshow_kwargs)
         imshow_kwargs.setdefault("yincrease", None)
