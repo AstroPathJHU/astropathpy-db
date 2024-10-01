@@ -73,3 +73,11 @@ Qptiff Table
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
+
+   .. tab-item:: WSI23
+
+      .. csv-table:: WSI23 Qptiff Schema
+         :file: ./../csv/wsi23/qptiff schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable

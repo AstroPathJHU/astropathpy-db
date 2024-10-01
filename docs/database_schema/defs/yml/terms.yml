@@ -364,6 +364,10 @@ fileid:
   description: >-
     A unique numeric value provided to a file necessary for database loading.
 
+fid:
+  name: fid
+  description: >-
+    A unique numeric value provided to a file necessary for database loading.
 
 fname:
   name: fname
@@ -1090,6 +1094,12 @@ Ccytoplasm520:
     The calibrated intensity of the <compartment> for Opal <X> 
     fluorophore for this cell.
 
+ccyto520:
+  name: Cexpression
+  description: >-
+    The calibrated intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
 Ccytoplasm540:
   name: Cexpression
   description: >-
@@ -1103,6 +1113,12 @@ Ccytoplasm570:
     fluorophore for this cell.
     
 Ccytoplasm620:
+  name: Cexpression
+  description: >-
+    The calibrated intensity of the <compartment> for Opal <X> 
+    fluorophore for this cell.
+
+ccytomembrane620:
   name: Cexpression
   description: >-
     The calibrated intensity of the <compartment> for Opal <X> 
@@ -1488,6 +1504,22 @@ pd1:
     1 or 0 indicating presence or absence of the marker
 
 pdl1:
+  description: >-
+    1 or 0 indicating presence or absence of the marker
+
+gzmb:
+  description: >-
+    1 or 0 indicating presence or absence of the marker
+
+lag3:
+  description: >-
+    1 or 0 indicating presence or absence of the marker
+
+eomes:
+  description: >-
+    1 or 0 indicating presence or absence of the marker
+
+tbet:
   description: >-
     1 or 0 indicating presence or absence of the marker
 

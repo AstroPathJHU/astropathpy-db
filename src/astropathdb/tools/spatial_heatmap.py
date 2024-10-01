@@ -158,6 +158,10 @@ class BuildHeatmap(ToolsBase):
             label = f"sampleid_{self._spatial.sampleid}_hmap_{self.scale}"
             if self.column is not None:
                 label = f"{label}_{self.column}"
+            coord_system = self._spatial.lookup_element(
+                self._spatial.images, "image"
+            )[0][-1]
+            label = f"{label}_{coord_system}"
         #
         self._spatial.add_astro_image(heatmap, label=label)
 

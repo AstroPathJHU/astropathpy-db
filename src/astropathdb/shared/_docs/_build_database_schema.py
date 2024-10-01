@@ -7,6 +7,7 @@ schema documentation
 
 from dataclasses import dataclass
 import os
+import pathlib
 import shutil
 
 import yaml as yml
@@ -157,11 +158,14 @@ class BuildDocsFileUtils(BuildDocsSphinxUtils):
     the docs schema
     """
 
-    def __init__(self, schema_path="./docs/source/database_schema"):
+    def __init__(self, schema_path=None):
         """
         build the schema docs
         """
         # paths
+        if schema_path is None:
+            here = pathlib.Path(__file__).parent
+            schema_path = here / "../../../../docs/database_schema"
         self.schema_path = schema_path
         #
         self.terms = DocsYAMLFileType("terms")
