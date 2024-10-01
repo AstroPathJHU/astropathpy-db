@@ -49,7 +49,7 @@ open a new window for the container.
 Next, you will need to ``pip install`` the package.
 
 * Open a "Terminal" by clicking on the icon toward the bottom of the "Launcher" window that opens
-* Next, in the terminal add the follow as is: 
+* In the terminal add the following as is: 
 
 .. code-block:: text
 
