@@ -8,7 +8,7 @@ import pandas
 from scipy.stats import mannwhitneyu, ranksums
 
 
-class HotSpotAUC:  # pylint: disable=too-few-public-methods
+class HotSpotAUC:
     """
     class for computing the AUC Heatmap
 

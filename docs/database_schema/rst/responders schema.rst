@@ -74,3 +74,11 @@ Responders Table
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
+
+   .. tab-item:: WSI23
+
+      .. csv-table:: WSI23 Responders Schema
+         :file: ./../csv/wsi23/responders schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable

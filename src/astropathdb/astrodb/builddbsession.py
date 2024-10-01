@@ -9,8 +9,9 @@ import sqlalchemy
 from sqlalchemy.orm import declarative_base
 from sqlalchemy.dialects import mssql
 
-from ..shared._constants import SQLTYPECONST
 from .dbconnect import SciBase
+from ..shared._constants import SQLTYPECONST
+from ..shared._docs import _docstring
 
 
 @dataclass
@@ -38,6 +39,7 @@ class SchemaColumnNames:
     num_prec = "NUM_PREC"
 
 
+@_docstring.interpd
 class LoadDBSession(SciBase):
     """
     This class creates a database model for sqlalchemy by looping through
@@ -47,7 +49,9 @@ class LoadDBSession(SciBase):
     lower case.
 
     Args:
+        %(SciBase:args)s
         db: database to map
+        **kwargs: Keyword arguments for :class:`.SciBase`.
     """
 
     def __init__(self, *args, db, **kwargs):
