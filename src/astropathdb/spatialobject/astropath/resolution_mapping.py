@@ -21,6 +21,7 @@ from spatialdata.transformations.transformations import (
 from .samplebase import SampleBase
 from ...shared._constants import APDBREF, IMGCONST, APDBTCONST
 from ...logging.exceptions import InvalidImageQueryError
+from ...shared._docs import _docstring
 
 
 class BB(Mapping):
@@ -167,6 +168,7 @@ class ResolutionLevel:
         return self.__tile_size
 
 
+@_docstring.interpd
 class BoundingBox(SampleBase):
     """
     Class for the bounding box associated with a certain sample.
@@ -179,9 +181,22 @@ class BoundingBox(SampleBase):
     pixel at a lower resolution. The class also offers some useful methods
     for handling the images and querying different regions. The class is
     used as a ``Base`` for most image operations.
+
+    Args:
+        %(SampleBase:args)s
+        bb: A :class:`.BB`, typically only used internally (will be removed).
+        resolution: A :class`.ResolutionLevel`, also typically only
+            used internally (will be removed).
+        **kwargs: Keyword arguments for :class:`.SampleBase`.
     """
 
-    def __init__(self, *args, bb=None, resolution=None, **kwargs):
+    def __init__(
+        self,
+        *args,
+        bb: Optional[BB] = None,
+        resolution: Optional[ResolutionLevel] = None,
+        **kwargs,
+    ):
         #
         super().__init__(*args, **kwargs)
         #
@@ -196,9 +211,6 @@ class BoundingBox(SampleBase):
     def from_astrosample(cls, astrosample):
         """
         Build an instance from an :class:`.AstroSample`.
-
-        Args:
-            astrosample: An :class:`.AstroSample` instance.
         """
         # pylint: disable=protected-access
         inst = cls(

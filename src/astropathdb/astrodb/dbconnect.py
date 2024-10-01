@@ -38,6 +38,21 @@ class SciBase:
 
     Class to create a login link to the database and other
     lowing lying interactions with CasJobs/database utilities.
+
+    On initialization, gets the sciserver authentication key for a user.
+    If no input is added the script checks for a
+    '_/src/astropathdb/creds/sciserver_creds.txt'
+    and expects the file to have two lines: username, and password.
+    Optionally, one can input a ``username`` and ``password`` for the
+    SciServer or a ``credentials_filename``.
+
+    Args:
+        database: the database to link to (default: ``'wsi01'``)
+        username: the username for sciserver (default: ``None``)
+        password: the password for sciserver (default: ``None``)
+        credential_filename: the full path to a .txt file with the
+            username and password on two lines of the file.
+        db_connection: whether or not to build a database connection
     """
 
     def __init__(
@@ -47,24 +62,9 @@ class SciBase:
         username: Optional[str] = None,
         password: Optional[str] = None,
         credential_filename: Optional[Union[str, pathlib.Path]] = None,
-        db_connection=True,
+        db_connection: Optional[Union[bool, CasJobsUrllib3]] = True,
         **kwargs,
     ):
-        """
-        Gets the sciserver authentication key for a user. If no input is added
-        the script checks for a '_/src/astropathdb/creds/sciserver_creds.txt'
-        and expects the file to have two lines: username, and password.
-        Optionally, one can input a ``username`` and ``password`` for the
-        SciServer or a ``credentials_filename``.
-
-        Args:
-            database: the database to link to (default: ``'wsi01'``)
-            username: the username for sciserver (default: ``None``)
-            password: the password for sciserver (default: ``None``)
-            credential_filename: the full path to a .txt file with the
-                username and password on two lines of the file.
-            db_connection: whether or not to build a database connection
-        """
         #
         super().__init__(*args, **kwargs)
         #

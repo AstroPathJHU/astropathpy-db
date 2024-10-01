@@ -11,16 +11,16 @@ import cv2
 import numpy
 from pandas import DataFrame
 
-from .resolution_mapping import BoundingBox
-from ...shared._constants import IMGCONST, DCONST, APDBTCONST
-
-
 from ...logging.exceptions import (
     InvalidImageQueryError,
     InvalidImageDataFrameError,
 )
+from .resolution_mapping import BoundingBox
+from ...shared._constants import IMGCONST, DCONST, APDBTCONST
+from ...shared._docs import _docstring
 
 
+@_docstring.interpd
 class ImageBase(BoundingBox):
     """
     This class contains methods to query the database from the ``zoomC``
@@ -38,6 +38,9 @@ class ImageBase(BoundingBox):
     If the image, image cube, or sampleid is changed the ``bb`` and the
     ``bb_px_offset`` are reset as well. This ensures that the bounding box
     referencing is always accurate.
+
+    Args:
+        %(BoundingBox:args)s
     """
 
     def __get_bounds_sql_clause(

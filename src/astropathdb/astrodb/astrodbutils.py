@@ -11,8 +11,10 @@ from ..logging.exceptions import DatabaseNotValidError
 from ..shared._constants import APDBWSICONST
 from .sql import SQL
 from .wsimirror import WsiMirror
+from ..shared._docs import _docstring
 
 
+@_docstring.interpd
 class AstroDB(WsiMirror, SQL):
     """
     This is the base class for connecting to the AstroPath databases.
@@ -49,15 +51,15 @@ class AstroDB(WsiMirror, SQL):
     :attr:`~.AstroDB.schema` below for details on what is stored in the
     properties.
 
+    Args:
+        %(WsiMirror:args)s
+        **kwargs: Keyword arguments for :class:`.SciBase`.
+
     .. seealso::
 
         :ref:`connecting_with_astrodb_example`,
         :ref:`query_with_raw_sql_example`,
         :ref:`query_with_sqlalchemy_example`
-
-    Args:
-        args: Positional arguments for :class:`.SciBase`.
-        kwargs: Keyword arguments for :class:`.SciBase`.
     """
 
     wsi_dbs_metadata: dict = APDBWSICONST.WSI_DATABASES
