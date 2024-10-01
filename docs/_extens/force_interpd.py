@@ -112,7 +112,6 @@ def process_docstring(app, what, name, obj, options, lines):
             or (name.startswith("__") and name.endswith("__"))
         ):
             return
-        print(obj.__name__)
         obj = interpd(obj)
         lines[:] = prepare_docstring(obj.__doc__)
         #

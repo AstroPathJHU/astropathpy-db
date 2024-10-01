@@ -15,7 +15,7 @@ from ..shared._docs import _docstring
 
 
 @_docstring.interpd
-class WsiMirrorBase(SciBase):  # pylint: disable=too-few-public-methods
+class WsiMirrorBase(SciBase):
     """
     class to mirror the database tables as properties.
 
@@ -216,10 +216,16 @@ class CellMeta(WsiMirrorBase):
         )
 
 
+@_docstring.interpd
 class MetaData(WsiMirrorBase):
     """
-    Mirrors the database tables with metadata information,
-    allowing reference to them as class properties.
+    Mirrors the database tables with metadata information.
+
+    This allows some tables to be referenced as class properties.
+
+    Args:
+        %(SciBase:args)s
+        **kwargs: Keyword arguments for :class:`.SciBase`.
     """
 
     mirror_name = "MetaData"
