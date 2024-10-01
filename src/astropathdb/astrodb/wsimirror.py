@@ -11,13 +11,19 @@ from pandas import DataFrame
 from ..shared._constants import APDBTCONST, APDBREF, DCONST
 from .dbconnect import SciBase
 from ..shared.utils.sharedutils import ClassUtils
+from ..shared._docs import _docstring
 
 
-class WsiMirrorBase(SciBase):  # pylint: disable=too-few-public-methods
+@_docstring.interpd
+class WsiMirrorBase(SciBase):
     """
-    class to mirror the database tables as
-    properties. We can get subsets of the
-    table using the set_table method.
+    class to mirror the database tables as properties.
+
+    We can get subsets of the table using the set_table method.
+
+    Args:
+        %(SciBase:args)s
+        **kwargs: Keyword arguments for :class:`.SciBase`.
     """
 
     mirror_name = None
@@ -210,13 +216,19 @@ class CellMeta(WsiMirrorBase):
         )
 
 
-class MetaData(WsiMirrorBase):  # pylint: disable=too-few-public-methods
+@_docstring.interpd
+class MetaDat(WsiMirrorBase):
     """
-    Mirrors the database tables with metadata information,
-    allowing reference to them as class properties.
+    Mirrors the database tables with metadata information.
+
+    This allows some tables to be referenced as class properties.
+
+    Args:
+        %(SciBase:args)s
+        **kwargs: Keyword arguments for :class:`.SciBase`.
     """
 
-    mirror_name = "MetaData"
+    mirror_name = "MetaDat"
     mirrored_tables = (
         "clinical",
         "cohort",
@@ -227,10 +239,15 @@ class MetaData(WsiMirrorBase):  # pylint: disable=too-few-public-methods
     )
 
 
+@_docstring.interpd
 class WsiSchema(SciBase):
     """
     References general upkeeping things about the databases, allowing
     reference to them as class properties.
+
+    Args:
+        %(SciBase:args)s
+        **kwargs: Keyword arguments for :class:`.SciBase`.
     """
 
     mirror_name = "WsiSchema"
@@ -361,9 +378,14 @@ class WsiSchema(SciBase):
         return self.query(sql)
 
 
+@_docstring.interpd
 class WsiMirror(SciBase):
     """
     Class to mirrors tables utility tables from the database and allow caching.
+
+    Args:
+        %(SciBase:args)s
+        **kwargs: Keyword arguments for :class:`.SciBase`.
     """
 
     def __init__(self, *args, **kwargs):
@@ -371,7 +393,7 @@ class WsiMirror(SciBase):
         self.__cellmeta = CellMeta(
             database=self.database, db_connection=self._casjobs_urllib3_pool
         )
-        self.__metadata = MetaData(
+        self.__metadata = MetaDat(
             database=self.database, db_connection=self._casjobs_urllib3_pool
         )
         self.__schema = WsiSchema(
@@ -401,7 +423,7 @@ class WsiMirror(SciBase):
         return self.__cellmeta
 
     @property
-    def metadata(self) -> MetaData:
+    def metadata(self) -> MetaDat:
         """
         A collection of properties that mirrors data related to cohort metadata.
 

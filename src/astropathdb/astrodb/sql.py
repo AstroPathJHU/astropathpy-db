@@ -14,6 +14,7 @@ from typing import Union, Optional
 import sqlalchemy
 
 from .dbconnect import SciBase
+from ..shared._docs import _docstring
 
 AP_FILTER_SPEC = "_filter"
 
@@ -185,6 +186,7 @@ for key in APFilters.__slots__:
     _create_dynamic_filter(key)
 
 
+@_docstring.interpd
 class SQL(SciBase):
     """
     An SQL base class that wraps :func:`~sqlalchemy.sql.expression.select`.
@@ -209,6 +211,10 @@ class SQL(SciBase):
     :func:`._create_dynamic_filter` over a list of filters during import.
     See the :func:`._create_dynamic_filter` documentation for details on those
     filters and :class:`.APFilters` for a list of the filters.
+
+    Args:
+        %(SciBase:args)s
+        **kwargs: Keyword arguments for :class:`.SciBase`.
 
     .. seealso::
 
