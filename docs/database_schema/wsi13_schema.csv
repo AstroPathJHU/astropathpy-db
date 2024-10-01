@@ -21,6 +21,7 @@ Table Name, Description
 :ref:`Exposures<exposures_schema>`,\ |exposures_short_description| 
 :ref:`Exprmarkers<exprmarkers_schema>`,\ |exprmarkers_short_description| 
 :ref:`Exprphenotype<exprphenotype_schema>`,\ |exprphenotype_short_description| 
+:ref:`Extendedclinical<extendedclinical_schema>`,\ |extendedclinical_short_description| 
 :ref:`Fieldgeometry<fieldgeometry_schema>`,\ |fieldgeometry_short_description| 
 :ref:`Fieldoverlaps<fieldoverlaps_schema>`,\ |fieldoverlaps_short_description| 
 :ref:`Gridarea<gridarea_schema>`,\ |gridarea_short_description| 

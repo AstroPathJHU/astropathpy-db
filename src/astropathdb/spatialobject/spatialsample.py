@@ -22,8 +22,10 @@ from ..shared._constants import (
     APDBTCONST,
     SQLQCONST,
 )
+from ..shared._docs import _docstring
 
 
+@_docstring.interpd
 class AstroSample(BoundingBox, SpatialData):
     """This is the base class for AstroPath sample data.
 
@@ -47,8 +49,10 @@ class AstroSample(BoundingBox, SpatialData):
     :attr:`~spatialdata.SpatialData.tables` for a sample.
 
     Args:
+        %(BoundingBox:args)s
         autoload: Automatically load all sample data from the
             database for the input :attr:`~.AstroSample.sampleid`".
+        **kwargs: Keyword arguments for base classes.
     """
 
     def __init__(
@@ -310,7 +314,7 @@ class AstroSample(BoundingBox, SpatialData):
             anno = self.shapes[label].copy()
             del self.shapes[label]
             self.shapes[label] = ShapesModel.parse(
-                concat([anno, shape]), **kwargs
+                concat([anno, shape]).reset_index(drop=True), **kwargs
             )
         else:
             self.shapes[label] = ShapesModel.parse(shape, **kwargs)

@@ -11,13 +11,19 @@ from pandas import DataFrame
 from ..shared._constants import APDBTCONST, APDBREF, DCONST
 from .dbconnect import SciBase
 from ..shared.utils.sharedutils import ClassUtils
+from ..shared._docs import _docstring
 
 
+@_docstring.interpd
 class WsiMirrorBase(SciBase):  # pylint: disable=too-few-public-methods
     """
-    class to mirror the database tables as
-    properties. We can get subsets of the
-    table using the set_table method.
+    class to mirror the database tables as properties.
+
+    We can get subsets of the table using the set_table method.
+
+    Args:
+        %(SciBase:args)s
+        **kwargs: Keyword arguments for :class:`.SciBase`.
     """
 
     mirror_name = None
@@ -210,7 +216,7 @@ class CellMeta(WsiMirrorBase):
         )
 
 
-class MetaData(WsiMirrorBase):  # pylint: disable=too-few-public-methods
+class MetaData(WsiMirrorBase):
     """
     Mirrors the database tables with metadata information,
     allowing reference to them as class properties.
@@ -227,10 +233,15 @@ class MetaData(WsiMirrorBase):  # pylint: disable=too-few-public-methods
     )
 
 
+@_docstring.interpd
 class WsiSchema(SciBase):
     """
     References general upkeeping things about the databases, allowing
     reference to them as class properties.
+
+    Args:
+        %(SciBase:args)s
+        **kwargs: Keyword arguments for :class:`.SciBase`.
     """
 
     mirror_name = "WsiSchema"
@@ -361,9 +372,14 @@ class WsiSchema(SciBase):
         return self.query(sql)
 
 
+@_docstring.interpd
 class WsiMirror(SciBase):
     """
     Class to mirrors tables utility tables from the database and allow caching.
+
+    Args:
+        %(SciBase:args)s
+        **kwargs: Keyword arguments for :class:`.SciBase`.
     """
 
     def __init__(self, *args, **kwargs):

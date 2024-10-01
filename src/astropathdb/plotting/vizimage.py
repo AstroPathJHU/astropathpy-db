@@ -92,16 +92,15 @@ class ShowImage(VizBase):  # pylint: disable=too-few-public-methods
         #
         kwargs = dict(kwargs)
         #
-        if "axes_visible" not in kwargs:
-            kwargs["axes_visible"] = False
+        kwargs.setdefault("axes_visible", False)
+        kwargs.setdefault("fig_kwargs", {})
+        fig_kwargs = kwargs['fig_kwargs']
+        fig_kwargs.setdefault('facecolor', 'black')
+        kwargs['fig_kwargs'] = fig_kwargs
         #
         imshow_kwargs = dict(imshow_kwargs)
-        #
-        if "yincrease" not in imshow_kwargs:
-            imshow_kwargs["yincrease"] = None
-        #
-        if "interpolation" not in imshow_kwargs:
-            imshow_kwargs["interpolation"] = "antialiased"
+        imshow_kwargs.setdefault("yincrease", None)
+        imshow_kwargs.setdefault("interpolation", "antialiased")
         #
         self.__imshow_kwargs = imshow_kwargs
         #

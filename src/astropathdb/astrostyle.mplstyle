@@ -36,7 +36,7 @@ ytick.left: False
 ytick.right: False
 ytick.major.pad:1
 
-figure.facecolor: black
+figure.facecolor: white
 figure.edgecolor: 0.50
 
 lines.markeredgecolor: 555555
@@ -47,9 +47,8 @@ figure.figsize: 3,3
 figure.dpi:200
 figure.autolayout: True
 
-legend.loc: lower center
-legend.facecolor: black
+legend.facecolor: white
 legend.framealpha: 0.9
-legend.fontsize: small
+legend.fontsize: xx-small
 legend.markerscale: .5
 legend.edgecolor: dimgrey

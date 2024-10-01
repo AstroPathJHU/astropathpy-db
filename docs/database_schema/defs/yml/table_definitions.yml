@@ -166,7 +166,6 @@ mergeconfig:
         and phenotype was performed on each antibody using the multi pass 
         phenotype approach.
 
-
 neighbors:
     short_description: >- 
         The table showing the neighboring pairs of cells within 50 pixels.

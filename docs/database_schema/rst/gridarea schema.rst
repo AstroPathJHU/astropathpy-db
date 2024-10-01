@@ -49,3 +49,11 @@ Gridarea Table
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
+
+   .. tab-item:: WSI23
+
+      .. csv-table:: WSI23 Gridarea Schema
+         :file: ./../csv/wsi23/gridarea schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable

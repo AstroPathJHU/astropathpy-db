@@ -62,7 +62,7 @@ perform unique analyses.
       examples and tutorials!
 
    .. grid-item-card:: :material-outlined:`api;2em;sd-text-info` API
-      :link: _generated/astropathdb/index
+      :link: _generated/index
       :link-type: doc
       
       A complete API documentation.

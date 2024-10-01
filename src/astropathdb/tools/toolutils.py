@@ -5,7 +5,7 @@ Classes and functions for tool utilies
 import numpy
 import shapely
 
-from ..spatialobject import AstroSample
+from ..spatialobject.spatialsample import AstroSample
 
 
 class ToolsBase:

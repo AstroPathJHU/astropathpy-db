@@ -154,6 +154,7 @@ class APDBWSICONST:
     MCC = "mcc"
     LUNG = "lung"
     PDAC = "pdac"
+    CRC = "crc"
 
     DESCRIPTION = "description"
     COHORT = "cohort"
@@ -161,6 +162,7 @@ class APDBWSICONST:
     MACHINE = "machine"
     JHUVECTRA3_1 = "JHUVectra3_1"
     JHUPOLARIS_2 = "JHUPolaris_2"
+    JHUPOLARIS_3 = "JHUPolaris_3"
     BMSPOLARIS_1 = "BMSPolaris_1"
 
     METHOD = "method"
@@ -250,4 +252,16 @@ class APDBWSICONST:
             STAINCONFIG: 1,
             XLEVEL: 1,
         },
+        "wsi23": {
+            TISSUE: CRC,
+            COHORT: 15,
+            MACHINE: JHUPOLARIS_3,
+            METHOD: AUTOMATED_METHOD,
+            PANEL: PD1_PDL1_AXIS_PANEL,
+            STAINCONFIG: 11,
+            XLEVEL: 1,
+        },
     }
+    """
+    Metadata dictionary about the projects.
+    """
