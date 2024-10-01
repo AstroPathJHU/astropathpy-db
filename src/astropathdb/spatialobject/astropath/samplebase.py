@@ -14,14 +14,16 @@ from ...astrodb.sql import AP_FILTER_SPEC
 from ...logging.astropathdb_logging import astropathdb_logger
 from ...logging._log_constants import WARN
 from ...logging.exceptions import InvalidPhenotypeFilterError
+from ...shared._docs import _docstring
 
 
+@_docstring.interpd
 class SampleBase(AstroDB):
     """
     Class that holds sample level information.
 
     Args:
-        *args: Positional arguments for :class:`.AstroDB` and :class:`.SciBase`.
+        %(AstroDB:args)s
         sampleid: The sampleid to use, see :ref:`samples_schema` for samples.
         **kwargs: Keyword arguments for :class:`.AstroDB` and :class:`.SciBase`.
 

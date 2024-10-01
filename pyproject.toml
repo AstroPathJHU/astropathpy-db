@@ -36,6 +36,7 @@ dependencies = [
     "spatialdata",
     "sqlalchemy>=2",
     "torch",
+    "torchvision",
     "urllib3",
 ]
 

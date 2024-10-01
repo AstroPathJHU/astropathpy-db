@@ -41,3 +41,11 @@ Extendedclinical Table
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
+
+   .. tab-item:: WSI13
+
+      .. csv-table:: WSI13 Extendedclinical Schema
+         :file: ./../csv/wsi13/extendedclinical schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable

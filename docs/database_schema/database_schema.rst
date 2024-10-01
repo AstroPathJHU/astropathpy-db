@@ -85,6 +85,14 @@ clinical data is stored).
          :header-rows: 1
          :class: longtable
 
+   .. tab-item:: WSI23
+
+      .. csv-table:: WSI23 Schema
+         :file: ./wsi23_schema.csv
+         :widths: 5, 70
+         :header-rows: 1
+         :class: longtable
+
 .. toctree::
    :hidden:
 
@@ -92,6 +100,8 @@ clinical data is stored).
    rst/align schema
    rst/annotations schema
    rst/batch schema
+   rst/boundarytype schema
+   rst/calibration schema
    rst/cell schema
    rst/cellall schema
    rst/cellgeom schema
@@ -112,6 +122,9 @@ clinical data is stored).
    rst/extendedclinical schema
    rst/fieldgeometry schema
    rst/fieldoverlaps schema
+   rst/gridarea schema
+   rst/griddefinition schema
+   rst/gridgeometry schema
    rst/hpf schema
    rst/hpfall schema
    rst/imstat schema
@@ -131,12 +144,7 @@ clinical data is stored).
    rst/responders schema
    rst/samples schema
    rst/slides schema
-   rst/zindexlookup schema
-   rst/zoomc schema
-   rst/boundarytype schema
-   rst/gridarea schema
-   rst/griddefinition schema
-   rst/gridgeometry schema
    rst/xform schema
    rst/xwarp schema
-   rst/calibration schema
+   rst/zindexlookup schema
+   rst/zoomc schema
