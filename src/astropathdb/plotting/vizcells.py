@@ -178,8 +178,8 @@ class ShowCells(ShowAnno):
         else:
             legend_kwargs = {}
         #
-        legend_kwargs.setdefault('facecolor', 'black')
-        legend_kwargs.setdefault('loc', 'lower center')
+        legend_kwargs.setdefault("facecolor", "black")
+        legend_kwargs.setdefault("loc", "lower center")
         #
         # for categorical legend
         #
