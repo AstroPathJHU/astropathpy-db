@@ -17,9 +17,7 @@ from ..shared._docs import _docstring
 @_docstring.interpd
 class WsiMirrorBase(SciBase):
     """
-    class to mirror the database tables as properties.
-
-    We can get subsets of the table using the set_table method.
+    Base class to mirror the database tables as properties.
 
     Args:
         %(SciBase:args)s
