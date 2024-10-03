@@ -10,3 +10,14 @@ repos:
     rev: 7.1.1
     hooks:
     -   id: flake8
+  - repo: local
+    hooks:
+      - id: pylint
+        name: pylint
+        entry: pylint
+        language: system
+        types: [python]
+        args:
+          [
+            "--rcfile=.pylintrc", # Link to your config file
+          ]

@@ -14,7 +14,7 @@ from ..tools.compute_rgb import apply_rgb_transformation
 from .vizbase import VizBase
 
 
-class ShowImage(VizBase):  # pylint: disable=too-few-public-methods
+class ShowImage(VizBase):
     """
     class to hold image visualization methods
     """
