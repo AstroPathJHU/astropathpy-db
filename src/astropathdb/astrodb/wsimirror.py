@@ -20,7 +20,8 @@ class WsiMirrorBase(SciBase):
     Base class to mirror the database tables as properties.
 
     This is used to build the :class:`.CellMeta`, :class:`.MetaDat`, and the
-    :class:`.WsiSchema`.
+    :class:`.WsiSchema`. These are in turn added as properties of the same
+    name to :class:`.AstroDB`.
 
     Args:
         %(SciBase:args)s
