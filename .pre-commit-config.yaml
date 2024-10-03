@@ -1,6 +1,5 @@
 default_stages:
-  - commit
-  - push
+  - pre-push
 repos:
   - repo: https://github.com/psf/black
     rev: 24.8.0
