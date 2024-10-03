@@ -10,7 +10,8 @@ https://github.com/matplotlib/matplotlib/blob/main/lib/matplotlib/_docstring.py
 
 import inspect
 
-#from matplotlib._api import recursive_subclasses
+# from matplotlib._api import recursive_subclasses
+
 
 def recursive_subclasses(cls):
     """Yield *cls* and direct and indirect subclasses of *cls*.
