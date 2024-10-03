@@ -19,7 +19,7 @@ class ShowImage(VizBase):
     class to hold image visualization methods
     """
 
-    def __init__(  # pylint:disable = too-many-arguments
+    def __init__(
         self,
         *args,
         contrast: Optional[float] = None,
