@@ -10,7 +10,7 @@ from scipy.stats import mannwhitneyu, ranksums
 
 class HotSpotAUC:
     """
-    class for computing the AUC Heatmap
+    class for computing the AUC Heatmaps
 
     Args:
     """
