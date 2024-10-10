@@ -2,9 +2,9 @@
 
 .. _logging_into_sciserver_locally:
 
-=============================
-Logging into SciServer
-=============================
+===============================
+Logging into SciServer Locally
+===============================
 
 Once the package is installed, the user should import one of the base classes to begin.
 All classes inherit the follow name - value paired inputs: 

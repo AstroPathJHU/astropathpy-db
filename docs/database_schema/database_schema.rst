@@ -1,5 +1,6 @@
-.. _database schema:
 .. include:: ./defs/short_description.txt
+
+.. _database_schema_doc:
 
 =================================
 AstroPath Database Schema
