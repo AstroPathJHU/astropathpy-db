@@ -27,6 +27,7 @@ dependencies = [
     "matplotlib",
     "opencv-python",
     "orjson",
+    "pre-commit",
     "requests",
     "scikit-image",
     "SciServer @ git+https://github.com/sciserver/SciScript-Python.git/#egg=pkg&subdirectory=py3",
