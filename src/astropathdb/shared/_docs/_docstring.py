@@ -90,6 +90,13 @@ class _PathsKwdocLoader(dict):
                 if cls.__name__ == name:
                     elem = True
                     break
+            if not elem:
+                from astropathdb.plotting.vizbase import VizBase
+
+                for cls in recursive_subclasses(VizBase):
+                    if cls.__name__ == name:
+                        elem = True
+                        break
         except ValueError as e:
             raise KeyError(key) from e
         if not elem:
@@ -154,6 +161,13 @@ class _PathsKwdocTypesLoader(dict):
                 if cls.__name__ == name:
                     elem = True
                     break
+            if not elem:
+                from astropathdb.plotting.vizbase import VizBase
+
+                for cls in recursive_subclasses(VizBase):
+                    if cls.__name__ == name:
+                        elem = True
+                        break
         except ValueError as e:
             raise KeyError(key) from e
         if not elem:
