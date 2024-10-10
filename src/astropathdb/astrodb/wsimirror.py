@@ -17,9 +17,11 @@ from ..shared._docs import _docstring
 @_docstring.interpd
 class WsiMirrorBase(SciBase):
     """
-    class to mirror the database tables as properties.
+    Base class to mirror the database tables as properties.
 
-    We can get subsets of the table using the set_table method.
+    This is used to build the :class:`.CellMeta`, :class:`.MetaDat`, and the
+    :class:`.WsiSchema`. These are in turn added as properties of the same
+    name to :class:`.AstroDB`.
 
     Args:
         %(SciBase:args)s
