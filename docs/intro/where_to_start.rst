@@ -66,5 +66,3 @@ and accessing datasets.
       
       Get started with some easy
       examples and tutorials!
-
--------------------------------------------------------------------------------

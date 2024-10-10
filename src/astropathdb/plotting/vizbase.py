@@ -11,7 +11,7 @@ from cycler import cycler
 from matplotlib import font_manager
 import matplotlib.pyplot as plt
 
-from ..spatialobject.spatialsample import AstroSample
+from spatialdata import SpatialData
 
 
 plt.style.use("astropathdb.astrostyle")
@@ -37,7 +37,7 @@ class VizBase:
 
     def __init__(
         self,
-        spatial: AstroSample,
+        spatial: Optional[SpatialData] = None,
         ax=None,
         axes_visible: Optional[bool] = True,
         fig_kwargs: Mapping[str, Any] = MappingProxyType({}),
@@ -167,7 +167,7 @@ class VizBase:
         """
         self.__create_fig()
 
-    def add_arial(self):
+    def _add_arial(self):
         """
         add arial font to sys fonts
         """
