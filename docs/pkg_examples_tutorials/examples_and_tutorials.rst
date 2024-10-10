@@ -53,6 +53,7 @@ create those objects and then how to use them to query the database.
    astrodb/connecting_with_astrodb
    astrodb/query_with_raw_sql
    astrodb/query_with_sqlalchemy
+   astrodb/query_region_densities_with_raw_sql
 
 :class:`.AstroSample`
 ^^^^^^^^^^^^^^^^^^^^^^
