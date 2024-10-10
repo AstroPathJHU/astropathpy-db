@@ -7,6 +7,7 @@ from math import ceil
 from types import MappingProxyType
 from typing import Any, Optional
 
+from cycler import cycler
 from matplotlib import font_manager
 import matplotlib.pyplot as plt
 
@@ -16,25 +17,22 @@ from ..spatialobject.spatialsample import AstroSample
 plt.style.use("astropathdb.astrostyle")
 
 
-class VizBase:  # pylint: disable=too-few-public-methods
+class VizBase:
     """
     class to hold visualization methods
 
     Args:
+        spatial: A :class:`~spatialdata.SpatialData` object with
+            the :class:`.AstroSample` naming conventions applied.
         ax: the axis to display on
-        im: image to show
-        main: declare that the image to be displayed
-            is the main figure not a base (will handle axes defs)
-        axisoff: whether or not to turn of the axis (Default: True)
-            only used if main is True
-        fig_title: the fig_title for the axis, only used if main is True
-        mask: output mask from sam model
-        random_color: whether or not to use a random color for masks
-        geoms: a geometry object to display
-        alpha: the image alpha to use for geoms
-        edgecolor: the edge color of the geoms
-        colors: a vector of len(geom) for colors to display
-            will default to use the colorblind seaborn pallete
+        axes_visible: whether or not to turn of the axis (Default: True)
+        fig_kwargs: A mapping of keyword arguments passed to ``plt.figure``
+        legend_kwargs: A mapping of keyword arguments passed to the legend.
+            Note, will currently only be applied if the figure already has
+            a legend definition.
+        fontsize: A fontsize, all fonts in the figure will be relative to this
+            fontsize. Set to ``None`` to turn off font handling.
+        **kwargs: A mapping of keyword arguments passed to ``plt.axes``
     """
 
     def __init__(
@@ -43,6 +41,8 @@ class VizBase:  # pylint: disable=too-few-public-methods
         ax=None,
         axes_visible: Optional[bool] = True,
         fig_kwargs: Mapping[str, Any] = MappingProxyType({}),
+        legend_kwargs: Mapping[str, Any] = MappingProxyType({}),
+        fontsize: Optional[int] = 10,
         **kwargs,
     ):
         self.spatial = spatial
@@ -51,7 +51,9 @@ class VizBase:  # pylint: disable=too-few-public-methods
         self.__axes_visible = axes_visible
         self.ax = ax
         self.fig = None
-        self._axes_kwargs = dict(kwargs)
+        self._legend_kwargs = dict(legend_kwargs)
+        self.__axes_defaults(**kwargs)
+        self.__set_fontsize_dict(fontsize)
         #
 
     @staticmethod
@@ -69,8 +71,82 @@ class VizBase:  # pylint: disable=too-few-public-methods
     def __fig_defaults(self, fig_kwargs):
         #
         fig_kwargs = dict(fig_kwargs)
+        fig_kwargs.setdefault("layout", "constrained")
+        fig_kwargs.setdefault("figsize", (3, 3))
         #
         self._fig_kwargs = fig_kwargs
+
+    def __axes_defaults(self, **axes_kwargs):
+        #
+        self._axes_kwargs = dict(axes_kwargs)
+        #
+        # self._axes_kwargs.setdefault("labelpad", 3.0)
+        # self._axes_kwargs.setdefault("titlecolor", 555555)
+        # self._axes_kwargs.setdefault("edgecolor", 555555)
+        # self._axes_kwargs.setdefault("linewidth", 1)
+        self._axes_kwargs.setdefault(
+            "prop_cycle",
+            cycler(
+                color=[
+                    "#0072B2",
+                    "#009E73",
+                    "#D55E00",
+                    "#CC79A7",
+                    "#F0E442",
+                    "#56B4E9",
+                ],
+            ),
+        )
+
+    def __set_fontsize_dict(self, fontsize):
+        #
+        fontsize_dict = {}
+        #
+        if fontsize is not None:
+            fontsize_dict.setdefault("x-large", fontsize + 2)
+            fontsize_dict.setdefault("large", fontsize + 1)
+            fontsize_dict.setdefault("medium", fontsize)
+            fontsize_dict.setdefault("small", fontsize - 1)
+            fontsize_dict.setdefault("x-small", fontsize - 2)
+            fontsize_dict.setdefault("xx-small", fontsize - 3)
+        #
+        self._fontsize_dict = fontsize_dict
+
+    def _handle_fonts(self, ymax_def=None):
+        #
+        if not self._fontsize_dict:
+            return
+        #
+        # self.ax.set_xticklabels(
+        #    self.ax.get_xticklabels(), fontsize=self._fontsize_dict["x-small"]
+        # )
+        self.ax.set_title(
+            self.ax.get_title(), fontsize=self._fontsize_dict["medium"]
+        )
+        self.ax.set_ylabel(
+            self.ax.get_ylabel(), fontsize=self._fontsize_dict["small"]
+        )
+        self.ax.set_xlabel(
+            self.ax.get_xlabel(), fontsize=self._fontsize_dict["small"]
+        )
+        #
+        xmin, xmax = self.ax.get_xlim()
+        ticks = [tick for tick in self.ax.get_xticks() if xmin <= tick <= xmax]
+        #
+        self.ax.set_xticks(ticks)
+        self.ax.set_xticklabels(
+            self.ax.get_xticklabels(), fontsize=self._fontsize_dict["x-small"]
+        )
+        #
+        ymin, ymax = self.ax.get_ylim()
+        if ymax_def is not None:
+            ymax = ymax_def
+        ticks = [tick for tick in self.ax.get_yticks() if ymin <= tick <= ymax]
+        #
+        self.ax.set_yticks(ticks)
+        self.ax.set_yticklabels(
+            self.ax.get_yticklabels(), fontsize=self._fontsize_dict["x-small"]
+        )
 
     def __create_fig(self):
         """
@@ -108,9 +184,22 @@ class VizBase:  # pylint: disable=too-few-public-methods
             print("warning no arial font in fonts")
 
 
-class SubPlots:  # pylint: disable=too-few-public-methods
+class SubPlots:
     """
     Class to create subplots and apply formatting.
+
+    Args:
+        *args: All positional arguments should be different
+            plotting classes with a default method `.show` for
+            displaying the plot.
+        columns: The number of columns in the subplots to use.
+            Rows will be automatically detected based on the input
+            positional plot arguments.
+        set_aspect: Whether or not to set the aspect ratio the
+            same across subplots. This is useful when plotting
+            images.
+        **kwargs: Keyword arguments passed to
+            :func:`matplotlib.pyplot.subplots`.
     """
 
     def __init__(self, *args, columns=2, set_aspect=True, **kwargs):
@@ -122,7 +211,10 @@ class SubPlots:  # pylint: disable=too-few-public-methods
         self.axs = self.axs.flatten()
         #
         for i, pl in enumerate(args):
-            pl.ax = self.axs[i]
+            pl.ax = self.fig.add_subplot(
+                rows, columns, i + 1, autoscale_on=True
+            )
+            self.axs.append(pl.ax)
             pl.show()
         #
         if set_aspect:
@@ -133,7 +225,7 @@ class SubPlots:  # pylint: disable=too-few-public-methods
         #
         fig_kwargs = dict(fig_kwargs)
         #
-        if "figsize" not in fig_kwargs:
-            fig_kwargs["figsize"] = (4, 4)
+        fig_kwargs.setdefault("layout", "constrained")
+        fig_kwargs.setdefault("figsize", (4, 4))
         #
         return fig_kwargs
