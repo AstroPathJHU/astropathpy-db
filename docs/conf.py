@@ -33,6 +33,8 @@ nitpick_ignore = [
     ("py:class", "anndata._core.aligned_mapping.AxisArrays"),
     ("py:class", "anndata._core.aligned_mapping.AxisArraysView"),
     ("py:class", "Annotated[int, ResolutionRange()]"),
+    ("py:class", "hi=9"),
+    ("py:class", "lo=1"),
 ]
 
 extensions = [
@@ -61,7 +63,7 @@ intersphinx_mapping = dict(
     # numpy=("https://numpy.org/devdocs/", None),
     anndata=("https://anndata.readthedocs.io/en/stable", None),
     geopandas=("https://geopandas.org/en/stable", None),
-    matplotlib=("https://matplotlib.org/stable/", None),
+    matplotlib=("https://matplotlib.org/stable", None),
     pandas=("http://pandas.pydata.org/pandas-docs/dev", None),
     python=("https://docs.python.org/3", None),
     sqlalchemy=("https://docs.sqlalchemy.org/en/20", None),
@@ -70,6 +72,7 @@ intersphinx_mapping = dict(
         "https://spatialdata.scverse.org/projects/io/en/stable",
         None,
     ),
+    xarray=("https://docs.xarray.dev/en/stable", None),
 )
 #
 # -- Options for HTML output ---------------------------

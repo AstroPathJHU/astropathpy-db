@@ -4,7 +4,7 @@ Methods and classes for visualizing annotations
 
 from collections.abc import Mapping
 from types import MappingProxyType
-from typing import Optional, Any
+from typing import Optional, Union, Any
 
 import matplotlib as mpl
 import matplotlib.pyplot as plt
@@ -19,7 +19,44 @@ from .vizimage import ShowImage
 
 class ShowAnno(ShowImage):
     """
-    class to hold image visualization methods
+    Class for plotting the annotations over the images.
+
+    Will handle all appropriate geometry scaling based on
+    provided image and coordinate system. Outside of the scaling and
+    bounding box cropping (according to the image) this is essentially
+    a softwrapper for :meth:`geopandas.GeoDataFrame.plot` with a boundary
+    plot added afterward to increase the boundary contrast.
+
+    Args:
+        %(ShowImage:args)s
+        annotation_element_id: Identify the element or list of
+            elements in the :attr:`~spatialdata.SpatialData.shapes` dictionary
+            with the annotations to plot. By default we plot all of the
+            elements with the label ``\\_annotations\\_`` as described in
+            meth:`.AstroSample.lookup_element`. If the annotations are
+            loaded, will also accept a :class:`geopandas.GeoDataFrame` which
+            is assumed to be in the 'global' cooridinate system.
+        column_filter: A mapping indicating a column to filter on in the
+            ``annotation_element_id`` and the values to filter (either a
+            list or a single value).
+        annos_kwargs: A mapping for keyword arguments passed to
+            :meth:`geopandas.GeoDataFrame.plot`. If applicable will
+            try to plot a boundary plot over the geoplot for better contrast.
+        **kwargs: Keyword arguments for :class:`.ShowImage`.
+
+    .. warning::
+
+        It is likely that the plotting functions will become more generalized
+        for the annotations and cells (i.e. this class may change drastically).
+
+    .. seealso::
+
+        :meth:`geopandas.GeoDataFrame.plot`:
+            - For details related to the ``annos_kwargs``
+        :class:`.ShowImage` and :class:`.ShowCells`
+            - For additional details on plotting elements.
+        Examples of plotting the annotations:
+            - :ref:`show_annotations_example`
     """
 
     PLOT_PARENT = "ANNOTATIONS"
@@ -27,8 +64,10 @@ class ShowAnno(ShowImage):
     def __init__(
         self,
         *args,
-        annotation_element_id: Optional[str] = None,
-        column_filter: Optional[str] = None,
+        annotation_element_id: Optional[
+            Union[str, list[str], geopandas.GeoDataFrame]
+        ] = None,
+        column_filter: Mapping[str, Any] = None,
         annos_kwargs: Mapping[str, Any] = MappingProxyType({}),
         **kwargs,
     ):
@@ -73,27 +112,32 @@ class ShowAnno(ShowImage):
         ganno = None
         #
         if annotation_element_id is None:
-            # all need to be in the same initial coordinate system
+            # all shapes need to be in the same
+            # initial coordinate system
             # for this to work
             annotations = self.spatial.lookup_element(
-                self.spatial.shapes, APDCONST.ANNOTATIONS_LABEL
+                self.spatial.shapes, APDCONST.ANNOTATIONS_LABEL, self._sampleid
             )
             #
             annotation_element_id = annotations[0]
             #
         elif isinstance(annotation_element_id, list):
+            # a list of shape annotation tables to use
             annotations = annotation_element_id
             annotation_element_id = annotations[0]
         elif isinstance(annotation_element_id, geopandas.GeoDataFrame):
-            #
+            # can I just pass a geodataframe??
             ganno = annotation_element_id.copy()
-            #
-            annotations = self.spatial.lookup_element(self.spatial.shapes, "")
+            # should refer to the input coordinate system
+            # instead of the first annotation element
+            annotations = self.spatial.lookup_element(
+                self.spatial.shapes, "", self._sampleid
+            )
             #
             annotation_element_id = annotations[0]
             annotations = []
             #
-        else:
+        else:  # a single shape annotation table to plot
             annotations = [annotation_element_id]
         #
         if len(annotations) > 0:
