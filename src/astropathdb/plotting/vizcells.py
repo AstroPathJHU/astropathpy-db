@@ -15,8 +15,47 @@ from .vizanno import ShowAnno
 
 class ShowCells(ShowAnno):
     """
-    class to hold image visualization methods
-    use default matrix for the colors of the cells.
+    Class for plotting the cells over the images.
+
+    Will handle all appropriate geometry scaling based on
+    provided image and coordinate system. Outside of the scaling and
+    bounding box cropping (according to the image) this is essentially
+    a softwrapper for :meth:`geopandas.GeoDataFrame.plot` with a boundary
+    plot added afterward to increase the boundary contrast.
+
+    Args:
+        %(ShowAnno:args)s
+        data_type: Either 'geoms' or 'points'
+        cells_element_id: Identify the element or list of
+            elements in the :attr:`~spatialdata.SpatialData.shapes` dictionary
+            with the cells to plot. By default we plot all of the
+            elements with the label ``\\_cell\\_<data\\_type>`` as described in
+            meth:`.AstroSample.lookup_element`.
+        cells_kwargs: A mapping for keyword arguments passed to
+            :meth:`geopandas.GeoDataFrame.plot`. If applicable will
+            try to plot a boundary plot over the geoplot for better contrast
+            (only for the geometries).
+        **kwargs: Keyword arguments for :class:`.ShowImage`.
+
+    Note:
+
+        The annotations are not plotted unless an ``annotation_element_id``
+        is provided.
+
+    .. warning::
+
+        It is likely that the plotting functions will become more generalized
+        for the annotations and cells, eventually that this class may be
+        removed.
+
+    .. seealso::
+
+        :meth:`geopandas.GeoDataFrame.plot`:
+            - For details related to the ``annos_kwargs``
+        :class:`.ShowImage` and :class:`.ShowAnno`
+            - For additional details on plotting elements.
+        Examples of plotting the cells:
+            - :ref:`show_cells_example`
     """
 
     PLOT_PARENT = "CELLS"
