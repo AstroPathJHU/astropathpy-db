@@ -45,7 +45,7 @@ install our package, and provide links to other helpful resources.
       
       Learn how to install the package
    
-   .. grid-item-card:: :material-outlined:`login;2em;sd-text-info` SciServer Login
+   .. grid-item-card:: :material-outlined:`login;2em;sd-text-info` SciServer Local Login
       :link: logging_into_sciserver_locally
       :link-type: doc
       
