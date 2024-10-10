@@ -307,8 +307,6 @@ class AstroSample(BoundingBox, SpatialData):
                 implmentation from ``SpatialData``.
             **kwargs: Keyword arguments passed to
                 :meth:`spatialdata.models.ShapesModel.parse`.
-
-
         """
         if append:
             anno = self.shapes[label].copy()
