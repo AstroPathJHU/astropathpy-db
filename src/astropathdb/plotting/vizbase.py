@@ -20,9 +20,11 @@ try:
 except OSError:
     here = pathlib.Path(__file__).parent
     try:
-        plt.style.use(here.parent/"astrostyle.mplstyle")
+        plt.style.use(here.parent / "astrostyle.mplstyle")
     except OSError:
-        warnings.warn("Was not able to set the AstroPath style for matplotlib.  You can still plot, but your plots may not look right.")
+        warnings.warn(
+            "Was not able to set the AstroPath style for matplotlib.  You can still plot, but your plots may not look right."
+        )
 
 
 class VizBase:
