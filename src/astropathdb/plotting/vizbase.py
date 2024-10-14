@@ -6,6 +6,8 @@ from collections.abc import Mapping
 from math import ceil
 from types import MappingProxyType
 from typing import Any, Optional
+import pathlib
+import warnings
 
 from cycler import cycler
 from matplotlib import font_manager
@@ -13,8 +15,14 @@ import matplotlib.pyplot as plt
 
 from spatialdata import SpatialData
 
-
-plt.style.use("astropathdb.astrostyle")
+try:
+    plt.style.use("astropathdb.astrostyle")
+except OSError:
+    here = pathlib.Path(__file__).parent
+    try:
+        plt.style.use(here.parent/"astrostyle.mplstyle")
+    except OSError:
+        warnings.warn("Was not able to set the AstroPath style for matplotlib.  You can still plot, but your plots may not look right.")
 
 
 class VizBase:
