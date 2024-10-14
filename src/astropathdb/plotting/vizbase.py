@@ -23,7 +23,8 @@ except OSError:
         plt.style.use(here.parent / "astrostyle.mplstyle")
     except OSError:
         warnings.warn(
-            "Was not able to set the AstroPath style for matplotlib.  You can still plot, but your plots may not look right."
+            "Was not able to set the AstroPath style for matplotlib. "
+            "You can still plot, but your plots may not look right."
         )
 
 
