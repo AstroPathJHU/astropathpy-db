@@ -1,0 +1,8 @@
+name, type, length, description
+sampleid, int, 4, "The id used in the database for this sample's data."
+zoom, int, 4, "The resolution level for the image (1-9 with 9 being the highest  resolution of .5 px/um2)"
+x, int, 4, "The x grid coordinate for an image tile"
+y, int, 4, "The y grid coordinate for an image tile"
+area, float, 8, "The area of the grid region."
+garea, float, 8, "The area of the grid region in the 'good tissue' annotation."
+tarea, float, 8, "The area of the grid region in the 'tumor' annotation."
