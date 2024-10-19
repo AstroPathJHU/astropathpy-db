@@ -73,7 +73,7 @@ To get started, head over to the :ref:`introduction`. Specifically, if using |as
 datasets you will need to create a |sciserver| account and request access according to the
 directions in the :ref:`where_to_start` section of the documentation. If using a local
 dataset you can skip to the :ref:`installation instructions<astropathdbpy_install>`
-and then head to the :ref:`examples_and_tutorials` or checkout the :ref:`api`.
+and then head to the :ref:`examples_and_tutorials` or checkout the full :ref:`API<api>`.
 
 |sciserver_compute| is a compute environment offered by the |sciserver| for public use.
 For convenience, we have also included a brief introduction describing how to use
