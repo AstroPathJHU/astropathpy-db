@@ -1,6 +1,6 @@
 .. _api:
 
-API Reference
+API HOME
 =============
 
 This page contains auto-generated API reference documentation for *astropathdb*.
