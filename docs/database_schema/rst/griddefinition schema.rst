@@ -50,10 +50,34 @@ Griddefinition Table
          :header-rows: 1
          :class: longtable
 
+   .. tab-item:: WSI16
+
+      .. csv-table:: WSI16 Griddefinition Schema
+         :file: ./../csv/wsi16/griddefinition schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI21
+
+      .. csv-table:: WSI21 Griddefinition Schema
+         :file: ./../csv/wsi21/griddefinition schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI23
 
       .. csv-table:: WSI23 Griddefinition Schema
          :file: ./../csv/wsi23/griddefinition schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI36
+
+      .. csv-table:: WSI36 Griddefinition Schema
+         :file: ./../csv/wsi36/griddefinition schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable

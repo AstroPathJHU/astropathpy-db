@@ -74,10 +74,34 @@ Overlaplayers Table
          :header-rows: 1
          :class: longtable
 
+   .. tab-item:: WSI16
+
+      .. csv-table:: WSI16 Overlaplayers Schema
+         :file: ./../csv/wsi16/overlaplayers schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI21
+
+      .. csv-table:: WSI21 Overlaplayers Schema
+         :file: ./../csv/wsi21/overlaplayers schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI23
 
       .. csv-table:: WSI23 Overlaplayers Schema
          :file: ./../csv/wsi23/overlaplayers schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI36
+
+      .. csv-table:: WSI36 Overlaplayers Schema
+         :file: ./../csv/wsi36/overlaplayers schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable

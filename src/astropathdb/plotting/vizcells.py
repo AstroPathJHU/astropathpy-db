@@ -217,6 +217,11 @@ class ShowCells(ShowAnno):
         else:
             legend_kwargs = {}
         #
+        if self._fontsize_dict:
+            legend_kwargs.setdefault(
+                "fontsize", self._fontsize_dict["xx-small"]
+            )
+            # legend_kwargs.setdefault("fontname", "arial")
         legend_kwargs.setdefault("facecolor", "black")
         legend_kwargs.setdefault("loc", "lower center")
         #
@@ -227,9 +232,10 @@ class ShowCells(ShowAnno):
             and self.__cells_data[self.__cells_kwargs["column"]].dtype.name
             == "category"
         ):
+            legend_kwargs.setdefault("edgecolor", "dimgrey")
             legend_kwargs.setdefault("ncols", 3)
-            legend_kwargs.setdefault("loc", "lower center")
             legend_kwargs.setdefault("framealpha", 0.9)
+            legend_kwargs.setdefault("markerscale", 0.5)
             legend_kwargs.setdefault("ncols", 3)
             #
             if (
@@ -282,3 +288,4 @@ class ShowCells(ShowAnno):
                 lw=self.__cells_kwargs["lw"],
                 alpha=0.7,
             )
+        self._handle_fonts()

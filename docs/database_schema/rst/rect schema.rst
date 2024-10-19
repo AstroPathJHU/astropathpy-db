@@ -74,10 +74,34 @@ Rect Table
          :header-rows: 1
          :class: longtable
 
+   .. tab-item:: WSI16
+
+      .. csv-table:: WSI16 Rect Schema
+         :file: ./../csv/wsi16/rect schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI21
+
+      .. csv-table:: WSI21 Rect Schema
+         :file: ./../csv/wsi21/rect schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI23
 
       .. csv-table:: WSI23 Rect Schema
          :file: ./../csv/wsi23/rect schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI36
+
+      .. csv-table:: WSI36 Rect Schema
+         :file: ./../csv/wsi36/rect schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
