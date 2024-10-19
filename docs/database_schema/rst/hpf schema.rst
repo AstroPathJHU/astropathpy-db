@@ -11,6 +11,14 @@ Hpf Table
 
 .. tab-set::
 
+   .. tab-item:: AP10XTEST
+
+      .. csv-table:: AP10XTEST Hpf Schema
+         :file: ./../csv/ap10xtest/hpf schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI01
 
       .. csv-table:: WSI01 Hpf Schema
@@ -75,10 +83,34 @@ Hpf Table
          :header-rows: 1
          :class: longtable
 
+   .. tab-item:: WSI16
+
+      .. csv-table:: WSI16 Hpf Schema
+         :file: ./../csv/wsi16/hpf schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI21
+
+      .. csv-table:: WSI21 Hpf Schema
+         :file: ./../csv/wsi21/hpf schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI23
 
       .. csv-table:: WSI23 Hpf Schema
          :file: ./../csv/wsi23/hpf schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI36
+
+      .. csv-table:: WSI36 Hpf Schema
+         :file: ./../csv/wsi36/hpf schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable

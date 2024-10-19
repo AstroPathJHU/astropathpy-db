@@ -74,10 +74,34 @@ Slides Table
          :header-rows: 1
          :class: longtable
 
+   .. tab-item:: WSI16
+
+      .. csv-table:: WSI16 Slides Schema
+         :file: ./../csv/wsi16/slides schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI21
+
+      .. csv-table:: WSI21 Slides Schema
+         :file: ./../csv/wsi21/slides schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI23
 
       .. csv-table:: WSI23 Slides Schema
          :file: ./../csv/wsi23/slides schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI36
+
+      .. csv-table:: WSI36 Slides Schema
+         :file: ./../csv/wsi36/slides schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable

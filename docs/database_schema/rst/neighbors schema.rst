@@ -75,10 +75,34 @@ Neighbors Table
          :header-rows: 1
          :class: longtable
 
+   .. tab-item:: WSI16
+
+      .. csv-table:: WSI16 Neighbors Schema
+         :file: ./../csv/wsi16/neighbors schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI21
+
+      .. csv-table:: WSI21 Neighbors Schema
+         :file: ./../csv/wsi21/neighbors schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI23
 
       .. csv-table:: WSI23 Neighbors Schema
          :file: ./../csv/wsi23/neighbors schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI36
+
+      .. csv-table:: WSI36 Neighbors Schema
+         :file: ./../csv/wsi36/neighbors schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
