@@ -74,10 +74,34 @@ Overlaps Table
          :header-rows: 1
          :class: longtable
 
+   .. tab-item:: WSI16
+
+      .. csv-table:: WSI16 Overlaps Schema
+         :file: ./../csv/wsi16/overlaps schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI21
+
+      .. csv-table:: WSI21 Overlaps Schema
+         :file: ./../csv/wsi21/overlaps schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI23
 
       .. csv-table:: WSI23 Overlaps Schema
          :file: ./../csv/wsi23/overlaps schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI36
+
+      .. csv-table:: WSI36 Overlaps Schema
+         :file: ./../csv/wsi36/overlaps schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable

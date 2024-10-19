@@ -10,6 +10,14 @@ Zindexlookup Table
 
 .. tab-set::
 
+   .. tab-item:: AP10XTEST
+
+      .. csv-table:: AP10XTEST Zindexlookup Schema
+         :file: ./../csv/ap10xtest/zindexlookup schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI01
 
       .. csv-table:: WSI01 Zindexlookup Schema
@@ -74,10 +82,34 @@ Zindexlookup Table
          :header-rows: 1
          :class: longtable
 
+   .. tab-item:: WSI16
+
+      .. csv-table:: WSI16 Zindexlookup Schema
+         :file: ./../csv/wsi16/zindexlookup schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI21
+
+      .. csv-table:: WSI21 Zindexlookup Schema
+         :file: ./../csv/wsi21/zindexlookup schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI23
 
       .. csv-table:: WSI23 Zindexlookup Schema
          :file: ./../csv/wsi23/zindexlookup schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI36
+
+      .. csv-table:: WSI36 Zindexlookup Schema
+         :file: ./../csv/wsi36/zindexlookup schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable

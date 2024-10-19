@@ -56,7 +56,7 @@ class HotspotAUCHeatmap(VizBase):
         else:
             fig_kwargs = {}
         #
-        fig_kwargs.setdefault("figsize", (2, 3))
+        fig_kwargs.setdefault("figsize", (3, 4))
         fig_kwargs.setdefault("facecolor", "white")
         #
         kwargs["fig_kwargs"] = fig_kwargs
@@ -86,6 +86,9 @@ class HotspotAUCHeatmap(VizBase):
         colorbar_kwargs.setdefault("loc", "top")
         colorbar_kwargs.setdefault("rotation", 0)
         colorbar_kwargs.setdefault("labelpad", -8)
+        if self._fontsize_dict:
+            colorbar_kwargs.setdefault("fontname", "arial")
+            colorbar_kwargs.setdefault("fontsize", self._fontsize_dict["small"])
         colorbar_kwargs.setdefault("position", (1, 1.05))
         self.__colorbar_kwargs = colorbar_kwargs
 
@@ -184,3 +187,6 @@ class HotspotAUCHeatmap(VizBase):
         cbar = self.ax.collections[0].colorbar
         cbar.set_label(**self.__colorbar_kwargs)
         cbar.ax.yaxis.label.set_position(self.__colorbar_kwargs["position"])
+        self._handle_fonts()
+        if self._fontsize_dict:
+            self._handle_tick_fonts("y", max_def=None, ax=cbar.ax)
