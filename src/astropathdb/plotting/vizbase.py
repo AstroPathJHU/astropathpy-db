@@ -6,28 +6,12 @@ from collections.abc import Mapping
 from math import ceil
 from types import MappingProxyType
 from typing import Any, Optional
-import pathlib
-import warnings
 
 from cycler import cycler
 from matplotlib import font_manager
 import matplotlib.pyplot as plt
 
 from spatialdata import SpatialData
-
-
-# plt.style.use("astropathdb.astrostyle")
-try:
-    plt.style.use("astropathdb.astrostyle")
-except OSError:
-    here = pathlib.Path(__file__).parent
-    try:
-        plt.style.use(here.parent / "astrostyle.mplstyle")
-    except OSError:
-        warnings.warn(
-            "Was not able to set the AstroPath style for matplotlib. "
-            "You can still plot, but your plots may not look right."
-        )
 
 
 class VizBase:
@@ -102,12 +86,16 @@ class VizBase:
             "prop_cycle",
             cycler(
                 color=[
-                    "#0072B2",
-                    "#009E73",
+                    "#0173b2",
+                    "tab:orange",
+                    "#029e73",
                     "#D55E00",
-                    "#CC79A7",
-                    "#F0E442",
-                    "#56B4E9",
+                    "#cc78bc",
+                    "#ca9161",
+                    "#fbafe4",
+                    "#949494",
+                    "#ece133",
+                    "#56b4e9",
                 ],
             ),
         )
@@ -126,7 +114,32 @@ class VizBase:
         #
         self._fontsize_dict = fontsize_dict
 
-    def _handle_fonts(self, ymax_def=None):
+    def _handle_tick_fonts(self, tick_id, max_def=None, ax=None):
+        #
+        if ax is None:
+            ax = self.ax
+        tick_min, tick_max = getattr(ax, f"get_{tick_id}lim")()
+        # invert if needed
+        if tick_max < tick_min:
+            tick_min, tick_max = tick_max, tick_min
+        # bound to max input
+        if max_def is not None:
+            tick_max = max_def
+        # bound to tick limits
+        ticks = [
+            tick
+            for tick in getattr(ax, f"get_{tick_id}ticks")()
+            if tick_min <= tick <= tick_max
+        ]
+        # set new ticks
+        getattr(ax, f"set_{tick_id}ticks")(ticks)
+        getattr(ax, f"set_{tick_id}ticklabels")(
+            getattr(ax, f"get_{tick_id}ticklabels")(),
+            fontsize=self._fontsize_dict["xx-small"],
+            fontname="arial",
+        )
+
+    def _handle_fonts(self, ymax_def=None, xmax_def=None):
         #
         if not self._fontsize_dict:
             return
@@ -135,32 +148,24 @@ class VizBase:
         #    self.ax.get_xticklabels(), fontsize=self._fontsize_dict["x-small"]
         # )
         self.ax.set_title(
-            self.ax.get_title(), fontsize=self._fontsize_dict["medium"]
+            self.ax.get_title(),
+            fontname="arial",
+            fontsize=self._fontsize_dict["medium"],
         )
         self.ax.set_ylabel(
-            self.ax.get_ylabel(), fontsize=self._fontsize_dict["small"]
+            self.ax.get_ylabel(),
+            fontname="arial",
+            fontsize=self._fontsize_dict["small"],
         )
         self.ax.set_xlabel(
-            self.ax.get_xlabel(), fontsize=self._fontsize_dict["small"]
+            self.ax.get_xlabel(),
+            fontname="arial",
+            fontsize=self._fontsize_dict["small"],
         )
         #
-        xmin, xmax = self.ax.get_xlim()
-        ticks = [tick for tick in self.ax.get_xticks() if xmin <= tick <= xmax]
+        self._handle_tick_fonts("x", max_def=xmax_def)
         #
-        self.ax.set_xticks(ticks)
-        self.ax.set_xticklabels(
-            self.ax.get_xticklabels(), fontsize=self._fontsize_dict["x-small"]
-        )
-        #
-        ymin, ymax = self.ax.get_ylim()
-        if ymax_def is not None:
-            ymax = ymax_def
-        ticks = [tick for tick in self.ax.get_yticks() if ymin <= tick <= ymax]
-        #
-        self.ax.set_yticks(ticks)
-        self.ax.set_yticklabels(
-            self.ax.get_yticklabels(), fontsize=self._fontsize_dict["x-small"]
-        )
+        self._handle_tick_fonts("y", max_def=ymax_def)
 
     def __create_fig(self):
         """
