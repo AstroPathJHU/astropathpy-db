@@ -1,0 +1,12 @@
+name, type, length, description
+project, int, 4, "A numeric project identifier unique to each set of batches.  Patients can be in multiple projects but slides are typically  in a single project."
+cohort, int, 4, "A numeric cohort identifier. Patients can be in multiple  projects but not typically multiple cohorts. "
+batchid, int, 4, "The id for the batch of slides that was scanned and  stained together. Each project has it's own set of  batch ids (typically starting at 1)."
+opallot, varchar, 1024, "The lot number for the Opal reagents."
+opal, varchar, 1024, "The value of the opal stained"
+opaldilution, varchar, 1024, "The dilution used when staining the Opal (should be in the format 1to:)."
+target, varchar, 1024, "The name of the antigen the applied antibody is targeting."
+compartment, varchar, 1024, "The cell compartment from the inForm tables to use when loading in the  database. Options include ``EntireCell``, ``Membrane``, ``Nucleus``,  ``Cytoplasm``."
+abclone, varchar, 1024, "The antibody clone."
+ablot, varchar, 1024, "The lot number of antibody reagents."
+abdilution, varchar, 1024, "The dilution of the antibody used when staining."

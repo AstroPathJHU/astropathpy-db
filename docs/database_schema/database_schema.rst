@@ -86,10 +86,42 @@ clinical data is stored).
          :header-rows: 1
          :class: longtable
 
+   .. tab-item:: WSI16
+
+      .. csv-table:: WSI16 Schema
+         :file: ./wsi16_schema.csv
+         :widths: 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI21
+
+      .. csv-table:: WSI21 Schema
+         :file: ./wsi21_schema.csv
+         :widths: 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI23
 
       .. csv-table:: WSI23 Schema
          :file: ./wsi23_schema.csv
+         :widths: 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI36
+
+      .. csv-table:: WSI36 Schema
+         :file: ./wsi36_schema.csv
+         :widths: 5, 70
+         :header-rows: 1
+         :class: longtable
+   
+   .. tab-item:: AP10XTEST
+
+      .. csv-table:: AP10XTEST Schema
+         :file: ./ap10xtest_schema.csv
          :widths: 5, 70
          :header-rows: 1
          :class: longtable

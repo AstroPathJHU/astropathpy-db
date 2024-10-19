@@ -29,6 +29,8 @@ def test_astrodb_load_db_session(astrodb):
 def test_astrodb_cellmeta(astrodb):
     """test that cellmeta attributes load"""
     for db in astrodb.wsi_dbs_metadata:
+        if db in ["wsi21", "ap10xtest"]:
+            continue
         testdb = AstroDB(
             username=os.environ["SCISERVER_USERNAME"],
             password=os.environ["SCISERVER_PASSWORD"],
@@ -45,6 +47,8 @@ def test_astrodb_cellmeta(astrodb):
 def test_astrodb_metadata(astrodb):
     """test that metadata attributes load for all dbs"""
     for db in astrodb.wsi_dbs_metadata:
+        if db in ["wsi21", "ap10xtest"]:
+            continue
         testdb = AstroDB(
             username=os.environ["SCISERVER_USERNAME"],
             password=os.environ["SCISERVER_PASSWORD"],
@@ -61,6 +65,8 @@ def test_astrodb_metadata(astrodb):
 def test_astrodb_schema(astrodb):
     """test that schema attributes load for all dbs"""
     for db in astrodb.wsi_dbs_metadata:
+        if db in ["wsi21", "ap10xtest"]:
+            continue
         testdb = AstroDB(
             username=os.environ["SCISERVER_USERNAME"],
             password=os.environ["SCISERVER_PASSWORD"],

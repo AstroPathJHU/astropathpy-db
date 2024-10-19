@@ -75,10 +75,34 @@ Randomcell Table
          :header-rows: 1
          :class: longtable
 
+   .. tab-item:: WSI16
+
+      .. csv-table:: WSI16 Randomcell Schema
+         :file: ./../csv/wsi16/randomcell schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI21
+
+      .. csv-table:: WSI21 Randomcell Schema
+         :file: ./../csv/wsi21/randomcell schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI23
 
       .. csv-table:: WSI23 Randomcell Schema
          :file: ./../csv/wsi23/randomcell schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI36
+
+      .. csv-table:: WSI36 Randomcell Schema
+         :file: ./../csv/wsi36/randomcell schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable

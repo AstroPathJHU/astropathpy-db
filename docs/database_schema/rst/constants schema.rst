@@ -10,6 +10,14 @@ Constants Table
 
 .. tab-set::
 
+   .. tab-item:: AP10XTEST
+
+      .. csv-table:: AP10XTEST Constants Schema
+         :file: ./../csv/ap10xtest/constants schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI01
 
       .. csv-table:: WSI01 Constants Schema
@@ -74,10 +82,34 @@ Constants Table
          :header-rows: 1
          :class: longtable
 
+   .. tab-item:: WSI16
+
+      .. csv-table:: WSI16 Constants Schema
+         :file: ./../csv/wsi16/constants schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI21
+
+      .. csv-table:: WSI21 Constants Schema
+         :file: ./../csv/wsi21/constants schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI23
 
       .. csv-table:: WSI23 Constants Schema
          :file: ./../csv/wsi23/constants schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI36
+
+      .. csv-table:: WSI36 Constants Schema
+         :file: ./../csv/wsi36/constants schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable

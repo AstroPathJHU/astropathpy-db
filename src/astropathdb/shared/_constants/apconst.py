@@ -149,6 +149,8 @@ class APDBWSICONST:
     The available wsi databases and some metadata about them
     """
 
+    UNKNOWN = "unknown"
+
     TISSUE = "Tissue"
     MELANOMA = "melanoma"
     MCC = "mcc"
@@ -252,6 +254,24 @@ class APDBWSICONST:
             STAINCONFIG: 1,
             XLEVEL: 1,
         },
+        "wsi16": {
+            TISSUE: MELANOMA,
+            COHORT: 10,
+            MACHINE: JHUPOLARIS_3,
+            METHOD: AUTOMATED_METHOD,
+            PANEL: PD1_PDL1_AXIS_PANEL,
+            STAINCONFIG: 6,
+            XLEVEL: 1,
+        },
+        "wsi21": {
+            TISSUE: MELANOMA,
+            COHORT: 13,
+            MACHINE: JHUPOLARIS_3,
+            METHOD: AUTOMATED_METHOD,
+            PANEL: PD1_PDL1_AXIS_PANEL,
+            STAINCONFIG: 6,
+            XLEVEL: 1,
+        },
         "wsi23": {
             TISSUE: CRC,
             COHORT: 15,
@@ -260,6 +280,24 @@ class APDBWSICONST:
             PANEL: PD1_PDL1_AXIS_PANEL,
             STAINCONFIG: 11,
             XLEVEL: 1,
+        },
+        "wsi36": {
+            TISSUE: LUNG,
+            COHORT: 5,
+            MACHINE: BMSPOLARIS_1,
+            METHOD: AUTOMATED_METHOD,
+            PANEL: BMS_PD1_PDL1_AXIS_PANEL,
+            STAINCONFIG: 7,
+            XLEVEL: 1,
+        },
+        "ap10xtest": {
+            TISSUE: UNKNOWN,
+            COHORT: 0,
+            MACHINE: UNKNOWN,
+            METHOD: UNKNOWN,
+            PANEL: UNKNOWN,
+            STAINCONFIG: 0,
+            XLEVEL: 0,
         },
     }
     """

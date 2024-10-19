@@ -25,6 +25,7 @@ class HotSpotAUC:
         group_filters: Optional[str] = "axis_defaults",
     ):
         #
+        hotspot_data = hotspot_data.copy()
         self.__handle_default_negative_correlations(negative_correlations)
         self.__handle_default_group_filters(group_filters, expression_marker)
         self.__metric = metric.lower()
@@ -176,7 +177,7 @@ class HotSpotAUC:
         # add grouping variable
         hdata_with_groups = (
             filtered_hotspot_data.set_index("sampleid")
-            .join(self.__groups_df.set_index("sampleid"))
+            .join(self.__groups_df.set_index("sampleid"), how="right")
             .reset_index()
         )
         # set directions
@@ -200,6 +201,8 @@ class HotSpotAUC:
         )
 
     def __sort_auc_pivot_data(self, auc_pivot_data):
+        if "quantile" not in self.__group_filters:
+            return auc_pivot_data
         sorting_frame = (
             auc_pivot_data.index.str.split(";", expand=True)
             .to_frame()[2]
