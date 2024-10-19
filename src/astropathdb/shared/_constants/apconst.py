@@ -252,6 +252,15 @@ class APDBWSICONST:
             STAINCONFIG: 1,
             XLEVEL: 1,
         },
+        "wsi16": {
+            TISSUE: MELANOMA,
+            COHORT: 10,
+            MACHINE: JHUPOLARIS_3,
+            METHOD: AUTOMATED_METHOD,
+            PANEL: PD1_PDL1_AXIS_PANEL,
+            STAINCONFIG: 6,
+            XLEVEL: 1,
+        },
         "wsi23": {
             TISSUE: CRC,
             COHORT: 15,
