@@ -10,6 +10,14 @@ Phenotype Table
 
 .. tab-set::
 
+   .. tab-item:: AP10XTEST
+
+      .. csv-table:: AP10XTEST Phenotype Schema
+         :file: ./../csv/ap10xtest/phenotype schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI01
 
       .. csv-table:: WSI01 Phenotype Schema
@@ -74,10 +82,34 @@ Phenotype Table
          :header-rows: 1
          :class: longtable
 
+   .. tab-item:: WSI16
+
+      .. csv-table:: WSI16 Phenotype Schema
+         :file: ./../csv/wsi16/phenotype schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI21
+
+      .. csv-table:: WSI21 Phenotype Schema
+         :file: ./../csv/wsi21/phenotype schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI23
 
       .. csv-table:: WSI23 Phenotype Schema
          :file: ./../csv/wsi23/phenotype schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI36
+
+      .. csv-table:: WSI36 Phenotype Schema
+         :file: ./../csv/wsi36/phenotype schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
