@@ -14,7 +14,7 @@ import matplotlib.pyplot as plt
 from spatialdata import SpatialData
 
 
-plt.style.use("astropathdb.astrostyle")
+# plt.style.use("astropathdb.astrostyle")
 
 
 class VizBase:
@@ -73,6 +73,7 @@ class VizBase:
         fig_kwargs = dict(fig_kwargs)
         fig_kwargs.setdefault("layout", "constrained")
         fig_kwargs.setdefault("figsize", (3, 3))
+        fig_kwargs.setdefault("dpi", 200)
         #
         self._fig_kwargs = fig_kwargs
 
@@ -199,16 +200,14 @@ class SubPlots:
             same across subplots. This is useful when plotting
             images.
         **kwargs: Keyword arguments passed to
-            :func:`matplotlib.pyplot.subplots`.
+            :func:`matplotlib.pyplot.figure`.
     """
 
     def __init__(self, *args, columns=2, set_aspect=True, **kwargs):
         #
         rows = ceil(len(args) / columns)
-        self.fig, self.axs = plt.subplots(
-            rows, columns, **self.__fig_defaults(kwargs)
-        )
-        self.axs = self.axs.flatten()
+        self.fig = plt.figure(**self.__fig_defaults(kwargs))
+        self.axs = []
         #
         for i, pl in enumerate(args):
             pl.ax = self.fig.add_subplot(
@@ -227,5 +226,7 @@ class SubPlots:
         #
         fig_kwargs.setdefault("layout", "constrained")
         fig_kwargs.setdefault("figsize", (4, 4))
+        fig_kwargs.setdefault("facecolor", "black")
+        fig_kwargs.setdefault("dpi", 200)
         #
         return fig_kwargs
