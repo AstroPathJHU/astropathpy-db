@@ -84,26 +84,28 @@ class ShowCells(ShowAnno):
     def __get_cells(self, cells_element_id):
         #
         if self.__data_type == "geoms":
-            element_label = APDCONST.CELLS_GEOMETRIES_LABEL
+            element_label = APDCONST.CELLS_BOUNDARIES
         elif self.__data_type == "points":
-            element_label = APDCONST.CELLS_POINTS_LABEL
+            element_label = APDCONST.CELLS_POSITIONS
         else:
             raise ValueError(
                 f"data_type must be 'points' or 'geoms' not {self.__data_type}"
             )
 
         cell_keys = self.spatial.lookup_element(
-            self.spatial.shapes, element_label
+            self.spatial.sdata.shapes, element_label
         )
         #
         if cells_element_id is not None:
             #
-            self.__cells_data = self.spatial.shapes[cells_element_id].copy()
+            self.__cells_data = self.spatial.sdata.shapes[
+                cells_element_id
+            ].copy()
             #
         elif len(cell_keys) > 0:
             cells_element_id = cell_keys[0]
             self.__cells_data = pandas.concat(
-                [self.spatial.shapes[cell_id] for cell_id in cell_keys]
+                [self.spatial.sdata.shapes[cell_id] for cell_id in cell_keys]
             )
         #
         if self.__cells_data is None:
@@ -150,7 +152,7 @@ class ShowCells(ShowAnno):
         #
         # update colors in phenotype cellmeta table with mixing matrix colors
         #
-        self.spatial.cellmeta.set_ptype_colors()
+        self.spatial.astrodb.cellmeta.set_ptype_colors()
         #
         # if phenotype column does not exist but ptype does,
         # join the color dataframe
@@ -161,7 +163,7 @@ class ShowCells(ShowAnno):
                 return
             #
             self.__cells_data = self.__cells_data.join(
-                self.spatial.cellmeta.phenotype.set_index("ptype")[
+                self.spatial.astrodb.cellmeta.phenotype.set_index("ptype")[
                     ["phenotype", "color"]
                 ],
                 on="ptype",
@@ -169,7 +171,7 @@ class ShowCells(ShowAnno):
             #
         else:  # join based on phenotype column
             self.__cells_data = self.__cells_data.join(
-                self.spatial.cellmeta.phenotype.set_index("phenotype")[
+                self.spatial.astrodb.cellmeta.phenotype.set_index("phenotype")[
                     ["color"]
                 ],
                 on="phenotype",

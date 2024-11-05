@@ -4,15 +4,15 @@ import os
 from astropathdb import AstroDB
 
 
-def test_astrodb_init(astrodb):
+def test_astrodb_init(astrodb_wsi02):
     """test init and verify the database"""
-    db = astrodb
+    db = astrodb_wsi02
     assert db.database == "wsi02"
 
 
-def test_astrodb_all_dbs(astrodb):
+def test_astrodb_all_dbs(astrodb_wsi02):
     """test astrodb init on all available dbs"""
-    for db in astrodb.wsi_dbs_metadata:
+    for db in astrodb_wsi02.wsi_dbs_metadata:
         _ = AstroDB(
             username=os.environ["SCISERVER_USERNAME"],
             password=os.environ["SCISERVER_PASSWORD"],
@@ -20,15 +20,15 @@ def test_astrodb_all_dbs(astrodb):
         )
 
 
-def test_astrodb_load_db_session(astrodb):
+def test_astrodb_load_db_session(astrodb_wsi02):
     """test load db session method with all databases"""
-    for db in astrodb.wsi_dbs_metadata:
-        astrodb.load_db_session(db)
+    for db in astrodb_wsi02.wsi_dbs_metadata:
+        astrodb_wsi02.load_db_session(db)
 
 
-def test_astrodb_cellmeta(astrodb):
+def test_astrodb_cellmeta(astrodb_wsi02):
     """test that cellmeta attributes load"""
-    for db in astrodb.wsi_dbs_metadata:
+    for db in astrodb_wsi02.wsi_dbs_metadata:
         if db in ["wsi21", "ap10xtest"]:
             continue
         testdb = AstroDB(
@@ -44,9 +44,9 @@ def test_astrodb_cellmeta(astrodb):
         _ = testdb.cellmeta.phenotype
 
 
-def test_astrodb_metadata(astrodb):
+def test_astrodb_metadata(astrodb_wsi02):
     """test that metadata attributes load for all dbs"""
-    for db in astrodb.wsi_dbs_metadata:
+    for db in astrodb_wsi02.wsi_dbs_metadata:
         if db in ["wsi21", "ap10xtest"]:
             continue
         testdb = AstroDB(
@@ -62,9 +62,9 @@ def test_astrodb_metadata(astrodb):
         _ = testdb.metadata.slides
 
 
-def test_astrodb_schema(astrodb):
+def test_astrodb_schema(astrodb_wsi02):
     """test that schema attributes load for all dbs"""
-    for db in astrodb.wsi_dbs_metadata:
+    for db in astrodb_wsi02.wsi_dbs_metadata:
         if db in ["wsi21", "ap10xtest"]:
             continue
         testdb = AstroDB(
@@ -77,11 +77,11 @@ def test_astrodb_schema(astrodb):
         _ = testdb.schema.wsi_functions
 
 
-def test_astrodb_get_phenotype(astrodb):
+def test_astrodb_get_phenotype(astrodb_wsi02):
     """test the get_phenotype method"""
-    assert "CD8" == astrodb.cellmeta.get_phenotype(1)
+    assert "CD8" == astrodb_wsi02.cellmeta.get_phenotype(1)
 
 
-def test_astrodb_get_ptype(astrodb):
+def test_astrodb_get_ptype(astrodb_wsi02):
     """test the get_ptype method"""
-    assert 1 == astrodb.cellmeta.get_ptype("CD8")
+    assert 1 == astrodb_wsi02.cellmeta.get_ptype("CD8")

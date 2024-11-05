@@ -13,7 +13,7 @@ import pandas
 from shapely.affinity import affine_transform
 import spatialdata
 
-from ..shared._constants import APDCONST, IMGCONST
+from ..shared._constants import APDCONST
 from .vizimage import ShowImage
 
 
@@ -116,7 +116,7 @@ class ShowAnno(ShowImage):
             # initial coordinate system
             # for this to work
             annotations = self.spatial.lookup_element(
-                self.spatial.shapes, APDCONST.ANNOTATIONS_LABEL, self._sampleid
+                self.spatial.sdata.shapes, APDCONST.ANNOTATIONS, self._sampleid
             )
             #
             annotation_element_id = annotations[0]
@@ -131,7 +131,7 @@ class ShowAnno(ShowImage):
             # should refer to the input coordinate system
             # instead of the first annotation element
             annotations = self.spatial.lookup_element(
-                self.spatial.shapes, "", self._sampleid
+                self.spatial.sdata.shapes, "", self._sampleid
             )
             #
             annotation_element_id = annotations[0]
@@ -142,7 +142,7 @@ class ShowAnno(ShowImage):
         #
         if len(annotations) > 0:
             ganno = pandas.concat(
-                [self.spatial.shapes[anno_id] for anno_id in annotations]
+                [self.spatial.sdata.shapes[anno_id] for anno_id in annotations]
             ).reset_index(drop=True)
         #
         if ganno is not None:
@@ -161,7 +161,7 @@ class ShowAnno(ShowImage):
 
     def __get_transform(self, element_id):
         transform = spatialdata.transformations.get_transformation(
-            self.spatial[element_id], get_all=True
+            self.spatial.sdata[element_id], get_all=True
         )[self.coordinate_system]
         return transform.to_affine_matrix(
             input_axes=("x", "y"), output_axes=("x", "y")
@@ -178,15 +178,7 @@ class ShowAnno(ShowImage):
         #
         if self._img is None:
             return ganno
-        return geopandas.clip(
-            ganno,
-            (
-                self.spatial.bb[IMGCONST.XMIN_PIXELS_OFFSET],
-                self.spatial.bb[IMGCONST.YMIN_PIXELS_OFFSET],
-                self.spatial.bb[IMGCONST.XMAX_PIXELS_OFFSET],
-                self.spatial.bb[IMGCONST.YMAX_PIXELS_OFFSET],
-            ),
-        )
+        return geopandas.clip(ganno, self._bb)
 
     def _handle_column_filter_input(self, ganno):
         """
