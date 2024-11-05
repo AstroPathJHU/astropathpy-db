@@ -14,7 +14,7 @@ from typing import Union, Optional
 import sqlalchemy
 
 from .dbconnect import SciBase
-from ..shared._docs import _docstring
+from ...shared._docs import _docstring
 
 AP_FILTER_SPEC = "_filter"
 
@@ -196,11 +196,10 @@ class SQL(SciBase):
     as applying our own default custom filters functions based on the unique
     *AstroPath* database schema.
 
-    To allow for the textual ORM clauses the :class:`.AstroDB` and
-    :class:`.AstroSample` inherit from the :class:`.SQL` which wraps
-    :func:`~sqlalchemy.sql.expression.select` to lookup the ORM attributes in
-    the respective objects. Thus when writing a ``select`` statement using ORM
-    you can use
+    To allow for the textual ORM clauses the :class:`.AstroDB` inherits from
+    the :class:`.SQL`, which wraps :func:`~sqlalchemy.sql.expression.select`
+    to lookup the ORM attributes in the respective objects. Thus when writing
+    a ``select`` statement using ORM you can use
     ``obj.select(*columns, table_name=table_name, context=context)``.
 
     See :func:`~sqlalchemy.sql.expression.select` for additional details on the
@@ -285,14 +284,14 @@ class SQL(SciBase):
             :func:`sqlalchemy.sql.expression.select`:
                 - For the :ref:`sqlalchemy<sqlalchemy:index_toplevel>`
                   ``select`` documentation.
-            :meth:`~.SQL._get_context` and :meth:`~.SQL._get_table`:
+            :meth:`~.SQL._get_context` and :meth:`~.SQL.get_table`:
                 - Methods used for the lookup.
             :func:`._create_dynamic_filter`:
                 - The custom filter implementation provided as an extension.
             :class:`.APFilters`:
                 - A list of the custom filters themselves.
         """
-        this_table = self._get_table(context=context, table_name=table_name)
+        this_table = self.get_table(context=context, table_name=table_name)
         #
         if len(columns) == 0:
             if this_table is None:
@@ -325,7 +324,7 @@ class SQL(SciBase):
 
         .. seealso:
 
-            :meth:`~.SQL.select` and :meth:`~.SQL._get_table`:
+            :meth:`~.SQL.select` and :meth:`~.SQL.get_table`:
                 - Basic implementation of the lookup
         """
         if context is None:
@@ -334,7 +333,7 @@ class SQL(SciBase):
             return getattr(self, context)
         return context
 
-    def _get_table(
+    def get_table(
         self,
         context: Optional[
             Union[str, sqlalchemy.orm.decl_api.DeclarativeBase]
@@ -404,7 +403,10 @@ class SQL(SciBase):
         column_collection = []
         if this_table is not None:
             for column in columns:
-                column_collection.append(getattr(this_table, column))
+                if "as" not in column:
+                    column_collection.append(getattr(this_table, column))
+                else:
+                    column_collection.append(sqlalchemy.text(column))
             return column_collection
         for column in columns:
             column_collection.append(sqlalchemy.text(column))

@@ -82,11 +82,11 @@ class APDCONST:
     """
     Label used to identify a sample's data.
     """
-    ANNOTATIONS_LABEL = "annotations"
+    ANNOTATIONS = "annotations"
     """
     Label used to identify a sample's annotations.
     """
-    IMAGES_LABEL = "image"
+    IMAGES = "image"
     """
     Label used to identify a sample's image.
     """
@@ -94,19 +94,19 @@ class APDCONST:
     """
     Label used to identify a sample's rgb image.
     """
-    CELLS_LABEL = "cell"
+    CELLS_LABEL = "cells"
     """
     Label used to identify a sample's cell data.
     """
-    CELLS_GEOMETRIES_LABEL = f"{CELLS_LABEL}_geometries"
+    CELLS_BOUNDARIES = f"{CELLS_LABEL}_boundaries"
     """
     Label used to identify a sample's cell geometry data.
     """
-    CELLS_POINTS_LABEL = f"{CELLS_LABEL}_positions"
+    CELLS_POSITIONS = f"{CELLS_LABEL}_positions"
     """
     Label used to identify a sample's cell point data.
     """
-    CELLS_TABLE_LABEL = "mIF"
+    CELLS_TABLE = "mIF"
     """
     Label used to identify a sample's cell table data.
     """
@@ -141,6 +141,83 @@ class APDCONST:
     """
     Variable indicating the ``table_name`` used in various locations.
     """
+    #
+    ANNOTATIONS_DEFAULTS = {
+        "columns": (),
+        "instance_id": APDBTCONST.LNAME,
+        "region_id": APDBTCONST.SAMPLEID,
+        "geometry_id": APDBTCONST.GANNO,
+        "kwargs": {
+            TABLE_NAME: APDBTCONST.ANNOTATIONS,
+            APDBTCONST.SAMPLEID: FILTER_DEFAULTS[APDBTCONST.SAMPLEID],
+            APDBTCONST.LNAME: FILTER_DEFAULTS[APDBTCONST.LNAME],
+        },
+    }
+    #
+    CELL_TABLE_DEFAULTS = {
+        "columns": (
+            APDBTCONST.PTYPE,
+            APDBTCONST.EXPRPHENOTYPE,
+        ),
+        "coordinate_ids": APDBTCONST.CELL_POSITIONS,
+        "instance_id": APDBTCONST.CELLID,
+        "region_id": APDBTCONST.SAMPLEID,
+        "kwargs": {
+            TABLE_NAME: APDBTCONST.CELLTAG,
+            APDBTCONST.SAMPLEID: FILTER_DEFAULTS[APDBTCONST.SAMPLEID],
+        },
+    }
+    #
+    CELL_POSITIONS_DEFAULTS = {
+        "columns": (
+            APDBTCONST.PTYPE,
+            APDBTCONST.EXPRPHENOTYPE,
+        ),
+        "instance_id": APDBTCONST.CELLID,
+        "region_id": APDBTCONST.SAMPLEID,
+        "geometry_id": APDBTCONST.POS,
+        "kwargs": {
+            TABLE_NAME: APDBTCONST.CELLTAG,
+            APDBTCONST.SAMPLEID: FILTER_DEFAULTS[APDBTCONST.SAMPLEID],
+        },
+    }
+    #
+    CELL_BOUNDARIES_DEFAULTS = {
+        "columns": (),
+        "instance_id": APDBTCONST.CELLID,
+        "region_id": APDBTCONST.SAMPLEID,
+        "geometry_id": APDBTCONST.GEOM,
+        "kwargs": {
+            TABLE_NAME: APDBTCONST.CELLGEOM,
+            APDBTCONST.BTYPE: FILTER_DEFAULTS[APDBTCONST.BTYPE],
+        },
+    }
+    #
+    ELEMENT_DEFAULTS = {
+        ANNOTATIONS: ANNOTATIONS_DEFAULTS,
+        CELLS_TABLE: CELL_TABLE_DEFAULTS,
+        CELLS_POSITIONS: CELL_POSITIONS_DEFAULTS,
+        CELLS_BOUNDARIES: CELL_BOUNDARIES_DEFAULTS,
+    }
+    #
+    REQUIRED_COLUMNS = {
+        ANNOTATIONS: ("region_id", "instance_id", "geometry_id"),
+        CELLS_TABLE: (
+            "region_id",
+            "instance_id",
+            "coordinate_ids",
+            "expression_ids",
+        ),
+        CELLS_POSITIONS: ("region_id", "instance_id", "geometry_id"),
+        CELLS_BOUNDARIES: ("region_id", "instance_id", "geometry_id"),
+    }
+    #
+    IMAGE_COL_KEYS = "level"
+    IMAGE_COL_KEYS_2 = "ztype"
+    ANNOTATIONS_COL_KEYS = "ganno"
+    CELLS_TABLE_COL_KEYS = "px"
+    CELLS_POSITIONS_COL_KEYS = "pos"
+    CELLS_BOUNDARIES_COL_KEYS = "max_cellid"
 
 
 @dataclass

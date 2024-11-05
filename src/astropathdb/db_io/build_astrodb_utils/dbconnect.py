@@ -2,8 +2,7 @@
 Basic database utilities for setting up and launching queries.
 """
 
-from typing import Optional
-from typing import Union
+from typing import Optional, Union
 import pathlib
 from collections.abc import Iterable
 from time import time
@@ -11,23 +10,17 @@ from time import time
 from pandas import DataFrame
 from geopandas import GeoDataFrame
 import shapely
-from sqlalchemy import create_engine
-from sqlalchemy import MetaData
+from sqlalchemy import create_engine, MetaData
 from sqlalchemy.dialects.mssql import dialect
 from sqlalchemy.sql.expression import ClauseElement
 import SciServer.CasJobs as cj
 import SciServer.Config as cj_config
 
-from .casjobs_exten import CasJobsUrllib3
-from .casjobs_exten import CASJOBSDCONST
-from ..shared._constants import APDBREF
-from ..shared._constants import DCONST
-from ..shared._constants import FCONST
-from ..shared._constants import SQLINCONST
-from ..shared._constants import SQLQCONST
+from .casjobs_exten import CasJobsUrllib3, CASJOBSDCONST
+from ...shared._constants import APDBREF, DCONST, FCONST, SQLINCONST, SQLQCONST
 
-from ..logging.astropathdb_logging import astropathdb_logger
-from ..logging.exceptions import (
+from ...logging.astropathdb_logging import astropathdb_logger
+from ...logging.exceptions import (
     CredFileNotFoundError,
     InvalidCredsInputError,
 )
@@ -234,10 +227,17 @@ class SciBase:
         #
         if not isinstance(sql, Iterable):
             self._sql_alchemy_contruct = sql
-            self.sql = self.__sql_compile(sql)
-        else:
+            return self.__sql_compile(sql)
+        if isinstance(sql, str):
             self._sql_alchemy_contruct = None
-            self.sql = sql
+            return sql
+        #
+        self._sql_alchemy_contruct = None
+        list_of_sql_constructs = sql
+        sql = []
+        for sql_construct in list_of_sql_constructs:
+            sql.append(self.__handle_sql(sql_construct))
+        return sql
 
     @staticmethod
     def _merge_queries(sql: list):
@@ -339,25 +339,26 @@ class SciBase:
             The output query results in the specified formatting.
         """
         #
-        self.__handle_sql(sql)
+        sql = self.__handle_sql(sql)
+        self.sql = sql
         #
         start = time()
-        if isinstance(self.sql, str):
-            astropathdb_logger.debug("start sql: %s", self.sql)
+        if isinstance(sql, str):
+            astropathdb_logger.debug("start sql: %s", sql)
         else:
-            astropathdb_logger.debug("start sql: %s", ";".join(self.sql))
+            astropathdb_logger.debug("start sql: %s", ";".join(sql))
         #
         if db is None:
             db = self.__database
         #
         if long:
-            job_id = cj.submitJob(self.sql, context=db)
+            job_id = cj.submitJob(sql, context=db)
             df = cj.waitForJob(job_id, verbose=False)
         elif _force_sciscript:
-            df = cj.executeQuery(self.sql, context=db, format=output_format)
+            df = cj.executeQuery(sql, context=db, format=output_format)
         else:
             df = self._casjobs_urllib3_pool.execute_query(
-                self.sql,
+                sql,
                 context=db,
                 format=output_format,
                 nthreads=nthreads,

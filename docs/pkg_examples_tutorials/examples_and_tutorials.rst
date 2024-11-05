@@ -7,8 +7,8 @@ Examples and Tutorials
 Here we provided an introduction to some of the base classes. 
 Full descriptions can be found in the API section of the documentation.
 
-The primary elements of the API include :class:`.AstroDB` and
-:class:`.AstroSample`. The examples in this section outline how to
+The primary elements of the API include :class:`.AstroDB`. The examples in
+this section outline how to
 create those objects and then how to use them to query the database.
 
 .. note::
@@ -55,7 +55,7 @@ create those objects and then how to use them to query the database.
    astrodb/query_with_sqlalchemy
    astrodb/query_region_densities_with_raw_sql
 
-:class:`.AstroSample`
+``AstroSample`` Data
 ^^^^^^^^^^^^^^^^^^^^^^
 
 .. grid:: 1 2 2 3
@@ -67,7 +67,7 @@ create those objects and then how to use them to query the database.
       :link-type: doc
       :text-align: center
 
-      Loading an :class:`.AstroSample` +
+      Loading ``AstroSample`` data +
 
    .. grid-item-card:: 
       :img-top: astrosample/imgs/loading_cell_data_with_astrosample.png
@@ -75,7 +75,7 @@ create those objects and then how to use them to query the database.
       :link-type: doc
       :text-align: center
 
-      Load images with :class:`.AstroSample` +
+      Load ``AstroSample`` images +
    
    .. grid-item-card:: 
       :img-top: astrosample/imgs/loading_cell_data_with_astrosample.png
@@ -83,7 +83,7 @@ create those objects and then how to use them to query the database.
       :link-type: doc
       :text-align: center
       
-      Load annotations with :class:`.AstroSample` +
+      Load ``AstroSample`` annotations +
 
    .. grid-item-card:: 
       :img-top: astrosample/imgs/loading_cell_data_with_astrosample.png
@@ -91,11 +91,11 @@ create those objects and then how to use them to query the database.
       :link-type: doc
       :text-align: center
 
-      Load cells with :class:`.AstroSample` +
+      Load ``AstroSample`` cells +
 
 .. toctree::
    :hidden:
-   :caption: AstroSample
+   :caption: AstroSample Data
    
    astrosample/loading_an_astrosample
    astrosample/load_images_with_astrosample
