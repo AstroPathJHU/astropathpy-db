@@ -10,8 +10,8 @@ from sqlalchemy.orm import declarative_base
 from sqlalchemy.dialects import mssql
 
 from .dbconnect import SciBase
-from ..shared._constants import SQLTYPECONST
-from ..shared._docs import _docstring
+from ...shared._constants import SQLTYPECONST
+from ...shared._docs import _docstring
 
 
 @dataclass

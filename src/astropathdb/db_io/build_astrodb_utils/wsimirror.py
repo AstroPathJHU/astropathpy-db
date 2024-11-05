@@ -8,10 +8,22 @@ from typing import Any, Union, Iterable
 import numpy
 from pandas import DataFrame
 
-from ..shared._constants import APDBTCONST, APDBREF, DCONST
+from ...shared._constants import APDBTCONST, APDBREF, DCONST
 from .dbconnect import SciBase
-from ..shared.utils.sharedutils import ClassUtils
-from ..shared._docs import _docstring
+from ...shared.utils.sharedutils import ClassUtils
+from ...shared._docs import _docstring
+
+
+def _color_df_to_cmap(hexcolors_df):
+    """color df to cmap"""
+    m = numpy.zeros((len(hexcolors_df), 3))
+    #
+    for n in numpy.arange(len(hexcolors_df)):
+        c1 = hexcolors_df[APDBTCONST.COLOR].iloc[n][1:]
+        for a in range(3):
+            idx = 2 * a
+            m[n, a] = 16 * int(c1[idx], 16) + int(c1[idx + 1], 16)
+    return m / 256
 
 
 @_docstring.interpd
@@ -93,14 +105,7 @@ class CellMeta(WsiMirrorBase):
             == self.mergeconfig[APDBTCONST.BATCHID].min()
         ]
         #
-        m = numpy.zeros((len(hexcolors_df), 3))
-        #
-        for n in numpy.arange(len(hexcolors_df)):
-            c1 = hexcolors_df[APDBTCONST.COLOR].iloc[n][1:]
-            for a in range(3):
-                idx = 2 * a
-                m[n, a] = 16 * int(c1[idx], 16) + int(c1[idx + 1], 16)
-        return m / 256
+        return _color_df_to_cmap(hexcolors_df)
 
     @mixing_matrix.setter
     def mixing_matrix(self, value: Union[str, Mapping[str, Any]]):
@@ -424,6 +429,11 @@ class WsiMirror(SciBase):
         """
         return self.__cellmeta
 
+    @cellmeta.setter
+    def cellmeta(self, value):
+        if isinstance(value, CellMeta):
+            self.__cellmeta = value
+
     @property
     def metadata(self) -> MetaDat:
         """
@@ -438,6 +448,11 @@ class WsiMirror(SciBase):
             - :ref:`slides<slides_schema>`
         """
         return self.__metadata
+
+    @metadata.setter
+    def metadata(self, value):
+        if isinstance(value, MetaDat):
+            self.__metadata = value
 
     @property
     def schema(self) -> WsiSchema:
@@ -456,6 +471,11 @@ class WsiMirror(SciBase):
             - :meth:`~.WsiSchema.get_params`
         """
         return self.__schema
+
+    @schema.setter
+    def schema(self, value):
+        if isinstance(value, WsiSchema):
+            self.__schema = value
 
     def _database_setter(self, value) -> None:
         """

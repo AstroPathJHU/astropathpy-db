@@ -5,7 +5,7 @@ Classes and functions for tool utilies
 import numpy
 import shapely
 
-from ..spatialobject.spatialsample import AstroSample
+from spatialdata import SpatialData
 
 
 class ToolsBase:
@@ -13,8 +13,8 @@ class ToolsBase:
     Base class for tools
     """
 
-    def __init__(self, spatial: AstroSample):
-        self._spatial: AstroSample = spatial
+    def __init__(self, spatial: SpatialData):
+        self._spatial: SpatialData = spatial
 
     @staticmethod
     def create_2d_mesh(x, y, scale=64, density=True, weights=None):

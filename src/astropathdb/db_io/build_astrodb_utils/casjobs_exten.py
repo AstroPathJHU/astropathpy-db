@@ -257,6 +257,7 @@ class CasJobsTask:
                 output formats.
         """
         self._headers[CASJOBSDCONST.X_AUTH_TOKEN] = token
+        self._headers["Content-Encoding"] = "gzip"
         #
         if accept_format is not None:
             self._headers[CASJOBSDCONST.ACCEPT] = (

@@ -2,10 +2,11 @@
 package for interacting with the astropath databases
 """
 
-from .astrodb.astrodbutils import AstroDB
-from .spatialobject.spatialsample import AstroSample
+from .db_io.build_astrodb import AstroDB
+from .db_io.load_astro_sample import load_astrosample
+
 
 __all__ = (
     "AstroDB",
-    "AstroSample",
+    "load_astrosample",
 )
