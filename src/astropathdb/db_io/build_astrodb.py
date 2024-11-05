@@ -6,11 +6,11 @@ Mirroring some of the objects from the database.
 
 from typing import Optional
 
-from .builddbsession import LoadDBSession
+from .build_astrodb_utils.builddbsession import LoadDBSession
 from ..logging.exceptions import DatabaseNotValidError
 from ..shared._constants import APDBWSICONST
-from .sql import SQL
-from .wsimirror import WsiMirror
+from .build_astrodb_utils.sql import SQL
+from .build_astrodb_utils.wsimirror import WsiMirror
 from ..shared._docs import _docstring
 
 

@@ -13,6 +13,10 @@ import matplotlib.pyplot as plt
 
 from spatialdata import SpatialData
 
+from astropathdb.db_io.load_astrosample_utils.astrosample_utils import (
+    AstroSampleHandler,
+)
+
 
 plt.style.use("astropathdb.astrostyle")
 
@@ -45,7 +49,7 @@ class VizBase:
         fontsize: Optional[int] = 10,
         **kwargs,
     ):
-        self.spatial = spatial
+        self.spatial = AstroSampleHandler(sdata=spatial, astrodb=None)
         #
         self.__fig_defaults(fig_kwargs)
         self.__axes_visible = axes_visible

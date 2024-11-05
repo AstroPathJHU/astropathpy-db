@@ -5,10 +5,10 @@ The class builds an ORM mapping and mirrors some of the objects
 from the database as properties.
 """
 
-from .astrodbutils import AstroDB
-from .dbconnect import DirectDBConnection
+from .build_astrodb import AstroDB
+from .load_astro_sample import load_astrosample
 
 __all__ = (
     "AstroDB",
-    "DirectDBConnection",
+    "load_astrosample",
 )

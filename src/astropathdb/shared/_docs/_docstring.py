@@ -5,107 +5,95 @@ Logic is from matplotlib\\:
 https://github.com/matplotlib/matplotlib/blob/main/lib/matplotlib/_docstring.py
 """
 
-# pylint: disable=import-outside-toplevel
-# pylint: disable=super-init-not-called
-
 import inspect
-
-# from matplotlib._api import recursive_subclasses
+from itertools import chain
+import re
 
 
 def recursive_subclasses(cls):
-    """Yield *cls* and direct and indirect subclasses of *cls*.
-    Added directly to remove version dep.
+    """
+    Yield *cls* and direct and indirect subclasses of *cls*.
+
+    Added directly to remove dep. on ``matplotlib``
+    version with this function.
+    # from matplotlib._api import recursive_subclasses
     """
     yield cls
     for subcls in cls.__subclasses__():
         yield from recursive_subclasses(subcls)
 
 
-class Substitution:
+def _get_type_annotations(obj):
     """
-    From matplotlib, but also include type annotations
+    Gets the type annotations for an object.
+
     """
-
-    def __init__(self, *args, **kwargs):
-        if args and kwargs:
-            raise TypeError("Only positional or keyword args are allowed")
-        self.params = args or kwargs
-        self.types = {}
-
-    def __call__(self, func):
-        #
-        if not func.__doc__:
-            return func
-        #
-        func.__doc__ = inspect.cleandoc(func.__doc__) % self.params
-        #
-        classes = [
-            class_
-            for class_ in list(self.params.keys())
-            if class_.endswith(":args")
-        ]
-        #
-        if not classes:
-            return func
-        #
-        annotations = {}
-        #
-        if hasattr(func, "__annotations__"):
-            annotations = func.__annotations__
-        if (
-            len(annotations) == 0
-            and hasattr(func, "__init__")
-            and hasattr(func.__init__, "__annotations__")
-        ):
-            annotations = func.__init__.__annotations__
-        #
-        for key in classes:
-            annotations.update(self.types[key])
-        #
-        func.__annotations__ = annotations
-        #
-        return func
-
-    def update(self, *args, **kwargs):
-        """
-        Update ``self.params`` (which must be a dict) with the supplied args.
-        """
-        self.params.update(*args, **kwargs)
+    return getattr(obj, "__annotations__", {}) or getattr(
+        obj.__init__, "__annotations__", {}
+    )
 
 
 class _PathsKwdocLoader(dict):
+    """
+    Used to get the documentation for the keyword arguments.
+
+    Will also remove the ``**kwargs`` argument.
+    """
+
+    types = {}
+
     def __missing__(self, key):
+        #
+        obj = self._get_key_target(key)
+        self.types.setdefault(key, _get_type_annotations(obj))
+        return self.setdefault(key, self.extract_kwdoc_for_kwargs(obj))
+
+    def _get_key_id(self, key):
         if not key.endswith(":args"):
             raise KeyError(key)
         name = key[: -len(":args")]
         name = name.strip()
 
-        from astropathdb.astrodb.dbconnect import SciBase
+        if "." in name:
+            return name.split(".")
+        return name, None
+
+    def _get_key_target(self, key):
+        """
+        Basic parser to lookup the substitution.
+
+        The lookup is for elements before ":args", by default
+        this looks up class docstrings but can also be used to lookup
+        method docstrings.
+
+        The class with the source documentation should inherit either
+        ``SciBase`` or ``VizBase``. The target just needs the substitution
+        reference and ``_docstring.interpd`` decorator.
+        """
+        # pylint: disable=import-outside-toplevel
+        name, meth = self._get_key_id(key)
+        from astropathdb.db_io.build_astrodb_utils.dbconnect import SciBase
+        from astropathdb.plotting.vizbase import VizBase
 
         try:
-            elem = False
-            cls = None
-            for cls in recursive_subclasses(SciBase):
-                if cls.__name__ == name:
-                    elem = True
-                    break
-            if not elem:
-                from astropathdb.plotting.vizbase import VizBase
-
-                for cls in recursive_subclasses(VizBase):
-                    if cls.__name__ == name:
-                        elem = True
-                        break
+            obj = next(
+                obj
+                for obj in chain(
+                    recursive_subclasses(SciBase), recursive_subclasses(VizBase)
+                )
+                if obj.__name__ == name
+            )
+        except StopIteration as e:
+            raise KeyError(key) from e
         except ValueError as e:
             raise KeyError(key) from e
-        if not elem:
-            raise KeyError(key)
-        return self.setdefault(key, self.extract_kwdoc_for_kwargs(cls))
+        if meth is not None:
+            return getattr(obj, meth)
+        return obj
 
-    def extract_kwdoc_for_kwargs(self, cls):
+    def extract_kwdoc_for_kwargs(self, obj):
         """Extract only the kwargs-related section from the docstring."""
-        doc = cls.__doc__
+        doc = obj.__doc__
         if doc is None:
             return ""
 
@@ -145,60 +133,49 @@ class _PathsKwdocLoader(dict):
         return ("\n".join(filtered_lines)).lstrip()
 
 
-class _PathsKwdocTypesLoader(dict):
-    def __missing__(self, key):
-        if not key.endswith(":args"):
-            raise KeyError(key)
-        name = key[: -len(":args")]
-        name = name.strip()
-
-        from astropathdb.astrodb.dbconnect import SciBase
-
-        try:
-            elem = False
-            cls = None
-            for cls in recursive_subclasses(SciBase):
-                if cls.__name__ == name:
-                    elem = True
-                    break
-            if not elem:
-                from astropathdb.plotting.vizbase import VizBase
-
-                for cls in recursive_subclasses(VizBase):
-                    if cls.__name__ == name:
-                        elem = True
-                        break
-        except ValueError as e:
-            raise KeyError(key) from e
-        if not elem:
-            raise KeyError(key)
-        annotations = {}
-        if hasattr(cls, "__annotations__"):
-            annotations = cls.__annotations__
-        if (
-            len(annotations) == 0
-            and hasattr(cls, "__init__")
-            and hasattr(cls.__init__, "__annotations__")
-        ):
-            annotations = cls.__init__.__annotations__
-        return self.setdefault(key, annotations)
-
-
-class _PathsKwdocSubstitution(Substitution):
+class _PathsKwdocSubstitution:
     """
-    A `.Substitution` with two additional features
+    A `.Substitution` from ``matplotlib``, also includes type annotations.
+
+    Was specifically designed for argument documentation, but additional
+    subsitutions can be added by passing a named substitution to the
+    ``params`` dictionary.
+
+    The substitution is formatted as %(classname:args)s in the
+    target docstring. The lookup is for elements before ":args",
+    by default this looks up class docstrings but can also be used to lookup
+    method docstrings.
+
+    The class with the source documentation should inherit either
+    ``SciBase`` or ``VizBase``. The target just needs the substitution
+    reference and ``_docstring.interpd`` decorator.
     """
 
     def __init__(self):
         self.params = _PathsKwdocLoader()
         # self.params["path_io_note"] = SUB_PATH_IO_NOTE
-        self.types = _PathsKwdocTypesLoader()
 
     def __call__(self, obj):
-        super().__call__(obj)
-        # if isinstance(obj, type) and obj.__init__ != object.__init__:
-        #    self(obj.__init__)
+        #
+        _docs = inspect.cleandoc(obj.__doc__)
+        arg_substitutions = re.findall(r"%\(([^)]*?:args)\)s", _docs)
+        obj.__doc__ = _docs % self.params
+        #
+        if not arg_substitutions:
+            return obj
+        #
+        annotations = _get_type_annotations(obj)
+        for key in arg_substitutions:
+            annotations.update(self.params.types[key])
+        obj.__annotations__ = annotations
+        #
         return obj
+
+    def update(self, *args, **kwargs):
+        """
+        Update ``self.params`` (which must be a dict) with the supplied args.
+        """
+        self.params.update(*args, **kwargs)
 
 
 interpd = _PathsKwdocSubstitution()

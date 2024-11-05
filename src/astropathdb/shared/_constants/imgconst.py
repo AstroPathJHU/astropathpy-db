@@ -39,6 +39,8 @@ class IMGCONST:  # pylint: disable=too-few-public-methods
     BB_PX_OFFSET_INIT = [0, 0]
 
     N_PIXELS_IN_TILE = 256
+    CHUNK_SIZE = 1024
+    TILES_PER_CHUNK = CHUNK_SIZE // N_PIXELS_IN_TILE
     RESOLUTION_LEVELS = range(1, 10)
 
     SPATIAL_IMAGE_C = "c"
