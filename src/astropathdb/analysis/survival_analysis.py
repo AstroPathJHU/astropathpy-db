@@ -89,7 +89,14 @@ class SurvivalAnalysis:
         
             
     def _analyze(self, patients: pd.Dataframe) -> pd.Dataframe:
-        pass
+        # iterate over feature groups
+            # iterate over features in groups
+                # sort patients by feature
+                # x gets cutoff[group] or cutoff * num_patients
+                # take top x patients
+                # remove patients in previous cohorts
+                # add those patients to cohort with added column for group #
+        
     
     def survival_analysis(self)
         if self._pre_grouped_patients is not None:
