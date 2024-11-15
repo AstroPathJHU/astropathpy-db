@@ -3,70 +3,82 @@ Class for grouping patients to then perform surival
 analysis on
 """
 
+from typing import Optional, Dict, List, Union
 import pandas as pd
 import numpy as np
-from typing import Optional, Dict, List, Union
+
 
 class SurvivalAnalysisGroups:
     """
     Class for grouping patients to then perform surival
     analysis on
     """
-    
+
     def __init__(
         self,
-        patient_data: pd.Dataframe,
-        feature_groups: Dict[int, List[str]] , 
+        patient_data: pd.DataFrame,
+        feature_groups: Dict[int, List[str]],
         survival_column: str,
-        cutoffs: List[int | float]
+        cutoffs: List[Union[int, float]],
         pre_grouping_variable: Optional[str] = None,
     ):
         self.patient_data = patient_data
         self.feature_groups = feature_groups
         self.survival_column = survival_column
         self.cutoffs = cutoffs
-        self.pre_grouping_variable = grouping_variable
-        
+        self.pre_grouping_variable = pre_grouping_variable
+
         self._sanity_check()
         self.pre_grouped_patients = self._pre_group()
-        
+
         num_patients = patient_data.shape[0]
         cutoff_type = type(self.cutoffs[0])
         self.fractional_cutoffs = cutoff_type == float
-        self.create_remaining_group = sum(cutoffs) < 1 if self.fractional_cutoffs else sum(cutoffs) < num_patients  
-        
-    
+        self.create_remaining_group = (
+            sum(cutoffs) < 1
+            if self.fractional_cutoffs
+            else sum(cutoffs) < num_patients
+        )
+
     def _sanity_check(self) -> None:
-        patient_columns = list(patient_data.columns.values)
+        patient_columns = list(self.patient_data.columns.values)
+
         # make sure survival column and grouping variable are in patient data
-        def get_column_error(column)->str:
+        def get_column_error(column) -> str:
             return f"Column {column} not present in patient data"
-        
+
         # check survival column
-        assert self.survival_column in patient_columns, get_column_error(self.survival_column)
-        
+        assert self.survival_column in patient_columns, get_column_error(
+            self.survival_column
+        )
+
         # check grouping variable if it was passed
-        if self.grouping_variable is not None:
-            assert self.grouping_variable in patient_columns, get_column_error(self.grouping_variable)
-        
+        if self.pre_grouping_variable is not None:
+            assert (
+                self.pre_grouping_variable in patient_columns
+            ), get_column_error(self.pre_grouping_variable)
+
         # check all features
-        for feature_group in feature_groups.keys():
-            features = feature_groups[feature_group]
+        for feature_group in self.feature_groups.keys():
+            features = self.feature_groups[feature_group]
             for feature in features:
                 assert feature in patient_columns, get_column_error(feature)
-        
+
         # check there are at least |feature_groups|-1 cutoffs
         num_cutoffs = len(self.cutoffs)
         num_feature_groups = len(self.feature_groups)
-        assert num_cutoffs <= num_feature_groups and num_cutoffs >=  num_feature_groups - 1
-        
+        assert (
+            num_cutoffs <= num_feature_groups
+            and num_cutoffs >= num_feature_groups - 1
+        )
+
         # check cutoffs are either all integers or fractions
         cutoff_type = type(self.cutoffs[0])
-        
+
         cutoff_type_error = "Cutoffs should be integers or fractions"
         assert cutoff_type == int or cutoff_type == float, cutoff_type_error
-        
-        cutoff_sum = sum(cutoffs)
+
+        cutoff_sum = sum(self.cutoffs)
         # make sure cutoffs don't sum to more than num patients if integers
         if cutoff_type == int:
             cutoff_int_error = "Integer cutoffs should not sum to greater than the number of patients"
@@ -74,70 +86,81 @@ class SurvivalAnalysisGroups:
             assert cutoff_sum <= num_patients, cutoff_int_error
         # make sure cutoffs don't sum to greater than 1 if fractional
         else:
-            cutoff_float_error = "Fractional cutoffs should not sum to greater than 1"
+            cutoff_float_error = (
+                "Fractional cutoffs should not sum to greater than 1"
+            )
             assert cutoff_sum <= 1, cutoff_float_error
-        
-    def _pre_group(self) -> Dict[str, pd.Dataframe]
+
+    def _pre_group(self) -> Dict[str, pd.DataFrame]:
         # return none if not doing pre-grouping
         if self.pre_grouping_variable is None:
             return None
-        
+
         patient_pre_groups = {}
-        
+
         # split patients into groups based on grouping variable
-        for group in self.patient_data[self.grouping_variable].unique():
+        for group in self.patient_data[self.pre_grouping_variable].unique():
             patient_pre_groups[group] = self.patient_data.loc[
-                self.patient_data[self.grouping_variable] == group
+                self.patient_data[self.pre_grouping_variable] == group
             ]
-        
-        return patient_pre_groups 
-        
-            
-    def _analyze(self, patients: pd.Dataframe) -> pd.Dataframe:
+
+        return patient_pre_groups
+
+    def _analyze(self, patients: pd.DataFrame) -> pd.DataFrame:
         # iterate over feature groups
         ordered_group_nums = self.feature_groups.keys().sort()
-        grouped_patients = []
-        patients['group'] = np.nan
+        patients["group"] = np.nan
         total_patients = patients.shape[0]
-        for group_num in ordered_group_nums
-            num_patients = int(self.cutoffs[group_num] * total_patients) if self.fractional_cutoffs else self.cutoffs[group_num]
+        for group_num in ordered_group_nums:
+            num_patients = (
+                int(self.cutoffs[group_num] * total_patients)
+                if self.fractional_cutoffs
+                else self.cutoffs[group_num]
+            )
             # iterate over features in groups
-            for feature in self.feature_groups[group_num]
+            for feature in self.feature_groups[group_num]:
                 # sort patients by feature
                 patients.sort_values(by=feature, inplace=True, ascending=False)
                 # assign unsassigned patients to group
-                patients[0:num_patients, 'group'].loc[patients['group'].isna()] = group_num        
-        
+                patients[0:num_patients, "group"].loc[
+                    patients["group"].isna()
+                ] = group_num
+
         if self.create_remaining_group:
             # get final group number
             ordered_group_nums = self.feature_groups.keys().sort()
             final_group_num = ordered_group_nums[-1] + 1
             # assign all unassigned patients
-            patients['group'].loc[patients['group'].isna()] = final_group_num
-        
+            patients["group"].loc[patients["group"].isna()] = final_group_num
+
         return patients
-        
-        
-    def group_patients(self) -> Union[pd.Dataframe, Dict[str, pd.Dataframe]]
+
+    def group_patients(self) -> Union[pd.DataFrame, Dict[str, pd.DataFrame]]:
         if self.pre_grouped_patients is not None:
-            for pre_group in self.pre_grouped_patients.keys()
-                analyzed_group = self._analyze(self._pre_grouped_patients[pre_group])
+            for pre_group in self.pre_grouped_patients.keys():
+                analyzed_group = self._analyze(
+                    self.pre_grouped_patients[pre_group]
+                )
                 self.pre_grouped_patients[pre_group] = analyzed_group
             return self.pre_grouped_patients
-        else:
-            analyzed_patients = self._analyze(self.patient_data)
-            return analyzed_patients
-                
-        
 
-    
+        analyzed_patients = self._analyze(self.patient_data)
+        return analyzed_patients
+
+
 def group_patients_for_survival_analysis(
-    patient_data: pd.Dataframe,
-    feature_groups: Dict[int, List[str]], 
+    patient_data: pd.DataFrame,
+    feature_groups: Dict[int, List[str]],
     survival_column: str,
-    cutoffs: List[int | float]
+    cutoffs: List[int | float],
     pre_grouping_variable: Optional[str] = None,
-) -> Union[pd.Dataframe, Dict[str, pd.Dataframe]]:
-    survival_analysis_groups_obj = SurvivalAnalysisGroups(patient_data, feature_groups, survival_column, cutoffs, pre_grouping_variable)
+) -> Union[pd.DataFrame, Dict[str, pd.DataFrame]]:
+    survival_analysis_groups_obj = SurvivalAnalysisGroups(
+        patient_data,
+        feature_groups,
+        survival_column,
+        cutoffs,
+        pre_grouping_variable,
+    )
     grouped_patients = survival_analysis_groups_obj.group_patients()
     return grouped_patients
