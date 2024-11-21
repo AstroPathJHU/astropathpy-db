@@ -1,6 +1,5 @@
 """tests for astrodb"""
 
-import os
 from astropathdb import AstroDB
 
 
@@ -10,14 +9,10 @@ def test_astrodb_init(astrodb_wsi02):
     assert db.database == "wsi02"
 
 
-def test_astrodb_all_dbs(astrodb_wsi02):
+def test_astrodb_all_dbs(astrodb_wsi02, username, password):
     """test astrodb init on all available dbs"""
     for db in astrodb_wsi02.wsi_dbs_metadata:
-        _ = AstroDB(
-            username=os.environ["SCISERVER_USERNAME"],
-            password=os.environ["SCISERVER_PASSWORD"],
-            database=db,
-        )
+        _ = AstroDB(username=username, password=password, database=db)
 
 
 def test_astrodb_load_db_session(astrodb_wsi02):
@@ -26,16 +21,12 @@ def test_astrodb_load_db_session(astrodb_wsi02):
         astrodb_wsi02.load_db_session(db)
 
 
-def test_astrodb_cellmeta(astrodb_wsi02):
+def test_astrodb_cellmeta(astrodb_wsi02, username, password):
     """test that cellmeta attributes load"""
     for db in astrodb_wsi02.wsi_dbs_metadata:
         if db in ["wsi21", "ap10xtest"]:
             continue
-        testdb = AstroDB(
-            username=os.environ["SCISERVER_USERNAME"],
-            password=os.environ["SCISERVER_PASSWORD"],
-            database=db,
-        )
+        testdb = AstroDB(username=username, password=password, database=db)
         _ = testdb.cellmeta.batch
         # _ = testdb.cellmeta.boundarytype
         _ = testdb.cellmeta.exprmarkers
@@ -44,16 +35,12 @@ def test_astrodb_cellmeta(astrodb_wsi02):
         _ = testdb.cellmeta.phenotype
 
 
-def test_astrodb_metadata(astrodb_wsi02):
+def test_astrodb_metadata(astrodb_wsi02, username, password):
     """test that metadata attributes load for all dbs"""
     for db in astrodb_wsi02.wsi_dbs_metadata:
         if db in ["wsi21", "ap10xtest"]:
             continue
-        testdb = AstroDB(
-            username=os.environ["SCISERVER_USERNAME"],
-            password=os.environ["SCISERVER_PASSWORD"],
-            database=db,
-        )
+        testdb = AstroDB(username=username, password=password, database=db)
         _ = testdb.metadata.clinical
         _ = testdb.metadata.cohort
         _ = testdb.metadata.constants
@@ -62,16 +49,12 @@ def test_astrodb_metadata(astrodb_wsi02):
         _ = testdb.metadata.slides
 
 
-def test_astrodb_schema(astrodb_wsi02):
+def test_astrodb_schema(astrodb_wsi02, username, password):
     """test that schema attributes load for all dbs"""
     for db in astrodb_wsi02.wsi_dbs_metadata:
         if db in ["wsi21", "ap10xtest"]:
             continue
-        testdb = AstroDB(
-            username=os.environ["SCISERVER_USERNAME"],
-            password=os.environ["SCISERVER_PASSWORD"],
-            database=db,
-        )
+        testdb = AstroDB(username=username, password=password, database=db)
         _ = testdb.schema.wsi_tables
         _ = testdb.schema.wsi_procedures
         _ = testdb.schema.wsi_functions
