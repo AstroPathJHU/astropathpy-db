@@ -10,8 +10,6 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 import geopandas
 import pandas
-from shapely.affinity import affine_transform
-import spatialdata
 
 from ..shared._constants import APDCONST
 from .vizimage import ShowImage
@@ -112,29 +110,26 @@ class ShowAnno(ShowImage):
         ganno = None
         #
         if annotation_element_id is None:
-            # all shapes need to be in the same
-            # initial coordinate system
-            # for this to work
-            annotations = self.spatial.lookup_element(
-                self.spatial.sdata.shapes, APDCONST.ANNOTATIONS, self._sampleid
-            )
+            # use sampleid
+            if self._sampleid is not None:
+                annotations = self.spatial.lookup_element(
+                    self.spatial.sdata.shapes,
+                    APDCONST.ANNOTATIONS,
+                    self._sampleid,
+                )
+            else:
+                raise ValueError(
+                    "annotation_element_id or sampleid input must be provided"
+                )
             #
             annotation_element_id = annotations[0]
             #
         elif isinstance(annotation_element_id, list):
             # a list of shape annotation tables to use
             annotations = annotation_element_id
-            annotation_element_id = annotations[0]
         elif isinstance(annotation_element_id, geopandas.GeoDataFrame):
-            # can I just pass a geodataframe??
+            # pass a geodataframe
             ganno = annotation_element_id.copy()
-            # should refer to the input coordinate system
-            # instead of the first annotation element
-            annotations = self.spatial.lookup_element(
-                self.spatial.sdata.shapes, "", self._sampleid
-            )
-            #
-            annotation_element_id = annotations[0]
             annotations = []
             #
         else:  # a single shape annotation table to plot
@@ -146,39 +141,18 @@ class ShowAnno(ShowImage):
             ).reset_index(drop=True)
         #
         if ganno is not None:
-            ganno["geometry"] = self._clip_and_transform(
-                ganno, annotation_element_id
-            )
+            ganno["geometry"] = self._clip_and_transform(ganno)
             self._handle_column_filter_input(ganno)  # why not do this before?
 
-    def _clip_and_transform(self, ganno, element_id):
+    def _clip_and_transform(self, ganno):
         """
         Clip and transform the annotations to a coordinate system.
         """
-        transform = self.__get_transform(element_id)
-        ganno = self.__clip_geom(ganno)
-        return self.__apply_transform(ganno, transform)
-
-    def __get_transform(self, element_id):
-        transform = spatialdata.transformations.get_transformation(
-            self.spatial.sdata[element_id], get_all=True
-        )[self.coordinate_system]
-        return transform.to_affine_matrix(
-            input_axes=("x", "y"), output_axes=("x", "y")
-        )
-
-    def __apply_transform(self, ganno, aff):
-        """
-        Apply the transformation in self.coordinate_system to the anno.
-        """
-        m = [aff[0, 0], aff[0, 1], aff[1, 0], aff[1, 1], aff[0, 2], aff[1, 2]]
-        return ganno["geometry"].apply(lambda x: affine_transform(x, m))
-
-    def __clip_geom(self, ganno):
-        #
-        if self._img is None:
-            return ganno
-        return geopandas.clip(ganno, self._bb)
+        # transform = self.__get_transform(element_id)
+        if self._bb is None:
+            return ganno["geometry"]
+        ganno = geopandas.clip(ganno.copy(), self._bb)
+        return ganno["geometry"].translate(-self._bb[0], -self._bb[1])
 
     def _handle_column_filter_input(self, ganno):
         """

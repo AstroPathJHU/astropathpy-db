@@ -6,6 +6,7 @@ from collections.abc import Mapping
 from types import MappingProxyType
 from typing import Any, Optional
 
+import geopandas
 from matplotlib.colors import ListedColormap
 import pandas
 
@@ -98,21 +99,41 @@ class ShowCells(ShowAnno):
         #
         if cells_element_id is not None:
             #
-            self.__cells_data = self.spatial.sdata.shapes[
-                cells_element_id
-            ].copy()
+            # self.__cells_data = self.spatial.sdata.shapes[
+            #    cells_element_id
+            # ].copy()
             #
-        elif len(cell_keys) > 0:
+            cell_keys = [cells_element_id]
+            #
+        elif self._sampleid is not None:
+            cell_keys = self.spatial.lookup_element(
+                self.spatial.sdata.shapes,
+                element_label,
+                self._sampleid,
+            )
+        elif isinstance(cells_element_id, list):
+            # a list of shape annotation tables to use
+            cell_keys = cells_element_id
+        elif isinstance(cells_element_id, geopandas.GeoDataFrame):
+            # pass a geodataframe
+            self.__cells_data = cells_element_id.copy()
+            cell_keys = []
+        else:
+            raise ValueError(
+                "cells_element_id or sampleid input must be provided"
+            )
+        #
+        if len(cell_keys) > 0:
             cells_element_id = cell_keys[0]
             self.__cells_data = pandas.concat(
                 [self.spatial.sdata.shapes[cell_id] for cell_id in cell_keys]
-            )
+            ).reset_index(drop=True)
         #
         if self.__cells_data is None:
             return
         #
         self.__cells_data["geometry"] = self._clip_and_transform(
-            self.__cells_data, cells_element_id
+            self.__cells_data
         )
 
     def __geoms_defaults(self):
@@ -120,8 +141,9 @@ class ShowCells(ShowAnno):
         if self.__data_type != "geoms":
             return
         #
-        self.__cells_kwargs.setdefault("alpha", 0.25)
-        self.__cells_kwargs.setdefault("lw", 0.45)
+        self.__cells_kwargs.setdefault("alpha", 0.75)
+        # self.__cells_kwargs.setdefault("alpha", 0.25)
+        # self.__cells_kwargs.setdefault("lw", 0.45)
         #
 
     def __points_defaults(self):
@@ -152,7 +174,7 @@ class ShowCells(ShowAnno):
         #
         # update colors in phenotype cellmeta table with mixing matrix colors
         #
-        self.spatial.astrodb.cellmeta.set_ptype_colors()
+        # self.spatial.astrodb.cellmeta.set_ptype_colors()
         #
         # if phenotype column does not exist but ptype does,
         # join the color dataframe

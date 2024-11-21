@@ -327,6 +327,8 @@ class AstroImageHandler:
             bb_y = [bb[1], bb[3]]
         if scale is None:
             scale = self.level_from_bb_and_axes(bb_x, bb_y, **kwargs)
+        if isinstance(scale, int):
+            scale = f"scale{scale}"
         scaled_img = img[scale]["image"]
         transform = get_transformation(scaled_img, get_all=True)[
             default_coordinate_system
