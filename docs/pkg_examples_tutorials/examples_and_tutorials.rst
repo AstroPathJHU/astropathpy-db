@@ -110,7 +110,6 @@ Plotting Elements
    :widths: 50
 
    * - :ref:`show_images_example` +
-   * - :ref:`image_color_transformations_example` +
    * - :ref:`show_annotations_example` +
    * - :ref:`show_cells_example` +
    
@@ -120,7 +119,6 @@ Plotting Elements
    :caption: Plotting Elements
 
    plotting_elements/show_images
-   plotting_elements/image_color_transformations
    plotting_elements/show_annotations
    plotting_elements/show_cells
 
