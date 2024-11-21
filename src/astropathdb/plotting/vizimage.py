@@ -116,10 +116,10 @@ class ShowImage(VizBase):
         kwargs["fig_kwargs"] = fig_kwargs
         #
         imshow_kwargs = dict(imshow_kwargs)
-        imshow_kwargs.setdefault("yincrease", None)
-        imshow_kwargs.setdefault("interpolation", "antialiased")
+        # imshow_kwargs.setdefault("yincrease", None)
+        # imshow_kwargs.setdefault("interpolation", "antialiased")
         #
-        # self.__imshow_kwargs = imshow_kwargs
+        self.__imshow_kwargs = imshow_kwargs
         #
         return kwargs
 
@@ -136,14 +136,28 @@ class ShowImage(VizBase):
                 image_element_id = [image_element_id]
             else:
                 raise ValueError(image_element_id)
-        else:
+        elif len(self.spatial.sdata.images) == 1:
+            image_element_id = list(self.spatial.sdata.images.keys())
+        elif self._sampleid is not None:
             image_element_id = self.spatial.lookup_element(
                 self.spatial.sdata.images, APDCONST.IMAGES, self._sampleid
             )
+        else:
+            raise ValueError(
+                " ".join(
+                    (
+                        "If more than one image then image_element_id",
+                        " or sampleid input must be provided",
+                    )
+                )
+            )
+        #
+        if len(image_element_id) != 1:
+            raise ValueError("Provide a single image_element_id to plot")
         #
         self._cropped_img, self._transform = AstroImageHandler().crop_image(
             sdata=self.spatial.sdata,
-            element_id=image_element_id,
+            element_id=image_element_id[0],
             bb=self._bb,
             scale=self.coordinate_system,
             h=self._fig_kwargs["figsize"][0],
@@ -181,7 +195,7 @@ class ShowImage(VizBase):
             trans = mtransforms.Affine2D(matrix=affine_transform)
             trans_data = trans + self.ax.transData
             #
-            im = self.ax.imshow(self._img.compute())
+            im = self.ax.imshow(self._img.compute(), **self.__imshow_kwargs)
             im.set_transform(trans_data)
             self.ax.set_xlim(get_extent(self._cropped_img, "scale0")["x"])
             self.ax.set_ylim(
@@ -194,5 +208,5 @@ class ShowImage(VizBase):
             #    **self.__imshow_kwargs,
             # )
             #
-            # self.ax.set(**self._axes_kwargs)
-            # self._handle_fonts()
+            self.ax.set(**self._axes_kwargs)
+            self._handle_fonts()

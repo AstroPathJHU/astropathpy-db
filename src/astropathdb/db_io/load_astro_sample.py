@@ -448,3 +448,18 @@ def load_astrosample(
     #
     if new_sdata:
         return sdata
+
+
+def add_astro_shape(sdata, **kwargs):
+    """
+    Add shapes with the current image coordinate systems.
+
+    Runs :meth:`spatialdata.models.ShapesModel.parse` and assigns
+    the shape to the :class:`~spatialdata.SpatialData`, then adds the
+    coordinate systems for the current :attr:`~.AstroSample.sampleid`.
+
+    .. seealso::
+
+        :meth:`~.AstroSampleHandler.add_astro_shape`
+    """
+    AstroSampleHandler(sdata=sdata).add_astro_shape(**kwargs)
