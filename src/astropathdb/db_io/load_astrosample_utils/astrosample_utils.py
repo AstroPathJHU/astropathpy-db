@@ -13,7 +13,6 @@ from spatialdata.transformations import get_transformation
 from spatialdata.transformations.transformations import Identity
 import xarray
 
-from ..build_astrodb import AstroDB
 from ...shared._constants import (
     DCONST,
     APDCONST,
@@ -27,9 +26,7 @@ class AstroSampleHandler:
     Build a spatial sample object.
     """
 
-    def __init__(
-        self, sdata: SpatialData, astrodb: AstroDB = None, sampleid=None
-    ):
+    def __init__(self, sdata: SpatialData, astrodb=None, sampleid=None):
         self.sdata = sdata
         self.astrodb = astrodb
         self.sampleid = sampleid
@@ -83,6 +80,8 @@ class AstroSampleHandler:
         Returns:
             A list of all matching keys.
         """
+        if sampleid is None:
+            sampleid = self.sampleid
         searchable = re.compile(
             APDCONST.LABEL_SPACER.join(
                 (APDCONST.SAMPLE_LABEL, str(sampleid), label)
@@ -157,7 +156,7 @@ class AstroSampleHandler:
         data: DataFrame,
         region_id: Optional[str] = APDBTCONST.SAMPLEID,
         instance_id: Optional[str] = APDBTCONST.CELLID,
-        label: Optional[str] = "",
+        label: Optional[str] = None,
     ):
         """
         Convert columns to correct types and find distinct regions.
@@ -176,10 +175,10 @@ class AstroSampleHandler:
         # region_keys
         regions = list(data[region_id].unique())
         #
-        if len(regions) == 1:
+        if len(regions) == 1 and label is None:
             #
             label = APDCONST.LABEL_SPACER.join(
-                (APDCONST.SAMPLE_LABEL, regions[0], label)
+                (APDCONST.SAMPLE_LABEL, regions[0], APDCONST.CELLS_TABLE)
             )
         #
         return data, regions, label
@@ -219,9 +218,6 @@ class AstroSampleHandler:
                 to :meth:`~.AstroSampleHandler.lookup_element`
                 (Defaults to "mIF").
         """
-        #
-        if label is None:
-            label = APDCONST.CELLS_TABLE
         #
         cells, regions, label = self.__get_spatial_keys_from_dataframe(
             cells, region_id, instance_id, label

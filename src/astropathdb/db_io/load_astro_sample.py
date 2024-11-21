@@ -126,7 +126,7 @@ class AstroSample(SampleBase):
             {}
         ),
     ):
-        #
+
         default_arg_dict = deepcopy(APDCONST.ELEMENT_DEFAULTS[element])
         input_kwargs_mapping = dict(input_kwargs_mapping)
         #
@@ -157,6 +157,10 @@ class AstroSample(SampleBase):
             elif item_value and item_value not in cols:
                 cols += (item_value,)
         #
+        self.__element_keys[element]["label"] = input_kwargs_mapping.pop(
+            "label", self.__label(element)
+        )
+        #
         if (
             kwargs.get("sampleid")
             and kwargs["sampleid"]["sampleid"] == "<self>"
@@ -168,34 +172,17 @@ class AstroSample(SampleBase):
         #
         return self.load_query_init(*cols, **input_kwargs_mapping, **kwargs)
 
-    def _handle_init_element_queries(
-        self,
-        image: Optional[bool] = True,
-        annotations: Optional[bool] = True,
-        cells_table: Optional[bool] = True,
-        cells_positions: Optional[bool] = True,
-        cells_boundaries: Optional[bool] = False,
-        annotations_kwargs: Optional[Mapping[str, Any]] = MappingProxyType({}),
-        cells_table_kwargs: Optional[Mapping[str, Any]] = MappingProxyType({}),
-        cells_positions_kwargs: Optional[Mapping[str, Any]] = MappingProxyType(
-            {}
-        ),
-    ):
+    def _handle_init_element_queries(self, elements: list[Any]):
         """ """
         #
-        queries = self._image_dims_query() if image else []
-        queries += self._cell_range_query() if cells_boundaries else []
+        queries = self._image_dims_query() if elements[0][0] else []
+        queries += self._cell_range_query() if elements[1][0] else []
         #
-        elements = [
-            (annotations, APDCONST.ANNOTATIONS, annotations_kwargs),
-            (cells_table, APDCONST.CELLS_TABLE, cells_table_kwargs),
-            (cells_positions, APDCONST.CELLS_POSITIONS, cells_positions_kwargs),
-        ]
         queries += [
             self._build_element_query(
-                element=element, input_kwargs_mapping=input_kwargs_mapping
+                element=element_id, input_kwargs_mapping=input_kwargs_mapping
             )
-            for condition, element, input_kwargs_mapping in elements
+            for condition, _, element_id, input_kwargs_mapping in elements[2:]
             if condition
         ]
         #
@@ -283,14 +270,12 @@ class AstroSample(SampleBase):
                 and self.__element_keys.get(APDCONST.ANNOTATIONS)["geometry_id"]
                 in cols
             ):
+                keys = self.__element_keys.get(APDCONST.ANNOTATIONS)
                 dhandler.add_astro_shape(
                     self.convert_to_geom(
-                        query_result,
-                        geometry_id=self.__element_keys.get(
-                            APDCONST.ANNOTATIONS
-                        )["geometry_id"],
+                        query_result, geometry_id=keys["geometry_id"]
                     ),
-                    label=self.__label(APDCONST.ANNOTATIONS),
+                    label=keys["label"],
                 )
             # add cells positions
             elif (
@@ -300,15 +285,13 @@ class AstroSample(SampleBase):
                 ]
                 in cols
             ):
+                keys = self.__element_keys.get(APDCONST.CELLS_POSITIONS)
                 query_result["radius"] = 5
                 dhandler.add_astro_shape(
                     self.convert_to_geom(
-                        query_result,
-                        geometry_id=self.__element_keys.get(
-                            APDCONST.CELLS_POSITIONS
-                        )["geometry_id"],
+                        query_result, geometry_id=keys["geometry_id"]
                     ),
-                    label=self.__label(APDCONST.CELLS_POSITIONS),
+                    label=keys["label"],
                 )
             # add cells boundaries
             elif self.__element_keys.get(APDCONST.CELLS_BOUNDARIES) in cols:
@@ -317,14 +300,13 @@ class AstroSample(SampleBase):
                         query_result, cells_boundaries_kwargs
                     )
                 )
+                keys = self.__element_keys.get(APDCONST.CELLS_BOUNDARIES)
                 dhandler.add_astro_shape(
                     self.convert_to_geom(
                         pandas.concat(query_result).reset_index(drop=True),
-                        geometry_id=self.__element_keys.get(
-                            APDCONST.CELLS_BOUNDARIES
-                        )["geometry_id"],
+                        geometry_id=keys["geometry_id"],
                     ),
-                    label=self.__label(APDCONST.CELLS_BOUNDARIES),
+                    label=keys["label"],
                 )
         # add sample image
         if APDCONST.IMAGES in image_elements:
@@ -370,41 +352,56 @@ class AstroSample(SampleBase):
             cells_positions_kwargs: Defaults to MappingProxyType( {} ).
             cells_boundaries_kwargs: Defaults to MappingProxyType( {} ).
         """
+        elements = [
+            (image, self.__sdata.images, APDCONST.IMAGES, {}),
+            (
+                cells_boundaries,
+                self.__sdata.shapes,
+                APDCONST.CELLS_BOUNDARIES,
+                cells_boundaries_kwargs,
+            ),
+            (
+                annotations,
+                self.__sdata.shapes,
+                APDCONST.ANNOTATIONS,
+                annotations_kwargs,
+            ),
+            (
+                cells_table,
+                self.__sdata.tables,
+                APDCONST.CELLS_TABLE,
+                cells_table_kwargs,
+            ),
+            (
+                cells_positions,
+                self.__sdata.shapes,
+                APDCONST.CELLS_POSITIONS,
+                cells_positions_kwargs,
+            ),
+        ]
+        #
         if not reload:
             dhandler = AstroSampleHandler(sdata=self.__sdata, astrodb=self)
-            if dhandler.lookup_element(
-                self.__sdata.images, APDCONST.IMAGES, self.sampleid
-            ):
-                image = False
-            if dhandler.lookup_element(
-                self.__sdata.shapes, APDCONST.ANNOTATIONS, self.sampleid
-            ):
-                annotations = False
-            if dhandler.lookup_element(
-                self.__sdata.tables, APDCONST.CELLS_TABLE, self.sampleid
-            ):
-                cells_table = False
-            if dhandler.lookup_element(
-                self.__sdata.shapes, APDCONST.CELLS_POSITIONS, self.sampleid
-            ):
-                cells_positions = False
-            if dhandler.lookup_element(
-                self.__sdata.shapes, APDCONST.CELLS_BOUNDARIES, self.sampleid
-            ):
-                cells_boundaries = False
+            elements = [
+                (
+                    (
+                        False
+                        if dhandler.lookup_element(
+                            element, element_id, self.sampleid
+                        )
+                        and "label" not in kwargs
+                        else condition
+                    ),
+                    element,
+                    element_id,
+                    kwargs,
+                )
+                for condition, element, element_id, kwargs in elements
+            ]
         #
-        query_results = self._handle_init_element_queries(
-            image=image,
-            annotations=annotations,
-            cells_table=cells_table,
-            cells_positions=cells_positions,
-            cells_boundaries=cells_boundaries,
-            annotations_kwargs=annotations_kwargs,
-            cells_table_kwargs=cells_table_kwargs,
-            cells_positions_kwargs=cells_positions_kwargs,
-        )
+        query_results = self._handle_init_element_queries(elements)
         self._parse_load_elements_results(
-            query_results, cells_boundaries_kwargs=cells_boundaries_kwargs
+            query_results, cells_boundaries_kwargs
         )
 
 

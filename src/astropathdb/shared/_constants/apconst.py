@@ -147,8 +147,8 @@ class APDCONST:
         "instance_id": APDBTCONST.LNAME,
         "region_id": APDBTCONST.SAMPLEID,
         "geometry_id": APDBTCONST.GANNO,
+        TABLE_NAME: APDBTCONST.ANNOTATIONS,
         "kwargs": {
-            TABLE_NAME: APDBTCONST.ANNOTATIONS,
             APDBTCONST.SAMPLEID: FILTER_DEFAULTS[APDBTCONST.SAMPLEID],
             APDBTCONST.LNAME: FILTER_DEFAULTS[APDBTCONST.LNAME],
         },
@@ -162,8 +162,8 @@ class APDCONST:
         "coordinate_ids": APDBTCONST.CELL_POSITIONS,
         "instance_id": APDBTCONST.CELLID,
         "region_id": APDBTCONST.SAMPLEID,
+        TABLE_NAME: APDBTCONST.CELLTAG,
         "kwargs": {
-            TABLE_NAME: APDBTCONST.CELLTAG,
             APDBTCONST.SAMPLEID: FILTER_DEFAULTS[APDBTCONST.SAMPLEID],
         },
     }
@@ -176,8 +176,8 @@ class APDCONST:
         "instance_id": APDBTCONST.CELLID,
         "region_id": APDBTCONST.SAMPLEID,
         "geometry_id": APDBTCONST.POS,
+        TABLE_NAME: APDBTCONST.CELLTAG,
         "kwargs": {
-            TABLE_NAME: APDBTCONST.CELLTAG,
             APDBTCONST.SAMPLEID: FILTER_DEFAULTS[APDBTCONST.SAMPLEID],
         },
     }
@@ -187,8 +187,8 @@ class APDCONST:
         "instance_id": APDBTCONST.CELLID,
         "region_id": APDBTCONST.SAMPLEID,
         "geometry_id": APDBTCONST.GEOM,
+        TABLE_NAME: APDBTCONST.CELLGEOM,
         "kwargs": {
-            TABLE_NAME: APDBTCONST.CELLGEOM,
             APDBTCONST.BTYPE: FILTER_DEFAULTS[APDBTCONST.BTYPE],
         },
     }
@@ -243,6 +243,7 @@ class APDBWSICONST:
     JHUPOLARIS_2 = "JHUPolaris_2"
     JHUPOLARIS_3 = "JHUPolaris_3"
     BMSPOLARIS_1 = "BMSPolaris_1"
+    AKYPOLARIS_1 = "AKYPolaris_1"
 
     METHOD = "method"
     MANUAL_METHOD = "Manual"
@@ -250,6 +251,7 @@ class APDBWSICONST:
 
     PANEL = "panel"
     PD1_PDL1_AXIS_PANEL = "PD1/PDL1 Axis Panel"
+    AKY_PD1_PDL1_AXIS_PANEL = "AKY PD1/PDL1 Axis Panel"
     TBET_EOMES_PANEL = "T-bet/EOMES"
     PD1_ROLL_CALL_FOXP3_PANEL = "PD1 Roll Call (FoxP3) Panel"
     REGRESSION_PANEL = "Regression Panel"
@@ -302,7 +304,7 @@ class APDBWSICONST:
             METHOD: AUTOMATED_METHOD,
             PANEL: REGRESSION_PANEL,
             STAINCONFIG: 4,
-            XLEVEL: 2,
+            XLEVEL: 3,
         },
         "wsi09": {
             TISSUE: MCC,
@@ -331,6 +333,15 @@ class APDBWSICONST:
             STAINCONFIG: 1,
             XLEVEL: 1,
         },
+        "wsi14": {
+            TISSUE: LUNG,
+            COHORT: 2,
+            MACHINE: JHUVECTRA3_1,
+            METHOD: MANUAL_METHOD,
+            PANEL: TBET_EOMES_PANEL,
+            STAINCONFIG: 2,
+            XLEVEL: 2,
+        },
         "wsi16": {
             TISSUE: MELANOMA,
             COHORT: 10,
@@ -356,6 +367,15 @@ class APDBWSICONST:
             METHOD: AUTOMATED_METHOD,
             PANEL: PD1_PDL1_AXIS_PANEL,
             STAINCONFIG: 11,
+            XLEVEL: 1,
+        },
+        "wsi34": {
+            TISSUE: LUNG,
+            COHORT: 7,
+            MACHINE: AKYPOLARIS_1,
+            METHOD: AUTOMATED_METHOD,
+            PANEL: AKY_PD1_PDL1_AXIS_PANEL,
+            STAINCONFIG: 8,
             XLEVEL: 1,
         },
         "wsi36": {
