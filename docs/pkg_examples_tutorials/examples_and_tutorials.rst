@@ -71,56 +71,37 @@ create those objects and then how to use them to query the database.
 
    .. grid-item-card:: 
       :img-top: astrosample/imgs/loading_cell_data_with_astrosample.png
-      :link: astrosample/load_images_with_astrosample
+      :link: astrosample/show_images
       :link-type: doc
       :text-align: center
 
-      Load ``AstroSample`` images +
+      Working with Images using ``AstroSample`` +
    
    .. grid-item-card:: 
       :img-top: astrosample/imgs/loading_cell_data_with_astrosample.png
-      :link: astrosample/load_annotations_with_astrosample
+      :link: astrosample/show_annotations
       :link-type: doc
       :text-align: center
       
-      Load ``AstroSample`` annotations +
+      Working with Annotations using ``AstroSample`` +
 
    .. grid-item-card:: 
       :img-top: astrosample/imgs/loading_cell_data_with_astrosample.png
-      :link: astrosample/load_cells_with_astrosample
+      :link: astrosample/show_cells
       :link-type: doc
       :text-align: center
 
-      Load ``AstroSample`` cells +
+      Working with Cells using ``AstroSample`` +
 
 .. toctree::
    :hidden:
    :caption: AstroSample Data
    
    astrosample/loading_an_astrosample
-   astrosample/load_images_with_astrosample
-   astrosample/load_annotations_with_astrosample
-   astrosample/load_cells_with_astrosample
+   astrosample/show_images
+   astrosample/show_annotations
+   astrosample/show_cells
 
-
-Plotting Elements
-^^^^^^^^^^^^^^^^^^
-
-.. list-table::
-   :widths: 50
-
-   * - :ref:`show_images_example` +
-   * - :ref:`show_annotations_example` +
-   * - :ref:`show_cells_example` +
-   
-
-.. toctree::
-   :hidden:
-   :caption: Plotting Elements
-
-   plotting_elements/show_images
-   plotting_elements/show_annotations
-   plotting_elements/show_cells
 
 Metrics
 ^^^^^^^^^^^^^^^^^^
