@@ -306,16 +306,24 @@ class AstroImageHandler:
         **kwargs,
     ):
         """
-        Crop the image.
+        Crop an image from a :class:`~spatialdata.SpatialData` dask image.
 
         Args:
-            sdata:
-            element_id:
-            bb: Defaults to None.
-            scale: Defaults to None.
-            default_coordinate_system: Defaults to "scale0".
+            sdata: :class:`~spatialdata.SpatialData` object
+            element_id: name of element in sdata to crop
+            bb: The bounding box to get (xmin, ymin, xmax, ymax).
+                Defaults to None to get the whole image.
+            scale: Specify a scale to use. Defaults to None and auto generates
+                the best scale to use based on viewport size and optimal image
+                size of 1024x1024.
+            h: The height of the view port (defaults to 3)
+            w: The width of the view port (defaults to 3)
+            dpi: The dpi of the view port (defaults to 300)
+            default_coordinate_system: Base coordinate system for coordinates.
+                Defaults to "scale0".
 
         Returns:
+            A tuple of the image and transformation to global coordate system
 
         """
         img = sdata[element_id]
