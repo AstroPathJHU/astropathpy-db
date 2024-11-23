@@ -11,10 +11,10 @@ from matplotlib.colors import ListedColormap
 import pandas
 
 from ..shared._constants import APDCONST
-from .vizanno import ShowAnno
+from .vizshapes import ShowShapes
 
 
-class ShowCells(ShowAnno):
+class ShowCells(ShowShapes):
     """
     Class for plotting the cells over the images.
 
@@ -25,7 +25,7 @@ class ShowCells(ShowAnno):
     plot added afterward to increase the boundary contrast.
 
     Args:
-        %(ShowAnno:args)s
+        %(ShowShapes:args)s
         data_type: Either 'geoms' or 'points'
         cells_element_id: Identify the element or list of
             elements in the :attr:`~spatialdata.SpatialData.shapes` dictionary
