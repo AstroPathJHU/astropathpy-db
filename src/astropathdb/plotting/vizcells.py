@@ -53,7 +53,7 @@ class ShowCells(ShowShapes):
 
         :meth:`geopandas.GeoDataFrame.plot`:
             - For details related to the ``annos_kwargs``
-        :class:`.ShowImage` and :class:`.ShowAnno`
+        :class:`.ShowImage`
             - For additional details on plotting elements.
         Examples of plotting the cells:
             - :ref:`show_cells_example`

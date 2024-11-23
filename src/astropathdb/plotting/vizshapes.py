@@ -13,12 +13,38 @@ import geopandas
 import pandas
 
 from .vizimage import ShowImage
+from ..shared._docs import _docstring
 
 
+@_docstring.interpd
 class ShowShapes(ShowImage):
     """
     Class for plotting the shapes over the images.
 
+    Args:
+        %(ShowImage:args)s
+        shapes_element_id: Identify the element or list of
+            elements in the :attr:`~spatialdata.SpatialData.shapes` dictionary
+            to plot. By default we plot all of the elements for the
+            ``sampleid`` input.
+        column_filter: A mapping to filter the columns on, where the key is the
+            column name and the value is a value or list of values to filter
+            on.
+        shapes_kwargs: A mapping for keyword arguments passed to
+            :meth:`geopandas.GeoDataFrame.plot`. If applicable will
+            try to plot a boundary plot over the geoplot for better contrast
+            (only for the geometries).
+        **kwargs: Keyword arguments for :class:`.ShowImage`.
+
+    .. seealso::
+
+        :meth:`geopandas.GeoDataFrame.plot`:
+            - For details related to the ``shapes_kwargs``
+        :class:`.ShowImage`
+            - For additional details on plotting elements.
+        Examples of plotting the elements:
+            - :ref:`show_cells_example`
+            - :ref:`show_annotations_example`
     """
 
     def __init__(

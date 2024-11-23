@@ -18,8 +18,10 @@ from ..db_io.load_astrosample_utils.astrosample_utils import (
 )
 from ..db_io.build_astrodb_utils.wsimirror import _color_df_to_cmap
 from .vizbase import VizBase
+from ..shared._docs import _docstring
 
 
+@_docstring.interpd
 class ShowImage(VizBase):
     """
     Class to hold image visualization methods.
@@ -28,7 +30,7 @@ class ShowImage(VizBase):
     modified to render a color transformation of a multi-layer image into
     rgb and changes some default settings.
 
-    Is used by :class:`.ShowAnno` and :class:`.ShowCells` to be able
+    Is used by :class:`.ShowShapes` to be able
     to handle the image and the geometries for a ``sampleid`` uniformly.
 
     Args:
@@ -44,7 +46,7 @@ class ShowImage(VizBase):
         scaling: The scaling for the color transformation.
         imvisible: Whether or not to actually plot the image element.
             Can be used in plotting methods that inherit such as
-            :class:`.ShowCells` and :class:`.ShowAnno`.
+            :class:`.ShowShapes`.
         coordinate_system: What coordinate system to plot in, if left
             empty and ``imvisible`` is set to ``True`` this will be
             inferred from the last character in the image name.
@@ -68,7 +70,7 @@ class ShowImage(VizBase):
 
         :func:`xarray.plot.imshow`:
             - For details related to the ``imshow_kwargs``
-        :class:`.ShowAnno` and :class:`.ShowCells`
+        :class:`.ShowShapes`
             - For additional details on plotting elements.
         Examples of plotting the images:
             - :ref:`show_images_example`
@@ -162,7 +164,7 @@ class ShowImage(VizBase):
             scale=self.coordinate_system,
             h=self._fig_kwargs["figsize"][0],
             w=self._fig_kwargs["figsize"][1],
-            # dpi=self._fig_kwargs["dpi"],
+            dpi=self._fig_kwargs["dpi"],
         )
         #
         if cmap is None:
@@ -194,7 +196,9 @@ class ShowImage(VizBase):
             )
             trans = mtransforms.Affine2D(matrix=affine_transform)
             trans_data = trans + self.ax.transData
-            #
+            # I might be able to set all of this at once in matplotlib
+            # I also might be able to use matplotlib to do the
+            # color transformations
             im = self.ax.imshow(self._img.compute(), **self.__imshow_kwargs)
             im.set_transform(trans_data)
             self.ax.set_xlim(get_extent(self._cropped_img, "scale0")["x"])
