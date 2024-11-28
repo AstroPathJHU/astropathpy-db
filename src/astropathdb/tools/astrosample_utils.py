@@ -13,7 +13,7 @@ from spatialdata.transformations import get_transformation
 from spatialdata.transformations.transformations import Identity
 import xarray
 
-from ...shared._constants import (
+from ..shared._constants import (
     DCONST,
     APDCONST,
     IMGCONST,
@@ -138,6 +138,8 @@ class AstroSampleHandler:
         """
         if transformations is None:
             transformations = {DCONST.SPATIALDATA_SCALE0: Identity()}
+        if "cellid" in shape.columns:
+            shape["cellid"] = shape["cellid"].astype(str)
         if append:
             anno = self.sdata.shapes[label].copy()
             del self.sdata.shapes[label]
@@ -407,3 +409,71 @@ class AstroImageHandler:
         rgb_vec = da.clip(rgb_vec, 0, 255).astype("uint8")
         #
         return rgb_vec.reshape(image.shape[1], image.shape[2], 3)
+
+
+def add_astro_shape(sdata, **kwargs):
+    """
+    Add shapes with the current image coordinate systems.
+
+    Runs :meth:`spatialdata.models.ShapesModel.parse` and assigns
+    the shape to the :class:`~spatialdata.SpatialData`, then adds the
+    coordinate systems for the current :attr:`~.AstroSample.sampleid`.
+
+    .. seealso::
+        :meth:`.AstroSampleHandler.add_astro_shape`
+    """
+    AstroSampleHandler(sdata=sdata).add_astro_shape(**kwargs)
+
+
+def crop_astro_image(*args, **kwargs):
+    """
+    Crop an image from a :class:`~spatialdata.SpatialData` dask image.
+
+    Args:
+        sdata: :class:`~spatialdata.SpatialData` object
+        element_id: name of element in sdata to crop
+        bb: The bounding box to get (xmin, ymin, xmax, ymax).
+            Defaults to None to get the whole image.
+        scale: Specify a scale to use. Defaults to None and auto generates the
+            best scale to use based on viewport size and optimal image size
+            of 1024x1024.
+        h: The height of the view port (defaults to 3)
+        w: The width of the view port (defaults to 3)
+        dpi: The dpi of the view port (defaults to 300)
+        default_coordinate_system: Base coordinate system for coordinates.
+            Defaults to "scale0".
+
+    Returns:
+        A Dask array of the image
+
+    .. seealso::
+
+        :meth:`.AstroImageHandler.crop_image`
+        :meth:`.AstroImageHandler.color_transformation`
+    """
+    _cropped_img, _ = AstroImageHandler().crop_image(*args, **kwargs)
+    #
+    return _cropped_img
+
+
+def color_transformation(*args, **kwargs):
+    """
+    Apply color transfomations on :class:`~spatialdata.SpatialData` dask image.
+
+    Args:
+        image: A dask image to perform color transformation on
+        cmap: A color map c x 3, where len(c) is greater than or equal to
+            number of channels in the image.
+        ctransform: Defaults to "linear". Can also use 'sinh'.
+        ctransform_kwargs: Defaults to {}. For 'sinh', allows 'scaling' (150),
+            'contrast' (1), and 'epsilon'(1e-6) inputs.
+
+    Returns:
+        A Dask array of the rgb image, use `img.compute()` to compute
+
+    .. seealso::
+
+        :meth:`.AstroImageHandler.crop_image`
+        :meth:`.AstroImageHandler.color_transformation`
+    """
+    return AstroImageHandler().color_transformation(*args, **kwargs)

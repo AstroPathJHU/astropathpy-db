@@ -67,7 +67,7 @@ create those objects and then how to use them to query the database.
       :link-type: doc
       :text-align: center
 
-      Loading ``AstroSample`` data +
+      Loading an ``AstroPath`` Sample as a ``SpatialData`` object +
 
    .. grid-item-card:: 
       :img-top: astrosample/imgs/loading_cell_data_with_astrosample.png
@@ -75,7 +75,7 @@ create those objects and then how to use them to query the database.
       :link-type: doc
       :text-align: center
 
-      Working with Images using ``AstroSample`` +
+      Working with Images using ``SpatialData`` +
    
    .. grid-item-card:: 
       :img-top: astrosample/imgs/loading_cell_data_with_astrosample.png
@@ -83,7 +83,7 @@ create those objects and then how to use them to query the database.
       :link-type: doc
       :text-align: center
       
-      Working with Annotations using ``AstroSample`` +
+      Working with Annotations using ``SpatialData`` +
 
    .. grid-item-card:: 
       :img-top: astrosample/imgs/loading_cell_data_with_astrosample.png
@@ -91,7 +91,7 @@ create those objects and then how to use them to query the database.
       :link-type: doc
       :text-align: center
 
-      Working with Cells using ``AstroSample`` +
+      Working with Cells using ``SpatialData`` +
 
 .. toctree::
    :hidden:

@@ -13,7 +13,7 @@ from spatialdata import get_extent
 # import xarray
 
 from ..shared._constants import APDCONST, APDBREF
-from ..db_io.load_astrosample_utils.astrosample_utils import (
+from ..tools.astrosample_utils import (
     AstroImageHandler,
 )
 from ..db_io.build_astrodb_utils.wsimirror import _color_df_to_cmap
@@ -47,9 +47,9 @@ class ShowImage(VizBase):
         imvisible: Whether or not to actually plot the image element.
             Can be used in plotting methods that inherit such as
             :class:`.ShowShapes`.
-        coordinate_system: What coordinate system to plot in, if left
-            empty and ``imvisible`` is set to ``True`` this will be
-            inferred from the last character in the image name.
+        scale: Specify a scale to use. Defaults to None and auto generates the
+            best scale to use based on viewport size and optimal image size
+            of 1024x1024.
         bb: The bounding box to plot (not yet in use).
         imshow_kwargs: A mapping of keyword arguments to supply to
             :func:`xarray.plot.imshow`.
@@ -85,7 +85,7 @@ class ShowImage(VizBase):
         ctransform="linear",
         ctransform_kwargs: Mapping[str, Any] = MappingProxyType({}),
         imvisible: Optional[bool] = True,
-        coordinate_system: Optional[int] = None,
+        scale: Optional[int] = None,
         bb: Optional[Union[tuple[int], list[int]]] = None,
         imshow_kwargs: Mapping[str, Any] = MappingProxyType({}),
         **kwargs,
@@ -94,8 +94,8 @@ class ShowImage(VizBase):
         kwargs = self.__imshow_defaults(imshow_kwargs, kwargs)
         super().__init__(*args, **kwargs)
         #
-        self._sampleid = sampleid
-        self.coordinate_system = coordinate_system
+        self._sampleid = str(sampleid)
+        self.scale = scale
         self._bb = bb
         self._transform = None
         self.__imvisible = imvisible
@@ -161,7 +161,7 @@ class ShowImage(VizBase):
             sdata=self.spatial.sdata,
             element_id=image_element_id[0],
             bb=self._bb,
-            scale=self.coordinate_system,
+            scale=self.scale,
             h=self._fig_kwargs["figsize"][0],
             w=self._fig_kwargs["figsize"][1],
             dpi=self._fig_kwargs["dpi"],
