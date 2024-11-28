@@ -11,7 +11,6 @@ import datashader as ds
 import datashader.transfer_functions as tf
 import geopandas
 import matplotlib as mpl
-from matplotlib.collections import LineCollection
 import numpy
 import pandas
 from spatialdata.models import get_table_keys
@@ -520,7 +519,7 @@ class ShowShapes(ShowImage):
                 }
                 colors = [group_mapping[group] for group in colors]
             #
-            line_collection = LineCollection(
+            line_collection = mpl.collections.LineCollection(
                 lines,
                 cmap=geom_kwargs.get("cmap"),
                 linewidth=geom_kwargs["lw"],

@@ -9,7 +9,7 @@ from typing import Any, Optional, Union
 import cv2
 import dask.array as da
 from dask import delayed
-from datatree import DataTree
+from xarray import DataTree
 import numpy
 from spatialdata.models import Image2DModel
 from spatialdata.transformations.transformations import Identity, Scale
@@ -422,7 +422,7 @@ class SampleBaseImage:
 
         return da.block(chunks)
 
-    def _add_scale(self, shape, level, z_range, dt):
+    def _add_scale(self, shape, level, z_range):
         #
         _scale = IMGCONST.N_PIXELS_IN_TILE / pow(2, 17 - level)
         #
@@ -437,7 +437,7 @@ class SampleBaseImage:
                 ),
             },
         )
-        DataTree(name=f"scale{9-level}", parent=dt, data=dd)
+        return {f"scale{9-level}": DataTree(name=f"scale{9-level}", dataset=dd)}
 
     def _get_sample_img_dims(self):
         sql = f"""
@@ -477,7 +477,11 @@ class SampleBaseImage:
             tile_dims = self._get_sample_img_dims()
         dt = DataTree(name="multiscale")
         for level in range(9, 0, -1):
-            self._add_scale(
-                tile_dims[0], level, tile_dims[1][APDBTCONST.ZTYPE].unique(), dt
+            dt.assign(
+                self._add_scale(
+                    tile_dims[0],
+                    level,
+                    tile_dims[1][APDBTCONST.ZTYPE].unique(),
+                )
             )
         return compute_coordinates(dt)

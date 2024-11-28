@@ -26,12 +26,11 @@ dependencies = [
     "SciServer @ git+https://github.com/sciserver/SciScript-Python.git/#egg=pkg&subdirectory=py3",
     "seaborn",
     "segment.anything",
-    "spatialdata",
+    "spatialdata>=0.2.0",
     "sqlalchemy>=2",
     "torch",
     "torchvision",
     "urllib3",
-    "xarray-datatree",
 ]
 
 [project.optional-dependencies]
