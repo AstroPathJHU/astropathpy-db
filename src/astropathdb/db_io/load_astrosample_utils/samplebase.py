@@ -437,7 +437,7 @@ class SampleBaseImage:
                 ),
             },
         )
-        return {f"scale{9-level}": DataTree(name=f"scale{9-level}", dataset=dd)}
+        return dd.to_dataset(name="image", promote_attrs=True)
 
     def _get_sample_img_dims(self):
         sql = f"""
@@ -475,13 +475,12 @@ class SampleBaseImage:
         """
         if tile_dims is None:
             tile_dims = self._get_sample_img_dims()
-        dt = DataTree(name="multiscale")
+        data_objects = {}
         for level in range(9, 0, -1):
-            dt.assign(
-                self._add_scale(
-                    tile_dims[0],
-                    level,
-                    tile_dims[1][APDBTCONST.ZTYPE].unique(),
-                )
+            data_objects[f"scale{9-level}"] = self._add_scale(
+                tile_dims[0],
+                level,
+                tile_dims[1][APDBTCONST.ZTYPE].unique(),
             )
-        return compute_coordinates(dt)
+
+        return compute_coordinates(DataTree.from_dict(data_objects))
