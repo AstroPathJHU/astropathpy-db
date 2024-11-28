@@ -10,14 +10,6 @@ Cellpos Table
 
 .. tab-set::
 
-   .. tab-item:: AP10XTEST
-
-      .. csv-table:: AP10XTEST Cellpos Schema
-         :file: ./../csv/ap10xtest/cellpos schema.csv
-         :widths: 10, 10, 5, 70
-         :header-rows: 1
-         :class: longtable
-
    .. tab-item:: WSI01
 
       .. csv-table:: WSI01 Cellpos Schema
@@ -82,6 +74,14 @@ Cellpos Table
          :header-rows: 1
          :class: longtable
 
+   .. tab-item:: WSI14
+
+      .. csv-table:: WSI14 Cellpos Schema
+         :file: ./../csv/wsi14/cellpos schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI16
 
       .. csv-table:: WSI16 Cellpos Schema
@@ -106,10 +106,26 @@ Cellpos Table
          :header-rows: 1
          :class: longtable
 
+   .. tab-item:: WSI34
+
+      .. csv-table:: WSI34 Cellpos Schema
+         :file: ./../csv/wsi34/cellpos schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI36
 
       .. csv-table:: WSI36 Cellpos Schema
          :file: ./../csv/wsi36/cellpos schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: AP10XTEST
+
+      .. csv-table:: AP10XTEST Cellpos Schema
+         :file: ./../csv/ap10xtest/cellpos schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable

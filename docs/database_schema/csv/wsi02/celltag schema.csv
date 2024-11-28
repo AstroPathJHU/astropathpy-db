@@ -17,3 +17,5 @@ rdist, real, 4, "The distance to the nearest regression boundary  (+ for outside
 pos, geometry, 4, "The cell feature shape in geometry format."
 pdl1, bit, 4, "1 or 0 indicating presence or absence of the marker"
 pd1, bit, 4, "1 or 0 indicating presence or absence of the marker"
+tdist2, real, 4, "The distance to the nearest tumor boundary for cell 2 (+ for outside, -  for inside)."
+rdist2, real, 4, "NA"

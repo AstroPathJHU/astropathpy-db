@@ -79,19 +79,19 @@ class ShowShapes(ShowImage):
     Color Logic:
         - By default each geometery is randomly colored.
         - A ``color`` argument is passed to ``shapes_kwargs``, revert to
-            :meth:`geopandas.GeoDataFrame.plot` behavior (note that this
-            overides other coloring mechanisms and cannot be used with a
-            ``column`` argument).
+          :meth:`geopandas.GeoDataFrame.plot` behavior (note that this
+          overides other coloring mechanisms and cannot be used with a
+          ``column`` argument).
         - A ``column`` argument is passed, use provided ``cmap`` and
-            "tab10" by default.
+          "tab10" by default.
         - A ``cmap`` can be passed to ``shapes_kwargs`` as:
             - a list of colors
             - a valid color map
             - the name of a valid ``matplotlib``
             - a mapping with keys for ``column`` categories and values
-            specifying the colors
+              specifying the colors
             - a :class:`~pandas.DataFrame` with a color column and a column
-            the same name as ``column`` input for the categories.
+              the same name as ``column`` input for the categories.
 
     Cell Defaults:
         - Can be supplied separately as a ``cells_kwargs`` mapping to

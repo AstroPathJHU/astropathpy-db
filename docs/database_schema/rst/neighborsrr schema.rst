@@ -74,6 +74,14 @@ Neighborsrr Table
          :header-rows: 1
          :class: longtable
 
+   .. tab-item:: WSI14
+
+      .. csv-table:: WSI14 Neighborsrr Schema
+         :file: ./../csv/wsi14/neighborsrr schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI16
 
       .. csv-table:: WSI16 Neighborsrr Schema
@@ -94,6 +102,14 @@ Neighborsrr Table
 
       .. csv-table:: WSI23 Neighborsrr Schema
          :file: ./../csv/wsi23/neighborsrr schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI34
+
+      .. csv-table:: WSI34 Neighborsrr Schema
+         :file: ./../csv/wsi34/neighborsrr schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable

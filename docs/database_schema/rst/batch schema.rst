@@ -74,6 +74,14 @@ Batch Table
          :header-rows: 1
          :class: longtable
 
+   .. tab-item:: WSI14
+
+      .. csv-table:: WSI14 Batch Schema
+         :file: ./../csv/wsi14/batch schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI16
 
       .. csv-table:: WSI16 Batch Schema
@@ -94,6 +102,14 @@ Batch Table
 
       .. csv-table:: WSI23 Batch Schema
          :file: ./../csv/wsi23/batch schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI34
+
+      .. csv-table:: WSI34 Batch Schema
+         :file: ./../csv/wsi34/batch schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable

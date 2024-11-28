@@ -75,6 +75,14 @@ Clinical Table
          :header-rows: 1
          :class: longtable
 
+   .. tab-item:: WSI14
+
+      .. csv-table:: WSI14 Clinical Schema
+         :file: ./../csv/wsi14/clinical schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI16
 
       .. csv-table:: WSI16 Clinical Schema
@@ -95,6 +103,14 @@ Clinical Table
 
       .. csv-table:: WSI23 Clinical Schema
          :file: ./../csv/wsi23/clinical schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI34
+
+      .. csv-table:: WSI34 Clinical Schema
+         :file: ./../csv/wsi34/clinical schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable

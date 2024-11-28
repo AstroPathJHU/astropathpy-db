@@ -50,6 +50,14 @@ Gridgeometry Table
          :header-rows: 1
          :class: longtable
 
+   .. tab-item:: WSI14
+
+      .. csv-table:: WSI14 Gridgeometry Schema
+         :file: ./../csv/wsi14/gridgeometry schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI16
 
       .. csv-table:: WSI16 Gridgeometry Schema
@@ -70,6 +78,14 @@ Gridgeometry Table
 
       .. csv-table:: WSI23 Gridgeometry Schema
          :file: ./../csv/wsi23/gridgeometry schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI34
+
+      .. csv-table:: WSI34 Gridgeometry Schema
+         :file: ./../csv/wsi34/gridgeometry schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
