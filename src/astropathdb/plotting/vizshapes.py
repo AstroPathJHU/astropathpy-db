@@ -615,7 +615,7 @@ class ShowShapes(ShowImage):
         column_data = geom_data[column]
         #
         if self.__is_discrete(column_data):
-            if not pandas.api.types.is_categorical_dtype(column_data):
+            if not isinstance(column_data, pandas.CategoricalDtype):
                 geom_data[column] = column_data.astype("category")
             agg_function = ds.by(column)
             color = {"color_key": cmap}

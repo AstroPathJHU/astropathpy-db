@@ -9,15 +9,12 @@ child classes for querying the databases. For queries not related to
 ``AstroPath`` data please use the ``SciScript-Python``.
 """
 
-import asyncio
+
 from collections.abc import Iterable
 from concurrent import futures
 import sys
 from typing import Union, Optional
 
-import aiohttp
-from IPython import get_ipython
-import nest_asyncio
 import orjson
 import pandas
 import urllib3
@@ -320,166 +317,6 @@ class CasJobsTask:
                 return pandas.concat(dfs, ignore_index=True)
             return dfs
         return responses
-
-
-class CasJobsAsync(CasJobsTask):
-    """
-    Execute list of queries against CasJobs RESTAPI using async.
-
-    Danger:
-        These methods are experimental and may be changed or removed in the
-        future and documentation may not be up to date.
-
-    Note:
-        The primary issue with running queries this way was that
-        ``asyncio`` is not designed to be run nested inside non ``asyncio``
-        code. Since we do not need very much ``async`` code it is impractical
-        to covert everything to ``async``. To make ``asyncio`` code run this
-        way, the ``nest_asyncio`` library was applied. However, the trouble
-        with this was if the queries were very large or took a long time to run
-        they would still return without having finished. The issue is described
-        on stack overflow here https://stackoverflow.com/a/64449908.
-    """
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.establish_pool()
-
-    def establish_pool(self):
-        """
-        Creates a connection pool to allow storing the connection.
-        """
-        self.set_headers(self.get_token(), accept_format="json")
-        #
-        self.http = {
-            "base_url": Config.SkyServerWSurl,
-            "headers": self._headers,
-            "connector": None,
-            "json_serialize": orjson.loads,
-        }
-        #
-
-    def _establish_connector(self):
-        """
-        Check if connector pool has been established
-        """
-        if self.http["connector"] is None:
-            self.http["connector"] = aiohttp.TCPConnector(
-                limit=500, use_dns_cache=True
-            )
-
-    @staticmethod
-    async def __async_validate_response_status(response):
-        if response.status != 200:
-            raise ValueError(
-                _join_str(
-                    CASJOBSEXCEPT.EXECUTE_QUERY_ERROR,
-                    CASJOBSEXCEPT.HTTP_ERROR.replace(
-                        CASJOBSDCONST.HTTP_CODE_ID,
-                        str(response.status),
-                    ),
-                    await response.text(),
-                )
-            )
-
-    async def __async_post_request(self, session, url, data, task_name):
-        async with session.post(
-            url, data=self.format_data(data, task_name)
-        ) as resp:
-            await self.__async_validate_response_status(resp)
-            response_json = await resp.json()
-            return response_json[CASJOBSDCONST.RESULT][0]
-
-    async def __async_post_requests(self, url, datas, task_name):
-        #
-        async with aiohttp.ClientSession(
-            base_url=self.http["base_url"],
-            headers=self.http["headers"],
-            connector=self.http["connector"],
-            json_serialize=self.http["json_serialize"],
-            connector_owner=False,
-        ) as session:
-            tasks = [
-                self.__async_post_request(
-                    session,
-                    url,
-                    data,
-                    task_name,
-                )
-                for data in datas
-            ]
-            responses = await asyncio.gather(*tasks)
-        #
-        if not session.closed:
-            raise ValueError(CASJOBSEXCEPT.SESSION_NOT_CLOSED)
-        #
-        return responses
-
-    def __prepare_for_async(self):
-        #
-        # if platform.system() == "Windows":
-        #
-        #    if not isinstance(
-        #        asyncio.get_event_loop_policy(),
-        #        asyncio.WindowsSelectorEventLoopPolicy,
-        #    ):
-        #        asyncio.set_event_loop_policy(
-        #            asyncio.WindowsSelectorEventLoopPolicy()
-        #        )
-        #
-        if get_ipython() and hasattr(get_ipython(), "kernel"):
-            nest_asyncio.apply()
-        #
-        self._establish_connector()
-        #
-
-    def execute_query(
-        self,
-        sql: Union[str, list[str]],
-        context: Optional[str] = CASJOBSDCONST.DEFAULT_DATABASE,
-        format: Optional[str] = CASJOBSDCONST.DEFAULT_RETURNTYPE,
-    ):
-        """
-        Executes asynchronous SQL queries in a CasJobs database context.
-
-        The list of queries should have the same output column headers.
-        To get tables with different columns, concatenate the list with
-        ';' separating them and pass to ``SciScript-Python`` methods.
-
-        Will return the output with the specified ``format``.
-
-        Args:
-            sql: sql query
-            context: database context
-            format: The format to used to define the accept header for the
-                ``CasJobs`` request and to parse the output data. Essentially,
-                specifies the output type. See
-                :meth:`~.CasJobsTask.__format_to_accept_header` for valid
-                output formats.
-
-        Examples:
-            >>> table = CasJobs.executeQuery(sql="select 1 as foo, 2 as bar",
-                format="pandas", context="MyDB")
-
-        SeeAlso:
-            CasJobs.submitJob, CasJobs.getTables, SkyServer.sqlSearch
-        """
-        #
-        #
-        if isinstance(sql, str):
-            sql = [sql]
-        #
-        self.__prepare_for_async()
-        #
-        responses = asyncio.run(
-            self.__async_post_requests(
-                url="/CasJobs/RestApi/contexts/" + context + "/query",
-                datas=sql,
-                task_name=self.get_taskname("executeQuery"),
-            )
-        )
-        #
-        return self._format_response(responses, format)
 
 
 class CasJobsUrllib3(CasJobsTask):
