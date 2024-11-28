@@ -474,7 +474,7 @@ class ShowShapes(ShowImage):
         # A column is considered discrete if it's categorical, integer,
         # or has a small number of unique values
         if (
-            pandas.api.types.is_categorical_dtype(series)
+            isinstance(series, pandas.CategoricalDtype)
             or pandas.api.types.is_string_dtype(series)
             or pandas.api.types.is_integer_dtype(series)
             or unique_values / total_values < 0.01
