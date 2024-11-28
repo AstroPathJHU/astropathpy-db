@@ -360,8 +360,8 @@ class AstroSample(SampleBase):
         Args:
             image: Load image data into the object (Defaults to ``True``).
             annotations: Defaults to True.
-            cells_table: Defaults to True.
-            cells_positions: Defaults to True.
+            cells_table: Defaults to False.
+            cells_positions: Defaults to False.
             cells_boundaries: Defaults to False.
             annotations_kwargs: Defaults to MappingProxyType({}).
             cells_table_kwargs: Defaults to MappingProxyType({}).
