@@ -1,0 +1,70 @@
+"""tests for astrosample utils"""
+
+from astropathdb import load_astrosample
+from astropathdb import tools as tl
+
+
+def test_crop_astro_image(astrodb_wsi01):
+    """
+    Test that the image can be cropped and a scale can be specified
+    """
+    astrosample = load_astrosample(
+        sampleid=66,
+        astrodb=astrodb_wsi01,
+        cells_positions=False,
+        cells_table=False,
+    )
+    assert astrosample["sampleid_66_image"]["scale0"].image.shape == (
+        8,
+        37888,
+        65280,
+    )
+    #
+    img = tl.crop_astro_image(
+        astrosample,
+        element_id="sampleid_66_image",
+        bb=(52000, 15250, 54000, 17250),
+    )
+    #
+    assert img.shape == (8, 501, 500)
+    img_computed = img.compute()
+    assert img_computed.shape == (8, 501, 500)
+    assert list(img_computed.transform.keys()) == ["scale2", "scale0"]
+    #
+    img = tl.crop_astro_image(
+        astrosample,
+        element_id="sampleid_66_image",
+        bb=(52000, 15250, 54000, 17250),
+        scale="scale0",
+    ).compute()
+    assert img.shape == (8, 2000, 2000)
+    assert list(img.transform.keys()) == ["scale0"]
+    #
+
+
+def test_color_transformation(astrodb_wsi01):
+    """
+    Test the color transformation implementation
+    """
+    astrosample = load_astrosample(
+        sampleid=66,
+        astrodb=astrodb_wsi01,
+        cells_positions=False,
+        cells_table=False,
+    )
+    img = tl.crop_astro_image(
+        astrosample,
+        element_id="sampleid_66_image",
+        bb=(52000, 15250, 54000, 17250),
+    )
+    rgb_1 = tl.color_transformation(
+        img, cmap=astrodb_wsi01.cellmeta.mixing_matrix
+    )
+    #
+    assert rgb_1.shape == (501, 500, 3)
+    #
+    rgb_2 = tl.color_transformation(
+        img, cmap=astrodb_wsi01.cellmeta.mixing_matrix, ctransform="asinh"
+    )
+    #
+    assert rgb_2.shape == (501, 500, 3)

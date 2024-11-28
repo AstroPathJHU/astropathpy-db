@@ -13,7 +13,7 @@ import matplotlib.pyplot as plt
 
 from spatialdata import SpatialData
 
-from astropathdb.db_io.load_astrosample_utils.astrosample_utils import (
+from astropathdb.tools.astrosample_utils import (
     AstroSampleHandler,
 )
 

@@ -8,7 +8,11 @@ def test_astrosample_wsi01_init(astrodb_wsi01):
     Test astrosample init for wsi01 sample
     """
     sdata = load_astrosample(
-        sampleid=1, astrodb=astrodb_wsi01, cells_boundaries=True
+        sampleid=1,
+        astrodb=astrodb_wsi01,
+        cells_boundaries=True,
+        cells_positions=True,
+        cells_table=True,
     )
     assert len(sdata["sampleid_1_image"].groups) == 10
     assert sdata["sampleid_1_annotations"].shape == (2, 3)
@@ -22,7 +26,11 @@ def test_astrosample_wsi02_init(astrodb_wsi02):
     Test astrosample init for wsi02 sample
     """
     sdata = load_astrosample(
-        sampleid=100, astrodb=astrodb_wsi02, cells_boundaries=True
+        sampleid=100,
+        astrodb=astrodb_wsi02,
+        cells_boundaries=True,
+        cells_positions=True,
+        cells_table=True,
     )
     assert len(sdata["sampleid_100_image"].groups) == 10
     assert sdata["sampleid_100_annotations"].shape == (4, 3)
@@ -35,7 +43,12 @@ def test_astrosample_wsi03_init(astrodb_wsi03):
     """
     Test astrosample init for wsi03 sample
     """
-    sdata = load_astrosample(sampleid=201, astrodb=astrodb_wsi03)
+    sdata = load_astrosample(
+        sampleid=201,
+        astrodb=astrodb_wsi03,
+        cells_positions=True,
+        cells_table=True,
+    )
     assert len(sdata["sampleid_201_image"].groups) == 10
     assert sdata["sampleid_201_annotations"].shape == (3, 3)
     assert sdata["sampleid_201_cells_positions"].shape == (127029, 6)

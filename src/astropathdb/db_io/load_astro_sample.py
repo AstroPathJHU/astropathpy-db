@@ -10,9 +10,8 @@ from spatialdata import SpatialData
 import pandas
 
 from .build_astrodb import AstroDB
-from .load_astrosample_utils.astrosample_utils import (
+from ..tools.astrosample_utils import (
     AstroSampleHandler,
-    AstroImageHandler,
 )
 from .load_astrosample_utils.samplebase import SampleBase, SampleBaseImage
 from ..shared._constants import (
@@ -122,28 +121,14 @@ class AstroSample(SampleBase):
             """,
         ]
 
-    def _build_element_query(
-        self,
-        element: str,
-        input_kwargs_mapping: Optional[Mapping[str, Any]] = MappingProxyType(
-            {}
-        ),
-    ):
-
-        default_arg_dict = deepcopy(APDCONST.ELEMENT_DEFAULTS[element])
-        input_kwargs_mapping = dict(input_kwargs_mapping)
-        #
-        if element == APDCONST.CELLS_BOUNDARIES:
-            default_arg_dict["region_id"] = f"{self.sampleid} as sampleid"
-        # parse elementwise defaults into input kwargs
-        kwargs_defs = default_arg_dict.get("kwargs", {})
-        kwargs = {**kwargs_defs, **input_kwargs_mapping.pop("kwargs", {})}
-        input_kwargs_mapping = {**default_arg_dict, **input_kwargs_mapping}
-        del input_kwargs_mapping["kwargs"]
+    def __get_query_columns(self, element, input_kwargs_mapping):
         #
         self.__element_keys[element] = {}
         # parse the columns argument if passed
         cols = input_kwargs_mapping.pop("columns")
+        if isinstance(cols, str):
+            cols = tuple(cols)
+        # update columns to include required element columns
         for item in APDCONST.REQUIRED_COLUMNS[element]:
             #
             item_value = (
@@ -159,10 +144,9 @@ class AstroSample(SampleBase):
                 cols += tuple(i for i in item_value if i not in cols)
             elif item_value and item_value not in cols:
                 cols += (item_value,)
-        #
-        self.__element_keys[element]["label"] = input_kwargs_mapping.pop(
-            "label", self.__label(element)
-        )
+        return cols
+
+    def __update_kwarg_filters(self, kwargs):
         #
         if (
             kwargs.get("sampleid")
@@ -173,11 +157,38 @@ class AstroSample(SampleBase):
         if kwargs.get("ptype"):
             kwargs["ptype"] = self.update_ptype_filter(kwargs["ptype"])
         #
+        return kwargs
+
+    def _build_element_query(
+        self,
+        element: str,
+        input_kwargs_mapping: Optional[Mapping[str, Any]] = MappingProxyType(
+            {}
+        ),
+    ):
+        # handle inputs
+        default_arg_dict = deepcopy(APDCONST.ELEMENT_DEFAULTS[element])
+        input_kwargs_mapping = dict(input_kwargs_mapping)
+        # for boundaries, provide the sampleid column
+        if element == APDCONST.CELLS_BOUNDARIES:
+            default_arg_dict["region_id"] = f"{self.sampleid} as sampleid"
+        # parse elementwise defaults into input kwargs
+        kwargs_defs = default_arg_dict.get("kwargs", {})
+        kwargs = {**kwargs_defs, **input_kwargs_mapping.pop("kwargs", {})}
+        input_kwargs_mapping = {**default_arg_dict, **input_kwargs_mapping}
+        del input_kwargs_mapping["kwargs"]
+        # get columns, label, and filters for query
+        cols = self.__get_query_columns(element, input_kwargs_mapping)
+        self.__element_keys[element]["label"] = input_kwargs_mapping.pop(
+            "label", self.__label(element)
+        )
+        kwargs = self.__update_kwarg_filters(kwargs)
+        #
         return self.load_query_init(*cols, **input_kwargs_mapping, **kwargs)
 
     def _handle_init_element_queries(self, elements: list[Any]):
         """ """
-        #
+        # get the initialize queries for elements requested
         queries = self._image_dims_query() if elements[0][0] else []
         queries += self._cell_range_query() if elements[1][0] else []
         #
@@ -192,6 +203,7 @@ class AstroSample(SampleBase):
         return self.query(queries)
 
     def __label(self, label_type):
+        # creates the default label in astropathdb format
         return APDCONST.LABEL_SPACER.join(
             (APDCONST.SAMPLE_LABEL, str(self.sampleid), label_type)
         )
@@ -303,6 +315,7 @@ class AstroSample(SampleBase):
                         query_result, cells_boundaries_kwargs
                     )
                 )
+                #
                 keys = self.__element_keys.get(APDCONST.CELLS_BOUNDARIES)
                 dhandler.add_astro_shape(
                     self.convert_to_geom(
@@ -324,8 +337,8 @@ class AstroSample(SampleBase):
         self,
         image: Optional[bool] = True,
         annotations: Optional[bool] = True,
-        cells_table: Optional[bool] = True,
-        cells_positions: Optional[bool] = True,
+        cells_table: Optional[bool] = False,
+        cells_positions: Optional[bool] = False,
         cells_boundaries: Optional[bool] = False,
         annotations_kwargs: Optional[Mapping[str, Any]] = MappingProxyType({}),
         cells_table_kwargs: Optional[Mapping[str, Any]] = MappingProxyType({}),
@@ -451,72 +464,3 @@ def load_astrosample(
     #
     if new_sdata:
         return sdata
-
-
-def add_astro_shape(sdata, **kwargs):
-    """
-    Add shapes with the current image coordinate systems.
-
-    Runs :meth:`spatialdata.models.ShapesModel.parse` and assigns
-    the shape to the :class:`~spatialdata.SpatialData`, then adds the
-    coordinate systems for the current :attr:`~.AstroSample.sampleid`.
-
-    .. seealso::
-
-        :meth:`.AstroSampleHandler.add_astro_shape`
-    """
-    AstroSampleHandler(sdata=sdata).add_astro_shape(**kwargs)
-
-
-def crop_astro_image(*args, **kwargs):
-    """
-    Crop an image from a :class:`~spatialdata.SpatialData` dask image.
-
-    Args:
-        sdata: :class:`~spatialdata.SpatialData` object
-        element_id: name of element in sdata to crop
-        bb: The bounding box to get (xmin, ymin, xmax, ymax).
-            Defaults to None to get the whole image.
-        scale: Specify a scale to use. Defaults to None and auto generates the
-            best scale to use based on viewport size and optimal image size
-            of 1024x1024.
-        h: The height of the view port (defaults to 3)
-        w: The width of the view port (defaults to 3)
-        dpi: The dpi of the view port (defaults to 300)
-        default_coordinate_system: Base coordinate system for coordinates.
-            Defaults to "scale0".
-
-    Returns:
-        A Dask array of the image
-
-    .. seealso::
-
-        :meth:`.AstroImageHandler.crop_image`
-        :meth:`.AstroImageHandler.color_transformation`
-    """
-    _cropped_img, _ = AstroImageHandler().crop_image(*args, **kwargs)
-    #
-    return _cropped_img
-
-
-def color_transformation(*args, **kwargs):
-    """
-    Apply color transfomations on :class:`~spatialdata.SpatialData` dask image.
-
-    Args:
-        image: A dask image to perform color transformation on
-        cmap: A color map c x 3, where len(c) is greater than or equal to
-            number of channels in the image.
-        ctransform: Defaults to "linear". Can also use 'sinh'.
-        ctransform_kwargs: Defaults to {}. For 'sinh', allows 'scaling' (150),
-            'contrast' (1), and 'epsilon'(1e-6) inputs.
-
-    Returns:
-        A Dask array of the rgb image, use `img.compute()` to compute
-
-    .. seealso::
-
-        :meth:`.AstroImageHandler.crop_image`
-        :meth:`.AstroImageHandler.color_transformation`
-    """
-    return AstroImageHandler().color_transformation(*args, **kwargs)
