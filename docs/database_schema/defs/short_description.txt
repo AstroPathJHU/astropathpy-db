@@ -1,5 +1,7 @@
+.. |affine_short_description| replace:: The affine transformation of the slides for HPF to QPtiff  coordinates. 
+.. |align_short_description| replace:: The alignment shifts and error estimators for HPF alignment. 
 .. |annotations_short_description| replace:: This table contains the tissue annotations for each sampleid.  
-.. |boundarytype_short_description| replace:: A table specifying the boundary name (``bname``) to boundary name (``btype``)  translation (``btype`` is used in the ``cellgeom`` table). 
+.. |batch_short_description| replace:: The batch tables describe the regeants' lot and  concentrations stained on each batch of slides. 
 .. |cell_short_description| replace:: Contains the cell data in the 'good tissue' region before batch corrections. 
 .. |cellall_short_description| replace:: Contains all the cell data before batch corrections. 
 .. |cellgeom_short_description| replace:: The membrane and nuclear geometries of each cell. 
@@ -7,43 +9,41 @@
 .. |cellposzindex_short_description| replace:: NA 
 .. |celltag_short_description| replace:: Contains the calibrated cell data for cells within the  'good tissue' region (**primary cell data source**). 
 .. |cellzindex_short_description| replace:: NA 
-.. |constants_short_description| replace:: A table of constants from the samples. 
-.. |exprmarkers_short_description| replace:: A table with extended information related to the expression markers. 
-.. |fieldgeometry_short_description| replace:: Contains the full field geometries. 
-.. |hpf_short_description| replace:: The high powered fields (hpf) table for fields in the good tissue region. 
-.. |hpfall_short_description| replace:: The high powered fields (hpf) table for all fields in each sample. 
-.. |loadfiles_short_description| replace:: Locations and information for files loaded from a specified sample. 
-.. |mergeconfig_short_description| replace:: Indicates each target antibody and some preprocessing settings. 
-.. |phenotype_short_description| replace:: The phenotype to ptype translation. 
-.. |samples_short_description| replace:: The samples table contains the ``sampleid`` and ``slideid`` pairing. 
-.. |zindexlookup_short_description| replace:: NA 
-.. |zoomc_short_description| replace:: A table with all of the image data for the whole slide images. 
-.. |affine_short_description| replace:: The affine transformation of the slides for HPF to QPtiff  coordinates. 
-.. |align_short_description| replace:: The alignment shifts and error estimators for HPF alignment. 
-.. |batch_short_description| replace:: The batch tables describe the regeants' lot and  concentrations stained on each batch of slides. 
 .. |clinical_short_description| replace:: The clinical data for each sample in the project. 
 .. |cohort_short_description| replace:: The ``project`` ``cohort`` ids for the database. 
+.. |constants_short_description| replace:: A table of constants from the samples. 
 .. |ctrlcores_short_description| replace:: The control cores used for the calibrations. 
 .. |ctrlfluxes_short_description| replace:: The intensity measured for each core in the controls. 
 .. |ctrlsamples_short_description| replace:: A table for identifying information from each control. 
 .. |duplicates_short_description| replace:: A table of duplicate cells in the overlap regions. 
 .. |exposures_short_description| replace:: A table of the exposures used to capture the images. 
+.. |exprmarkers_short_description| replace:: A table with extended information related to the expression markers. 
 .. |exprphenotype_short_description| replace:: The expression marker to bit value translation for each Opal. 
 .. |extendedclinical_short_description| replace:: A clinical table with some additional info (such as the ``sampleid``). 
+.. |fieldgeometry_short_description| replace:: Contains the full field geometries. 
 .. |fieldoverlaps_short_description| replace:: Table that defines the primary and secondary areas of the HPFs. 
+.. |hpf_short_description| replace:: The high powered fields (hpf) table for fields in the good tissue region. 
+.. |hpfall_short_description| replace:: The high powered fields (hpf) table for all fields in each sample. 
 .. |imstat_short_description| replace:: NA 
+.. |loadfiles_short_description| replace:: Locations and information for files loaded from a specified sample. 
 .. |loadfilesp_short_description| replace:: Locations and information for files loaded from a specified project. 
+.. |mergeconfig_short_description| replace:: Indicates each target antibody and some preprocessing settings. 
 .. |neighbors_short_description| replace:: The table showing the neighboring pairs of cells within 50 pixels. 
 .. |neighborsdr_short_description| replace:: Neighbors table similar to ``neighbors`` but with data - random pairs. 
 .. |neighborsrr_short_description| replace:: Neighbors table similar to ``neighbors`` but with random - random pairs. 
 .. |overlapgeometry_short_description| replace:: Geometry objects for the HPF overlap regions. 
 .. |overlaplayers_short_description| replace:: Specifies the which overlaps correspond to a given HPF and the location of the overlap. 
 .. |overlaps_short_description| replace:: Each overlapping pair of HPFs and the x and y positions of the HPFs.  
+.. |phenotype_short_description| replace:: The phenotype to ptype translation. 
 .. |qptiff_short_description| replace:: A table of the QPTiffs, including the images themselves and some metadata. 
 .. |randomcell_short_description| replace:: A random field of cells for each sample across the ``wsi`` databases. 
 .. |rect_short_description| replace:: NA 
 .. |responders_short_description| replace:: A table of the ``sampleids`` and their response to therapy status. 
+.. |samples_short_description| replace:: The samples table contains the ``sampleid`` and ``slideid`` pairing. 
 .. |slides_short_description| replace:: A table that includes the ``sampleid``, ``slideid`` and ``redcap`` translation. 
+.. |zindexlookup_short_description| replace:: NA 
+.. |zoomc_short_description| replace:: A table with all of the image data for the whole slide images. 
+.. |boundarytype_short_description| replace:: A table specifying the boundary name (``bname``) to boundary name (``btype``)  translation (``btype`` is used in the ``cellgeom`` table). 
 .. |gridarea_short_description| replace:: Areas of the ``zoomC`` grid in different annotations. 
 .. |griddefinition_short_description| replace:: The pixel and maximum image size for different image resolution layers. 
 .. |gridgeometry_short_description| replace:: The tissue annotations in a specified ``zoomC`` grid. 

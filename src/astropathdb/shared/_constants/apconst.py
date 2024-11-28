@@ -82,11 +82,11 @@ class APDCONST:
     """
     Label used to identify a sample's data.
     """
-    ANNOTATIONS_LABEL = "annotations"
+    ANNOTATIONS = "annotations"
     """
     Label used to identify a sample's annotations.
     """
-    IMAGES_LABEL = "image"
+    IMAGES = "image"
     """
     Label used to identify a sample's image.
     """
@@ -94,19 +94,19 @@ class APDCONST:
     """
     Label used to identify a sample's rgb image.
     """
-    CELLS_LABEL = "cell"
+    CELLS_LABEL = "cells"
     """
     Label used to identify a sample's cell data.
     """
-    CELLS_GEOMETRIES_LABEL = f"{CELLS_LABEL}_geometries"
+    CELLS_BOUNDARIES = f"{CELLS_LABEL}_boundaries"
     """
     Label used to identify a sample's cell geometry data.
     """
-    CELLS_POINTS_LABEL = f"{CELLS_LABEL}_positions"
+    CELLS_POSITIONS = f"{CELLS_LABEL}_positions"
     """
     Label used to identify a sample's cell point data.
     """
-    CELLS_TABLE_LABEL = "mIF"
+    CELLS_TABLE = "mIF"
     """
     Label used to identify a sample's cell table data.
     """
@@ -141,6 +141,83 @@ class APDCONST:
     """
     Variable indicating the ``table_name`` used in various locations.
     """
+    #
+    ANNOTATIONS_DEFAULTS = {
+        "columns": (),
+        "instance_id": APDBTCONST.LNAME,
+        "region_id": APDBTCONST.SAMPLEID,
+        "geometry_id": APDBTCONST.GANNO,
+        TABLE_NAME: APDBTCONST.ANNOTATIONS,
+        "kwargs": {
+            APDBTCONST.SAMPLEID: FILTER_DEFAULTS[APDBTCONST.SAMPLEID],
+            APDBTCONST.LNAME: FILTER_DEFAULTS[APDBTCONST.LNAME],
+        },
+    }
+    #
+    CELL_TABLE_DEFAULTS = {
+        "columns": (
+            APDBTCONST.PTYPE,
+            APDBTCONST.EXPRPHENOTYPE,
+        ),
+        "coordinate_ids": APDBTCONST.CELL_POSITIONS,
+        "instance_id": APDBTCONST.CELLID,
+        "region_id": APDBTCONST.SAMPLEID,
+        TABLE_NAME: APDBTCONST.CELLTAG,
+        "kwargs": {
+            APDBTCONST.SAMPLEID: FILTER_DEFAULTS[APDBTCONST.SAMPLEID],
+        },
+    }
+    #
+    CELL_POSITIONS_DEFAULTS = {
+        "columns": (
+            APDBTCONST.PTYPE,
+            APDBTCONST.EXPRPHENOTYPE,
+        ),
+        "instance_id": APDBTCONST.CELLID,
+        "region_id": APDBTCONST.SAMPLEID,
+        "geometry_id": APDBTCONST.POS,
+        TABLE_NAME: APDBTCONST.CELLTAG,
+        "kwargs": {
+            APDBTCONST.SAMPLEID: FILTER_DEFAULTS[APDBTCONST.SAMPLEID],
+        },
+    }
+    #
+    CELL_BOUNDARIES_DEFAULTS = {
+        "columns": (),
+        "instance_id": APDBTCONST.CELLID,
+        "region_id": APDBTCONST.SAMPLEID,
+        "geometry_id": APDBTCONST.GEOM,
+        TABLE_NAME: APDBTCONST.CELLGEOM,
+        "kwargs": {
+            APDBTCONST.BTYPE: FILTER_DEFAULTS[APDBTCONST.BTYPE],
+        },
+    }
+    #
+    ELEMENT_DEFAULTS = {
+        ANNOTATIONS: ANNOTATIONS_DEFAULTS,
+        CELLS_TABLE: CELL_TABLE_DEFAULTS,
+        CELLS_POSITIONS: CELL_POSITIONS_DEFAULTS,
+        CELLS_BOUNDARIES: CELL_BOUNDARIES_DEFAULTS,
+    }
+    #
+    REQUIRED_COLUMNS = {
+        ANNOTATIONS: ("region_id", "instance_id", "geometry_id"),
+        CELLS_TABLE: (
+            "region_id",
+            "instance_id",
+            "coordinate_ids",
+            "expression_ids",
+        ),
+        CELLS_POSITIONS: ("region_id", "instance_id", "geometry_id"),
+        CELLS_BOUNDARIES: ("region_id", "instance_id", "geometry_id"),
+    }
+    #
+    IMAGE_COL_KEYS = "level"
+    IMAGE_COL_KEYS_2 = "ztype"
+    ANNOTATIONS_COL_KEYS = "ganno"
+    CELLS_TABLE_COL_KEYS = "px"
+    CELLS_POSITIONS_COL_KEYS = "pos"
+    CELLS_BOUNDARIES_COL_KEYS = "max_cellid"
 
 
 @dataclass
@@ -166,6 +243,7 @@ class APDBWSICONST:
     JHUPOLARIS_2 = "JHUPolaris_2"
     JHUPOLARIS_3 = "JHUPolaris_3"
     BMSPOLARIS_1 = "BMSPolaris_1"
+    AKYPOLARIS_1 = "AKYPolaris_1"
 
     METHOD = "method"
     MANUAL_METHOD = "Manual"
@@ -173,6 +251,7 @@ class APDBWSICONST:
 
     PANEL = "panel"
     PD1_PDL1_AXIS_PANEL = "PD1/PDL1 Axis Panel"
+    AKY_PD1_PDL1_AXIS_PANEL = "AKY PD1/PDL1 Axis Panel"
     TBET_EOMES_PANEL = "T-bet/EOMES"
     PD1_ROLL_CALL_FOXP3_PANEL = "PD1 Roll Call (FoxP3) Panel"
     REGRESSION_PANEL = "Regression Panel"
@@ -225,7 +304,7 @@ class APDBWSICONST:
             METHOD: AUTOMATED_METHOD,
             PANEL: REGRESSION_PANEL,
             STAINCONFIG: 4,
-            XLEVEL: 2,
+            XLEVEL: 3,
         },
         "wsi09": {
             TISSUE: MCC,
@@ -254,6 +333,15 @@ class APDBWSICONST:
             STAINCONFIG: 1,
             XLEVEL: 1,
         },
+        "wsi14": {
+            TISSUE: LUNG,
+            COHORT: 2,
+            MACHINE: JHUVECTRA3_1,
+            METHOD: MANUAL_METHOD,
+            PANEL: TBET_EOMES_PANEL,
+            STAINCONFIG: 2,
+            XLEVEL: 2,
+        },
         "wsi16": {
             TISSUE: MELANOMA,
             COHORT: 10,
@@ -279,6 +367,15 @@ class APDBWSICONST:
             METHOD: AUTOMATED_METHOD,
             PANEL: PD1_PDL1_AXIS_PANEL,
             STAINCONFIG: 11,
+            XLEVEL: 1,
+        },
+        "wsi34": {
+            TISSUE: LUNG,
+            COHORT: 7,
+            MACHINE: AKYPOLARIS_1,
+            METHOD: AUTOMATED_METHOD,
+            PANEL: AKY_PD1_PDL1_AXIS_PANEL,
+            STAINCONFIG: 8,
             XLEVEL: 1,
         },
         "wsi36": {

@@ -2,10 +2,16 @@
 Tools for modifying elements in the objects
 """
 
+from .astrosample_utils import (
+    add_astro_shape,
+    crop_astro_image,
+    color_transformation,
+)
 from .spatial_heatmap import get_spatial_heatmap
-from .compute_rgb import apply_rgb_transformation
 
 __all__ = (
+    "add_astro_shape",
+    "crop_astro_image",
+    "color_transformation",
     "get_spatial_heatmap",
-    "apply_rgb_transformation",
 )

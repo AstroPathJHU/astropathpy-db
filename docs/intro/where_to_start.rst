@@ -27,9 +27,9 @@ sections and head to the :ref:`installation instructions<astropathdbpy_install>`
    The :ref:`local_environment` section contains a brief introduction to virtual
    environments.
 
-Next, the :ref:`Schema<database_schema>` details each table and their respective columns and is 
+Next, the :ref:`Schema<database_schema_doc>` details each table and their respective columns and is 
 a great place for new users to familarize themselves with the |astropath| database schema. In
-the future, the :ref:`Schema<database_schema>` will also contain a dictionary of functions and stored
+the future, the :ref:`Schema<database_schema_doc>` will also contain a dictionary of functions and stored
 procedures installed in most if not all of the databases. 
 
 Finally, the :ref:`examples_and_tutorials` section provide detailed examples querying the database

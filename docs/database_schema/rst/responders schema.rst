@@ -75,6 +75,14 @@ Responders Table
          :header-rows: 1
          :class: longtable
 
+   .. tab-item:: WSI14
+
+      .. csv-table:: WSI14 Responders Schema
+         :file: ./../csv/wsi14/responders schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI16
 
       .. csv-table:: WSI16 Responders Schema
@@ -95,6 +103,14 @@ Responders Table
 
       .. csv-table:: WSI23 Responders Schema
          :file: ./../csv/wsi23/responders schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI34
+
+      .. csv-table:: WSI34 Responders Schema
+         :file: ./../csv/wsi34/responders schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable

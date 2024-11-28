@@ -74,6 +74,14 @@ Ctrlsamples Table
          :header-rows: 1
          :class: longtable
 
+   .. tab-item:: WSI14
+
+      .. csv-table:: WSI14 Ctrlsamples Schema
+         :file: ./../csv/wsi14/ctrlsamples schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI16
 
       .. csv-table:: WSI16 Ctrlsamples Schema
@@ -94,6 +102,14 @@ Ctrlsamples Table
 
       .. csv-table:: WSI23 Ctrlsamples Schema
          :file: ./../csv/wsi23/ctrlsamples schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI34
+
+      .. csv-table:: WSI34 Ctrlsamples Schema
+         :file: ./../csv/wsi34/ctrlsamples schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable

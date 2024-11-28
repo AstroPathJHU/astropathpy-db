@@ -14,11 +14,7 @@
 
    {{ obj.docstring|indent(3) }}
       {% endif %}
-      {# Remove "AstroDB" and "AstroSample" from the module level toctrees #}
-      {% set visible_children = obj.children
-         | rejectattr("obj.name", "equalto", "AstroDB")
-         | rejectattr("obj.name", "equalto", "AstroSample")
-         | list -%}
+      {% set visible_children = obj.children -%}
       
       {% for type in ["class", "function", "exception"] %}
          {% set items = visible_children | selectattr("type", "equalto", type) | list %}

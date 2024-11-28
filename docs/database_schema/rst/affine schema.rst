@@ -74,6 +74,14 @@ Affine Table
          :header-rows: 1
          :class: longtable
 
+   .. tab-item:: WSI14
+
+      .. csv-table:: WSI14 Affine Schema
+         :file: ./../csv/wsi14/affine schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI16
 
       .. csv-table:: WSI16 Affine Schema
@@ -94,6 +102,14 @@ Affine Table
 
       .. csv-table:: WSI23 Affine Schema
          :file: ./../csv/wsi23/affine schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI34
+
+      .. csv-table:: WSI34 Affine Schema
+         :file: ./../csv/wsi34/affine schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable

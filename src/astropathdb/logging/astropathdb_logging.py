@@ -31,6 +31,9 @@ astropathdb_logger = logging.getLogger(LOGDEFS.PACKAGE_NAME)
 def init_log(log_level):
     """
     set up the log for circuss
+
+    Args:
+        log_level:
     """
     _set_log_level(log_level)
     _set_log_formatting()

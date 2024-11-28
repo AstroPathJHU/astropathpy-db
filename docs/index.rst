@@ -98,19 +98,12 @@ the :ref:`logging_into_sciserver_locally` section.
 *astropathdb* API:
 ----------------------
 
-*astropathdb* Classes
-^^^^^^^^^^^^^^^^^^^^^^^
-
-.. autoapisummary::
-
-   astropathdb.astrodb.astrodbutils.AstroDB
-   astropathdb.spatialobject.spatialsample.AstroSample
-
 *astropathdb* Modules
 ^^^^^^^^^^^^^^^^^^^^^^^
 
 .. autoapisummary::
 
+   astropathdb.db_io
    astropathdb.analysis
    astropathdb.tools
    astropathdb.plotting

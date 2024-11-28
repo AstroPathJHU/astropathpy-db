@@ -74,6 +74,14 @@ Cohort Table
          :header-rows: 1
          :class: longtable
 
+   .. tab-item:: WSI14
+
+      .. csv-table:: WSI14 Cohort Schema
+         :file: ./../csv/wsi14/cohort schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI16
 
       .. csv-table:: WSI16 Cohort Schema
@@ -94,6 +102,14 @@ Cohort Table
 
       .. csv-table:: WSI23 Cohort Schema
          :file: ./../csv/wsi23/cohort schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI34
+
+      .. csv-table:: WSI34 Cohort Schema
+         :file: ./../csv/wsi34/cohort schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
