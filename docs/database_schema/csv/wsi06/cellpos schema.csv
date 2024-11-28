@@ -9,3 +9,5 @@ ptype, tinyint, 1, "The numeric value indicating a particular phenotype  positiv
 tdist, real, 4, "The distance to the nearest tumor boundary (+ for outside; - for inside)"
 rdist, real, 4, "The distance to the nearest regression boundary  (+ for outside; - for inside)"
 pos, geometry, 4, "The cell feature shape in geometry format."
+tdist2, real, 4, "The distance to the nearest tumor boundary for cell 2 (+ for outside, -  for inside)."
+rdist2, real, 4, "NA"

@@ -1,9 +1,9 @@
+.. |clinical_long_description| replace:: Note, not all clinical tables contain the sampleid, use the ``Samples``  table to pair the ``slideids`` to their ``sampleids``. 
 .. |fieldgeometry_long_description| replace:: Also contains, the geometries and fractional area of the fields in the  primary area, the tumor, and in the good tissue.  
 .. |hpf_long_description| replace:: The table contains a row for each of the high powered fields or tiles  imaged and interesting information on the field shifts. 
 .. |hpfall_long_description| replace:: The table contains a row for each of the high powered fields or tiles  imaged and interesting information on the field shifts. 
 .. |mergeconfig_long_description| replace:: It includes the settings for which columns are added to the ``CellTag`` table, colors, and how markers were merged after inform segmentation  and phenotype was performed on each antibody using the multi pass  phenotype approach. 
-.. |samples_long_description| replace:: This table may also contain project and cohort information depending  on the project. Slides are distingished throughout the database by the  sampleid and SlideID during preprocessing. 
-.. |clinical_long_description| replace:: Note, not all clinical tables contain the sampleid, use the ``Samples``  table to pair the ``slideids`` to their ``sampleids``. 
 .. |neighbors_long_description| replace:: It also includes their respective ptypes, tdists, and exprphenotypes. 
 .. |randomcell_long_description| replace:: Because we know the cells & area of the random field we can use  this random field to approximate areas of interest. We can also  use this table to estimate things that deviate significantly from  random. 
 .. |responders_long_description| replace:: This table is not in projects loaded more recently. 
+.. |samples_long_description| replace:: This table may also contain project and cohort information depending  on the project. Slides are distingished throughout the database by the  sampleid and SlideID during preprocessing. 

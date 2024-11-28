@@ -74,6 +74,14 @@ Fieldoverlaps Table
          :header-rows: 1
          :class: longtable
 
+   .. tab-item:: WSI14
+
+      .. csv-table:: WSI14 Fieldoverlaps Schema
+         :file: ./../csv/wsi14/fieldoverlaps schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI16
 
       .. csv-table:: WSI16 Fieldoverlaps Schema
@@ -94,6 +102,14 @@ Fieldoverlaps Table
 
       .. csv-table:: WSI23 Fieldoverlaps Schema
          :file: ./../csv/wsi23/fieldoverlaps schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI34
+
+      .. csv-table:: WSI34 Fieldoverlaps Schema
+         :file: ./../csv/wsi34/fieldoverlaps schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable

@@ -11,14 +11,6 @@ Samples Table
 
 .. tab-set::
 
-   .. tab-item:: AP10XTEST
-
-      .. csv-table:: AP10XTEST Samples Schema
-         :file: ./../csv/ap10xtest/samples schema.csv
-         :widths: 10, 10, 5, 70
-         :header-rows: 1
-         :class: longtable
-
    .. tab-item:: WSI01
 
       .. csv-table:: WSI01 Samples Schema
@@ -83,6 +75,14 @@ Samples Table
          :header-rows: 1
          :class: longtable
 
+   .. tab-item:: WSI14
+
+      .. csv-table:: WSI14 Samples Schema
+         :file: ./../csv/wsi14/samples schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI16
 
       .. csv-table:: WSI16 Samples Schema
@@ -107,10 +107,26 @@ Samples Table
          :header-rows: 1
          :class: longtable
 
+   .. tab-item:: WSI34
+
+      .. csv-table:: WSI34 Samples Schema
+         :file: ./../csv/wsi34/samples schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI36
 
       .. csv-table:: WSI36 Samples Schema
          :file: ./../csv/wsi36/samples schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: AP10XTEST
+
+      .. csv-table:: AP10XTEST Samples Schema
+         :file: ./../csv/ap10xtest/samples schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable

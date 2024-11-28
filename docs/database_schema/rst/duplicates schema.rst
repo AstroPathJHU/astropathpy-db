@@ -74,6 +74,14 @@ Duplicates Table
          :header-rows: 1
          :class: longtable
 
+   .. tab-item:: WSI14
+
+      .. csv-table:: WSI14 Duplicates Schema
+         :file: ./../csv/wsi14/duplicates schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI16
 
       .. csv-table:: WSI16 Duplicates Schema
@@ -94,6 +102,14 @@ Duplicates Table
 
       .. csv-table:: WSI23 Duplicates Schema
          :file: ./../csv/wsi23/duplicates schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI34
+
+      .. csv-table:: WSI34 Duplicates Schema
+         :file: ./../csv/wsi34/duplicates schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
