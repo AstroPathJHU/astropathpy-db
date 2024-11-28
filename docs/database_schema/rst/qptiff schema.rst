@@ -74,6 +74,14 @@ Qptiff Table
          :header-rows: 1
          :class: longtable
 
+   .. tab-item:: WSI14
+
+      .. csv-table:: WSI14 Qptiff Schema
+         :file: ./../csv/wsi14/qptiff schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI16
 
       .. csv-table:: WSI16 Qptiff Schema
@@ -94,6 +102,14 @@ Qptiff Table
 
       .. csv-table:: WSI23 Qptiff Schema
          :file: ./../csv/wsi23/qptiff schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI34
+
+      .. csv-table:: WSI34 Qptiff Schema
+         :file: ./../csv/wsi34/qptiff schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable

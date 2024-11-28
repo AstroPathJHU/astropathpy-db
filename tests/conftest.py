@@ -1,26 +1,58 @@
+# pylint: skip-file
+
 """ my conftest """
 
 import os
 import pytest
 
 from astropathdb import AstroDB
-from astropathdb import AstroSample
 
 
-@pytest.fixture
-def astrosample():
-    """a sample path"""
-    return AstroSample(
-        username=os.environ["SCISERVER_USERNAME"],
-        password=os.environ["SCISERVER_PASSWORD"],
+def pytest_addoption(parser):
+    """Add input options for credentials so that tests can run locally."""
+    parser.addoption(
+        "--username",
+        action="store",
+        default="",
+        help="Base URL for the API tests",
+    )
+    parser.addoption(
+        "--password",
+        action="store",
+        default="",
+        help="Base URL for the API tests",
     )
 
 
 @pytest.fixture
-def astrodb():
+def username(request):
+    """Get the SciServer username, first looking in env then for input"""
+    if "SCISERVER_USERNAME" in os.environ:
+        return os.environ["SCISERVER_USERNAME"]
+    return request.config.getoption("--username")
+
+
+@pytest.fixture
+def password(request):
+    """Get the SciServer password, first looking in env then for input"""
+    if "SCISERVER_PASSWORD" in os.environ:
+        return os.environ["SCISERVER_PASSWORD"]
+    return request.config.getoption("--password")
+
+
+@pytest.fixture
+def astrodb_wsi01(username, password):
     """a sample path"""
-    return AstroDB(
-        username=os.environ["SCISERVER_USERNAME"],
-        password=os.environ["SCISERVER_PASSWORD"],
-        database="wsi02",
-    )
+    return AstroDB(username=username, password=password, database="wsi01")
+
+
+@pytest.fixture
+def astrodb_wsi02(username, password):
+    """a sample path"""
+    return AstroDB(username=username, password=password, database="wsi02")
+
+
+@pytest.fixture
+def astrodb_wsi03(username, password):
+    """a sample path"""
+    return AstroDB(username=username, password=password, database="wsi03")

@@ -7,8 +7,8 @@ Examples and Tutorials
 Here we provided an introduction to some of the base classes. 
 Full descriptions can be found in the API section of the documentation.
 
-The primary elements of the API include :class:`.AstroDB` and
-:class:`.AstroSample`. The examples in this section outline how to
+The primary elements of the API include :class:`.AstroDB`. The examples in
+this section outline how to
 create those objects and then how to use them to query the database.
 
 .. note::
@@ -55,7 +55,7 @@ create those objects and then how to use them to query the database.
    astrodb/query_with_sqlalchemy
    astrodb/query_region_densities_with_raw_sql
 
-:class:`.AstroSample`
+``AstroSample`` Data
 ^^^^^^^^^^^^^^^^^^^^^^
 
 .. grid:: 1 2 2 3
@@ -67,62 +67,41 @@ create those objects and then how to use them to query the database.
       :link-type: doc
       :text-align: center
 
-      Loading an :class:`.AstroSample` +
+      Loading an ``AstroPath`` Sample as a ``SpatialData`` object +
 
    .. grid-item-card:: 
       :img-top: astrosample/imgs/loading_cell_data_with_astrosample.png
-      :link: astrosample/load_images_with_astrosample
+      :link: astrosample/show_images
       :link-type: doc
       :text-align: center
 
-      Load images with :class:`.AstroSample` +
+      Working with Images using ``SpatialData`` +
    
    .. grid-item-card:: 
       :img-top: astrosample/imgs/loading_cell_data_with_astrosample.png
-      :link: astrosample/load_annotations_with_astrosample
+      :link: astrosample/show_annotations
       :link-type: doc
       :text-align: center
       
-      Load annotations with :class:`.AstroSample` +
+      Working with Annotations using ``SpatialData`` +
 
    .. grid-item-card:: 
       :img-top: astrosample/imgs/loading_cell_data_with_astrosample.png
-      :link: astrosample/load_cells_with_astrosample
+      :link: astrosample/show_cells
       :link-type: doc
       :text-align: center
 
-      Load cells with :class:`.AstroSample` +
+      Working with Cells using ``SpatialData`` +
 
 .. toctree::
    :hidden:
-   :caption: AstroSample
+   :caption: AstroSample Data
    
    astrosample/loading_an_astrosample
-   astrosample/load_images_with_astrosample
-   astrosample/load_annotations_with_astrosample
-   astrosample/load_cells_with_astrosample
+   astrosample/show_images
+   astrosample/show_annotations
+   astrosample/show_cells
 
-
-Plotting Elements
-^^^^^^^^^^^^^^^^^^
-
-.. list-table::
-   :widths: 50
-
-   * - :ref:`show_images_example` +
-   * - :ref:`image_color_transformations_example` +
-   * - :ref:`show_annotations_example` +
-   * - :ref:`show_cells_example` +
-   
-
-.. toctree::
-   :hidden:
-   :caption: Plotting Elements
-
-   plotting_elements/show_images
-   plotting_elements/image_color_transformations
-   plotting_elements/show_annotations
-   plotting_elements/show_cells
 
 Metrics
 ^^^^^^^^^^^^^^^^^^

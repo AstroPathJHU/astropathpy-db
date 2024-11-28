@@ -17,24 +17,16 @@ requires-python = ">=3.9"
 license = {file = "LICENSE"}
 readme = "README.md"
 dependencies = [
-    "aiohttp[speedups]",
     "geoalchemy2 @ git+https://github.com/beng1290/geoalchemy2.git",
-    "geopandas",
     "imantics",
-    "IPython",
-    "nest_asyncio",
-    "numba",
     "matplotlib",
     "opencv-python",
     "orjson",
-    "pre-commit",
-    "requests",
     "scikit-image",
     "SciServer @ git+https://github.com/sciserver/SciScript-Python.git/#egg=pkg&subdirectory=py3",
     "seaborn",
     "segment.anything",
-    "shapely",
-    "spatialdata",
+    "spatialdata<0.2.6",
     "sqlalchemy>=2",
     "torch",
     "torchvision",
@@ -45,6 +37,7 @@ dependencies = [
 scipy = ["scipy"]
 docs = [
     "ipykernel",
+    "ipython>=8.6.0",
     "nbsphinx",
     "pandoc",
     "py2puml",
@@ -62,6 +55,7 @@ test = [
     "pylint",
     "pytest",
     "pylint-pytest",
+    "pre-commit",
 ]
 
 jupyter = [
