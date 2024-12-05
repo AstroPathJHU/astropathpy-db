@@ -60,10 +60,6 @@ class SurvivalAnalysisGroups:
         # check there are at least |feature_groups|-1 cutoffs
         num_cutoffs = len(self.cutoffs)
         num_feature_groups = len(self.feature_groups)
-        # assert (
-        #     num_cutoffs <= num_feature_groups
-        #     and num_cutoffs >= num_feature_groups - 1
-        # )
 
         assert num_feature_groups - 1 <= num_cutoffs <= num_feature_groups
 
@@ -73,8 +69,8 @@ class SurvivalAnalysisGroups:
         cutoff_type_error = "Cutoffs should be integers or fractions"
         assert cutoff_type in (int, float), cutoff_type_error
 
-        cutoff_sum = sum(self.cutoffs)
         # make sure cutoffs don't sum to more than num patients if integers
+        cutoff_sum = sum(self.cutoffs)
         if cutoff_type == int:
             cutoff_int_error = "Integer cutoffs should not sum to greater than the number of patients"
             num_patients = self.patient_data.shape[0]
@@ -102,35 +98,28 @@ class SurvivalAnalysisGroups:
         return patient_pre_groups
 
     def _analyze(self, patients: pd.DataFrame) -> pd.DataFrame:
-        # iterate over feature groups
-
         ordered_group_nums = list(self.feature_groups.keys())
         ordered_group_nums.sort()
         patients["group"] = np.nan
         total_patients = patients.shape[0]
-        print("here 1")
+
+        # iterate over feature groups
         for group_num in ordered_group_nums:
             num_patients = (
                 int(self.cutoffs[group_num - 1] * total_patients)
                 if self.fractional_cutoffs
                 else self.cutoffs[group_num - 1]
             )
-            print("here 2")
             # iterate over features in groups
             for feature in self.feature_groups[group_num]:
                 # sort patients by feature
                 patients.sort_values(by=feature, inplace=True, ascending=False)
                 # assign unsassigned patients to group
-                print("here 3")
-                # patients.loc[0:num_patients, "group"].loc[
-                #     patients["group"].isna()
-                # ] = group_num
                 patients["group"].head(num_patients).loc[
                     patients["group"].isna()
                 ] = group_num
-        print("here 4")
+
         if self.create_remaining_group:
-            print("here 5")
             # get final group number
             ordered_group_nums = list(self.feature_groups.keys())
             ordered_group_nums.sort()
