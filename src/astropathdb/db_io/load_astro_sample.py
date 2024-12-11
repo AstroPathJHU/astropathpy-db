@@ -430,7 +430,8 @@ class AstroSample(SampleBase):
             self.__elements[APDCONST.CELLS_POSITIONS] = cells_positions_kwargs
         #
         if not reload:
-            for key in self.__elements:
+            keys = list(self.__elements.keys())
+            for key in keys:
                 if self.__label(key) in self.__sdata:
                     del self.__elements[key]
         #
