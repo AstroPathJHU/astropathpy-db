@@ -9,12 +9,14 @@ import cv2
 import matplotlib.pyplot as plt
 import numpy
 
-from .toolutils import ToolsBase
+from .toolutils import SampleToolsBase, create_2d_mesh
 
 
-class BuildHeatmap(ToolsBase):
+class BuildHeatmap(SampleToolsBase):
     """
     Build a single dimensional heatmap
+
+    Need to update!!!!
     """
 
     def __init__(
@@ -36,8 +38,8 @@ class BuildHeatmap(ToolsBase):
         self.density: bool = density
         self.cmap = cmap
         self.alpha = alpha
-        self.table_id = self._spatial.lookup_element(
-            self._spatial.tables, "mIF"
+        self.table_id = self.dhandler.lookup_element(
+            self.dhandler.sdata.tables, "mIF"
         )[0]
 
     def get_expression_weights(self):
@@ -48,8 +50,8 @@ class BuildHeatmap(ToolsBase):
         if self.column is None:
             return None
         #
-        ids = self._spatial.tables[self.table_id].var.index.get_loc(self.column)
-        d = self._spatial.tables[self.table_id].X[:, ids]
+        ids = self.dhandler.sdata[self.table_id].var.index.get_loc(self.column)
+        d = self.dhandler.sdata[self.table_id].X[:, ids]
         #
         if self.log_transform:
             d = numpy.log2(d + 1e-6)
@@ -61,10 +63,10 @@ class BuildHeatmap(ToolsBase):
         """
         Use the 2D mesh function with the given params
         """
-        x = self._spatial[self.table_id].obsm["spatial"][:, 1]
-        y = self._spatial[self.table_id].obsm["spatial"][:, 0]
+        x = self.dhandler.sdata[self.table_id].obsm["spatial"][:, 1]
+        y = self.dhandler.sdata[self.table_id].obsm["spatial"][:, 0]
         #
-        return self.create_2d_mesh(
+        return create_2d_mesh(
             x, y, scale=self.scale, density=self.density, weights=weights
         )
 
@@ -73,16 +75,8 @@ class BuildHeatmap(ToolsBase):
         Rescale the 2D mesh to the image coordinates
         """
         #
-        bb = [
-            math.floor(x / self.scale)
-            for x in [
-                self._spatial.bb["xmin_pixels"],
-                self._spatial.bb["xmax_pixels"],
-                self._spatial.bb["ymin_pixels"],
-                self._spatial.bb["ymax_pixels"],
-            ]
-        ]
-        scale_factor = self._spatial.resolution.scale * self.scale
+        bb = [math.floor(x / self.scale) for x in [0, 0, 1, 1]]
+        scale_factor = 1 * self.scale
         #
         clipped_mesh = mesh[bb[2] : bb[3], bb[0] : bb[1]]
         # transformation
@@ -95,8 +89,8 @@ class BuildHeatmap(ToolsBase):
         #
 
         #
-        im_shape = self._spatial[
-            self._spatial.lookup_element(self._spatial.images, "image")[0]
+        im_shape = self.dhandler.sdata[
+            self.dhandler.lookup_element(self.dhandler.sdata.images, "image")[0]
         ].shape
         #
         return cv2.warpAffine(
@@ -128,8 +122,8 @@ class BuildHeatmap(ToolsBase):
         #
         heatmap = numpy.transpose(heatmap, (2, 0, 1))  # reshape
         heatmap2 = 255 * (heatmap / heatmap.max())  # renormalize
-        color_mesh = (1 - self.alpha) * self._spatial[
-            self._spatial.lookup_element(self._spatial.images, "rgb")[0]
+        color_mesh = (1 - self.alpha) * self.dhandler.sdata[
+            self.dhandler.lookup_element(self.dhandler.sdata.images, "rgb")[0]
         ] + self.alpha * heatmap2  # add to image
         #
         return numpy.clip(color_mesh, 0, 255).astype("uint8")
@@ -155,15 +149,15 @@ class BuildHeatmap(ToolsBase):
         stores the spatial heatmap in the images section of the data object
         """
         if label is None:
-            label = f"sampleid_{self._spatial.sampleid}_hmap_{self.scale}"
+            label = f"sampleid_{self.dhandler.sampleid}_hmap_{self.scale}"
             if self.column is not None:
                 label = f"{label}_{self.column}"
-            coord_system = self._spatial.lookup_element(
-                self._spatial.images, "image"
+            coord_system = self.dhandler.lookup_element(
+                self.dhandler.sdata.images, "image"
             )[0][-1]
             label = f"{label}_{coord_system}"
         #
-        self._spatial.add_astro_image(heatmap, label=label)
+        self.dhandler.add_astro_image(heatmap, label=label)
 
 
 def get_spatial_heatmap(

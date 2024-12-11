@@ -19,6 +19,7 @@ from ..shared._constants import (
     APDBTCONST,
 )
 from ..shared._docs import _docstring
+from ..logging import astropathdb_logger
 
 
 @_docstring.interpd
@@ -51,11 +52,7 @@ class AstroSample(SampleBase):
     def __init__(self, *args, sdata: SpatialData, **kwargs):
         super().__init__(*args, **kwargs)
         self.__sdata = sdata
-        self.__element_keys = {
-            APDCONST.IMAGES: "level",
-            "images_2": "ztype",
-            APDCONST.CELLS_BOUNDARIES: "max_cellid",
-        }
+        self.__elements = {}
 
     @classmethod
     def from_astrodb(cls, sdata: SpatialData, astrodb, sampleid: int):
@@ -95,6 +92,8 @@ class AstroSample(SampleBase):
         Note:
             Returns the strings for the queries not the results.
         """
+        if not self.__elements.get(APDCONST.IMAGES):
+            return []
         return [
             f"""
             SELECT DISTINCT {APDBTCONST.X}, {APDBTCONST.Y}, {APDBTCONST.LEVEL}
@@ -123,7 +122,7 @@ class AstroSample(SampleBase):
 
     def __get_query_columns(self, element, input_kwargs_mapping):
         #
-        self.__element_keys[element] = {}
+        self.__elements[element]["add_args"] = {}
         # parse the columns argument if passed
         cols = input_kwargs_mapping.pop("columns")
         if isinstance(cols, str):
@@ -138,7 +137,7 @@ class AstroSample(SampleBase):
                 else input_kwargs_mapping.pop(item, None)
             )
             #
-            self.__element_keys[element][item] = item_value
+            self.__elements[element]["add_args"][item] = item_value
             #
             if isinstance(item_value, list):
                 cols += tuple(i for i in item_value if i not in cols)
@@ -159,62 +158,53 @@ class AstroSample(SampleBase):
         #
         return kwargs
 
-    def _build_element_query(
-        self,
-        element: str,
-        input_kwargs_mapping: Optional[Mapping[str, Any]] = MappingProxyType(
-            {}
-        ),
-    ):
+    def _build_element_query(self, element: str):
+        #
+        if element not in self.__elements:
+            return []
+        #
         # handle inputs
+        #
         default_arg_dict = deepcopy(APDCONST.ELEMENT_DEFAULTS[element])
-        input_kwargs_mapping = dict(input_kwargs_mapping)
+        self.__elements[element] = dict(self.__elements.get(element))
+        input_kwargs_mapping = deepcopy(self.__elements[element])
+        #
         # for boundaries, provide the sampleid column
+        #
         if element == APDCONST.CELLS_BOUNDARIES:
             default_arg_dict["region_id"] = f"{self.sampleid} as sampleid"
+        #
         # parse elementwise defaults into input kwargs
+        #
         kwargs_defs = default_arg_dict.get("kwargs", {})
         kwargs = {**kwargs_defs, **input_kwargs_mapping.pop("kwargs", {})}
         input_kwargs_mapping = {**default_arg_dict, **input_kwargs_mapping}
         del input_kwargs_mapping["kwargs"]
+        #
         # get columns, label, and filters for query
+        #
         cols = self.__get_query_columns(element, input_kwargs_mapping)
-        self.__element_keys[element]["label"] = input_kwargs_mapping.pop(
-            "label", self.__label(element)
-        )
         kwargs = self.__update_kwarg_filters(kwargs)
-        #
-        return self.load_query_init(*cols, **input_kwargs_mapping, **kwargs)
+        return [self.load_query_init(*cols, **input_kwargs_mapping, **kwargs)]
 
-    def _handle_init_element_queries(self, elements: list[Any]):
-        """ """
+    def _handle_init_element_queries(self):
         # get the initialize queries for elements requested
-        queries = self._image_dims_query() if elements[0][0] else []
-        queries += self._cell_range_query() if elements[1][0] else []
-        #
-        queries += [
-            self._build_element_query(
-                element=element_id, input_kwargs_mapping=input_kwargs_mapping
-            )
-            for condition, _, element_id, input_kwargs_mapping in elements[2:]
-            if condition
-        ]
+        queries = self._image_dims_query()
+        queries += self._build_element_query(element=APDCONST.ANNOTATIONS)
+        queries += self._cell_range_query()
         #
         return self.query(queries)
 
-    def __label(self, label_type):
+    def __label(self, element):
         # creates the default label in astropathdb format
-        return APDCONST.LABEL_SPACER.join(
-            (APDCONST.SAMPLE_LABEL, str(self.sampleid), label_type)
+        return self.__elements[element].get(
+            "label",
+            APDCONST.LABEL_SPACER.join(
+                (APDCONST.SAMPLE_LABEL, str(self.sampleid), element)
+            ),
         )
 
-    def _build_cells_boundaries_query(
-        self,
-        cellid_range: pandas.DataFrame,
-        input_kwargs_mapping: Optional[Mapping[str, Any]] = MappingProxyType(
-            {}
-        ),
-    ):
+    def _build_cells_query(self, cellid_range: pandas.DataFrame, element: str):
         """
         Parse the cell boundaries queries into 20 separate queries for speed.
 
@@ -224,15 +214,13 @@ class AstroSample(SampleBase):
         """
         #
         sql = self.print_sql(
-            self._build_element_query(
-                APDCONST.CELLS_BOUNDARIES, input_kwargs_mapping
-            ),
+            self._build_element_query(element)[0],
             as_string=True,
         )
         #
         min_cellid = cellid_range.loc[0, "min_cellid"]
         max_cellid = cellid_range.loc[0, "max_cellid"]
-        step_size = math.ceil((max_cellid - min_cellid) / 20)
+        step_size = max(math.ceil((max_cellid - min_cellid) / 10), 150000)
         cell_ranges = range(min_cellid, max_cellid + step_size, step_size)
         #
         qd = []
@@ -245,92 +233,154 @@ class AstroSample(SampleBase):
             qd.append(sql + f" and cellid >= {crange} and cellid <={m}")
         return qd
 
-    def _parse_load_elements_results(
+    def _build_and_run_cell_queries(self, query_result):
+        #
+        queries = []
+        query_col_keys = [None, None, None]
+        # add cell tables
+        if APDCONST.CELLS_TABLE in self.__elements:
+            queries += self._build_cells_query(
+                query_result, APDCONST.CELLS_TABLE
+            )
+            query_col_keys[0] = self.__elements[APDCONST.CELLS_TABLE][
+                "add_args"
+            ]["coordinate_ids"][0]
+        # add cells positions
+        if APDCONST.CELLS_POSITIONS in self.__elements:
+            queries += self._build_cells_query(
+                query_result, APDCONST.CELLS_POSITIONS
+            )
+            query_col_keys[1] = self.__elements[APDCONST.CELLS_POSITIONS][
+                "add_args"
+            ]["geometry_id"]
+        # add cells boundaries
+        if APDCONST.CELLS_BOUNDARIES in self.__elements:
+            queries += self._build_cells_query(
+                query_result, APDCONST.CELLS_BOUNDARIES
+            )
+            query_col_keys[2] = self.__elements[APDCONST.CELLS_BOUNDARIES][
+                "add_args"
+            ]["geometry_id"]
+        #
+        return self.query(queries), query_col_keys
+
+    def _update_parsed_results(
+        self, query_result, query_col_keys, parsed_results
+    ):
+        cols = query_result.columns
+        for idx, key in enumerate(query_col_keys):
+            if key in cols:
+                parsed_results[idx] += [query_result]
+                return parsed_results
+        return parsed_results
+
+    def _parse_cell_queries(self, query_results, query_col_keys):
+        #
+        parsed_results = {0: [], 1: [], 2: []}
+        #
+        for query_result in query_results:
+            parsed_results = self._update_parsed_results(
+                query_result, query_col_keys, parsed_results
+            )
+        #
+        return parsed_results.values()
+
+    def _handle_cells_queries(self, query_result, dhandler: AstroSampleHandler):
+        #
+        query_results, query_col_keys = self._build_and_run_cell_queries(
+            query_result
+        )
+        tables, positions, boundaries = self._parse_cell_queries(
+            query_results, query_col_keys
+        )
+        #
+        if query_col_keys[0] is not None:
+            keys = self.__elements.get(APDCONST.CELLS_TABLE)["add_args"]
+            dhandler.add_table_from_dataframe(
+                pandas.concat(tables).reset_index(drop=True),
+                label=self.__label(APDCONST.CELLS_TABLE),
+                **keys,
+            )
+        #
+        if query_col_keys[1] is not None:
+            keys = self.__elements.get(APDCONST.CELLS_POSITIONS)["add_args"]
+            positions = pandas.concat(positions).reset_index(drop=True)
+            positions["radius"] = 5
+            positions = self.convert_to_geom(
+                positions, geometry_id=keys["geometry_id"]
+            )
+            astropathdb_logger.debug("returned")
+            dhandler.add_astro_shape(
+                positions, label=self.__label(APDCONST.CELLS_POSITIONS)
+            )
+        #
+        if query_col_keys[2] is not None:
+            keys = self.__elements.get(APDCONST.CELLS_BOUNDARIES)["add_args"]
+            dhandler.add_astro_shape(
+                self.convert_to_geom(
+                    pandas.concat(boundaries).reset_index(drop=True),
+                    geometry_id=keys["geometry_id"],
+                ),
+                label=self.__label(APDCONST.CELLS_BOUNDARIES),
+            )
+
+    def _sort_query_result(
         self,
-        query_results: list,
-        cells_boundaries_kwargs: Optional[Mapping[str, Any]] = MappingProxyType(
-            {}
-        ),
+        query_result,
+        anno_geom_key: str,
+        dhandler: AstroSampleHandler,
+        image_elements,
     ):
         #
-        image_elements = {}
-        dhandler = AstroSampleHandler(sdata=self.__sdata, astrodb=self)
+        cols = query_result.columns
+        # get image query dims results
+        if self.__elements.get(APDCONST.IMAGES):
+            if self.__elements[APDCONST.IMAGES].get("col_key")[0] in cols:
+                image_elements[APDCONST.IMAGES] = query_result
+                return image_elements
+            if self.__elements[APDCONST.IMAGES].get("col_key")[1] in cols:
+                image_elements["ztypes"] = query_result
+                return image_elements
+        # add annotations
+        if anno_geom_key in cols:
+            dhandler.add_astro_shape(
+                self.convert_to_geom(query_result, geometry_id=anno_geom_key),
+                label=self.__label(APDCONST.ANNOTATIONS),
+            )
+            return image_elements
+        # add cells
+        if "max_cellid" in cols:
+            self._handle_cells_queries(query_result, dhandler)
         #
+        return image_elements
+
+    def _load_elements(self):
+        #
+        query_results = self._handle_init_element_queries()
         if not isinstance(query_results, list):
             query_results = [query_results]
         #
+        anno_geom_key = (
+            self.__elements.get(APDCONST.ANNOTATIONS)["add_args"]["geometry_id"]
+            if self.__elements.get(APDCONST.ANNOTATIONS)
+            else None
+        )
+        dhandler = AstroSampleHandler(sdata=self.__sdata, astrodb=self)
+        image_elements = {}
+        #
         for query_result in query_results:
-            #
-            cols = query_result.columns
-            # get image query dims results
-            if self.__element_keys[APDCONST.IMAGES] in cols:
-                image_elements[APDCONST.IMAGES] = query_result
-            elif self.__element_keys["images_2"] in cols:
-                image_elements["ztypes"] = query_result
-            # add cell tables
-            elif (
-                self.__element_keys.get(APDCONST.CELLS_TABLE)
-                and self.__element_keys.get(APDCONST.CELLS_TABLE)[
-                    "coordinate_ids"
-                ][0]
-                in cols
-            ):
-                dhandler.add_table_from_dataframe(
-                    query_result,
-                    **self.__element_keys.get(APDCONST.CELLS_TABLE),
-                )
-            # add annotations
-            elif (
-                self.__element_keys.get(APDCONST.ANNOTATIONS)
-                and self.__element_keys.get(APDCONST.ANNOTATIONS)["geometry_id"]
-                in cols
-            ):
-                keys = self.__element_keys.get(APDCONST.ANNOTATIONS)
-                dhandler.add_astro_shape(
-                    self.convert_to_geom(
-                        query_result, geometry_id=keys["geometry_id"]
-                    ),
-                    label=keys["label"],
-                )
-            # add cells positions
-            elif (
-                self.__element_keys.get(APDCONST.CELLS_POSITIONS)
-                and self.__element_keys.get(APDCONST.CELLS_POSITIONS)[
-                    "geometry_id"
-                ]
-                in cols
-            ):
-                keys = self.__element_keys.get(APDCONST.CELLS_POSITIONS)
-                query_result["radius"] = 5
-                dhandler.add_astro_shape(
-                    self.convert_to_geom(
-                        query_result, geometry_id=keys["geometry_id"]
-                    ),
-                    label=keys["label"],
-                )
-            # add cells boundaries
-            elif self.__element_keys.get(APDCONST.CELLS_BOUNDARIES) in cols:
-                query_result = self.query(
-                    self._build_cells_boundaries_query(
-                        query_result, cells_boundaries_kwargs
-                    )
-                )
-                #
-                keys = self.__element_keys.get(APDCONST.CELLS_BOUNDARIES)
-                dhandler.add_astro_shape(
-                    self.convert_to_geom(
-                        pandas.concat(query_result).reset_index(drop=True),
-                        geometry_id=keys["geometry_id"],
-                    ),
-                    label=keys["label"],
-                )
+            image_elements = self._sort_query_result(
+                query_result, anno_geom_key, dhandler, image_elements
+            )
         # add sample image
         if APDCONST.IMAGES in image_elements:
+            astropathdb_logger.debug("parse images")
             self.__sdata.images[
                 self.__label(APDCONST.IMAGES)
             ] = SampleBaseImage(self).build_multiscale_datatree_image(
                 [image_elements[APDCONST.IMAGES], image_elements["ztypes"]]
             )
+            astropathdb_logger.debug("parse images -- finished")
         #
 
     def load_astrosample_data(
@@ -368,57 +418,23 @@ class AstroSample(SampleBase):
             cells_positions_kwargs: Defaults to MappingProxyType( {} ).
             cells_boundaries_kwargs: Defaults to MappingProxyType( {} ).
         """
-        elements = [
-            (image, self.__sdata.images, APDCONST.IMAGES, {}),
-            (
-                cells_boundaries,
-                self.__sdata.shapes,
-                APDCONST.CELLS_BOUNDARIES,
-                cells_boundaries_kwargs,
-            ),
-            (
-                annotations,
-                self.__sdata.shapes,
-                APDCONST.ANNOTATIONS,
-                annotations_kwargs,
-            ),
-            (
-                cells_table,
-                self.__sdata.tables,
-                APDCONST.CELLS_TABLE,
-                cells_table_kwargs,
-            ),
-            (
-                cells_positions,
-                self.__sdata.shapes,
-                APDCONST.CELLS_POSITIONS,
-                cells_positions_kwargs,
-            ),
-        ]
+        if image:
+            self.__elements[APDCONST.IMAGES] = {"col_key": ["level", "ztype"]}
+        if annotations:
+            self.__elements[APDCONST.ANNOTATIONS] = annotations_kwargs
+        if cells_boundaries:
+            self.__elements[APDCONST.CELLS_BOUNDARIES] = cells_boundaries_kwargs
+        if cells_table:
+            self.__elements[APDCONST.CELLS_TABLE] = cells_table_kwargs
+        if cells_positions:
+            self.__elements[APDCONST.CELLS_POSITIONS] = cells_positions_kwargs
         #
         if not reload:
-            dhandler = AstroSampleHandler(sdata=self.__sdata, astrodb=self)
-            elements = [
-                (
-                    (
-                        False
-                        if dhandler.lookup_element(
-                            element, element_id, self.sampleid
-                        )
-                        and "label" not in kwargs
-                        else condition
-                    ),
-                    element,
-                    element_id,
-                    kwargs,
-                )
-                for condition, element, element_id, kwargs in elements
-            ]
+            for key in self.__elements:
+                if self.__label(key) in self.__sdata:
+                    del self.__elements[key]
         #
-        query_results = self._handle_init_element_queries(elements)
-        self._parse_load_elements_results(
-            query_results, cells_boundaries_kwargs
-        )
+        self._load_elements()
 
 
 # pylint: disable=inconsistent-return-statements
