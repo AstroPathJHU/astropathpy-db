@@ -169,10 +169,7 @@ class APDCONST:
     }
     #
     CELL_POSITIONS_DEFAULTS = {
-        "columns": (
-            APDBTCONST.PTYPE,
-            APDBTCONST.EXPRPHENOTYPE,
-        ),
+        "columns": (),
         "instance_id": APDBTCONST.CELLID,
         "region_id": APDBTCONST.SAMPLEID,
         "geometry_id": APDBTCONST.POS,

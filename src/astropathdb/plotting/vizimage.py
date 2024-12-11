@@ -13,9 +13,7 @@ from spatialdata import get_extent
 # import xarray
 
 from ..shared._constants import APDCONST, APDBREF
-from ..tools.astrosample_utils import (
-    AstroImageHandler,
-)
+from ..tools.astrosample_utils import AstroImageHandler
 from ..db_io.build_astrodb_utils.wsimirror import _color_df_to_cmap
 from .vizbase import VizBase
 from ..shared._docs import _docstring
@@ -94,7 +92,9 @@ class ShowImage(VizBase):
         kwargs = self.__imshow_defaults(imshow_kwargs, kwargs)
         super().__init__(*args, **kwargs)
         #
-        self._sampleid = str(sampleid)
+        if sampleid is not None:
+            sampleid = str(sampleid)
+        self._sampleid = sampleid
         self.scale = scale
         self._bb = bb
         self._transform = None

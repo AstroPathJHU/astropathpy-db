@@ -157,20 +157,28 @@ class VizBase:
         # self.ax.set_xticklabels(
         #    self.ax.get_xticklabels(), fontsize=self._fontsize_dict["x-small"]
         # )
+        if self._fig_kwargs.get("facecolor", "white") == "white":
+            c = "black"
+        else:
+            c = "white"
+        #
         self.ax.set_title(
             self.ax.get_title(),
             fontname="arial",
             fontsize=self._fontsize_dict["medium"],
+            color=c,
         )
         self.ax.set_ylabel(
             self.ax.get_ylabel(),
             fontname="arial",
             fontsize=self._fontsize_dict["small"],
+            color=c,
         )
         self.ax.set_xlabel(
             self.ax.get_xlabel(),
             fontname="arial",
             fontsize=self._fontsize_dict["small"],
+            color=c,
         )
         #
         self._handle_tick_fonts("x", max_def=xmax_def)
