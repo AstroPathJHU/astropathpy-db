@@ -296,7 +296,7 @@ class AstroSample(SampleBase):
             query_results, query_col_keys
         )
         #
-        if query_col_keys[0] is not None:
+        if len(query_col_keys[0]) != 0:
             keys = self.__elements.get(APDCONST.CELLS_TABLE)["add_args"]
             dhandler.add_table_from_dataframe(
                 pandas.concat(tables).reset_index(drop=True),
