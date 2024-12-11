@@ -142,7 +142,7 @@ class CasJobsTask:
     Builds various ``CasJobs`` header formats and handles responses.
 
     Most logic is simplified and reused from the ``SciScript-Python``.
-    This is NOT a user facing class, use :class:`.CasJobsAsync` and
+    This is NOT a user facing class, use
     :class:`.CasJobsUrllib3` to submit low level requests with this API.
     Preferably, please use :class:`.SciBase` or the higher level classes.
     """

@@ -35,6 +35,7 @@ nitpick_ignore = [
     ("py:class", "Annotated[int, ResolutionRange()]"),
     ("py:class", "hi=9"),
     ("py:class", "lo=1"),
+    ("py:class", "datashader.reductions.Reduction"),
 ]
 
 extensions = [
@@ -62,6 +63,7 @@ exclude_patterns = [
 intersphinx_mapping = dict(
     # numpy=("https://numpy.org/devdocs/", None),
     anndata=("https://anndata.readthedocs.io/en/stable", None),
+    datashader=("https://datashader.org", None),
     geopandas=("https://geopandas.org/en/stable", None),
     matplotlib=("https://matplotlib.org/stable", None),
     pandas=("http://pandas.pydata.org/pandas-docs/dev", None),
