@@ -267,6 +267,8 @@ class AstroSample(SampleBase):
     def _update_parsed_results(
         self, query_result, query_col_keys, parsed_results
     ):
+        if query_result.empty:
+            return parsed_results
         cols = query_result.columns
         for idx, key in enumerate(query_col_keys):
             if key in cols:
