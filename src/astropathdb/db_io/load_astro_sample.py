@@ -220,7 +220,7 @@ class AstroSample(SampleBase):
         #
         min_cellid = cellid_range.loc[0, "min_cellid"]
         max_cellid = cellid_range.loc[0, "max_cellid"]
-        step_size = max(math.ceil((max_cellid - min_cellid) / 10), 150000)
+        step_size = max(math.ceil((max_cellid - min_cellid) / 10), 125000)
         cell_ranges = range(min_cellid, max_cellid + step_size, step_size)
         #
         qd = []
