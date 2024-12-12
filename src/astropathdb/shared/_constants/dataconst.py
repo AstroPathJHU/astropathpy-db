@@ -13,6 +13,7 @@ class DCONST:  # pylint: disable=too-few-public-methods
     MIF_MODALITY_ID = "mIF"
     SPATIALDATA_TABLE_ID = "table"
     SPATIALDATA_GLOBAL_COORD_SYS = "global"
+    SPATIALDATA_SCALE0 = "scale0"
     #
     DEFAULT_ID = "default"
     DASK_OBJECT_DTYPE = "object"

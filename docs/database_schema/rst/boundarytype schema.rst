@@ -10,14 +10,6 @@ Boundarytype Table
 
 .. tab-set::
 
-   .. tab-item:: AP10XTEST
-
-      .. csv-table:: AP10XTEST Boundarytype Schema
-         :file: ./../csv/ap10xtest/boundarytype schema.csv
-         :widths: 10, 10, 5, 70
-         :header-rows: 1
-         :class: longtable
-
    .. tab-item:: WSI02
 
       .. csv-table:: WSI02 Boundarytype Schema
@@ -50,6 +42,14 @@ Boundarytype Table
          :header-rows: 1
          :class: longtable
 
+   .. tab-item:: WSI14
+
+      .. csv-table:: WSI14 Boundarytype Schema
+         :file: ./../csv/wsi14/boundarytype schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI16
 
       .. csv-table:: WSI16 Boundarytype Schema
@@ -74,10 +74,26 @@ Boundarytype Table
          :header-rows: 1
          :class: longtable
 
+   .. tab-item:: WSI34
+
+      .. csv-table:: WSI34 Boundarytype Schema
+         :file: ./../csv/wsi34/boundarytype schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI36
 
       .. csv-table:: WSI36 Boundarytype Schema
          :file: ./../csv/wsi36/boundarytype schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: AP10XTEST
+
+      .. csv-table:: AP10XTEST Boundarytype Schema
+         :file: ./../csv/ap10xtest/boundarytype schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable

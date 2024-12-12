@@ -10,14 +10,6 @@ Zoomc Table
 
 .. tab-set::
 
-   .. tab-item:: AP10XTEST
-
-      .. csv-table:: AP10XTEST Zoomc Schema
-         :file: ./../csv/ap10xtest/zoomc schema.csv
-         :widths: 10, 10, 5, 70
-         :header-rows: 1
-         :class: longtable
-
    .. tab-item:: WSI01
 
       .. csv-table:: WSI01 Zoomc Schema
@@ -82,6 +74,14 @@ Zoomc Table
          :header-rows: 1
          :class: longtable
 
+   .. tab-item:: WSI14
+
+      .. csv-table:: WSI14 Zoomc Schema
+         :file: ./../csv/wsi14/zoomc schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI16
 
       .. csv-table:: WSI16 Zoomc Schema
@@ -106,10 +106,26 @@ Zoomc Table
          :header-rows: 1
          :class: longtable
 
+   .. tab-item:: WSI34
+
+      .. csv-table:: WSI34 Zoomc Schema
+         :file: ./../csv/wsi34/zoomc schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI36
 
       .. csv-table:: WSI36 Zoomc Schema
          :file: ./../csv/wsi36/zoomc schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: AP10XTEST
+
+      .. csv-table:: AP10XTEST Zoomc Schema
+         :file: ./../csv/ap10xtest/zoomc schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable

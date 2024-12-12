@@ -13,6 +13,10 @@ import matplotlib.pyplot as plt
 
 from spatialdata import SpatialData
 
+from astropathdb.tools.astrosample_utils import (
+    AstroSampleHandler,
+)
+
 
 class VizBase:
     """
@@ -42,7 +46,7 @@ class VizBase:
         fontsize: Optional[int] = 10,
         **kwargs,
     ):
-        self.spatial = spatial
+        self.spatial = AstroSampleHandler(sdata=spatial, astrodb=None)
         #
         self.__fig_defaults(fig_kwargs)
         self.__axes_visible = axes_visible
@@ -132,11 +136,17 @@ class VizBase:
             if tick_min <= tick <= tick_max
         ]
         # set new ticks
+        if self._fig_kwargs.get("facecolor", "white") == "white":
+            c = "black"
+        else:
+            c = "white"
+        #
         getattr(ax, f"set_{tick_id}ticks")(ticks)
         getattr(ax, f"set_{tick_id}ticklabels")(
             getattr(ax, f"get_{tick_id}ticklabels")(),
             fontsize=self._fontsize_dict["xx-small"],
             fontname="arial",
+            color=c,
         )
 
     def _handle_fonts(self, ymax_def=None, xmax_def=None):
@@ -147,20 +157,28 @@ class VizBase:
         # self.ax.set_xticklabels(
         #    self.ax.get_xticklabels(), fontsize=self._fontsize_dict["x-small"]
         # )
+        if self._fig_kwargs.get("facecolor", "white") == "white":
+            c = "black"
+        else:
+            c = "white"
+        #
         self.ax.set_title(
             self.ax.get_title(),
             fontname="arial",
             fontsize=self._fontsize_dict["medium"],
+            color=c,
         )
         self.ax.set_ylabel(
             self.ax.get_ylabel(),
             fontname="arial",
             fontsize=self._fontsize_dict["small"],
+            color=c,
         )
         self.ax.set_xlabel(
             self.ax.get_xlabel(),
             fontname="arial",
             fontsize=self._fontsize_dict["small"],
+            color=c,
         )
         #
         self._handle_tick_fonts("x", max_def=xmax_def)
