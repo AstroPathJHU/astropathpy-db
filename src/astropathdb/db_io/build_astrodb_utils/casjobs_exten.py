@@ -361,19 +361,6 @@ class CasJobsUrllib3(CasJobsTask):
             self.establish_pool(accept_format)
 
     @staticmethod
-    def _handle_stale_token() -> None:
-        """
-        If 'Unauthorized' error is thrown in the response the token is stale.
-
-        We remove the token from the sys args and set the python instance
-        to ``None``.
-        """
-        for arg in sys.argv:
-            if arg.startswith(Authentication.identArgIdentifier()):
-                sys.argv.remove(arg)
-        Authentication.token.value = None
-
-    @staticmethod
     def _validate_response(response) -> None:
         """
         Validates that the response code for a request is 200.
@@ -389,7 +376,7 @@ class CasJobsUrllib3(CasJobsTask):
             isstale = ""
             if (
                 response.status == 401
-                and Config.isSciServerComputeEnvironment()
+                and not Config.isSciServerComputeEnvironment()
             ):
                 for arg in sys.argv:
                     if arg.startswith(Authentication.identArgIdentifier()):
