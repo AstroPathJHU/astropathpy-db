@@ -11,7 +11,8 @@ class LOGDEFS:  # pylint: disable=too-few-public-methods
 class EXCEPT:  # pylint: disable=too-few-public-methods
     """Error messages"""
 
-    STD_ASTROPATHDB_ERROR = "database: %s, sampleid: %s"
+    STD_ASTROPATHDB_ERROR = "database: %s"
+    STD_ASTROPATHDB_SAMPLE_ERROR = "database: %s, sampleid: %s"
     STD_ASTROPATHDB_IMAGE_ERROR = "database: %s, sampleid: %s, level: %s"
 
     #

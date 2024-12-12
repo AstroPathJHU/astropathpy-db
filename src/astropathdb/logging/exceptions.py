@@ -85,6 +85,24 @@ class InvalidImageKeyError(AstroPathImageValueError):
         super().__init__(*args, **kwargs)
 
 
+class InvalidPhenotypeFilterError(Exception):
+    """Exception raised"""
+
+    def __init__(self, database: str, ptype_filter: dict):
+        astropathdb_logger.error(EXCEPT.INVALID_PHENOTYPE_FILTER, ptype_filter)
+        astropathdb_logger.error(EXCEPT.STD_ASTROPATHDB_ERROR, database)
+        super().__init__(f"database: {database}, ptype_filter: {ptype_filter}")
+
+
+class InvalidPtypeFilterError(Exception):
+    """Exception raised"""
+
+    def __init__(self, database: str, ptype_filter: dict):
+        astropathdb_logger.error(EXCEPT.INVALID_PTYPE_FILTER, ptype_filter)
+        astropathdb_logger.error(EXCEPT.STD_ASTROPATHDB_ERROR, database)
+        super().__init__(f"database: {database}, ptype_filter: {ptype_filter}")
+
+
 class AstroPathCellError(Exception):
     """
     General AstroPath Cell Exceptions
@@ -97,29 +115,13 @@ class AstroPathCellError(Exception):
         post: str = None,
     ):
         astropathdb_logger.error(
-            EXCEPT.STD_ASTROPATHDB_ERROR, database, sampleid
+            EXCEPT.STD_ASTROPATHDB_SAMPLE_ERROR, database, sampleid
         )
         pre = f"database: {database}, sampleid: {sampleid}"
         if post is not None:
             super().__init__(pre, post)
         else:
             super().__init__(pre)
-
-
-class InvalidPhenotypeFilterError(AstroPathCellError):
-    """Exception raised"""
-
-    def __init__(self, *args, ptype_filter: dict, **kwargs):
-        astropathdb_logger.error(EXCEPT.INVALID_PHENOTYPE_FILTER, ptype_filter)
-        super().__init__(*args, **kwargs)
-
-
-class InvalidPtypeFilterError(AstroPathCellError):
-    """Exception raised"""
-
-    def __init__(self, *args, ptype_filter: dict, **kwargs):
-        astropathdb_logger.error(EXCEPT.INVALID_PTYPE_FILTER, ptype_filter)
-        super().__init__(*args, **kwargs)
 
 
 class InvalidCellFilterError(AstroPathCellError):

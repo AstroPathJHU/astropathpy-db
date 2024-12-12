@@ -7,6 +7,7 @@ import re
 from anndata import AnnData
 import dask.array as da
 from pandas import DataFrame, concat
+from pandas.api.types import is_integer_dtype, is_string_dtype
 from spatialdata import SpatialData
 from spatialdata.models import ShapesModel, Image2DModel, TableModel
 from spatialdata.transformations import get_transformation
@@ -172,8 +173,11 @@ class AstroSampleHandler:
             tuple: Updated dataframe and unique regions
         """
         for spatial_ids in (region_id, instance_id):
-            data[spatial_ids] = data[spatial_ids].astype(str)
+            if not is_string_dtype(data[spatial_ids]):
+                data[spatial_ids] = data[spatial_ids].astype(str)
         data[region_id] = data[region_id].astype("category")
+        if "ptype" in data.columns and not is_integer_dtype(data["ptype"]):
+            data["ptype"] = data["ptype"].astype(int)
         # region_keys
         regions = list(data[region_id].unique())
         #
@@ -221,6 +225,7 @@ class AstroSampleHandler:
                 (Defaults to "mIF").
         """
         #
+        cells.columns = map(str.lower, cells.columns)
         cells, regions, label = self.__get_spatial_keys_from_dataframe(
             cells, region_id, instance_id, label
         )
@@ -265,7 +270,6 @@ class AstroImageHandler:
         level = 9 - level
         return level
 
-    #
     def level_from_bb_and_axes(
         self,
         bb_x: Union[tuple[int], list[int]],
@@ -423,6 +427,24 @@ def add_astro_shape(sdata, **kwargs):
         :meth:`.AstroSampleHandler.add_astro_shape`
     """
     AstroSampleHandler(sdata=sdata).add_astro_shape(**kwargs)
+
+
+def add_table_from_dataframe(sdata, astrodb, **kwargs):
+    """
+    Add a :class:`~pandas.DataFrame` to the tables element.
+
+    The input is converted to a :class:`~anndata.AnnData` which
+    is subsequently added to the :class:`~spatialdata.SpatialData`
+    :attr:`~spatialdata.SpatialData.tables` with
+    :meth:`spatialdata.models.TableModel.parse`, setting the region
+    key to the ``region_id`` (Defaults to "sampleid").
+
+    .. seealso::
+        :meth:`.AstroSampleHandler.add_table_from_dataframe`
+    """
+    AstroSampleHandler(sdata=sdata, astrodb=astrodb).add_table_from_dataframe(
+        **kwargs
+    )
 
 
 def crop_astro_image(*args, **kwargs):
