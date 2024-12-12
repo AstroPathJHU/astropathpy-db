@@ -36,7 +36,7 @@ create those objects and then how to use them to query the database.
       :link-type: doc
       :text-align: center
 
-      Raw SQL Queries *
+      Raw SQL Queries +
 
    .. grid-item-card:: 
       :img-top: astrodb/imgs/orm_sql_queries.png
@@ -44,7 +44,7 @@ create those objects and then how to use them to query the database.
       :link-type: doc
       :text-align: center
 
-      ORM SQL Queries with ``sqlalchemy`` *
+      ORM SQL Queries with ``sqlalchemy`` +
       
 .. toctree::
    :hidden:
@@ -109,7 +109,7 @@ Metrics
 .. list-table::
 
    * - :ref:`densities_example` +
-   * - :ref:`expression_histograms_example` *
+   * - :ref:`expression_histograms_example` +
    * - :ref:`tumor_distance_example` *
    * - :ref:`xy_expressions_example` *
 
@@ -183,6 +183,7 @@ Experimental
 
    * - :ref:`adding_tables_to_database_example` +
    * - :ref:`update_db_schema_example` +
+   * - :ref:`donut_analysis_example` +
 
 .. toctree::
    :hidden:
@@ -190,3 +191,4 @@ Experimental
 
    experimental/adding_tables_to_database
    experimental/update_db_schema
+   experimental/donut_analysis

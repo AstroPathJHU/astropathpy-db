@@ -9,7 +9,7 @@ from time import time
 
 from pandas import DataFrame
 from geopandas import GeoDataFrame
-import shapely
+from shapely import from_wkb, from_wkt
 from sqlalchemy import create_engine, MetaData
 from sqlalchemy.dialects.mssql import dialect
 from sqlalchemy.sql.expression import ClauseElement
@@ -445,21 +445,34 @@ class SciBase:
                 - For implementation
         """
         #
+        astropathdb_logger.debug("start")
+        #
         if geometry_id == "geometry":
             raise ValueError("geometry_id cannot equal geometry")
         #
+        # if isinstance(df, list):
+        #    gdfs = []
+        #    for dfi in df:
+        #        gdfs.append(self.convert_to_geom(dfi, geometry_id))
+        #    return concat(gdfs, ignore_index=True).reset_index(drop=True)
+        #
         if df[geometry_id][0][0:2] == "0x":
+            astropathdb_logger.debug("0")
+            geometries = from_wkb(
+                [bytes.fromhex(x[2:]) for x in df[geometry_id]]
+            )
+            astropathdb_logger.debug("1")
             gdf = GeoDataFrame(
-                df,
-                geometry=df[geometry_id].apply(
-                    lambda x: shapely.wkb.loads(bytes.fromhex(x[2:]))
-                ),
-            ).drop(columns=geometry_id)
+                df.drop(columns=geometry_id), geometry=geometries
+            )
+            astropathdb_logger.debug("2")
         #
         else:
             gdf = GeoDataFrame(
-                df, geometry=df[geometry_id].apply(shapely.wkt.loads)
-            ).drop(columns=geometry_id)
+                df.drop(columns=geometry_id), geometry=from_wkt(df[geometry_id])
+            )
+        #
+        astropathdb_logger.debug("converted")
         #
         return gdf[~gdf.is_empty]
 
