@@ -296,7 +296,7 @@ class AstroSample(SampleBase):
             query_results, query_col_keys
         )
         #
-        if len(query_col_keys[0]) != 0:
+        if len(tables) != 0:
             keys = self.__elements.get(APDCONST.CELLS_TABLE)["add_args"]
             dhandler.add_table_from_dataframe(
                 pandas.concat(tables).reset_index(drop=True),
@@ -304,7 +304,7 @@ class AstroSample(SampleBase):
                 **keys,
             )
         #
-        if len(query_col_keys[1]) != 0:
+        if len(positions) != 0:
             keys = self.__elements.get(APDCONST.CELLS_POSITIONS)["add_args"]
             positions = pandas.concat(positions).reset_index(drop=True)
             positions["radius"] = 5
@@ -316,7 +316,7 @@ class AstroSample(SampleBase):
                 positions, label=self.__label(APDCONST.CELLS_POSITIONS)
             )
         #
-        if len(query_col_keys[2]) != 0:
+        if len(boundaries) != 0:
             keys = self.__elements.get(APDCONST.CELLS_BOUNDARIES)["add_args"]
             dhandler.add_astro_shape(
                 self.convert_to_geom(
