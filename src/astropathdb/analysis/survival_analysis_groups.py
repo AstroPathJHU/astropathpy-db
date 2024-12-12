@@ -7,6 +7,8 @@ from typing import Optional, Dict, List, Union
 import pandas as pd
 import numpy as np
 
+from ..shared._constants import ANALYSISREF
+
 
 class SurvivalAnalysisGroups:
     """
@@ -100,8 +102,9 @@ class SurvivalAnalysisGroups:
     def _analyze(self, patients: pd.DataFrame) -> pd.DataFrame:
         ordered_group_nums = list(self.feature_groups.keys())
         ordered_group_nums.sort()
-        patients["group"] = np.nan
-        total_patients = patients.shape[0]
+        patients_copy = patients.copy()
+        patients_copy["group"] = np.nan
+        total_patients = patients_copy.shape[0]
 
         # iterate over feature groups
         for group_num in ordered_group_nums:
@@ -113,10 +116,12 @@ class SurvivalAnalysisGroups:
             # iterate over features in groups
             for feature in self.feature_groups[group_num]:
                 # sort patients by feature
-                patients.sort_values(by=feature, inplace=True, ascending=False)
+                patients_copy.sort_values(
+                    by=feature, inplace=True, ascending=False
+                )
                 # assign unsassigned patients to group
-                patients["group"].head(num_patients).loc[
-                    patients["group"].isna()
+                patients_copy.loc[0:num_patients, "group"].loc[
+                    patients_copy["group"].isna()
                 ] = group_num
 
         if self.create_remaining_group:
@@ -125,9 +130,11 @@ class SurvivalAnalysisGroups:
             ordered_group_nums.sort()
             final_group_num = ordered_group_nums[-1] + 1
             # assign all unassigned patients
-            patients["group"].loc[patients["group"].isna()] = final_group_num
+            patients_copy["group"].loc[
+                patients_copy["group"].isna()
+            ] = final_group_num
 
-        return patients
+        return patients_copy
 
     def group_patients(self) -> Union[pd.DataFrame, Dict[str, pd.DataFrame]]:
         """
@@ -147,8 +154,8 @@ class SurvivalAnalysisGroups:
 
 def group_patients_for_survival_analysis(
     patient_data: pd.DataFrame,
-    feature_groups: Dict[int, List[str]],
-    cutoffs: List[int | float],
+    feature_groups: Dict[int, List[str]] = ANALYSISREF.DEFAULT_FEATURE_GROUPS,
+    cutoffs: List[int | float] = ANALYSISREF.DEFAULT_CUTOFFS,
     pre_grouping_variable: Optional[str] = None,
 ) -> Union[pd.DataFrame, Dict[str, pd.DataFrame]]:
     """
@@ -159,6 +166,7 @@ def group_patients_for_survival_analysis(
         cutoffs: List of cutoffs for each feature group
         pre_grouping_variable: Variable to use for pre-grouping
     """
+    pd.set_option("chained_assignment", None)
     survival_analysis_groups_obj = SurvivalAnalysisGroups(
         patient_data,
         feature_groups,

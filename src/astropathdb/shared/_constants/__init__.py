@@ -4,6 +4,7 @@ from .dataconst import DCONST
 from .dataconst import FCONST
 from .defaultconst import APDBREF
 from .defaultconst import DREF
+from .defaultconst import ANALYSISREF
 from .sqlconst import SQLTYPECONST
 from .sqlconst import SQLINCONST
 from .sqlconst import SQLQCONST
@@ -17,6 +18,7 @@ __all__ = (
     "DCONST",
     "FCONST",
     "APDBREF",
+    "ANALYSISREF",
     "SQLTYPECONST",
     "SQLINCONST",
     "SQLQCONST",
