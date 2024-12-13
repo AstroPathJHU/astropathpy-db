@@ -33,9 +33,7 @@ class DatabaseAnalysisBase:
         #
         self.output_data = None
         self.astrodb = astrodb
-        self._data_filters = dict(data_filters)
         #
-        if self._data_filters.get("ptype"):
-            self._data_filters["ptype"] = self.astrodb.update_ptype_filter(
-                self._data_filters.get("ptype")
-            )
+        self._data_filters = self.astrodb.update_filter_dict(
+            **dict(data_filters)
+        )

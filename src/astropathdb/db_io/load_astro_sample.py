@@ -153,8 +153,7 @@ class AstroSample(SampleBase):
         ):
             kwargs["sampleid"]["sampleid"] = self.sampleid
         #
-        if kwargs.get("ptype"):
-            kwargs["ptype"] = self.update_ptype_filter(kwargs["ptype"])
+        kwargs = self.update_filter_dict(**kwargs)
         #
         return kwargs
 

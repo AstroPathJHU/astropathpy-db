@@ -39,9 +39,10 @@ class CellCounts(DatabaseAnalysisBase):
 
         columns = [
             "sampleid",
-            "count(*) as c",
-            "cast(count(*) as float) / totalcells as p",
             "phenotype as phenotype",
+            "count(*) as count",
+            "cast(count(*) as float) / totalcells as p",
+            "totalcells as totalcells",
         ]
         query = self.astrodb.load_query_init(
             *columns, table_name="celltag", **self._data_filters
@@ -54,7 +55,7 @@ class CellCounts(DatabaseAnalysisBase):
             query.join(p, onclause=text("p.ptype = celltag.ptype"))
             .join(t1, onclause=text("celltag.sampleid = t1.sampleid"))
             .group_by(text("celltag.sampleid, phenotype, totalcells"))
-            .order_by(text("1,4"))
+            .order_by(text("1,2"))
         )
 
 
@@ -91,9 +92,10 @@ class CellDensities(DatabaseAnalysisBase):
 
         columns = [
             "sampleid",
-            "count(*) as c",
-            "cast(count(*) as float) / area as density",
             "phenotype as phenotype",
+            "count(*) as count",
+            "cast(count(*) as float) / area as density",
+            "area as area",
         ]
         query = self.astrodb.load_query_init(
             *columns, table_name="celltag", **self._data_filters
@@ -106,7 +108,7 @@ class CellDensities(DatabaseAnalysisBase):
             query.join(p, onclause=text("p.ptype = celltag.ptype"))
             .join(a, onclause=text("celltag.sampleid = a.sampleid"))
             .group_by(text("celltag.sampleid, phenotype, area"))
-            .order_by(text("1,4"))
+            .order_by(text("1,2"))
         )
 
 
@@ -122,9 +124,7 @@ class XYExpressions(DatabaseAnalysisBase):
 
     def build_and_run_query(self):
         """build and run the query"""
-        queries = []
-        queries.append(self._build_xy_query())
-        self.output_data = self.astrodb.query("\n".join(queries))
+        self.output_data = self.astrodb.query(self._build_xy_query())
 
     def _build_xy_query(self):
         #
