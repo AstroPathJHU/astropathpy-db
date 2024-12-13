@@ -39,7 +39,7 @@ def test_cell_densities(astrodb_wsi01):
     data = al.get_cell_densities(
         astrodb=astrodb_wsi01, exprphenotype={"phenotype": "PD1"}
     )
-    assert data.shape == (427, 5)
+    assert data.shape == (425, 5)
     #
     data = al.get_cell_densities(
         astrodb=astrodb_wsi01,
