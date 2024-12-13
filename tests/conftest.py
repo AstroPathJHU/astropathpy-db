@@ -24,7 +24,7 @@ def pytest_addoption(parser):
     )
 
 
-@pytest.fixture
+@pytest.fixture(scope="session")
 def username(request):
     """Get the SciServer username, first looking in env then for input"""
     if "SCISERVER_USERNAME" in os.environ:
@@ -32,7 +32,7 @@ def username(request):
     return request.config.getoption("--username")
 
 
-@pytest.fixture
+@pytest.fixture(scope="session")
 def password(request):
     """Get the SciServer password, first looking in env then for input"""
     if "SCISERVER_PASSWORD" in os.environ:
@@ -40,19 +40,19 @@ def password(request):
     return request.config.getoption("--password")
 
 
-@pytest.fixture
+@pytest.fixture(scope="session")
 def astrodb_wsi01(username, password):
     """a sample path"""
     return AstroDB(username=username, password=password, database="wsi01")
 
 
-@pytest.fixture
+@pytest.fixture(scope="session")
 def astrodb_wsi02(username, password):
     """a sample path"""
     return AstroDB(username=username, password=password, database="wsi02")
 
 
-@pytest.fixture
+@pytest.fixture(scope="session")
 def astrodb_wsi03(username, password):
     """a sample path"""
     return AstroDB(username=username, password=password, database="wsi03")
