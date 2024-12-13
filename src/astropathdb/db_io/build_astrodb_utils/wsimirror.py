@@ -222,6 +222,32 @@ class CellMeta(WsiMirrorBase):
             .ptype.tolist()
         )
 
+    def get_exprphenotype(
+        self, phenotype: Union[str, Iterable]
+    ) -> Union[int, list]:
+        """
+        Select the ptype number from phenotype input.
+
+        Args:
+            phenotype: A phenotype or list of phenotypes
+        """
+        if isinstance(phenotype, int):
+            raise TypeError(
+                " ".join(
+                    (
+                        "phenotype should be str or iterable not",
+                        str(type(phenotype)),
+                    )
+                )
+            )
+        if not isinstance(phenotype, str) and isinstance(phenotype, Iterable):
+            phenotype = list(phenotype)
+        return (
+            self.exprmarkers.set_index(APDBTCONST.TARGET)
+            .loc[phenotype]
+            .val.sum()
+        )
+
 
 @_docstring.interpd
 class MetaDat(WsiMirrorBase):

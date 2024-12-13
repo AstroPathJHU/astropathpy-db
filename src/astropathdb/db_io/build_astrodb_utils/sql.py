@@ -11,7 +11,8 @@ as applying our own default custom filters functions based on the unique
 from dataclasses import dataclass
 from typing import Union, Optional, Any
 
-import sqlalchemy
+from sqlalchemy import column, Selectable, text, select
+from sqlalchemy.sql.expression import Select as ExpressionSelect
 from sqlalchemy.orm.decl_api import DeclarativeBase
 from sqlalchemy.sql.selectable import Select
 
@@ -20,6 +21,36 @@ from ...shared._docs import _docstring
 
 
 AP_FILTER_SPEC = "_filter"
+
+
+def _parse_dynamic_filter_as_bitwise(
+    sql: ExpressionSelect, val: list[Union[str, int]], fname: str, include: bool
+):
+    if include:
+        return sql.where(column(fname, is_literal=True).op("&")(val) == (val))
+    return sql.where(column(fname, is_literal=True).op("&")(val) == (0))
+
+
+def _parse_dynamic_filter_as_list(
+    sql: ExpressionSelect,
+    val: list[Union[str, int]],
+    fname: str,
+    include: bool,
+    between: bool,
+    bitwise: Union[str | bool],
+):
+    if bitwise:
+        val = sum(val)
+        return _parse_dynamic_filter_as_bitwise(sql, val, fname, include)
+    if between:
+        if len(val) == 2:
+            return sql.where(
+                column(fname, is_literal=True).between(val[0], val[1])
+            )
+        raise ValueError("between specified, input should be a list of 2.", val)
+    if include:
+        return sql.where(column(fname, is_literal=True).in_(val))
+    return sql.where(column(fname, is_literal=True).not_in(val))
 
 
 def _create_dynamic_filter(name: str) -> None:
@@ -49,7 +80,10 @@ def _create_dynamic_filter(name: str) -> None:
         - include: *(Optional(bool))* Should we include or exclude the values
           supplied in the val argument (default: ``True``).
         - between: *Optional(bool))* Should we use a "between" clause or "in"
-          clause when passing a list to ``val`` (default: ``False``).
+          clause when passing a list to ``val`` (default: ``False``). Overrides
+          ``include``.
+        - bitwise: *Optional(Union(bool, str)))* For bitwise operations pass
+          a boolean argument for default '&' operations (uses ``include``).
         - kwargs: Sometimes the function can be a used as a dictionary when
           wrapped in other methods (e.g. :meth:`.SampleBase.add_sql_filters`),
           in this case it is possible to pass the ``val`` argument for the
@@ -85,7 +119,7 @@ def _create_dynamic_filter(name: str) -> None:
     """
 
     def func_filter(
-        sql,
+        sql: ExpressionSelect,
         val: Union[
             str, int, tuple[Union[str, int]], list[Union[str, int]]
         ] = None,
@@ -93,8 +127,10 @@ def _create_dynamic_filter(name: str) -> None:
         context: Optional[str] = None,
         include: Optional[bool] = True,
         between: Optional[bool] = False,
+        bitwise: Optional[bool] = False,
+        operator: Optional[str] = None,
         **kwargs,
-    ) -> sqlalchemy.sql.selectable.Select:
+    ) -> Select:
 
         fname = name
         #
@@ -117,30 +153,22 @@ def _create_dynamic_filter(name: str) -> None:
             val = list(val)
         #
         if isinstance(val, list):
-            if between:
-                if len(val) == 2:
-                    return sql.where(
-                        sqlalchemy.column(fname, is_literal=True).between(
-                            val[0], val[1]
-                        )
-                    )
-                raise ValueError(
-                    "between specified, input should be a list of 2.", val
-                )
-            if include:
-                return sql.where(
-                    sqlalchemy.column(fname, is_literal=True).in_(val)
-                )
-            return sql.where(
-                sqlalchemy.column(fname, is_literal=True).not_in(val)
+            return _parse_dynamic_filter_as_list(
+                sql, val, fname, include, between, bitwise
             )
         #
+        if bitwise:
+            return _parse_dynamic_filter_as_bitwise(sql, val, fname, include)
+        #
+        if operator is not None:
+            return sql.where(column(fname, is_literal=True).op(operator)(val))
+        #
         if include:
-            return sql.where(sqlalchemy.column(fname, is_literal=True) == val)
+            return sql.where(column(fname, is_literal=True) == val)
 
-        return sql.where(sqlalchemy.column(fname, is_literal=True) != val)
+        return sql.where(column(fname, is_literal=True) != val)
 
-    setattr(sqlalchemy.Selectable, f"{name}{AP_FILTER_SPEC}", func_filter)
+    setattr(Selectable, f"{name}{AP_FILTER_SPEC}", func_filter)
 
 
 @dataclass
@@ -236,13 +264,9 @@ class SQL(SciBase):
     def select(
         self,
         *columns,
-        table_name: Optional[
-            Union[str, sqlalchemy.orm.decl_api.DeclarativeBase]
-        ] = None,
-        context: Optional[
-            Union[str, sqlalchemy.orm.decl_api.DeclarativeBase]
-        ] = None,
-    ) -> sqlalchemy.sql.expression.Select:
+        table_name: Optional[Union[str, DeclarativeBase]] = None,
+        context: Optional[Union[str, DeclarativeBase]] = None,
+    ) -> ExpressionSelect:
         """
         Custom wrapper for :func:`~sqlalchemy.sql.expression.select`.
 
@@ -302,23 +326,21 @@ class SQL(SciBase):
         if len(columns) == 0:
             if this_table is None:
                 raise ValueError("Either args or table_name must be provided")
-            return sqlalchemy.select(this_table)
+            return select(this_table)
         #
         if isinstance(columns[0], str):
             this_columns = self._get_columns(*columns, this_table=this_table)
             if this_table is not None:
-                return sqlalchemy.select(*this_columns).select_from(this_table)
-            return sqlalchemy.select(*this_columns)
+                return select(*this_columns).select_from(this_table)
+            return select(*this_columns)
         #
         if this_table is not None:
-            return sqlalchemy.select(*this_columns).select_from(this_table)
-        return sqlalchemy.select(*columns)
+            return select(*this_columns).select_from(this_table)
+        return select(*columns)
 
     def _get_context(
         self,
-        context: Optional[
-            Union[str, sqlalchemy.orm.decl_api.DeclarativeBase]
-        ] = None,
+        context: Optional[Union[str, DeclarativeBase]] = None,
     ):
         """
         Get the database context to create the query.
@@ -345,13 +367,9 @@ class SQL(SciBase):
 
     def get_table(
         self,
-        context: Optional[
-            Union[str, sqlalchemy.orm.decl_api.DeclarativeBase]
-        ] = None,
-        table_name: Optional[
-            Union[str, sqlalchemy.orm.decl_api.DeclarativeBase]
-        ] = None,
-    ) -> sqlalchemy.orm.decl_api.DeclarativeBase:
+        context: Optional[Union[str, DeclarativeBase]] = None,
+        table_name: Optional[Union[str, DeclarativeBase]] = None,
+    ) -> DeclarativeBase:
         """
         If a table name is passed this will get that ORM attribute.
 
@@ -388,9 +406,7 @@ class SQL(SciBase):
     @staticmethod
     def _get_columns(
         *columns,
-        this_table: Optional[
-            Union[str, sqlalchemy.orm.decl_api.DeclarativeBase]
-        ] = None,
+        this_table: Optional[Union[str, DeclarativeBase]] = None,
     ) -> list:
         """
         Get the database columns from string inputs to create the query.
@@ -412,14 +428,16 @@ class SQL(SciBase):
         """
         column_collection = []
         if this_table is not None:
-            for column in columns:
-                if "as" not in column:
-                    column_collection.append(getattr(this_table, column))
+            for current_column in columns:
+                if "as" not in current_column:
+                    column_collection.append(
+                        getattr(this_table, current_column)
+                    )
                 else:
-                    column_collection.append(sqlalchemy.text(column))
+                    column_collection.append(text(current_column))
             return column_collection
-        for column in columns:
-            column_collection.append(sqlalchemy.text(column))
+        for current_column in columns:
+            column_collection.append(text(current_column))
         return column_collection
 
     @staticmethod
@@ -429,21 +447,18 @@ class SQL(SciBase):
 
         Args:
             filter_name: The name of the filter
-            func_filter: The filter mapping itself
+            func_filter: The filter argument mapping
 
         Returns:
-            dict: A modified filter, setting 'between' to ``True``
+            dict: A modified filter, setting default 'between' to ``True``
         """
-        if "between" in func_filter:
-            return func_filter
-        if filter_name in func_filter and isinstance(
-            func_filter[filter_name], (list, tuple)
-        ):
-            func_filter["between"] = True
-        if "val" in func_filter and isinstance(
-            func_filter["val"], (list, tuple)
-        ):
-            func_filter["between"] = True
+        #
+        func_filter = dict(func_filter)
+        #
+        val = func_filter.get(filter_name, "val")
+        #
+        if isinstance(val, (list, tuple)):
+            func_filter.setdefault("between", True)
         return func_filter
 
     @staticmethod
