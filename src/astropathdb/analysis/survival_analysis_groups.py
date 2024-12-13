@@ -120,12 +120,11 @@ class SurvivalAnalysisGroups:
                     by=feature, inplace=True, ascending=False
                 )
                 # assign unsassigned patients to group
-                # patients_copy.loc[0:num_patients, "group"].loc[
-                #     patients_copy["group"].isna()
-                # ] = group_num
-                patient_group = patients_copy["group"].isna()
-                patient_group[num_patients:] = False
-                patients_copy["group"].loc[patient_group] = group_num
+                patient_group_unassigned_mask = patients_copy["group"].isna()
+                patient_group_unassigned_mask[num_patients:] = False
+                patients_copy.loc[patient_group_unassigned_mask, "group"] = (
+                    group_num
+                )
 
         if self.create_remaining_group:
             # get final group number
@@ -133,9 +132,9 @@ class SurvivalAnalysisGroups:
             ordered_group_nums.sort()
             final_group_num = ordered_group_nums[-1] + 1
             # assign all unassigned patients
-            patients_copy["group"].loc[
-                patients_copy["group"].isna()
-            ] = final_group_num
+            patients_copy.loc[patients_copy["group"].isna(), "group"] = (
+                final_group_num
+            )
 
         return patients_copy
 
