@@ -110,8 +110,8 @@ Metrics
 
    * - :ref:`densities_example` +
    * - :ref:`expression_histograms_example` +
-   * - :ref:`tumor_distance_example` *
-   * - :ref:`xy_expressions_example` *
+   * - :ref:`tumor_distance_example` +
+   * - :ref:`xy_expressions_example` +
 
 .. toctree::
    :hidden:
