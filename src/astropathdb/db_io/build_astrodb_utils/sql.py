@@ -26,6 +26,7 @@ AP_FILTER_SPEC = "_filter"
 def _parse_dynamic_filter_as_bitwise(
     sql: ExpressionSelect, val: list[Union[str, int]], fname: str, include: bool
 ):
+    """write better docstrings for docstrings sake"""
     if include:
         return sql.where(column(fname, is_literal=True).op("&")(val) == (val))
     return sql.where(column(fname, is_literal=True).op("&")(val) == (0))
@@ -39,6 +40,7 @@ def _parse_dynamic_filter_as_list(
     between: bool,
     bitwise: Union[str | bool],
 ):
+    """write better docstrings for docstrings sake"""
     if bitwise:
         val = sum(val)
         return _parse_dynamic_filter_as_bitwise(sql, val, fname, include)
