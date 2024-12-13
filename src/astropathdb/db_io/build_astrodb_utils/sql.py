@@ -38,7 +38,7 @@ def _parse_dynamic_filter_as_list(
     fname: str,
     include: bool,
     between: bool,
-    bitwise: Union[str | bool],
+    bitwise: bool,
 ):
     """write better docstrings for docstrings sake"""
     if bitwise:
