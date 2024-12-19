@@ -107,8 +107,8 @@ class KaplanMeierPlot:
             ]
             survival_curve = self._calculate_survival(group_data)
             ax.plot(
-                survival_curve["time"],
-                survival_curve["survival"],
+                survival_curve["time"].values,
+                survival_curve["survival"].values,
                 label=label,
                 color=color,
                 drawstyle="steps-post",

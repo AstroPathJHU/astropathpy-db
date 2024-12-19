@@ -157,7 +157,7 @@ class SurvivalAnalysisGroups:
 def group_patients_for_survival_analysis(
     patient_data: pd.DataFrame,
     feature_groups: Dict[int, List[str]] = ANALYSISREF.DEFAULT_FEATURE_GROUPS,
-    cutoffs: List[int | float] = ANALYSISREF.DEFAULT_CUTOFFS,
+    cutoffs: List[Union[int, float]] = ANALYSISREF.DEFAULT_CUTOFFS,
     pre_grouping_variable: Optional[str] = None,
 ) -> Union[pd.DataFrame, Dict[str, pd.DataFrame]]:
     """
