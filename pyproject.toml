@@ -82,3 +82,13 @@ version-file = "_version.py"
 
 [tool.hatch.metadata]
 allow-direct-references = true
+
+[tool.pytest.ini_options]
+filterwarnings = [
+    "error",
+    'ignore:The current Dask DataFrame implementation is deprecated.:DeprecationWarning',
+    'ignore:pkg_resources is deprecated as an API.:DeprecationWarning',
+    'ignore:Deprecated call to `pkg_resources.:DeprecationWarning',
+    'ignore:nopython is set for njit and is ignored',
+    'ignore:The repository `xarray-contrib/datatree` has been archived!',
+]
