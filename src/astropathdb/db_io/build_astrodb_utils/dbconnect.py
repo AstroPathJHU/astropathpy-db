@@ -65,7 +65,12 @@ class SciBase:
             self.__sci_login(username, password, credential_filename)
             db_connection = CasJobsUrllib3()
         self.__database = database
-        self.sql = APDBREF.SQL_QUERY
+        self.__sql = APDBREF.SQL_QUERY
+        self._sql_alchemy_contruct = None
+        self._casjobs_urllib3_pool = db_connection
+
+    @property
+    def sql(self) -> str:
         """
         This attribute stores the last run query.
 
@@ -76,8 +81,11 @@ class SciBase:
         to the database. In either case the attribute will revert to the string
         that was directly passed to the database.
         """
-        self._sql_alchemy_contruct = None
-        self._casjobs_urllib3_pool = db_connection
+        return self.__sql
+
+    @sql.setter
+    def sql(self, value: str):
+        self.__sql = value
 
     @property
     def database(self) -> str:
@@ -445,7 +453,7 @@ class SciBase:
                 - For implementation
         """
         #
-        astropathdb_logger.debug("start")
+        astropathdb_logger.debug("start annotation conversion")
         #
         if geometry_id == "geometry":
             raise ValueError("geometry_id cannot equal geometry")
@@ -457,15 +465,12 @@ class SciBase:
         #    return concat(gdfs, ignore_index=True).reset_index(drop=True)
         #
         if df[geometry_id][0][0:2] == "0x":
-            astropathdb_logger.debug("0")
             geometries = from_wkb(
                 [bytes.fromhex(x[2:]) for x in df[geometry_id]]
             )
-            astropathdb_logger.debug("1")
             gdf = GeoDataFrame(
                 df.drop(columns=geometry_id), geometry=geometries
             )
-            astropathdb_logger.debug("2")
         #
         else:
             gdf = GeoDataFrame(

@@ -32,7 +32,7 @@ class APDBTCONST:
     ANNOTATIONS = "annotations"
     CELLTAG = "celltag"
     CELLGEOM = "cellgeom"
-    ZOOMC = "zoomC"
+    ZOOMC = "zoomc"
 
     # COLUMN NAMES
     BATCHID = "batchid"
@@ -151,7 +151,7 @@ class APDCONST:
         "geometry_id": APDBTCONST.GANNO,
         TABLE_NAME: APDBTCONST.ANNOTATIONS,
         "kwargs": {
-            APDBTCONST.SAMPLEID: FILTER_DEFAULTS[APDBTCONST.SAMPLEID],
+            APDBTCONST.SAMPLEID: {"sampleid": "<selfs>"},
             APDBTCONST.LNAME: FILTER_DEFAULTS[APDBTCONST.LNAME],
         },
     }

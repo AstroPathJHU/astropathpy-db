@@ -161,6 +161,24 @@ class CellMeta(WsiMirrorBase):
         ).tolist()
 
     @property
+    def expression_targets(self) -> list:
+        """
+        Get the target expression column names from mergeconfig for celltag.
+        """
+        filtered_mergeconfig = self._filtered_mergeconfig
+        is_numeric = filtered_mergeconfig["opal"].str.isdecimal()
+        filtered_mergeconfig = filtered_mergeconfig[is_numeric]
+
+        def merge_and_clean(target, image_qa):
+            if image_qa == "Tumor":
+                return image_qa
+            return target
+
+        return filtered_mergeconfig.apply(
+            lambda row: merge_and_clean(row["target"], row["imageqa"]), axis=1
+        ).tolist()
+
+    @property
     def _filtered_mergeconfig(self) -> DataFrame:
         return self.mergeconfig[
             (
@@ -449,7 +467,7 @@ class WsiMirror(SciBase):
             - :ref:`phenotype<phenotype_schema>`
             - ``get_phenotype``: select a phenotype string from a ptype
             - ``get_ptype``: select the ptype number from a phenotype input
-            - :attr:`~.CellMeta.expression_columns`
+            - :attr:`~.CellMeta.expression_targets`
             - :meth:`~.CellMeta.set_ptype_colors`: Set colors for phenotype to
               mixing matrix.
         """

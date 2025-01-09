@@ -1,13 +1,13 @@
 """Functions to load AstroPath data as a SpatialData object"""
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Iterable
 from copy import deepcopy
 import math
-from typing import Optional, Any
+from typing import Union, Optional, Any
 from types import MappingProxyType
 
-from spatialdata import SpatialData
 import pandas
+from spatialdata import SpatialData
 
 from .build_astrodb import AstroDB
 from ..tools.astrosample_utils import (
@@ -53,9 +53,15 @@ class AstroSample(SampleBase):
         super().__init__(*args, **kwargs)
         self.__sdata = sdata
         self.__elements = {}
+        self.__post_elements = {}
 
     @classmethod
-    def from_astrodb(cls, sdata: SpatialData, astrodb, sampleid: int):
+    def from_astrodb(
+        cls,
+        sdata: SpatialData,
+        astrodb,
+        sampleid: Union[int, str, Iterable[Any]],
+    ):
         """
         Build an instance from a predefined :class:`.AstroDB`.
 
@@ -65,8 +71,11 @@ class AstroSample(SampleBase):
         """
 
         # pylint: disable=protected-access
+        if isinstance(sampleid, (int, str)):
+            sampleid = [sampleid]
         inst = cls(
-            sampleid=sampleid,
+            sampleid=sampleid[0],
+            sampleids=sampleid,
             database=astrodb.database,
             db_connection=astrodb._casjobs_urllib3_pool,
             sdata=sdata,
@@ -95,14 +104,22 @@ class AstroSample(SampleBase):
         if not self.__elements.get(APDCONST.IMAGES):
             return []
         return [
-            f"""
-            SELECT DISTINCT {APDBTCONST.X}, {APDBTCONST.Y}, {APDBTCONST.LEVEL}
-            FROM {APDBTCONST.DBO}.{APDBTCONST.ZOOMC}
-            WHERE {APDBTCONST.SAMPLEID} = {self.sampleid}""",
-            f"""SELECT DISTINCT {APDBTCONST.ZTYPE}
-            FROM {APDBTCONST.DBO}.{APDBTCONST.ZOOMC}
-            WHERE {APDBTCONST.SAMPLEID} = {self.sampleid}
-            """,
+            self.select(
+                APDBTCONST.SAMPLEID,
+                APDBTCONST.X,
+                APDBTCONST.Y,
+                APDBTCONST.LEVEL,
+                table_name=APDBTCONST.ZOOMC,
+            )
+            .distinct()
+            .sampleid_filter(self.sampleids),
+            self.select(
+                APDBTCONST.SAMPLEID,
+                APDBTCONST.ZTYPE,
+                table_name=APDBTCONST.ZOOMC,
+            )
+            .distinct()
+            .sampleid_filter(self.sampleids),
         ]
 
     def _cell_range_query(self) -> list:
@@ -113,16 +130,19 @@ class AstroSample(SampleBase):
             Returns the strings for the query not the results.
         """
         return [
-            f"""
-            SELECT max(cellid) max_cellid, min(cellid) min_cellid
-            FROM dbo.cellzindex
-            WHERE sampleid={self.sampleid}
-            """,
+            self.select(
+                APDBTCONST.SAMPLEID,
+                "max(cellid) as max_cellid",
+                "min(cellid) as min_cellid",
+                table_name=APDBTCONST.CELLTAG,
+            )
+            .sampleid_filter(self.sampleids)
+            .group_by(APDBTCONST.SAMPLEID)
         ]
 
     def __get_query_columns(self, element, input_kwargs_mapping):
         #
-        self.__elements[element]["add_args"] = {}
+        self.__post_elements[element]["add_args"] = {}
         # parse the columns argument if passed
         cols = input_kwargs_mapping.pop("columns")
         if isinstance(cols, str):
@@ -137,7 +157,7 @@ class AstroSample(SampleBase):
                 else input_kwargs_mapping.pop(item, None)
             )
             #
-            self.__elements[element]["add_args"][item] = item_value
+            self.__post_elements[element]["add_args"][item] = item_value
             #
             if isinstance(item_value, list):
                 cols += tuple(i for i in item_value if i not in cols)
@@ -151,7 +171,13 @@ class AstroSample(SampleBase):
             kwargs.get("sampleid")
             and kwargs["sampleid"]["sampleid"] == "<self>"
         ):
-            kwargs["sampleid"]["sampleid"] = self.sampleid
+            kwargs["sampleid"]["sampleid"] = int(self.sampleid)
+        #
+        if (
+            kwargs.get("sampleid")
+            and kwargs["sampleid"]["sampleid"] == "<selfs>"
+        ):
+            kwargs["sampleid"]["sampleid"] = self.sampleids
         #
         kwargs = self.update_filter_dict(**kwargs)
         #
@@ -165,8 +191,8 @@ class AstroSample(SampleBase):
         # handle inputs
         #
         default_arg_dict = deepcopy(APDCONST.ELEMENT_DEFAULTS[element])
-        self.__elements[element] = dict(self.__elements.get(element))
-        input_kwargs_mapping = deepcopy(self.__elements[element])
+        self.__post_elements[element] = dict(self.__elements.get(element))
+        input_kwargs_mapping = deepcopy(self.__post_elements[element])
         #
         # for boundaries, provide the sampleid column
         #
@@ -199,7 +225,7 @@ class AstroSample(SampleBase):
         return self.__elements[element].get(
             "label",
             APDCONST.LABEL_SPACER.join(
-                (APDCONST.SAMPLE_LABEL, str(self.sampleid), element)
+                (APDCONST.SAMPLE_LABEL, self.sampleid, element)
             ),
         )
 
@@ -241,7 +267,7 @@ class AstroSample(SampleBase):
             queries += self._build_cells_query(
                 query_result, APDCONST.CELLS_TABLE
             )
-            query_col_keys[0] = self.__elements[APDCONST.CELLS_TABLE][
+            query_col_keys[0] = self.__post_elements[APDCONST.CELLS_TABLE][
                 "add_args"
             ]["coordinate_ids"][0]
         # add cells positions
@@ -249,7 +275,7 @@ class AstroSample(SampleBase):
             queries += self._build_cells_query(
                 query_result, APDCONST.CELLS_POSITIONS
             )
-            query_col_keys[1] = self.__elements[APDCONST.CELLS_POSITIONS][
+            query_col_keys[1] = self.__post_elements[APDCONST.CELLS_POSITIONS][
                 "add_args"
             ]["geometry_id"]
         # add cells boundaries
@@ -257,7 +283,7 @@ class AstroSample(SampleBase):
             queries += self._build_cells_query(
                 query_result, APDCONST.CELLS_BOUNDARIES
             )
-            query_col_keys[2] = self.__elements[APDCONST.CELLS_BOUNDARIES][
+            query_col_keys[2] = self.__post_elements[APDCONST.CELLS_BOUNDARIES][
                 "add_args"
             ]["geometry_id"]
         #
@@ -296,7 +322,7 @@ class AstroSample(SampleBase):
         )
         #
         if len(tables) != 0:
-            keys = self.__elements.get(APDCONST.CELLS_TABLE)["add_args"]
+            keys = self.__post_elements.get(APDCONST.CELLS_TABLE)["add_args"]
             dhandler.add_table_from_dataframe(
                 pandas.concat(tables).reset_index(drop=True),
                 label=self.__label(APDCONST.CELLS_TABLE),
@@ -304,7 +330,9 @@ class AstroSample(SampleBase):
             )
         #
         if len(positions) != 0:
-            keys = self.__elements.get(APDCONST.CELLS_POSITIONS)["add_args"]
+            keys = self.__post_elements.get(APDCONST.CELLS_POSITIONS)[
+                "add_args"
+            ]
             positions = pandas.concat(positions).reset_index(drop=True)
             positions["radius"] = 5
             positions = self.convert_to_geom(
@@ -316,7 +344,9 @@ class AstroSample(SampleBase):
             )
         #
         if len(boundaries) != 0:
-            keys = self.__elements.get(APDCONST.CELLS_BOUNDARIES)["add_args"]
+            keys = self.__post_elements.get(APDCONST.CELLS_BOUNDARIES)[
+                "add_args"
+            ]
             dhandler.add_astro_shape(
                 self.convert_to_geom(
                     pandas.concat(boundaries).reset_index(drop=True),
@@ -344,14 +374,18 @@ class AstroSample(SampleBase):
                 return image_elements
         # add annotations
         if anno_geom_key in cols:
+            astropathdb_logger.debug("load annotations started")
             dhandler.add_astro_shape(
                 self.convert_to_geom(query_result, geometry_id=anno_geom_key),
                 label=self.__label(APDCONST.ANNOTATIONS),
             )
+            astropathdb_logger.debug("load annotations finished")
             return image_elements
         # add cells
         if "max_cellid" in cols:
+            astropathdb_logger.debug("load cells started")
             self._handle_cells_queries(query_result, dhandler)
+            astropathdb_logger.debug("load cells finished")
         #
         return image_elements
 
@@ -362,27 +396,39 @@ class AstroSample(SampleBase):
             query_results = [query_results]
         #
         anno_geom_key = (
-            self.__elements.get(APDCONST.ANNOTATIONS)["add_args"]["geometry_id"]
-            if self.__elements.get(APDCONST.ANNOTATIONS)
+            self.__post_elements.get(APDCONST.ANNOTATIONS)["add_args"][
+                "geometry_id"
+            ]
+            if self.__post_elements.get(APDCONST.ANNOTATIONS)
             else None
         )
         dhandler = AstroSampleHandler(sdata=self.__sdata, astrodb=self)
-        image_elements = {}
         #
-        for query_result in query_results:
-            image_elements = self._sort_query_result(
-                query_result, anno_geom_key, dhandler, image_elements
-            )
-        # add sample image
-        if APDCONST.IMAGES in image_elements:
-            astropathdb_logger.debug("parse images")
-            self.__sdata.images[
-                self.__label(APDCONST.IMAGES)
-            ] = SampleBaseImage(self).build_multiscale_datatree_image(
-                [image_elements[APDCONST.IMAGES], image_elements["ztypes"]]
-            )
-            astropathdb_logger.debug("parse images -- finished")
-        #
+        for sample in self.sampleids:
+            #
+            image_elements = {}
+            self.sampleid = sample
+            astropathdb_logger.debug("load sampleid: %s", self.sampleid)
+            #
+            for query_result in query_results:
+                #
+                query_result_sample = query_result.loc[
+                    query_result["sampleid"] == sample
+                ].reset_index(drop=True)
+                #
+                image_elements = self._sort_query_result(
+                    query_result_sample, anno_geom_key, dhandler, image_elements
+                )
+            # add sample image
+            if APDCONST.IMAGES in image_elements:
+                astropathdb_logger.debug("parse images started")
+                self.__sdata.images[
+                    self.__label(APDCONST.IMAGES)
+                ] = SampleBaseImage(self).build_multiscale_datatree_image(
+                    [image_elements[APDCONST.IMAGES], image_elements["ztypes"]]
+                )
+                astropathdb_logger.debug("parse images finished")
+            #
 
     def load_astrosample_data(
         self,
@@ -430,7 +476,7 @@ class AstroSample(SampleBase):
         if cells_positions:
             self.__elements[APDCONST.CELLS_POSITIONS] = cells_positions_kwargs
         #
-        if not reload:
+        if not reload and len(self.sampleids) == 1:
             keys = list(self.__elements.keys())
             for key in keys:
                 if self.__label(key) in self.__sdata:
@@ -442,7 +488,7 @@ class AstroSample(SampleBase):
 # pylint: disable=inconsistent-return-statements
 @_docstring.interpd
 def load_astrosample(
-    sampleid: int,
+    sampleid: Union[int, str, Iterable[Any]],
     sdata: Optional[SpatialData] = None,
     astrodb: Optional[AstroDB] = None,
     database: Optional[str] = None,
@@ -477,7 +523,6 @@ def load_astrosample(
     astrosample = AstroSample.from_astrodb(
         sdata=sdata, astrodb=astrodb, sampleid=sampleid
     )
-
     astrosample.load_astrosample_data(**kwargs)
     #
     if new_sdata:

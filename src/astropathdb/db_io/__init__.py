@@ -8,7 +8,4 @@ from the database as properties.
 from .build_astrodb import AstroDB
 from .load_astro_sample import load_astrosample
 
-__all__ = (
-    "AstroDB",
-    "load_astrosample",
-)
+__all__ = ("AstroDB", "load_astrosample")

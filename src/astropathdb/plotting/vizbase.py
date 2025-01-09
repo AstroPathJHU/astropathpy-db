@@ -10,12 +10,11 @@ from typing import Any, Optional
 from cycler import cycler
 from matplotlib import font_manager
 import matplotlib.pyplot as plt
-
+from pandas import DataFrame
 from spatialdata import SpatialData
 
-from astropathdb.tools.astrosample_utils import (
-    AstroSampleHandler,
-)
+from ..db_io.build_astrodb import AstroDB
+from ..tools.astrosample_utils import AstroSampleHandler
 
 
 class VizBase:
@@ -23,7 +22,7 @@ class VizBase:
     class to hold visualization methods
 
     Args:
-        spatial: A :class:`~spatialdata.SpatialData` object with
+        sdata: A :class:`~spatialdata.SpatialData` object with
             the :class:`.AstroSample` naming conventions applied.
         ax: the axis to display on
         axes_visible: whether or not to turn of the axis (Default: True)
@@ -38,7 +37,7 @@ class VizBase:
 
     def __init__(
         self,
-        spatial: Optional[SpatialData] = None,
+        sdata: Optional[SpatialData] = None,
         ax=None,
         axes_visible: Optional[bool] = True,
         fig_kwargs: Mapping[str, Any] = MappingProxyType({}),
@@ -46,7 +45,7 @@ class VizBase:
         fontsize: Optional[int] = 10,
         **kwargs,
     ):
-        self.spatial = AstroSampleHandler(sdata=spatial, astrodb=None)
+        self.spatial = AstroSampleHandler(sdata=sdata)
         #
         self.__fig_defaults(fig_kwargs)
         self.__axes_visible = axes_visible
@@ -266,3 +265,31 @@ class SubPlots:
         fig_kwargs.setdefault("dpi", 200)
         #
         return fig_kwargs
+
+
+class MetricsVizBase:
+    """
+    class to hold visualization methods
+
+    Args:
+        sdata: A :class:`~spatialdata.SpatialData` object with
+            the :class:`.AstroSample` naming conventions applied.
+        astrodb: A :class:`.AstroDB`.
+        df: A :class:`~pandas.DataFrame`.
+    """
+
+    def __init__(
+        self,
+        sdata: SpatialData = None,
+        astrodb: AstroDB = None,
+        df: DataFrame = None,
+        table_name: str = None,
+    ):
+        #
+        if all(var is None for var in [sdata, astrodb, df]):
+            raise ValueError("one of sdata, astrodb, or df must be provided")
+        #
+        self.dhandler = AstroSampleHandler(sdata=sdata, astrodb=astrodb)
+        self.df = df
+        self._table_name = table_name
+        #
