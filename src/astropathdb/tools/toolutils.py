@@ -4,13 +4,14 @@ Classes and functions for tool utilies
 
 import numpy
 import shapely
-
 from spatialdata import SpatialData
 
 from .astrosample_utils import AstroSampleHandler
 
 
-def create_2d_mesh(x, y, scale=64, density=True, weights=None):
+def create_2d_mesh(
+    x, y, scale=64, density=True, weights=None, zero_min=True, padding=0
+):
     """
     create a square 2d mesh of the provided data space
 
@@ -22,9 +23,21 @@ def create_2d_mesh(x, y, scale=64, density=True, weights=None):
     #
     sc1 = scale / 2
     #
-    limits = numpy.squeeze(numpy.array([max(y), max(x)]) / scale)
-    bins = ((numpy.floor(limits / sc1) + 1) * sc1).astype("int32")
-    rng = [[0, bins[0] * scale], [0, bins[1] * scale]]
+    if zero_min:
+        limits = numpy.squeeze(numpy.array([max(y), max(x)]) / scale) + padding
+        bins = ((numpy.floor(limits / sc1) + 1) * sc1).astype("int32")
+        rng = [[0, bins[0] * scale], [0, bins[1] * scale]]
+    else:
+        limits_max = (
+            numpy.squeeze(numpy.array([max(y), max(x)]) / scale) + padding
+        )
+        limits_min = (
+            numpy.squeeze(numpy.array([min(y), min(x)]) / scale) - padding
+        )
+        bins = (
+            (numpy.floor((limits_max - limits_min) / sc1) + 1) * sc1
+        ).astype("int32")
+        rng = [[bins[0] * -sc1, bins[0] * sc1], [bins[1] * -sc1, bins[1] * sc1]]
     #
     cnt, x_edges, y_edges = numpy.histogram2d(
         y, x, bins=bins, range=rng, density=density, weights=weights

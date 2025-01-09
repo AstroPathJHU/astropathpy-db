@@ -10,8 +10,12 @@ from sqlalchemy.orm import declarative_base
 from sqlalchemy.dialects import mssql
 
 from .dbconnect import SciBase
+from .geoalchemy2_patch import select_dialect_admin, select_dialect_types
 from ...shared._constants import SQLTYPECONST
 from ...shared._docs import _docstring
+
+geoalchemy2.admin.select_dialect = select_dialect_admin
+geoalchemy2.types.select_dialect = select_dialect_types
 
 
 @dataclass
