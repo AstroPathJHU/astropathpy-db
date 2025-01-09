@@ -6,8 +6,8 @@ import re
 
 from anndata import AnnData
 import dask.array as da
-from pandas import DataFrame, concat
-from pandas.api.types import is_integer_dtype, is_string_dtype
+from pandas import DataFrame, concat, CategoricalDtype
+from pandas.api.types import is_string_dtype
 from spatialdata import SpatialData
 from spatialdata.models import ShapesModel, Image2DModel, TableModel
 from spatialdata.transformations import get_transformation
@@ -176,8 +176,11 @@ class AstroSampleHandler:
             if not is_string_dtype(data[spatial_ids]):
                 data[spatial_ids] = data[spatial_ids].astype(str)
         data[region_id] = data[region_id].astype("category")
-        if "ptype" in data.columns and not is_integer_dtype(data["ptype"]):
+        if "ptype" in data.columns and not isinstance(
+            data["ptype"], CategoricalDtype
+        ):
             data["ptype"] = data["ptype"].astype(int)
+            data["ptype"] = data["ptype"].astype("category")
         # region_keys
         regions = list(data[region_id].unique())
         #

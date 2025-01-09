@@ -2,7 +2,8 @@
 basic sample class
 """
 
-from typing import Optional
+from collections.abc import Iterable
+from typing import Optional, Union, Any
 
 import cv2
 import dask.array as da
@@ -36,9 +37,18 @@ class SampleBase(AstroDB):
         :class:`.AstroDB` and :class:`.SciBase`
     """
 
-    def __init__(self, *args, sampleid: Optional[int] = 1, **kwargs):
+    def __init__(
+        self,
+        *args,
+        sampleid: Optional[Union[int, str]] = 1,
+        sampleids: Optional[Iterable[Any]] = None,
+        **kwargs,
+    ):
         super().__init__(*args, **kwargs)
-        self.__sampleid = sampleid
+        self.__sampleid = str(sampleid)
+        if sampleids is None:
+            sampleids = [sampleid]
+        self.sampleids = sampleids
         self.__validate_sampleid = False
 
     def _database_setter(self, value):
@@ -68,7 +78,7 @@ class SampleBase(AstroDB):
             astropathdb_logger.warning(
                 WARN.SAMPLEID_NOT_IN_DATABASE, value, self.database
             )
-        self.__sampleid = value
+        self.__sampleid = str(value)
 
     def _is_sampleid_in_database(self) -> bool:
         """
