@@ -13,7 +13,6 @@ import matplotlib.pyplot as plt
 from pandas import DataFrame
 from spatialdata import SpatialData
 
-from ..db_io.build_astrodb import AstroDB
 from ..tools.astrosample_utils import AstroSampleHandler
 
 
@@ -281,7 +280,7 @@ class MetricsVizBase:
     def __init__(
         self,
         sdata: SpatialData = None,
-        astrodb: AstroDB = None,
+        astrodb=None,
         df: DataFrame = None,
         table_name: str = None,
     ):
