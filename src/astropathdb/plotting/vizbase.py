@@ -274,7 +274,7 @@ class MetricsVizBase:
         sdata: A :class:`~spatialdata.SpatialData` object with
             the :class:`.AstroSample` naming conventions applied.
         astrodb: A :class:`.AstroDB`.
-        df: A :class:`~pandas.DataFrame`.
+        df: A pandas DataFrame.
     """
 
     def __init__(
