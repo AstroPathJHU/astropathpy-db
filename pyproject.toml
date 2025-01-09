@@ -91,4 +91,5 @@ filterwarnings = [
     'ignore:Deprecated call to `pkg_resources.:DeprecationWarning',
     'ignore:nopython is set for njit and is ignored',
     'ignore:The repository `xarray-contrib/datatree` has been archived!',
+    'ignore:The legacy Dask DataFrame implementation is deprecated and will be removed in a future version.',
 ]
