@@ -10,7 +10,7 @@ def test_basic_showimage(astrodb_wsi01):
     """
     astrosample = load_astrosample(sampleid=66, astrodb=astrodb_wsi01)
     #
-    assert pl.ShowImage(spatial=astrosample).show() is None
+    assert pl.ShowImage(sdata=astrosample).show() is None
     # change fig_kwargs and imshow_kwargs
     assert (
         pl.ShowImage(
