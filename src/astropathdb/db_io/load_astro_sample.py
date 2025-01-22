@@ -34,7 +34,7 @@ class AstroSample(SampleBase):
     as the :class:`~spatialdata.SpatialData` ``region_id``. The package will
     use the specifier and element description for referencing the elements
     later. Examples of some common labels are provided in the
-    :func:`sidus.lookup_element` method which can be used to
+    :func:`sidus.tools.sdata_utils.lookup_element` method which can be used to
     lookup items in one of the elements for a sample (ex\\:
     :attr:`~spatialdata.SpatialData.images`,
     :attr:`~spatialdata.SpatialData.shapes`,
