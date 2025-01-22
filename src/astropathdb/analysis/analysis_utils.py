@@ -5,7 +5,6 @@ import functools
 from spatialdata import SpatialData
 
 from ..db_io.build_astrodb import AstroDB
-from ..tools.astrosample_utils import AstroSampleHandler
 
 
 def alias(aliases):
@@ -41,10 +40,11 @@ class AnalysisBase:
     ):
         #
         self.output_data = None
-        self.dhandler = AstroSampleHandler(sdata=sdata, astrodb=astrodb)
+        self.sdata = sdata
+        self.astrodb = astrodb
         #
         if astrodb is not None:
-            self._data_filters = self.dhandler.astrodb.update_filter_dict(
+            self._data_filters = self.astrodb.update_filter_dict(
                 **dict(data_filters)
             )
         else:

@@ -299,12 +299,12 @@ class SampleBaseImage:
         """
         Build a multiscale dask datatree image for a sample's image pyramid.
 
-        The scales are from 0 (highest resolution) to 8 (lowest resolution)
+        The scales are from 0 (highest resolution) to 9 (lowest resolution)
         and named 'scaleX', with X indicating the resolution (ex. `scale0`).
 
         Note:
             The scale is reversed from what is in the database where the
-            scales are 9 to 1 (highest to lowest resolution).
+            scales are 9 to 0 (highest to lowest resolution).
 
         Args:
             tile_dims: A list of two dataframes specifying the image dimensions
@@ -320,7 +320,7 @@ class SampleBaseImage:
         if tile_dims is None:
             tile_dims = self._get_sample_img_dims()
         dt = DataTree(name="multiscale")
-        for level in range(9, 0, -1):
+        for level in range(9, -1, -1):
             self._add_scale(
                 tile_dims[0], level, tile_dims[1][APDBTCONST.ZTYPE].unique(), dt
             )

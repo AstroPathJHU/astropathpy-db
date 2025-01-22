@@ -8,6 +8,8 @@ from typing import Optional
 import cv2
 import matplotlib.pyplot as plt
 import numpy
+from sidus.tools.sdata_utils import lookup_element
+from sidus.io.loaders.astropath import add_astro_image
 
 from .toolutils import SampleToolsBase, create_2d_mesh
 
@@ -38,9 +40,7 @@ class BuildHeatmap(SampleToolsBase):
         self.density: bool = density
         self.cmap = cmap
         self.alpha = alpha
-        self.table_id = self.dhandler.lookup_element(
-            self.dhandler.sdata.tables, "mIF"
-        )[0]
+        self.table_id = lookup_element(self.sdata.tables, "mIF")[0]
 
     def get_expression_weights(self):
         """
@@ -50,8 +50,8 @@ class BuildHeatmap(SampleToolsBase):
         if self.column is None:
             return None
         #
-        ids = self.dhandler.sdata[self.table_id].var.index.get_loc(self.column)
-        d = self.dhandler.sdata[self.table_id].X[:, ids]
+        ids = self.sdata[self.table_id].var.index.get_loc(self.column)
+        d = self.sdata[self.table_id].X[:, ids]
         #
         if self.log_transform:
             d = numpy.log2(d + 1e-6)
@@ -63,8 +63,8 @@ class BuildHeatmap(SampleToolsBase):
         """
         Use the 2D mesh function with the given params
         """
-        x = self.dhandler.sdata[self.table_id].obsm["spatial"][:, 1]
-        y = self.dhandler.sdata[self.table_id].obsm["spatial"][:, 0]
+        x = self.sdata[self.table_id].obsm["spatial"][:, 1]
+        y = self.sdata[self.table_id].obsm["spatial"][:, 0]
         #
         return create_2d_mesh(
             x, y, scale=self.scale, density=self.density, weights=weights
@@ -89,8 +89,8 @@ class BuildHeatmap(SampleToolsBase):
         #
 
         #
-        im_shape = self.dhandler.sdata[
-            self.dhandler.lookup_element(self.dhandler.sdata.images, "image")[0]
+        im_shape = self.sdata[
+            lookup_element(self.sdata.images, "image")[0]
         ].shape
         #
         return cv2.warpAffine(
@@ -122,8 +122,8 @@ class BuildHeatmap(SampleToolsBase):
         #
         heatmap = numpy.transpose(heatmap, (2, 0, 1))  # reshape
         heatmap2 = 255 * (heatmap / heatmap.max())  # renormalize
-        color_mesh = (1 - self.alpha) * self.dhandler.sdata[
-            self.dhandler.lookup_element(self.dhandler.sdata.images, "rgb")[0]
+        color_mesh = (1 - self.alpha) * self.sdata[
+            lookup_element(self.sdata.images, "rgb")[0]
         ] + self.alpha * heatmap2  # add to image
         #
         return numpy.clip(color_mesh, 0, 255).astype("uint8")
@@ -149,15 +149,13 @@ class BuildHeatmap(SampleToolsBase):
         stores the spatial heatmap in the images section of the data object
         """
         if label is None:
-            label = f"sampleid_{self.dhandler.sampleid}_hmap_{self.scale}"
+            label = f"sampleid_{self.sampleid}_hmap_{self.scale}"
             if self.column is not None:
                 label = f"{label}_{self.column}"
-            coord_system = self.dhandler.lookup_element(
-                self.dhandler.sdata.images, "image"
-            )[0][-1]
+            coord_system = lookup_element(self.sdata.images, "image")[0][-1]
             label = f"{label}_{coord_system}"
         #
-        self.dhandler.add_astro_image(heatmap, label=label)
+        add_astro_image(heatmap, label=label)
 
 
 def get_spatial_heatmap(

@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.abspath("."))  # For extensions
 # from: https://github.com/scverse/spatialdata-plot/blob/main/docs/conf.py
 
 info = metadata("astropathdb")
-project_name = info["Name"]
+project = info["Name"]
 author = info["Author"]
 copyright = f"{datetime.now():%Y}, {author}"
 version = info["Version"]
@@ -68,6 +68,10 @@ intersphinx_mapping = dict(
     matplotlib=("https://matplotlib.org/stable", None),
     pandas=("http://pandas.pydata.org/pandas-docs/dev", None),
     python=("https://docs.python.org/3", None),
+    sidus=(
+        "https://redesigned-waddle-y65p2r9.pages.github.io/",
+        "./_extens/sidus_objects.inv",
+    ),
     sqlalchemy=("https://docs.sqlalchemy.org/en/20", None),
     spatialdata=("https://spatialdata.scverse.org/en/stable", None),
     spatialdata_io=(
@@ -80,7 +84,7 @@ intersphinx_mapping = dict(
 # -- Options for HTML output ---------------------------
 
 html_theme = "pydata_sphinx_theme"
-html_title = project_name
+html_title = project
 html_static_path = ["_static"]
 html_logo = "./_figs/astropathdb_logo.svg"
 html_favicon = "./_figs/astropathdb_favicon.ico"

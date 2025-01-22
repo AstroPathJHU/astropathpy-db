@@ -7,17 +7,16 @@ from typing import Union, Optional, Any
 from types import MappingProxyType
 
 import pandas
+from sidus.io.loaders.astropath import AstroSampleHandler
+from sidus.tools.sdata_utils import update_sidus_attrs
+from sidus.shared._constants import SIDUSCONST, DCONST, MODALITYCONST
 from spatialdata import SpatialData
 
+
 from .build_astrodb import AstroDB
-from ..tools.astrosample_utils import (
-    AstroSampleHandler,
-)
 from .load_astrosample_utils.samplebase import SampleBase, SampleBaseImage
-from ..shared._constants import (
-    APDCONST,
-    APDBTCONST,
-)
+from ..shared._constants import APDCONST, APDBTCONST
+
 from ..shared._docs import _docstring
 from ..logging import astropathdb_logger
 
@@ -35,7 +34,7 @@ class AstroSample(SampleBase):
     as the :class:`~spatialdata.SpatialData` ``region_id``. The package will
     use the specifier and element description for referencing the elements
     later. Examples of some common labels are provided in the
-    :meth:`~.AstroSampleHandler.lookup_element` method which can be used to
+    :func:`sidus.lookup_element` method which can be used to
     lookup items in one of the elements for a sample (ex\\:
     :attr:`~spatialdata.SpatialData.images`,
     :attr:`~spatialdata.SpatialData.shapes`,
@@ -101,7 +100,7 @@ class AstroSample(SampleBase):
         Note:
             Returns the strings for the queries not the results.
         """
-        if not self.__elements.get(APDCONST.IMAGES):
+        if not self.__elements.get(SIDUSCONST.IMAGES):
             return []
         return [
             self.select(
@@ -196,7 +195,7 @@ class AstroSample(SampleBase):
         #
         # for boundaries, provide the sampleid column
         #
-        if element == APDCONST.CELLS_BOUNDARIES:
+        if element == SIDUSCONST.CELLS_BOUNDARIES:
             default_arg_dict["region_id"] = f"{self.sampleid} as sampleid"
         #
         # parse elementwise defaults into input kwargs
@@ -215,7 +214,7 @@ class AstroSample(SampleBase):
     def _handle_init_element_queries(self):
         # get the initialize queries for elements requested
         queries = self._image_dims_query()
-        queries += self._build_element_query(element=APDCONST.ANNOTATIONS)
+        queries += self._build_element_query(element=SIDUSCONST.ANNOTATIONS)
         queries += self._cell_range_query()
         #
         return self.query(queries)
@@ -224,8 +223,8 @@ class AstroSample(SampleBase):
         # creates the default label in astropathdb format
         return self.__elements[element].get(
             "label",
-            APDCONST.LABEL_SPACER.join(
-                (APDCONST.SAMPLE_LABEL, self.sampleid, element)
+            DCONST.LABEL_SPACER.join(
+                (SIDUSCONST.SAMPLE_LABEL, self.sampleid, element)
             ),
         )
 
@@ -263,29 +262,29 @@ class AstroSample(SampleBase):
         queries = []
         query_col_keys = [None, None, None]
         # add cell tables
-        if APDCONST.CELLS_TABLE in self.__elements:
+        if MODALITYCONST.MIF_MODALITY_ID in self.__elements:
             queries += self._build_cells_query(
-                query_result, APDCONST.CELLS_TABLE
+                query_result, MODALITYCONST.MIF_MODALITY_ID
             )
-            query_col_keys[0] = self.__post_elements[APDCONST.CELLS_TABLE][
-                "add_args"
-            ]["coordinate_ids"][0]
+            query_col_keys[0] = self.__post_elements[
+                MODALITYCONST.MIF_MODALITY_ID
+            ]["add_args"]["coordinate_ids"][0]
         # add cells positions
-        if APDCONST.CELLS_POSITIONS in self.__elements:
+        if SIDUSCONST.CELLS_POSITIONS in self.__elements:
             queries += self._build_cells_query(
-                query_result, APDCONST.CELLS_POSITIONS
+                query_result, SIDUSCONST.CELLS_POSITIONS
             )
-            query_col_keys[1] = self.__post_elements[APDCONST.CELLS_POSITIONS][
-                "add_args"
-            ]["geometry_id"]
+            query_col_keys[1] = self.__post_elements[
+                SIDUSCONST.CELLS_POSITIONS
+            ]["add_args"]["geometry_id"]
         # add cells boundaries
-        if APDCONST.CELLS_BOUNDARIES in self.__elements:
+        if SIDUSCONST.CELLS_BOUNDARIES in self.__elements:
             queries += self._build_cells_query(
-                query_result, APDCONST.CELLS_BOUNDARIES
+                query_result, SIDUSCONST.CELLS_BOUNDARIES
             )
-            query_col_keys[2] = self.__post_elements[APDCONST.CELLS_BOUNDARIES][
-                "add_args"
-            ]["geometry_id"]
+            query_col_keys[2] = self.__post_elements[
+                SIDUSCONST.CELLS_BOUNDARIES
+            ]["add_args"]["geometry_id"]
         #
         return self.query(queries), query_col_keys
 
@@ -322,15 +321,27 @@ class AstroSample(SampleBase):
         )
         #
         if len(tables) != 0:
-            keys = self.__post_elements.get(APDCONST.CELLS_TABLE)["add_args"]
+            keys = self.__post_elements.get(MODALITYCONST.MIF_MODALITY_ID)[
+                "add_args"
+            ]
+            label_name = self.__label(MODALITYCONST.MIF_MODALITY_ID)
             dhandler.add_table_from_dataframe(
                 pandas.concat(tables).reset_index(drop=True),
-                label=self.__label(APDCONST.CELLS_TABLE),
+                label=label_name,
                 **keys,
+            )
+            _ = update_sidus_attrs(
+                self.__sdata,
+                table_key=label_name,
+                datatype_key=MODALITYCONST.MIF_MODALITY_ID,
+                merged_key=SIDUSCONST.MERGED_KEY_ID,
+                sampleid=DCONST.LABEL_SPACER.join(
+                    (SIDUSCONST.SAMPLE_LABEL, self.sampleid)
+                ),
             )
         #
         if len(positions) != 0:
-            keys = self.__post_elements.get(APDCONST.CELLS_POSITIONS)[
+            keys = self.__post_elements.get(SIDUSCONST.CELLS_POSITIONS)[
                 "add_args"
             ]
             positions = pandas.concat(positions).reset_index(drop=True)
@@ -340,11 +351,11 @@ class AstroSample(SampleBase):
             )
             astropathdb_logger.debug("returned")
             dhandler.add_astro_shape(
-                positions, label=self.__label(APDCONST.CELLS_POSITIONS)
+                positions, label=self.__label(SIDUSCONST.CELLS_POSITIONS)
             )
         #
         if len(boundaries) != 0:
-            keys = self.__post_elements.get(APDCONST.CELLS_BOUNDARIES)[
+            keys = self.__post_elements.get(SIDUSCONST.CELLS_BOUNDARIES)[
                 "add_args"
             ]
             dhandler.add_astro_shape(
@@ -352,7 +363,7 @@ class AstroSample(SampleBase):
                     pandas.concat(boundaries).reset_index(drop=True),
                     geometry_id=keys["geometry_id"],
                 ),
-                label=self.__label(APDCONST.CELLS_BOUNDARIES),
+                label=self.__label(SIDUSCONST.CELLS_BOUNDARIES),
             )
 
     def _sort_query_result(
@@ -365,11 +376,11 @@ class AstroSample(SampleBase):
         #
         cols = query_result.columns
         # get image query dims results
-        if self.__elements.get(APDCONST.IMAGES):
-            if self.__elements[APDCONST.IMAGES].get("col_key")[0] in cols:
-                image_elements[APDCONST.IMAGES] = query_result
+        if self.__elements.get(SIDUSCONST.IMAGES):
+            if self.__elements[SIDUSCONST.IMAGES].get("col_key")[0] in cols:
+                image_elements[SIDUSCONST.IMAGES] = query_result
                 return image_elements
-            if self.__elements[APDCONST.IMAGES].get("col_key")[1] in cols:
+            if self.__elements[SIDUSCONST.IMAGES].get("col_key")[1] in cols:
                 image_elements["ztypes"] = query_result
                 return image_elements
         # add annotations
@@ -377,7 +388,7 @@ class AstroSample(SampleBase):
             astropathdb_logger.debug("load annotations started")
             dhandler.add_astro_shape(
                 self.convert_to_geom(query_result, geometry_id=anno_geom_key),
-                label=self.__label(APDCONST.ANNOTATIONS),
+                label=self.__label(SIDUSCONST.ANNOTATIONS),
             )
             astropathdb_logger.debug("load annotations finished")
             return image_elements
@@ -396,13 +407,13 @@ class AstroSample(SampleBase):
             query_results = [query_results]
         #
         anno_geom_key = (
-            self.__post_elements.get(APDCONST.ANNOTATIONS)["add_args"][
+            self.__post_elements.get(SIDUSCONST.ANNOTATIONS)["add_args"][
                 "geometry_id"
             ]
-            if self.__post_elements.get(APDCONST.ANNOTATIONS)
+            if self.__post_elements.get(SIDUSCONST.ANNOTATIONS)
             else None
         )
-        dhandler = AstroSampleHandler(sdata=self.__sdata, astrodb=self)
+        dhandler = AstroSampleHandler(sdata=self.__sdata)
         #
         for sample in self.sampleids:
             #
@@ -420,12 +431,15 @@ class AstroSample(SampleBase):
                     query_result_sample, anno_geom_key, dhandler, image_elements
                 )
             # add sample image
-            if APDCONST.IMAGES in image_elements:
+            if SIDUSCONST.IMAGES in image_elements:
                 astropathdb_logger.debug("parse images started")
                 self.__sdata.images[
-                    self.__label(APDCONST.IMAGES)
+                    self.__label(SIDUSCONST.IMAGES)
                 ] = SampleBaseImage(self).build_multiscale_datatree_image(
-                    [image_elements[APDCONST.IMAGES], image_elements["ztypes"]]
+                    [
+                        image_elements[SIDUSCONST.IMAGES],
+                        image_elements["ztypes"],
+                    ]
                 )
                 astropathdb_logger.debug("parse images finished")
             #
@@ -466,15 +480,17 @@ class AstroSample(SampleBase):
             cells_boundaries_kwargs: Defaults to MappingProxyType( {} ).
         """
         if image:
-            self.__elements[APDCONST.IMAGES] = {"col_key": ["level", "ztype"]}
+            self.__elements[SIDUSCONST.IMAGES] = {"col_key": ["level", "ztype"]}
         if annotations:
-            self.__elements[APDCONST.ANNOTATIONS] = annotations_kwargs
+            self.__elements[SIDUSCONST.ANNOTATIONS] = annotations_kwargs
         if cells_boundaries:
-            self.__elements[APDCONST.CELLS_BOUNDARIES] = cells_boundaries_kwargs
+            self.__elements[SIDUSCONST.CELLS_BOUNDARIES] = (
+                cells_boundaries_kwargs
+            )
         if cells_table:
-            self.__elements[APDCONST.CELLS_TABLE] = cells_table_kwargs
+            self.__elements[MODALITYCONST.MIF_MODALITY_ID] = cells_table_kwargs
         if cells_positions:
-            self.__elements[APDCONST.CELLS_POSITIONS] = cells_positions_kwargs
+            self.__elements[SIDUSCONST.CELLS_POSITIONS] = cells_positions_kwargs
         #
         if not reload and len(self.sampleids) == 1:
             keys = list(self.__elements.keys())

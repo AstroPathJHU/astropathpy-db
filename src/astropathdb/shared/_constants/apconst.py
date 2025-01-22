@@ -2,6 +2,8 @@
 
 from dataclasses import dataclass
 
+from sidus.shared._constants import SIDUSCONST, MODALITYCONST
+
 
 @dataclass
 class APDBQCONST:
@@ -75,43 +77,6 @@ class APDCONST:
     Data constants for :class:`.AstroSample` keys.
     """
 
-    LABEL_SPACER = "_"
-    """
-    Spacer used when building labels for elements.
-    """
-
-    SAMPLE_LABEL = APDBTCONST.SAMPLEID
-    """
-    Label used to identify a sample's data.
-    """
-    ANNOTATIONS = "annotations"
-    """
-    Label used to identify a sample's annotations.
-    """
-    IMAGES = "image"
-    """
-    Label used to identify a sample's image.
-    """
-    RGBS_LABEL = "rgb"
-    """
-    Label used to identify a sample's rgb image.
-    """
-    CELLS_LABEL = "cells"
-    """
-    Label used to identify a sample's cell data.
-    """
-    CELLS_BOUNDARIES = f"{CELLS_LABEL}_boundaries"
-    """
-    Label used to identify a sample's cell geometry data.
-    """
-    CELLS_POSITIONS = f"{CELLS_LABEL}_positions"
-    """
-    Label used to identify a sample's cell point data.
-    """
-    CELLS_TABLE = "mIF"
-    """
-    Label used to identify a sample's cell table data.
-    """
     RADIUS_LABEL = "radius"
     """
     Label used for the points 'radius' column.
@@ -193,22 +158,26 @@ class APDCONST:
     }
     #
     ELEMENT_DEFAULTS = {
-        ANNOTATIONS: ANNOTATIONS_DEFAULTS,
-        CELLS_TABLE: CELL_TABLE_DEFAULTS,
-        CELLS_POSITIONS: CELL_POSITIONS_DEFAULTS,
-        CELLS_BOUNDARIES: CELL_BOUNDARIES_DEFAULTS,
+        SIDUSCONST.ANNOTATIONS: ANNOTATIONS_DEFAULTS,
+        MODALITYCONST.MIF_MODALITY_ID: CELL_TABLE_DEFAULTS,
+        SIDUSCONST.CELLS_POSITIONS: CELL_POSITIONS_DEFAULTS,
+        SIDUSCONST.CELLS_BOUNDARIES: CELL_BOUNDARIES_DEFAULTS,
     }
     #
     REQUIRED_COLUMNS = {
-        ANNOTATIONS: ("region_id", "instance_id", "geometry_id"),
-        CELLS_TABLE: (
+        SIDUSCONST.ANNOTATIONS: ("region_id", "instance_id", "geometry_id"),
+        MODALITYCONST.MIF_MODALITY_ID: (
             "region_id",
             "instance_id",
             "coordinate_ids",
             "expression_ids",
         ),
-        CELLS_POSITIONS: ("region_id", "instance_id", "geometry_id"),
-        CELLS_BOUNDARIES: ("region_id", "instance_id", "geometry_id"),
+        SIDUSCONST.CELLS_POSITIONS: ("region_id", "instance_id", "geometry_id"),
+        SIDUSCONST.CELLS_BOUNDARIES: (
+            "region_id",
+            "instance_id",
+            "geometry_id",
+        ),
     }
     #
     IMAGE_COL_KEYS = "level"

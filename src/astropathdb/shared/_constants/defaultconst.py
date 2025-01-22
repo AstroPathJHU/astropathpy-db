@@ -1,9 +1,12 @@
 """default constants used throughout the package"""
 
-from .dataconst import DCONST
+from dataclasses import dataclass
+
+from sidus.shared._constants import DCONST
 
 
-class APDBREF:  # pylint: disable=too-few-public-methods
+@dataclass
+class APDBREF:
     """defaults for database things"""
 
     ASTRO_DATABASE = "wsi01"
@@ -30,7 +33,8 @@ class APDBREF:  # pylint: disable=too-few-public-methods
     SCALING = 150
 
 
-class DREF:  # pylint: disable=too-few-public-methods
+@dataclass
+class DREF:
     """defaults for data things"""
 
     DEFAULT_DASK_PARITIONS = 4
