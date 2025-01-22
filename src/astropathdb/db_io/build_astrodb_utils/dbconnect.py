@@ -9,15 +9,17 @@ from time import time
 
 from pandas import DataFrame
 from geopandas import GeoDataFrame
+import SciServer.CasJobs as cj
+import SciServer.Config as cj_config
 from shapely import from_wkb, from_wkt
+from sidus.shared._constants import DCONST as SIDUSDCONST
 from sqlalchemy import create_engine, MetaData
 from sqlalchemy.dialects.mssql import dialect
 from sqlalchemy.sql.expression import ClauseElement
-import SciServer.CasJobs as cj
-import SciServer.Config as cj_config
+
 
 from .casjobs_exten import CasJobsUrllib3, CASJOBSDCONST
-from ...shared._constants import APDBREF, DCONST, FCONST, SQLINCONST, SQLQCONST
+from ...shared._constants import APDBREF, FCONST, SQLINCONST, SQLQCONST
 
 from ...logging.astropathdb_logging import astropathdb_logger
 from ...logging.exceptions import (
@@ -191,10 +193,10 @@ class SciBase:
                 password = f.readline()
             cj.Authentication.login(
                 username.replace(
-                    FCONST.NEWLINE_CHAR, DCONST.EMPTY_STRING
+                    FCONST.NEWLINE_CHAR, SIDUSDCONST.EMPTY_STRING
                 ).strip(),
                 password.replace(
-                    FCONST.NEWLINE_CHAR, DCONST.EMPTY_STRING
+                    FCONST.NEWLINE_CHAR, SIDUSDCONST.EMPTY_STRING
                 ).strip(),
             )
         else:

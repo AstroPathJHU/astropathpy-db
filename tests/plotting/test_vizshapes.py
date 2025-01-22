@@ -1,7 +1,8 @@
 """test show show shapes plotting"""
 
+from sidus import plotting as pl
+
 from astropathdb import load_astrosample
-from astropathdb import plotting as pl
 
 
 def test_basic_showshapes_annotations(astrodb_wsi01):

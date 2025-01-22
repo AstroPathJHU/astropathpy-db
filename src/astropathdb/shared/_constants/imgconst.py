@@ -1,9 +1,12 @@
 """constants for dealing with images"""
 
+from dataclasses import dataclass
+
 import numpy
 
 
-class IMGCONST:  # pylint: disable=too-few-public-methods
+@dataclass
+class IMGCONST:
     """basic constants for dealing with the images"""
 
     PIXELS = "pixels"
