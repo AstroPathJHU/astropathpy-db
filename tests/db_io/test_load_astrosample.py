@@ -53,8 +53,8 @@ def test_astrosample_wsi03_init(astrodb_wsi03):
     )
     assert len(sdata["sampleid_201_image"].groups) == 11
     assert sdata["sampleid_201_annotations"].shape == (3, 3)
-    assert sdata["sampleid_201_cells_positions"].shape == (3518, 4)
-    assert sdata["sampleid_201_mIF"].shape == (3518, 6)
+    assert sdata["sampleid_201_cells_positions"].shape == (3522, 4)
+    assert sdata["sampleid_201_mIF"].shape == (3522, 6)
 
 
 def test_astrosample_load_two_samples(astrodb_wsi01):

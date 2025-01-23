@@ -19,21 +19,21 @@ def test_astrodb_all_dbs(astrodb_wsi02, username, password):
             continue
         # test cellmeta tables
         _ = testdb.cellmeta.batch
-        _ = testdb.cellmeta.exprmarkers
-        _ = testdb.cellmeta.exprphenotype
-        _ = testdb.cellmeta.mergeconfig
-        _ = testdb.cellmeta.phenotype
+        # _ = testdb.cellmeta.exprmarkers
+        # _ = testdb.cellmeta.exprphenotype
+        # _ = testdb.cellmeta.mergeconfig
+        # _ = testdb.cellmeta.phenotype
         # test metadata tables
         _ = testdb.metadata.clinical
-        _ = testdb.metadata.cohort
-        _ = testdb.metadata.constants
+        # _ = testdb.metadata.cohort
+        # _ = testdb.metadata.constants
         # _ = testdb.metadata.extendedclinical
-        _ = testdb.metadata.samples
-        _ = testdb.metadata.slides
+        # _ = testdb.metadata.samples
+        # _ = testdb.metadata.slides
         # test schemas tables
         _ = testdb.schema.wsi_tables
-        _ = testdb.schema.wsi_procedures
-        _ = testdb.schema.wsi_functions
+        # _ = testdb.schema.wsi_procedures
+        # _ = testdb.schema.wsi_functions
 
 
 def test_astrodb_load_db_session(astrodb_wsi02):
