@@ -22,12 +22,10 @@ dependencies = [
     "matplotlib",
     "opencv-python",
     "orjson",
-    "scikit-image",
     "SciServer @ git+https://github.com/sciserver/SciScript-Python.git/#egg=pkg&subdirectory=py3",
     "sidus @ git+https://github.com/AstroPathJHU/sidus.git@main",
     "seaborn",
     "segment.anything",
-    "spatialdata<0.2.6",
     "sqlalchemy>=2",
     "torch",
     "torchvision",
@@ -60,8 +58,14 @@ test = [
 ]
 
 jupyter = [
+    "ipykernel",
+    "ipython>=8.6.0",
     "jupyter",
-    "astropathdb[docs,test]",
+    "jupyter_bokeh",
+]
+
+dev = [
+    "astropathdb[docs,test,jupyter]",
 ]
 
 sciserver = [
