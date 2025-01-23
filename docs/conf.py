@@ -9,35 +9,28 @@ import sys
 from datetime import datetime
 from importlib.metadata import metadata
 
+pkg_name = "astropathdb"
+github_url = "https://github.com/AstroPathJHU/astropathpy-db"
+#
 sys.path.insert(
-    0, os.path.abspath("../src/astropathdb")
+    0, os.path.abspath(f"../src/{pkg_name}")
 )  # Source code dir relative to this file
 sys.path.insert(0, os.path.abspath("."))  # For extensions
-
+#
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
-# from: https://github.com/scverse/spatialdata-plot/blob/main/docs/conf.py
-
-info = metadata("astropathdb")
-project = info["Name"]
-author = info["Author"]
+#
+info = metadata(pkg_name)
+project = info["name"]
+author = info["author"]
 copyright = f"{datetime.now():%Y}, {author}"
-version = info["Version"]
-release = info["Version"]
-
+release = info["version"]
+version = release.split("+")[0]
+#
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
-
+#
 nitpicky = True
-nitpick_ignore = [
-    ("py:class", "anndata._core.aligned_mapping.AxisArrays"),
-    ("py:class", "anndata._core.aligned_mapping.AxisArraysView"),
-    ("py:class", "Annotated[int, ResolutionRange()]"),
-    ("py:class", "hi=9"),
-    ("py:class", "lo=1"),
-    ("py:class", "datashader.reductions.Reduction"),
-]
-
 extensions = [
     "sphinx.ext.napoleon",
     "nbsphinx",
@@ -52,20 +45,15 @@ extensions = [
     # "sphinxcontrib.plantuml",
 ]
 autosummary_generate = False  # sphinx.ext.autosummary
-
 templates_path = ["_templates"]
-exclude_patterns = [
-    "_build",
-    "Thumbs.db",
-    ".DS_Store",
-]
+exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
 #
 intersphinx_mapping = dict(
-    # numpy=("https://numpy.org/devdocs/", None),
     anndata=("https://anndata.readthedocs.io/en/stable", None),
     datashader=("https://datashader.org", None),
     geopandas=("https://geopandas.org/en/stable", None),
     matplotlib=("https://matplotlib.org/stable", None),
+    numpy=("https://numpy.org/doc/stable/", None),
     pandas=("http://pandas.pydata.org/pandas-docs/dev", None),
     python=("https://docs.python.org/3", None),
     sidus=(
@@ -81,52 +69,58 @@ intersphinx_mapping = dict(
     xarray=("https://docs.xarray.dev/en/stable", None),
 )
 #
-# -- Options for HTML output ---------------------------
-
+# -- Options for HTML output ---------------------------------------------------
+#
 html_theme = "pydata_sphinx_theme"
 html_title = project
 html_static_path = ["_static"]
-html_logo = "./_figs/astropathdb_logo.svg"
-html_favicon = "./_figs/astropathdb_favicon.ico"
-
+html_css_files = ["custom.css"]
+#
+html_logo = f"./_figs/{pkg_name}_logo.svg"
+html_favicon = f"./_figs/{pkg_name}_favicon.ico"
+#
+html_context = {"default_mode": "auto"}
+html_last_updated_fmt = ""
+#
 html_theme_options = {
     "header_links_before_dropdown": 4,
     "navigation_with_keys": False,
     "navigation_depth": 6,
+    "footer_start": ["copyright"],
+    "footer_end": ["version", "last-updated"],
+    "icon_links": [
+        {
+            "name": "GitHub",
+            "url": github_url,
+            "icon": "fa-brands fa-github",
+            "type": "fontawesome",
+        },
+        {
+            "name": "AstroPath",
+            "url": "https://www.astropath.org/",
+            "icon": "fa-solid fa-microscope",
+            "type": "fontawesome",
+        },
+        {
+            "name": "CellView",
+            "url": "https://web.idies.jhu.edu/cellview/#/",
+            "icon": "fa-solid fa-dice-d20",
+            "type": "fontawesome",
+        },
+    ],
 }
-
-html_css_files = [
-    "custom.css",
-]
-
-# html_theme_options = {
-#    "source_repository": "https://github.com/AstroPathJHU/astropathpy-db",
-#    "source_branch": "master",
-#    "source_directory": "docs/",
-# }
-
-# html_baseurl = ''
-
-# autodoc
+#
+# -- Options for autodoc -----------------------------------------------------
+#
 python_use_unqualified_type_names = True
-# autodoc_typehints_description_target = "documented_params"
-# autodoc_class_signature = "separated"
 napoleon_preprocess_types = True
 autodoc_typehints = "description"
 autodoc_preserve_defaults = False
-# autodoc_preserve_defaults = False
 #
-# sphinx_autodoc_typehints
-# always_document_param_types = True
-# always_use_bars_union = True
-# typehints_document_rtype = False
-# typehints_defaults = "comma"
-# simplify_optional_unions = True
-# typehints_use_signature = False
+# -- Options for autoapi -----------------------------------------------------
 #
-# autoapi
 autoapi_root = str("_generated")
-autoapi_dirs = [pathlib.Path("../src/astropathdb")]
+autoapi_dirs = [pathlib.Path(f"../src/{pkg_name}")]
 autoapi_own_page_level = "attribute"
 autoapi_keep_files = False
 autoapi_options = [
@@ -140,7 +134,8 @@ autoapi_generate_api_docs = True
 autoapi_add_toctree_entry = True
 autoapi_template_dir = pathlib.Path(os.path.abspath("./_templates"))
 #
-# plantuml
+# -- Options for plantuml -----------------------------------------------------
+#
 # expects plantuml.jar in _extens folder
 # won't be loaded to github.
 #

@@ -11,11 +11,15 @@
     display: block !important;
 }
 
-.text-container {
-    background-image: url('../_figs/astropath_logo_background.png');
-    background-size: cover;
-    /* Adjust as needed */
-    background-repeat: no-repeat;
-    /* Ensure the image doesn't repeat */
-    /* Additional background properties can be added as needed */
+.bd-footer .footer-items__end {
+    flex-direction: row;
+    gap: 1rem;
+}
+
+html[data-theme="light"] {
+    --pst-color-primary: #00719c;
+}
+
+html[data-theme="dark"] {
+    --pst-color-primary: #00b8ff;
 }
