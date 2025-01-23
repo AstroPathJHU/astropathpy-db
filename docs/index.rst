@@ -39,7 +39,7 @@ perform unique analyses.
 .. grid:: 1 2 2 4
    :gutter: 3
 
-   .. grid-item-card:: :material-outlined:`info;2em;sd-text-info` Introduction
+   .. grid-item-card:: :material-outlined:`info;2em;sd-text-primary` Introduction
       :link: intro/introduction
       :link-type: doc
 
@@ -47,21 +47,21 @@ perform unique analyses.
       how get/set up data access, 
       and how to set up an environment.
 
-   .. grid-item-card:: :material-outlined:`schema;2em;sd-text-info` Schema
+   .. grid-item-card:: :material-outlined:`schema;2em;sd-text-primary` Schema
       :link: database_schema/database_schema
       :link-type: doc
       
       A complete database schema for the
       AstroPath databases.
 
-   .. grid-item-card:: :material-outlined:`data_exploration;2em;sd-text-info` Tutorials
+   .. grid-item-card:: :material-outlined:`data_exploration;2em;sd-text-primary` Tutorials
       :link: pkg_examples_tutorials/examples_and_tutorials
       :link-type: doc
       
       Get started with some easy
       examples and tutorials!
 
-   .. grid-item-card:: :material-outlined:`api;2em;sd-text-info` API
+   .. grid-item-card:: :material-outlined:`api;2em;sd-text-primary` API
       :link: _generated/index
       :link-type: doc
       
@@ -79,11 +79,12 @@ and then head to the :ref:`examples_and_tutorials` or checkout the full :ref:`AP
 For convenience, we have also included a brief introduction describing how to use
 |sciserver_compute| to access our datasets, in the :ref:`creating_containers` section. 
 
-
-Moreover, we include some very basic instructions of how to set up a local |jupyter|
-environment using |VSCode| in the :ref:`local_environment` section. Then we extend
-those instructions to detail how we recommend logging into |sciserver| locally in
-the :ref:`logging_into_sciserver_locally` section. 
+This package is a part of the |sidus| ecosystem, which can be used more broadly
+for datasets outside of |astropath|. In |sidus| we include some very basic
+instructions on how to set up a local |jupyter| environment using |VSCode| in the
+:ref:`sidus:setting_up_a_local_environment_doc` section. Those instructions are extended to
+detail how we recommend logging into |sciserver| locally in the
+:ref:`logging_into_sciserver_locally` section. 
 
 -------------------------------------------------------------------------------
 
