@@ -10,19 +10,14 @@ There are two ways to access |astropath| datasets. The first, and likely easier
 introductory option, would be to create a container on |sciserver|. This option
 does not require any local installation and provides access to their cloud computing
 resources. The second option would be to install the |python| package locally and
-use the package on a local computer or server.
-
-Details on both of these workflows can be found in the following subsections. In the
-*Local Compute* section we provide a set of instructions for installing |vscode|,
-setting up a |jupyter| Notebook, and a |conda| environment. This is the platform that our
-lab typically uses but is by no means the only way to set up a local environment
-and is not meant to be a holistic |python| guide.
+use the package on a local computer or server. Details on both of these workflows
+can be found in the following subsections.
 
 .. note::
     
    We recommend using |conda| to create a virtual environment when working locally.
-   The :ref:`local_environment` section contains a brief introduction to virtual
-   environments.
+   A brief introduction to virtual environments can be found in the
+   :ref:`sidus:setting_up_a_local_environment_doc` section of the |sidus| documentation. 
 
 -----------------------------------------------------------------------------------------------------------
 
@@ -33,18 +28,18 @@ and is not meant to be a holistic |python| guide.
       :link: getting_started_with_sciserver_compute
       :link-type: doc
 
-      Learn about creating a
+      Learn about creating and using a
       |sciserver_compute| environment
 
    .. grid-item-card:: :material-outlined:`schema;2em;sd-text-info` Local Compute
-      :link: local_environment
+      :link: logging_into_sciserver_locally
       :link-type: doc
       
-      Learn about settting up a
-      local environment
+      Learn about logging into the
+      |sciserver| from your local computer
 
 .. toctree::
    :hidden:
 
    getting_started_with_sciserver_compute
-   local_environment
+   logging_into_sciserver_locally

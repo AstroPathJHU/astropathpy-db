@@ -21,7 +21,7 @@ Helpful Resources
    * - |jupyter|
      - The Jupyter documentation for all things |jupyter|.
    * - `Link for a Jupyter tutorial <https://www.dataquest.io/blog/jupyter-notebook-tutorial/>`_
-     - The link provided in the :ref:`local_environment` section of this documentation.
+     - The link provided in the :ref:`sidus:setting_up_a_local_environment_doc` section of the |sidus| documentation.
    * - `SciServer Help <https://www.sciserver.org/support/>`_
      - Getting help on |sciserver|.
    * - `SkyServer Help Section <https://skyserver.sdss.org/dr17/Support/sql_help>`_
