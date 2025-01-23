@@ -11,13 +11,7 @@ def test_basic_showshapes_annotations(astrodb_wsi01):
     """
     astrosample = load_astrosample(sampleid=1, astrodb=astrodb_wsi01)
     # basic
-    assert (
-        pl.ShowShapes(
-            astrosample,
-            sampleid=1,
-        ).show()
-        is None
-    )
+    assert pl.ShowShapes(astrosample, sampleid=1).show() is None
     # turn off image
     assert (
         pl.ShowShapes(astrosample, sampleid=1, imvisible=False).show() is None
@@ -36,10 +30,7 @@ def test_basic_showshapes_annotations(astrodb_wsi01):
     # scaling
     assert (
         pl.ShowShapes(
-            astrosample,
-            sampleid=1,
-            scale=7,
-            fig_kwargs={"dpi": 300},
+            astrosample, sampleid=1, scale=7, fig_kwargs={"dpi": 300}
         ).show()
         is None
     )
