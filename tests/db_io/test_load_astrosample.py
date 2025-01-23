@@ -48,11 +48,13 @@ def test_astrosample_wsi03_init(astrodb_wsi03):
         astrodb=astrodb_wsi03,
         cells_positions=True,
         cells_table=True,
+        cells_positions_kwargs={"ptype": {"ptype": [1]}},
+        cells_table_kwargs={"ptype": {"ptype": [1]}},
     )
     assert len(sdata["sampleid_201_image"].groups) == 11
     assert sdata["sampleid_201_annotations"].shape == (3, 3)
-    assert sdata["sampleid_201_cells_positions"].shape == (127029, 4)
-    assert sdata["sampleid_201_mIF"].shape == (127029, 6)
+    assert sdata["sampleid_201_cells_positions"].shape == (3518, 4)
+    assert sdata["sampleid_201_mIF"].shape == (3518, 6)
 
 
 def test_astrosample_load_two_samples(astrodb_wsi01):

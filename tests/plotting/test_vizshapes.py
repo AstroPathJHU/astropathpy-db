@@ -63,7 +63,10 @@ def test_basic_showshapes_cells(astrodb_wsi01):
         sampleid=20,
         astrodb=astrodb_wsi01,
         cells_boundaries=True,
-        cells_boundaries_kwargs={"columns": ["ptype"]},
+        cells_boundaries_kwargs={
+            "columns": ["ptype"],
+            "ptype": {"ptype": [2, 3]},
+        },
     )
     #
     assert (
@@ -134,6 +137,8 @@ def test_basic_showshapes_cell_heatmap(astrodb_wsi01):
         astrodb=astrodb_wsi01,
         cells_boundaries=True,
         cells_table=True,
+        cells_boundaries_kwargs={"ptype": {"ptype": [2, 3]}},
+        cells_table_kwargs={"ptype": {"ptype": [2, 3]}},
     )
     #
     assert (

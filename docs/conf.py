@@ -104,7 +104,7 @@ html_theme_options = {
         {
             "name": "CellView",
             "url": "https://web.idies.jhu.edu/cellview/#/",
-            "icon": "fa-solid fa-dice-d20",
+            "icon": "fa-solid fa-person-through-window",
             "type": "fontawesome",
         },
     ],
