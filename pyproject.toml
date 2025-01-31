@@ -19,7 +19,6 @@ readme = "README.md"
 dependencies = [
     "geoalchemy2",
     "imantics",
-    "matplotlib",
     "opencv-python",
     "orjson",
     "SciServer @ git+https://github.com/sciserver/SciScript-Python.git/#egg=pkg&subdirectory=py3",
@@ -94,4 +93,7 @@ filterwarnings = [
     'ignore:Deprecated call to `pkg_resources.:DeprecationWarning',
     'ignore:nopython is set for njit and is ignored',
     'ignore:Importing read_text from `anndata` is deprecated.',
+    'ignore:This package has been superseded by the `leidenalg`',
+    'ignore:Importing read_csv from `anndata` is deprecated.',
+    'ignore:Importing read_mtx from `anndata` is deprecated.',
 ]
