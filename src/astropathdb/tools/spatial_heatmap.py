@@ -8,8 +8,8 @@ from typing import Optional
 import cv2
 import matplotlib.pyplot as plt
 import numpy
-from sidus.tools.sdata_utils import lookup_element
-from sidus.io.loaders.astropath import add_astro_image
+from sidus.tools import lookup_element
+from sidus.io import add_astro_image
 
 from .toolutils import SampleToolsBase, create_2d_mesh
 
@@ -155,7 +155,7 @@ class BuildHeatmap(SampleToolsBase):
             coord_system = lookup_element(self.sdata.images, "image")[0][-1]
             label = f"{label}_{coord_system}"
         #
-        add_astro_image(heatmap, label=label)
+        add_astro_image(self.sdata, heatmap, label=label)
 
 
 def get_spatial_heatmap(

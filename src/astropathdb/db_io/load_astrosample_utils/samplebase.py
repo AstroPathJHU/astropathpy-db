@@ -2,9 +2,6 @@
 basic sample class
 """
 
-from collections.abc import Iterable
-from typing import Optional, Union, Any
-
 import cv2
 import dask.array as da
 from dask import delayed
@@ -14,90 +11,12 @@ from spatialdata.models import Image2DModel
 from spatialdata.transformations.transformations import Identity, Scale
 from spatialdata.transformations._utils import compute_coordinates
 
-
-from ..build_astrodb import AstroDB
-from ...logging.astropathdb_logging import astropathdb_logger
-from ...logging._log_constants import WARN
-from ...shared._docs import _docstring
 from ...shared._constants import IMGCONST, APDBTCONST
 
 
-@_docstring.interpd
-class SampleBase(AstroDB):
-    """
-    Class that holds sample level information.
-
-    Args:
-        %(AstroDB:args)s
-        sampleid: The sampleid to use, see :ref:`samples_schema` for samples.
-        **kwargs: Keyword arguments for :class:`.AstroDB` and :class:`.SciBase`.
-
-    .. seealso::
-
-        :class:`.AstroDB` and :class:`.SciBase`
-    """
-
-    def __init__(
-        self,
-        *args,
-        sampleid: Optional[Union[int, str]] = 1,
-        sampleids: Optional[Iterable[Any]] = None,
-        **kwargs,
-    ):
-        super().__init__(*args, **kwargs)
-        self.__sampleid = str(sampleid)
-        if sampleids is None:
-            sampleids = [sampleid]
-        self.sampleids = sampleids
-        self.__validate_sampleid = False
-
-    def _database_setter(self, value):
-        super()._database_setter(value)
-        self.sampleid = 0
-
-    @property
-    def sampleid(self) -> str:
-        """
-        the sampleid to work with
-        """
-        return self.__sampleid
-
-    @sampleid.setter
-    def sampleid(self, value):
-        self._sampleid_setter(value)
-
-    def _sampleid_setter(self, value):
-        """
-        Sets the sampleid; uses a separate method to allow for child overrides.
-
-        .. seealso::
-
-            :meth:`~.SciBase._database_setter`
-        """
-        if not self._is_sampleid_in_database():
-            astropathdb_logger.warning(
-                WARN.SAMPLEID_NOT_IN_DATABASE, value, self.database
-            )
-        self.__sampleid = str(value)
-
-    def _is_sampleid_in_database(self) -> bool:
-        """
-        Check if the :attr:`~.SampleBase.sampleid` is in the database.
-
-        Primarily used when changing the :attr:`~.SampleBase.sampleid` of
-        the class instance.
-        """
-        if not self.__validate_sampleid or len(
-            self.metadata.samples[
-                self.metadata.samples["sampleid"] == self.sampleid
-            ]
-        ):
-            return True
-        return False
-
-
 class SampleBaseImage:
-    """Helper class for the lazy image loading.
+    """
+    Helper class for the lazy image loading.
 
     Functionality is driven through
     :meth:`~.SampleBaseImage.build_multiscale_datatree_image` which
@@ -109,8 +28,9 @@ class SampleBaseImage:
         astrodb: The :class:`.AstroDB` to use as the query engine.
     """
 
-    def __init__(self, sample: SampleBase):
-        self.__sample = sample
+    def __init__(self, astrodb, sampleid):
+        self.__astrodb = astrodb
+        self.__sampleid = sampleid
 
     @staticmethod
     def __hex_to_image(x: str, image_dtype=IMGCONST.DTYPE):
@@ -195,9 +115,9 @@ class SampleBaseImage:
             AND {APDBTCONST.Y} BETWEEN {start_positions[0]} AND
                 {end_positions[0]}
             AND {APDBTCONST.LEVEL} = {level}
-            AND {APDBTCONST.SAMPLEID} = {self.__sample.sampleid}
+            AND {APDBTCONST.SAMPLEID} = {self.__sampleid}
         """
-        return self.__preprocess_img_result(self.__sample.query(sql))
+        return self.__preprocess_img_result(self.__astrodb.query(sql))
 
     def __retrieve_chunk(self, level, start_positions, chunk_size, z_range):
         #
@@ -287,13 +207,13 @@ class SampleBaseImage:
         sql = f"""
             SELECT DISTINCT {APDBTCONST.X}, {APDBTCONST.Y}, {APDBTCONST.LEVEL}
             FROM {APDBTCONST.DBO}.{APDBTCONST.ZOOMC}
-            WHERE {APDBTCONST.SAMPLEID} = {self.__sample.sampleid};
+            WHERE {APDBTCONST.SAMPLEID} = {self.__sampleid};
             SELECT DISTINCT {APDBTCONST.ZTYPE}
             FROM {APDBTCONST.DBO}.{APDBTCONST.ZOOMC}
-            WHERE {APDBTCONST.SAMPLEID} = {self.__sample.sampleid}
+            WHERE {APDBTCONST.SAMPLEID} = {self.__sampleid}
         """
         #
-        return self.__sample.query(sql)
+        return self.__astrodb.query(sql)
 
     def build_multiscale_datatree_image(self, tile_dims=None):
         """

@@ -8,7 +8,9 @@ from typing import Any, Union, Iterable
 import numpy
 from pandas import DataFrame
 
-from ...shared._constants import APDBTCONST, APDBREF, DCONST
+from sidus.shared._constants import MIFDEFCONST
+
+from ...shared._constants import APDBTCONST
 from .dbconnect import SciBase
 from ...shared.utils.sharedutils import ClassUtils
 from ...shared._docs import _docstring
@@ -115,8 +117,8 @@ class CellMeta(WsiMirrorBase):
             self.set_ptype_colors()
             return
         #
-        if isinstance(value, str) and value == DCONST.DEFAULT_ID:
-            value = APDBREF.MIXING_MATRIX
+        if isinstance(value, str) and value == "default":
+            value = MIFDEFCONST.MIXING_MATRIX
         #
         self.mergeconfig[APDBTCONST.COLOR] = self.mergeconfig[
             APDBTCONST.LAYER
