@@ -35,6 +35,7 @@ class APDBTCONST:
     CELLTAG = "celltag"
     CELLGEOM = "cellgeom"
     ZOOMC = "zoomc"
+    CELLZINDEX = "cellzindex"
 
     # COLUMN NAMES
     BATCHID = "batchid"
@@ -112,12 +113,16 @@ class APDCONST:
     ANNOTATIONS_DEFAULTS = {
         "columns": (),
         "instance_id": APDBTCONST.LNAME,
-        "region_id": APDBTCONST.SAMPLEID,
+        "sample_id": APDBTCONST.SAMPLEID,
         "geometry_id": APDBTCONST.GANNO,
         TABLE_NAME: APDBTCONST.ANNOTATIONS,
         "kwargs": {
             APDBTCONST.SAMPLEID: {"sampleid": "<selfs>"},
-            APDBTCONST.LNAME: FILTER_DEFAULTS[APDBTCONST.LNAME],
+            APDBTCONST.LNAME: {
+                "lname": ("SegError", "outline"),
+                "table_name": "annotations",
+                "include": False,
+            },
         },
     }
     #
@@ -128,32 +133,32 @@ class APDCONST:
         ),
         "coordinate_ids": APDBTCONST.CELL_POSITIONS,
         "instance_id": APDBTCONST.CELLID,
-        "region_id": APDBTCONST.SAMPLEID,
+        "sample_id": APDBTCONST.SAMPLEID,
         TABLE_NAME: APDBTCONST.CELLTAG,
         "kwargs": {
-            APDBTCONST.SAMPLEID: FILTER_DEFAULTS[APDBTCONST.SAMPLEID],
+            APDBTCONST.SAMPLEID: {"sampleid": "<self>"},
         },
     }
     #
     CELL_POSITIONS_DEFAULTS = {
         "columns": (),
         "instance_id": APDBTCONST.CELLID,
-        "region_id": APDBTCONST.SAMPLEID,
+        "sample_id": APDBTCONST.SAMPLEID,
         "geometry_id": APDBTCONST.POS,
         TABLE_NAME: APDBTCONST.CELLTAG,
         "kwargs": {
-            APDBTCONST.SAMPLEID: FILTER_DEFAULTS[APDBTCONST.SAMPLEID],
+            APDBTCONST.SAMPLEID: {"sampleid": "<self>"},
         },
     }
     #
     CELL_BOUNDARIES_DEFAULTS = {
         "columns": (),
         "instance_id": APDBTCONST.CELLID,
-        "region_id": APDBTCONST.SAMPLEID,
+        "sample_id": APDBTCONST.SAMPLEID,
         "geometry_id": APDBTCONST.GEOM,
         TABLE_NAME: APDBTCONST.CELLGEOM,
         "kwargs": {
-            APDBTCONST.BTYPE: FILTER_DEFAULTS[APDBTCONST.BTYPE],
+            "btype": {"btype": 0, "table_name": "cellgeom"},
         },
     }
     #
@@ -165,19 +170,15 @@ class APDCONST:
     }
     #
     REQUIRED_COLUMNS = {
-        SIDUSCONST.ANNOTATIONS: ("region_id", "instance_id", "geometry_id"),
+        SIDUSCONST.ANNOTATIONS: ("sample_id", "instance_id", "geometry_id"),
         MODALITYCONST.MIF_MODALITY_ID: (
-            "region_id",
+            "sample_id",
             "instance_id",
             "coordinate_ids",
             "expression_ids",
         ),
-        SIDUSCONST.CELLS_POSITIONS: ("region_id", "instance_id", "geometry_id"),
-        SIDUSCONST.CELLS_BOUNDARIES: (
-            "region_id",
-            "instance_id",
-            "geometry_id",
-        ),
+        SIDUSCONST.CELLS_POSITIONS: ("sample_id", "instance_id", "geometry_id"),
+        SIDUSCONST.CELLS_BOUNDARIES: ("instance_id", "geometry_id"),
     }
     #
     IMAGE_COL_KEYS = "level"
@@ -257,6 +258,15 @@ class APDBWSICONST:
             XLEVEL: 2,
         },
         "wsi04": {
+            TISSUE: PDAC,
+            COHORT: 3,
+            MACHINE: JHUPOLARIS_2,
+            METHOD: AUTOMATED_METHOD,
+            PANEL: PD1_ROLL_CALL_FOXP3_PANEL,
+            STAINCONFIG: 3,
+            XLEVEL: 1,
+        },
+        "wsi05": {
             TISSUE: PDAC,
             COHORT: 3,
             MACHINE: JHUPOLARIS_2,

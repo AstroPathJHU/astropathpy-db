@@ -503,7 +503,9 @@ class SQL(SciBase):
         for filter_id, filter_args in filter_mappings.items():
             if filter_args is None:
                 continue
-            filter_args = dict(filter_args)
+            if not isinstance(filter_args, dict):
+                filter_args = {"val": filter_args}
+            # filter_args = dict(filter_args)
             construct = getattr(construct, f"{filter_id}{AP_FILTER_SPEC}")(
                 **filter_args
             )

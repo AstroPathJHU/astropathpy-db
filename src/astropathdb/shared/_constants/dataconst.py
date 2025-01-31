@@ -2,16 +2,25 @@
 
 from dataclasses import dataclass
 
+import numpy
+
 
 @dataclass
-class DCONST:
-    """constants used throughout the package for data manipulation"""
+class IMGCONST:
+    """basic constants for dealing with the images"""
 
+    PIXELS = "pixels"
+    TILES = "tiles"
     #
-    DEFAULT_ID = "default"
-    DASK_OBJECT_DTYPE = "object"
-    DASK_AUTOCHUNK = "auto"
-    DASK_CONVERT_STRING_FALSE = {"dataframe.convert-string": False}
+    MIN = "min"
+    MAX = "max"
+    #
+    N_PIXELS_IN_TILE = 256
+    CHUNK_SIZE = 1024
+    TILES_PER_CHUNK = CHUNK_SIZE // N_PIXELS_IN_TILE
+    RESOLUTION_LEVELS = range(1, 10)
+
+    DTYPE = numpy.uint8
 
 
 @dataclass
