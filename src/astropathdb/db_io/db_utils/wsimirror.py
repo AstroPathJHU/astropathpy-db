@@ -463,9 +463,9 @@ class WsiMirror(SciBase):
         A collection of properties that mirrors data related to cohort schema.
 
         Has the following table attributes:
-            - :attr:`~.WsiSchema.wsi_tables`
-            - :attr:`~.WsiSchema.wsi_procedures`
-            - :attr:`~.WsiSchema.wsi_functions`
+            - `wsi_tables`
+            - `wsi_procedures`
+            - `wsi_functions`
 
         Has the following methods:
             - :meth:`~.WsiSchema.get_params`
