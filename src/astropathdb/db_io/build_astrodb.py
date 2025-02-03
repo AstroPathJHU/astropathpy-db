@@ -8,14 +8,14 @@ from collections.abc import Mapping
 from types import MappingProxyType
 from typing import Optional, Any
 
-from .build_astrodb_utils.builddbsession import LoadDBSession
+from .db_utils.builddbsession import LoadDBSession
 from ..logging.exceptions import (
     DatabaseNotValidError,
     InvalidPhenotypeFilterError,
 )
 from ..shared._constants import APDBWSICONST
-from .build_astrodb_utils.sql import SQL
-from .build_astrodb_utils.wsimirror import WsiMirror
+from .db_utils.sql import SQL
+from .db_utils.wsimirror import WsiMirror
 from ..shared._docs import _docstring
 
 

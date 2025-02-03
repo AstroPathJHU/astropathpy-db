@@ -154,7 +154,7 @@ class APDCONST:
     CELL_BOUNDARIES_DEFAULTS = {
         "columns": (),
         "instance_id": APDBTCONST.CELLID,
-        "sample_id": APDBTCONST.SAMPLEID,
+        # "sample_id": APDBTCONST.SAMPLEID,
         "geometry_id": APDBTCONST.GEOM,
         TABLE_NAME: APDBTCONST.CELLGEOM,
         "kwargs": {
@@ -266,15 +266,15 @@ class APDBWSICONST:
             STAINCONFIG: 3,
             XLEVEL: 1,
         },
-        "wsi05": {
-            TISSUE: PDAC,
-            COHORT: 3,
-            MACHINE: JHUPOLARIS_2,
-            METHOD: AUTOMATED_METHOD,
-            PANEL: PD1_ROLL_CALL_FOXP3_PANEL,
-            STAINCONFIG: 3,
-            XLEVEL: 1,
-        },
+        # "wsi05": {
+        #    TISSUE: PDAC,
+        #    COHORT: 3,
+        #    MACHINE: JHUPOLARIS_2,
+        #    METHOD: AUTOMATED_METHOD,
+        #    PANEL: PD1_ROLL_CALL_FOXP3_PANEL,
+        #    STAINCONFIG: 3,
+        #    XLEVEL: 1,
+        # },
         "wsi06": {
             TISSUE: LUNG,
             COHORT: 2,

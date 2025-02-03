@@ -12,6 +12,7 @@ child classes for querying the databases. For queries not related to
 
 from collections.abc import Iterable
 from concurrent import futures
+from dataclasses import dataclass
 import sys
 from typing import Union, Optional
 
@@ -37,7 +38,8 @@ def _join_str(*args, sep: str = " ") -> str:
     return sep.join(args)
 
 
-class CASJOBSDCONST:  # pylint: disable=too-few-public-methods
+@dataclass
+class CASJOBSDCONST:
     """
     General data constants for submitting requests to ``CasJobs``
     """
@@ -110,7 +112,8 @@ class CASJOBSDCONST:  # pylint: disable=too-few-public-methods
     #
 
 
-class CASJOBSEXCEPT:  # pylint: disable=too-few-public-methods
+@dataclass
+class CASJOBSEXCEPT:
     """
     Exception strings from ``SciScript-Python``
     """
