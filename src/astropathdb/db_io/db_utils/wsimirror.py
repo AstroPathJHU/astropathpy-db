@@ -5,27 +5,14 @@ Basic database utilities for setting a wsi access point
 from collections.abc import Mapping
 from typing import Any, Union, Iterable
 
-import numpy
 from pandas import DataFrame
 
 from sidus.shared._constants import MIFDEFCONST
+from sidus.tools._utils import _hexcolor_df_to_cmap
 
-from ...shared._constants import APDBTCONST
 from .dbconnect import SciBase
-from ...shared.utils.sharedutils import ClassUtils
+from ...shared._constants import APDBTCONST
 from ...shared._docs import _docstring
-
-
-def _color_df_to_cmap(hexcolors_df):
-    """color df to cmap"""
-    m = numpy.zeros((len(hexcolors_df), 3))
-    #
-    for n in numpy.arange(len(hexcolors_df)):
-        c1 = hexcolors_df[APDBTCONST.COLOR].iloc[n][1:]
-        for a in range(3):
-            idx = 2 * a
-            m[n, a] = 16 * int(c1[idx], 16) + int(c1[idx + 1], 16)
-    return m / 256
 
 
 @_docstring.interpd
@@ -66,10 +53,15 @@ class WsiMirrorBase(SciBase):
         return object.__getattribute__(self, name)
 
 
+@_docstring.interpd
 class CellMeta(WsiMirrorBase):
     """
     Mirrors the database tables with cell type metadata information,
     allowing reference to them as class properties.
+
+    Args:
+        %(SciBase:args)s
+        **kwargs: Keyword arguments for :class:`.SciBase`.
     """
 
     mirror_name = "CellMeta"
@@ -107,7 +99,7 @@ class CellMeta(WsiMirrorBase):
             == self.mergeconfig[APDBTCONST.BATCHID].min()
         ]
         #
-        return _color_df_to_cmap(hexcolors_df)
+        return _hexcolor_df_to_cmap(hexcolors_df)
 
     @mixing_matrix.setter
     def mixing_matrix(self, value: Union[str, Mapping[str, Any]]):
@@ -304,69 +296,34 @@ class WsiSchema(SciBase):
     """
 
     mirror_name = "WsiSchema"
+    mirrored_tables = (
+        "wsi_tables",
+        "wsi_procedures",
+        "wsi_functions",
+    )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.__wsi_tables = None
-        self.__wsi_procedures = None
-        self.__wsi_functions = None
-        self.__mirror_clutils = ClassUtils(cl=self, classname=self.mirror_name)
-
-    @property
-    def wsi_tables(self):
-        """
-        a dataframe of tables in the database
-        """
-        self.__init_wsibase_table("tables")
-        return self.__wsi_tables
-
-    @property
-    def wsi_procedures(self):
-        """
-        a dataframe of procedures in the database
-        """
-        self.__init_wsibase_table("procedures")
-        return self.__wsi_procedures
-
-    @property
-    def wsi_functions(self):
-        """
-        a dataframe of functions in the database
-        """
-        self.__init_wsibase_table("functions")
-        return self.__wsi_functions
+        self.__slots__ = self.mirrored_tables
+        for attribute in self.__slots__:
+            setattr(self, attribute, None)
 
     def _database_setter(self, value):
         super()._database_setter(value)
-        self.__mirror_clutils.setattr_byname("wsi_functions", None)
-        self.__mirror_clutils.setattr_byname("wsi_tables", None)
-        self.__mirror_clutils.setattr_byname("wsi_procedures", None)
+        for attribute in self.__slots__:
+            setattr(self, attribute, None)
 
-    def __init_wsibase_table(self, table_type):
-        """
-        initialize a table property if
-        it is empty
+    def __getattribute__(self, name):
+        #
+        if (
+            object.__getattribute__(self, name) is None
+            and name in self.mirrored_tables
+        ):
+            method_name = name.replace("wsi", "list")
+            setattr(self, name, getattr(self, f"_{method_name}")())
+        return object.__getattribute__(self, name)
 
-        Args:
-            table_type: 'table', 'procedures', or 'functions' to get the table
-            for
-        """
-        if self.__mirror_clutils.attr_isnone(f"wsi_{table_type}"):
-            self.__set_wsibase_table(table_type)
-
-    def __set_wsibase_table(self, table):
-        """
-        set a table property
-
-        Args:
-            table_type: 'table', 'procedures', or 'functions' to get the table
-            for
-        """
-        self.__mirror_clutils.setattr_byname(
-            f"wsi_{table}", getattr(self, f"list_{table}")()
-        )
-
-    def list_tables(self):
+    def _list_tables(self):
         """
         list all tables in the current database and return as a dataframe
         """
@@ -378,7 +335,7 @@ class WsiSchema(SciBase):
         #
         return self.query(sql)
 
-    def list_procedures(self):
+    def _list_procedures(self):
         """
         Lists the stored procedures in the current database and return as a
         dataframe
@@ -391,7 +348,7 @@ class WsiSchema(SciBase):
         #
         return self.query(sql)
 
-    def list_functions(self):
+    def _list_functions(self):
         """
         Lists the stored functions in the current database and return as a
         dataframe
@@ -511,9 +468,6 @@ class WsiMirror(SciBase):
             - :attr:`~.WsiSchema.wsi_functions`
 
         Has the following methods:
-            - :meth:`~.WsiSchema.list_tables`
-            - :meth:`~.WsiSchema.list_procedures`
-            - :meth:`~.WsiSchema.list_functions`
             - :meth:`~.WsiSchema.get_params`
         """
         return self.__schema

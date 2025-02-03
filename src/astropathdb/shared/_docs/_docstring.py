@@ -10,7 +10,7 @@ from sidus.shared._docs._docstring import _KwdocLoader, _KwdocSubstitution
 
 class _SciBaseKwdocLoader(_KwdocLoader):
     _base_class_ids = [
-        "astropathdb.db_io.build_astrodb_utils.dbconnect.SciBase",
+        "astropathdb.db_io.db_utils.dbconnect.SciBase",
     ]
 
 
