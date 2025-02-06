@@ -26,6 +26,14 @@ Gridarea Table
          :header-rows: 1
          :class: longtable
 
+   .. tab-item:: WSI05
+
+      .. csv-table:: WSI05 Gridarea Schema
+         :file: ./../csv/wsi05/gridarea schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI06
 
       .. csv-table:: WSI06 Gridarea Schema
