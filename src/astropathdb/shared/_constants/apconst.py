@@ -223,6 +223,7 @@ class APDBWSICONST:
     AKY_PD1_PDL1_AXIS_PANEL = "AKY PD1/PDL1 Axis Panel"
     TBET_EOMES_PANEL = "T-bet/EOMES"
     PD1_ROLL_CALL_FOXP3_PANEL = "PD1 Roll Call (FoxP3) Panel"
+    PD1_ROLL_CALL_KI67_PANEL = "PD1 Roll Call (Ki67) Panel"
     REGRESSION_PANEL = "Regression Panel"
     BMS_PD1_PDL1_AXIS_PANEL = "BMS PD1/PDL1 Axis Panel"
 
@@ -266,15 +267,15 @@ class APDBWSICONST:
             STAINCONFIG: 3,
             XLEVEL: 1,
         },
-        # "wsi05": {
-        #    TISSUE: PDAC,
-        #    COHORT: 3,
-        #    MACHINE: JHUPOLARIS_2,
-        #    METHOD: AUTOMATED_METHOD,
-        #    PANEL: PD1_ROLL_CALL_FOXP3_PANEL,
-        #    STAINCONFIG: 3,
-        #    XLEVEL: 1,
-        # },
+        "wsi05": {
+            TISSUE: MCC,
+            COHORT: 3,
+            MACHINE: JHUPOLARIS_2,
+            METHOD: AUTOMATED_METHOD,
+            PANEL: PD1_ROLL_CALL_KI67_PANEL,
+            STAINCONFIG: 5,
+            XLEVEL: 1,
+        },
         "wsi06": {
             TISSUE: LUNG,
             COHORT: 2,

@@ -42,6 +42,14 @@ Cellall Table
          :header-rows: 1
          :class: longtable
 
+   .. tab-item:: WSI05
+
+      .. csv-table:: WSI05 Cellall Schema
+         :file: ./../csv/wsi05/cellall schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI06
 
       .. csv-table:: WSI06 Cellall Schema

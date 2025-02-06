@@ -42,6 +42,14 @@ Cellzindex Table
          :header-rows: 1
          :class: longtable
 
+   .. tab-item:: WSI05
+
+      .. csv-table:: WSI05 Cellzindex Schema
+         :file: ./../csv/wsi05/cellzindex schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI06
 
       .. csv-table:: WSI06 Cellzindex Schema
