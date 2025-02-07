@@ -589,6 +589,9 @@ class AstroSample(AstroDB):
         if len(positions) != 0:
             keys = self.__post_elements.get(SIDUSCONST.CELLS_POSITIONS)
             positions = concat(positions).reset_index(drop=True)
+            positions["cellid"] = positions["cellid"].astype(numpy.int64)
+            positions = positions.set_index("cellid", drop=True)
+            positions = positions.sort_index()
             positions["radius"] = 5
             positions = self.convert_to_geom(
                 positions, geometry_id=keys["geometry_id"]
@@ -598,6 +601,9 @@ class AstroSample(AstroDB):
         if len(boundaries) != 0:
             keys = self.__post_elements.get(SIDUSCONST.CELLS_BOUNDARIES)
             boundaries = concat(boundaries).reset_index(drop=True)
+            boundaries["cellid"] = boundaries["cellid"].astype(numpy.int64)
+            boundaries = boundaries.set_index("cellid", drop=True)
+            boundaries = boundaries.sort_index()
             boundaries["sampleid"] = self.sampleid
             boundaries = self.convert_to_geom(
                 boundaries, geometry_id=keys["geometry_id"]
@@ -609,14 +615,18 @@ class AstroSample(AstroDB):
             label_name = self.__label(MODALITYCONST.MIF_MODALITY_ID)
             cells = concat(tables).reset_index(drop=True)
             if len(positions) != 0 or pos_label in self.__sdata:
-                cells["region_id"] = pos_label
+                cells["region"] = pos_label
             elif len(boundaries) != 0 or bd_label in self.__sdata:
-                cells["region_id"] = bd_label
+                cells["region"] = bd_label
             else:
                 # need to make a warning here
                 print("could not find shape for table to annotate")
                 print(f"will set region to the sampleid: {self.sampleid}")
                 cells["region"] = self.sampleid
+            cells["cellid"] = cells["cellid"].astype(str)
+            cells = cells.set_index("cellid", drop=False)
+            cells = cells.sort_index()
+            cells["cellid"] = cells["cellid"].astype(numpy.int64)
             add_table_from_dataframe(
                 self.__sdata,
                 cells=cells,

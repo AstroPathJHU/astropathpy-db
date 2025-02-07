@@ -466,7 +466,7 @@ class SciBase:
         #        gdfs.append(self.convert_to_geom(dfi, geometry_id))
         #    return concat(gdfs, ignore_index=True).reset_index(drop=True)
         #
-        if df[geometry_id][0][0:2] == "0x":
+        if df[geometry_id].iloc[0][0:2] == "0x":
             geometries = from_wkb(
                 [bytes.fromhex(x[2:]) for x in df[geometry_id]]
             )
