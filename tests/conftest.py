@@ -65,6 +65,7 @@ def astrosample_1_cells(astrosample_1, astrodb_wsi01):
         sampleid=1,
         sdata=astrosample_1,
         astrodb=astrodb_wsi01,
+        cells_table={"ptype": [2, 3]},
         cells_boundaries={
             "columns": ["ptype"],
             "ptype": {"ptype": [2, 3]},
