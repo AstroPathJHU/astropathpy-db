@@ -111,18 +111,16 @@ class APDCONST:
     """
     #
     ANNOTATIONS_DEFAULTS = {
-        "columns": (),
-        "instance_id": APDBTCONST.LNAME,
+        "columns": ("lname", "color"),
+        "instance_id": "annoid",
         "sample_id": APDBTCONST.SAMPLEID,
         "geometry_id": APDBTCONST.GANNO,
         TABLE_NAME: APDBTCONST.ANNOTATIONS,
-        "kwargs": {
-            APDBTCONST.SAMPLEID: {"sampleid": "<selfs>"},
-            APDBTCONST.LNAME: {
-                "lname": ("SegError", "outline"),
-                "table_name": "annotations",
-                "include": False,
-            },
+        APDBTCONST.SAMPLEID: "<self>",
+        APDBTCONST.LNAME: {
+            "lname": ("SegError", "outline"),
+            "table_name": "annotations",
+            "include": False,
         },
     }
     #
@@ -135,9 +133,7 @@ class APDCONST:
         "instance_id": APDBTCONST.CELLID,
         "sample_id": APDBTCONST.SAMPLEID,
         TABLE_NAME: APDBTCONST.CELLTAG,
-        "kwargs": {
-            APDBTCONST.SAMPLEID: {"sampleid": "<self>"},
-        },
+        APDBTCONST.SAMPLEID: "<self>",
     }
     #
     CELL_POSITIONS_DEFAULTS = {
@@ -146,9 +142,7 @@ class APDCONST:
         "sample_id": APDBTCONST.SAMPLEID,
         "geometry_id": APDBTCONST.POS,
         TABLE_NAME: APDBTCONST.CELLTAG,
-        "kwargs": {
-            APDBTCONST.SAMPLEID: {"sampleid": "<self>"},
-        },
+        APDBTCONST.SAMPLEID: "<self>",
     }
     #
     CELL_BOUNDARIES_DEFAULTS = {
@@ -157,9 +151,7 @@ class APDCONST:
         # "sample_id": APDBTCONST.SAMPLEID,
         "geometry_id": APDBTCONST.GEOM,
         TABLE_NAME: APDBTCONST.CELLGEOM,
-        "kwargs": {
-            "btype": {"btype": 0, "table_name": "cellgeom"},
-        },
+        "btype": {"btype": 0, "table_name": "cellgeom"},
     }
     #
     ELEMENT_DEFAULTS = {

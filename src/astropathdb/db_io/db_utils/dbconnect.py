@@ -53,7 +53,7 @@ class SciBase:
     def __init__(
         self,
         *args,
-        database: str = APDBREF.ASTRO_DATABASE,
+        database: str = APDBREF.WSI01,
         username: Optional[str] = None,
         password: Optional[str] = None,
         credential_filename: Optional[Union[str, pathlib.Path]] = None,

@@ -9,7 +9,7 @@ from sidus.shared._constants import DCONST
 class APDBREF:
     """defaults for database things"""
 
-    ASTRO_DATABASE = "wsi01"
+    WSI01 = "wsi01"
     SQL_QUERY = DCONST.EMPTY_STRING
 
     CREDS_FILEPATH = "../../../../scicreds/sciserver_creds.txt"

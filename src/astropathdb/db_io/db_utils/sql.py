@@ -9,6 +9,7 @@ as applying our own default custom filters functions based on the unique
 """
 
 from dataclasses import dataclass
+from types import MappingProxyType
 from typing import Union, Optional, Any
 
 from sqlalchemy import column, Selectable, text, select
@@ -330,15 +331,15 @@ class SQL(SciBase):
                 raise ValueError("Either args or table_name must be provided")
             return select(this_table)
         #
-        if isinstance(columns[0], str):
-            this_columns = self._get_columns(*columns, this_table=this_table)
-            if this_table is not None:
-                return select(*this_columns).select_from(this_table)
-            return select(*this_columns)
-        #
+        # if isinstance(columns[0], str):
+        this_columns = self._get_columns(*columns, this_table=this_table)
         if this_table is not None:
             return select(*this_columns).select_from(this_table)
-        return select(*columns)
+        return select(*this_columns)
+        #
+        # if this_table is not None:
+        #    return select(*this_columns).select_from(this_table)
+        # return select(*columns)
 
     def _get_context(
         self,
@@ -429,17 +430,13 @@ class SQL(SciBase):
                 - Basic implementation of the lookup
         """
         column_collection = []
-        if this_table is not None:
-            for current_column in columns:
-                if "as" not in current_column:
-                    column_collection.append(
-                        getattr(this_table, current_column)
-                    )
-                else:
-                    column_collection.append(text(current_column))
-            return column_collection
         for current_column in columns:
-            column_collection.append(text(current_column))
+            if not isinstance(current_column, str):
+                column_collection.append(current_column)
+            elif "as" not in current_column and this_table is not None:
+                column_collection.append(getattr(this_table, current_column))
+            else:
+                column_collection.append(text(current_column))
         return column_collection
 
     @staticmethod
@@ -455,7 +452,10 @@ class SQL(SciBase):
             dict: A modified filter, setting default 'between' to ``True``
         """
         #
-        func_filter = dict(func_filter)
+        if isinstance(func_filter, (MappingProxyType, dict)):
+            func_filter = dict(func_filter)
+        else:
+            func_filter = {"val": func_filter}
         #
         val = func_filter.get(filter_name, "val")
         #
