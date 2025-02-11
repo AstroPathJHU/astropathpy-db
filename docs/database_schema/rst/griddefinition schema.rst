@@ -26,6 +26,14 @@ Griddefinition Table
          :header-rows: 1
          :class: longtable
 
+   .. tab-item:: WSI05
+
+      .. csv-table:: WSI05 Griddefinition Schema
+         :file: ./../csv/wsi05/griddefinition schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI06
 
       .. csv-table:: WSI06 Griddefinition Schema

@@ -1,11 +1,11 @@
 # pylint: skip-file
 
-""" my conftest """
+"""my conftest"""
 
 import os
 import pytest
 
-from astropathdb import AstroDB
+from astropathdb import AstroDB, load_astrosample
 
 
 def pytest_addoption(parser):
@@ -53,6 +53,22 @@ def astrodb_wsi02(username, password):
 
 
 @pytest.fixture(scope="session")
-def astrodb_wsi03(username, password):
+def astrosample_1(astrodb_wsi01):
     """a sample path"""
-    return AstroDB(username=username, password=password, database="wsi03")
+    return load_astrosample(sampleid=1, astrodb=astrodb_wsi01)
+
+
+@pytest.fixture(scope="session")
+def astrosample_1_cells(astrosample_1, astrodb_wsi01):
+    """a sample path"""
+    load_astrosample(
+        sampleid=1,
+        sdata=astrosample_1,
+        astrodb=astrodb_wsi01,
+        cells_table={"ptype": [2, 3]},
+        cells_boundaries={
+            "columns": ["ptype"],
+            "ptype": {"ptype": [2, 3]},
+        },
+    )
+    return astrosample_1

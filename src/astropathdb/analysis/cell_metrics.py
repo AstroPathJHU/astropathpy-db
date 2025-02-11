@@ -15,15 +15,13 @@ class CellCounts(AnalysisBase):
 
     def build_and_run_query(self):
         """build and run the query"""
-        self.output_data = self.dhandler.astrodb.query(
-            self._build_cell_counts_query()
-        )
+        self.output_data = self.astrodb.query(self._build_cell_counts_query())
 
     def _build_all_cell_counts_query(self):
         #
         columns = ["sampleid", "count(*) as totalcells"]
         #
-        query = self.dhandler.astrodb.load_query_init(
+        query = self.astrodb.load_query_init(
             *columns,
             table_name="celltag",
             sampleid=self._data_filters.get("sampleid", None),
@@ -33,7 +31,7 @@ class CellCounts(AnalysisBase):
 
     def _build_phenotypes_query(self):
         return aliased(
-            self.dhandler.astrodb.select(
+            self.astrodb.select(
                 "ptype", "phenotype", table_name="phenotype"
             ).subquery(),
             name="p",
@@ -48,7 +46,7 @@ class CellCounts(AnalysisBase):
             "cast(count(*) as float) / totalcells as p",
             "totalcells as totalcells",
         ]
-        query = self.dhandler.astrodb.load_query_init(
+        query = self.astrodb.load_query_init(
             *columns, table_name="celltag", **self._data_filters
         )
         #
@@ -68,9 +66,7 @@ class CellDensities(AnalysisBase):
 
     def build_and_run_query(self):
         """build and run the query"""
-        self.output_data = self.dhandler.astrodb.query(
-            self._build_cell_density_query()
-        )
+        self.output_data = self.astrodb.query(self._build_cell_density_query())
 
     def _build_area_query(self):
         #
@@ -81,14 +77,14 @@ class CellDensities(AnalysisBase):
         for key, val in self._data_filters.items():
             if "dist" in key:
                 filts[key] = val
-        query = self.dhandler.astrodb.load_query_init(
+        query = self.astrodb.load_query_init(
             *columns, table_name="randomcell", **filts
         )
         return aliased(query.group_by(text("sampleid")).subquery(), name="a")
 
     def _build_phenotypes_query(self):
         return aliased(
-            self.dhandler.astrodb.select(
+            self.astrodb.select(
                 "ptype", "phenotype", table_name="phenotype"
             ).subquery(),
             name="p",
@@ -103,7 +99,7 @@ class CellDensities(AnalysisBase):
             "cast(count(*) as float) / area as density",
             "area as area",
         ]
-        query = self.dhandler.astrodb.load_query_init(
+        query = self.astrodb.load_query_init(
             *columns, table_name="celltag", **self._data_filters
         )
         #
@@ -126,15 +122,15 @@ class XYExpressions(AnalysisBase):
     ):
         super().__init__(*args, **kwargs)
         self._xopal = self._validate_opal_input(
-            xopal, self.dhandler.astrodb.cellmeta.expression_columns
+            xopal, self.astrodb.cellmeta.expression_columns
         )
         self._yopal = self._validate_opal_input(
-            yopal, self.dhandler.astrodb.cellmeta.expression_columns
+            yopal, self.astrodb.cellmeta.expression_columns
         )
 
     def build_and_run_query(self):
         """build and run the query"""
-        self.output_data = self.dhandler.astrodb.query(self._build_xy_query())
+        self.output_data = self.astrodb.query(self._build_xy_query())
 
     def _build_xy_query(self):
         #
@@ -142,7 +138,7 @@ class XYExpressions(AnalysisBase):
             {self._xopal} as x, {self._yopal} as y
         """
         #
-        query = self.dhandler.astrodb.load_query_init(
+        query = self.astrodb.load_query_init(
             columns, table_name="celltag", **self._data_filters
         )
         #
@@ -168,12 +164,12 @@ class ExpressionHistogram(AnalysisBase):
     def build_and_run_query(self):
         """build and run the query"""
         self._opal = self._validate_opal_input(
-            self._opal, self.dhandler.astrodb.cellmeta.expression_columns
+            self._opal, self.astrodb.cellmeta.expression_columns
         )
         queries = []
         queries.append(self._build_flux_query())
         queries.append(self._histogram_query())
-        self.output_data = self.dhandler.astrodb.query("\n".join(queries))
+        self.output_data = self.astrodb.query("\n".join(queries))
 
     def _build_flux_query(self):
         """build histogram query"""
@@ -182,7 +178,7 @@ class ExpressionHistogram(AnalysisBase):
                 log({self._opal} + {self._epsilon}) / {self._step_size}
             ) * {self._step_size} as flux
         """
-        query = self.dhandler.astrodb.load_query_init(
+        query = self.astrodb.load_query_init(
             columns, table_name="celltag", **self._data_filters
         )
         #
@@ -203,7 +199,7 @@ class ExpressionHistogram(AnalysisBase):
             insert into #flux
         """
         #
-        sql = self.dhandler.astrodb.print_sql(
+        sql = self.astrodb.print_sql(
             query.where(where).group_by(groupby), as_string=True
         )
         #
@@ -233,9 +229,7 @@ class ExpressionHistogram(AnalysisBase):
 
     def build_from_sdata(self):
         """build the histogram from spatialdata object"""
-        filtered_adata = self._filter_sdata(
-            self.dhandler.sdata[self._table_name]
-        )
+        filtered_adata = self._filter_sdata(self.sdata[self._table_name])
         #
         self._opal = self._validate_opal_input(
             self._opal, filtered_adata.var.index.tolist()
@@ -263,7 +257,7 @@ class ExpressionHistogram(AnalysisBase):
 
     def compute_metric(self):
         """compute the histogram"""
-        if self.dhandler.astrodb is not None:
+        if self.astrodb is not None:
             self.build_and_run_query()
         else:
             self.build_from_sdata()
@@ -294,7 +288,7 @@ class DistanceHistogram(AnalysisBase):
         queries.append(self._build_distance_query())
         queries.append(self._build_area_query())
         queries.append(self._aggregate_query())
-        self.output_data = self.dhandler.astrodb.query("\n".join(queries))
+        self.output_data = self.astrodb.query("\n".join(queries))
 
     def _where_and_group_by_clauses(self):
         where = text(
@@ -322,7 +316,7 @@ class DistanceHistogram(AnalysisBase):
                 {self._step_size}
             ) * {self._step_size} as dist
         """
-        query = self.dhandler.astrodb.load_query_init(
+        query = self.astrodb.load_query_init(
             columns, table_name="celltag", **self._data_filters
         )
         #
@@ -336,7 +330,7 @@ class DistanceHistogram(AnalysisBase):
             insert into @dist
         """
         #
-        sql = self.dhandler.astrodb.print_sql(
+        sql = self.astrodb.print_sql(
             query.where(where).group_by(groupby), as_string=True
         )
         #
@@ -354,7 +348,7 @@ class DistanceHistogram(AnalysisBase):
             ) * {self._step_size} as dist
         """
         #
-        query = self.dhandler.astrodb.load_query_init(
+        query = self.astrodb.load_query_init(
             columns,
             table_name="randomcell",
             sampleid=self._data_filters.get("sampleid", None),
@@ -370,7 +364,7 @@ class DistanceHistogram(AnalysisBase):
             insert into @areas
         """
         #
-        sql = self.dhandler.astrodb.print_sql(
+        sql = self.astrodb.print_sql(
             query.where(where).group_by(groupby), as_string=True
         )
         #

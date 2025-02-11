@@ -10,7 +10,7 @@ import numpy
 import pandas
 import seaborn
 
-from .vizbase import VizBase
+from sidus.plotting.vizbase import VizBase
 
 
 class HotspotAUCHeatmap(VizBase):
@@ -106,7 +106,7 @@ class HotspotAUCHeatmap(VizBase):
 
     @staticmethod
     def __group_mapping_defaults(
-        group_mapping: Union[str, Mapping[str, Any]]
+        group_mapping: Union[str, Mapping[str, Any]],
     ) -> dict:
         #
         if isinstance(group_mapping, str) and group_mapping == "axis_defaults":
