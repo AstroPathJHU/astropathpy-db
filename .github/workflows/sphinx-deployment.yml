@@ -43,6 +43,10 @@ jobs:
             --pattern 'plantuml.jar' \
             --output '/home/runner/work/astropathpy-db/astropathpy-db//./docs/_extens/plantuml.jar'
         chmod +x /home/runner/work/astropathpy-db/astropathpy-db//./docs/_extens/plantuml.jar
+    - name: Setup ssh key
+      uses: webfactory/ssh-agent@v0.7.0
+      with:
+        ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY_SIDUS }}
     - id: deployment
       uses: sphinx-notes/pages@v3
       with:

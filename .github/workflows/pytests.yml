@@ -15,10 +15,10 @@ jobs:
 
     runs-on: ${{ matrix.os }}
     strategy:
-      max-parallel: 2
+      max-parallel: 1
       matrix:
         os: [ubuntu-latest, windows-latest]
-        python-version: ["3.9", "3.10"]
+        python-version: ["3.10", "3.11"]
     
     steps:
     - name: Checkout code
@@ -27,11 +27,15 @@ jobs:
       uses: actions/setup-python@v5
       with:
         python-version: ${{ matrix.python-version }}
+        cache: 'pip'
+    - name: Setup ssh key
+      uses: webfactory/ssh-agent@v0.7.0
+      with:
+        ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY_SIDUS }}
     - name: Install dependencies
       run: pip install .["test"]
     - name: run pytest
-      run: |
-        pytest tests -W ignore::DeprecationWarning
+      run: pytest tests -W ignore::DeprecationWarning
       env:
         SCISERVER_USERNAME: ${{ secrets.SCISERVER_USERNAME }}
         SCISERVER_PASSWORD: ${{ secrets.SCISERVER_PASSWORD }}

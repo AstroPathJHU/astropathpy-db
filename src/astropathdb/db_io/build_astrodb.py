@@ -8,14 +8,14 @@ from collections.abc import Mapping
 from types import MappingProxyType
 from typing import Optional, Any
 
-from .build_astrodb_utils.builddbsession import LoadDBSession
+from .db_utils.builddbsession import LoadDBSession
 from ..logging.exceptions import (
     DatabaseNotValidError,
     InvalidPhenotypeFilterError,
 )
 from ..shared._constants import APDBWSICONST
-from .build_astrodb_utils.sql import SQL
-from .build_astrodb_utils.wsimirror import WsiMirror
+from .db_utils.sql import SQL
+from .db_utils.wsimirror import WsiMirror
 from ..shared._docs import _docstring
 
 
@@ -142,7 +142,7 @@ class AstroDB(WsiMirror, SQL):
         #
         setattr(
             self,
-            f"{db}",
+            db,
             LoadDBSession(
                 *args, db=db, db_connection=self._casjobs_urllib3_pool, **kwargs
             ),
@@ -184,7 +184,10 @@ class AstroDB(WsiMirror, SQL):
                   :meth:`~.AstroDB.select` statements when using a
                   mappings.
         """
-        ptype = dict(ptype)
+        if isinstance(ptype, (MappingProxyType, dict)):
+            ptype = dict(ptype)
+        else:
+            ptype = {"val": ptype}
         #
         if "phenotype" in ptype:
             if "val" in ptype or "ptype" in ptype:
@@ -226,7 +229,10 @@ class AstroDB(WsiMirror, SQL):
                   :meth:`~.AstroDB.select` statements when using a
                   mappings.
         """
-        exprphenotype = dict(exprphenotype)
+        if isinstance(exprphenotype, (MappingProxyType, dict)):
+            exprphenotype = dict(exprphenotype)
+        else:
+            exprphenotype = {"val": exprphenotype}
         #
         if "phenotype" in exprphenotype:
             if "val" in exprphenotype or "ptype" in exprphenotype:

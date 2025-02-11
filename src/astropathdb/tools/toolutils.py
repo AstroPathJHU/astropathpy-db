@@ -6,8 +6,6 @@ import numpy
 import shapely
 from spatialdata import SpatialData
 
-from .astrosample_utils import AstroSampleHandler
-
 
 def create_2d_mesh(
     x, y, scale=64, density=True, weights=None, zero_min=True, padding=0
@@ -84,8 +82,8 @@ class SampleToolsBase:
         #
         # self.__table_name = f"merged_{dtype}"
         #
-        self.dhandler = AstroSampleHandler(
-            sdata=sdata, astrodb=astrodb, sampleid=sampleid
-        )
+        self.sdata = sdata
+        self.astrodb = astrodb
+        self.sampleid = sampleid
         # self.sample_keys = self.dhandler.datatype_regions[dtype]
         # self.table_keys = self.dhandler.table_datatypes[dtype]

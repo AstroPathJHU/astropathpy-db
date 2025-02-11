@@ -25,34 +25,34 @@ install our package, and provide links to other helpful resources.
 .. grid:: 1 2 2 3
    :gutter: 3
 
-   .. grid-item-card:: :octicon:`play;2em;sd-text-info` Where to Start?
+   .. grid-item-card:: :octicon:`play;2em;sd-text-primary` Where to Start?
       :link: where_to_start
       :link-type: doc
 
       Request access to the datasets
       & figure out what to do next
 
-   .. grid-item-card:: :octicon:`codespaces;2em;sd-text-info` Code Environments
+   .. grid-item-card:: :octicon:`codespaces;2em;sd-text-primary` Code Environments
       :link: setting_up_environments
       :link-type: doc
       
       Getting started on a |sciserver|
       container or a local environment
 
-   .. grid-item-card:: :material-outlined:`download;2em;sd-text-info` Installation
+   .. grid-item-card:: :material-outlined:`download;2em;sd-text-primary` Installation
       :link: astropathdbpy_install
       :link-type: doc
       
       Learn how to install the package
    
-   .. grid-item-card:: :material-outlined:`login;2em;sd-text-info` SciServer Local Login
+   .. grid-item-card:: :material-outlined:`login;2em;sd-text-primary` SciServer Local Login
       :link: logging_into_sciserver_locally
       :link-type: doc
       
       Learn how to log into |sciserver|
       in a local environment / session
 
-   .. grid-item-card:: :material-outlined:`library_add;2em;sd-text-info` Contributing
+   .. grid-item-card:: :material-outlined:`library_add;2em;sd-text-primary` Contributing
       :link: contributing
       :link-type: doc
       
@@ -71,6 +71,5 @@ install our package, and provide links to other helpful resources.
    where_to_start
    setting_up_environments  
    astropathdbpy_install
-   logging_into_sciserver_locally
    contributing
    helpful_resources

@@ -1,7 +1,10 @@
 """constanst for using sqlalchemy"""
 
+from dataclasses import dataclass
 
-class SQLTYPECONST:  # pylint: disable=too-few-public-methods
+
+@dataclass
+class SQLTYPECONST:
     """
     SQL data type constant names for sqlalchemy and
     astropath/sciserver compatibility
@@ -27,7 +30,8 @@ class SQLTYPECONST:  # pylint: disable=too-few-public-methods
     GEOMETERY = "geometry"
 
 
-class SQLINCONST:  # pylint: disable=too-few-public-methods
+@dataclass
+class SQLINCONST:
     """
     sqlalchemy arg input constants
     """
@@ -35,7 +39,8 @@ class SQLINCONST:  # pylint: disable=too-few-public-methods
     LITERAL_BINDS = "literal_binds"
 
 
-class SQLQCONST:  # pylint: disable=too-few-public-methods
+@dataclass
+class SQLQCONST:
     """
     sql query constants
     """
