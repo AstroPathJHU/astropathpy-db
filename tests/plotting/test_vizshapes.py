@@ -136,6 +136,7 @@ def test_basic_showshapes_cell_heatmap(astrosample_1_cells):
         pl.ShowShapes(
             astrosample_1_cells,
             sampleid=1,
+            bb=(29000, 13000, 33500, 20000),
             shapes_element_id="sampleid_1_cells_boundaries",
             column="centirecell620",
             shapes_kwargs={"cmap": "magma"},

@@ -1,31 +1,446 @@
+# pylint: disable=redefined-builtin
+
 """
 Basic database utilities for setting up and launching queries.
+
+Also contains an extension for the ``SciScript-Python`` interface
+with ``CasJobs``.
+
+This module was NOT designed to be used directly by users or as a replacement
+for ``SciScript-Python``. This module is used internally by :class:`.AstroDB`
+to optimize queries. It is highly recommended that you use that class for
+querying the databases. For queries not related to
+``AstroPath`` data please use the ``SciScript-Python``.
 """
 
+from collections.abc import Iterable
+from concurrent import futures
 from typing import Optional, Union
 import pathlib
-from collections.abc import Iterable
 from time import time
+import sys
 
-from pandas import DataFrame
+import orjson
+from pandas import DataFrame, concat
 from geopandas import GeoDataFrame
+from SciServer import Authentication
 import SciServer.CasJobs as cj
-import SciServer.Config as cj_config
+from SciServer.Config import isSciServerComputeEnvironment, SkyServerWSurl
 from shapely import from_wkb, from_wkt
 from sidus.shared._constants import DCONST as SIDUSDCONST
 from sqlalchemy import create_engine, MetaData
 from sqlalchemy.dialects.mssql import dialect
 from sqlalchemy.sql.expression import ClauseElement
+import urllib3
 
-
-from .casjobs_exten import CasJobsUrllib3, CASJOBSDCONST
-from ...shared._constants import APDBREF, FCONST, SQLINCONST, SQLQCONST
-
-from ...logging.astropathdb_logging import astropathdb_logger
-from ...logging.exceptions import (
+from ..shared._constants import (
+    APDBREF,
+    FCONST,
+    SQLINCONST,
+    SQLQCONST,
+    CASJOBSEXCEPT,
+    CASJOBSDCONST,
+)
+from ..logging.astropathdb_logging import astropathdb_logger
+from ..logging.exceptions import (
     CredFileNotFoundError,
     InvalidCredsInputError,
 )
+
+
+class CasJobsTask:
+    """
+    Builds various ``CasJobs`` header formats and handles responses.
+
+    Most logic is simplified and reused from the ``SciScript-Python``.
+    This is NOT a user facing class, use
+    :class:`.CasJobsUrllib3` to submit low level requests with this API.
+    Preferably, please use :class:`.SciBase` or the higher level classes.
+    """
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._headers: dict = {
+            CASJOBSDCONST.CONTENT_TYPE: CASJOBSDCONST.CONTENT_JSON
+        }
+        """
+        Headers for the ``CasJobs`` request.
+
+        Per documentation ``Content_Type`` is always specified as
+        'application/json'. Other fields are updated by
+        :meth:`~.CasJobsTask.set_headers` before each request.
+        """
+
+    @staticmethod
+    def get_token() -> str:
+        """
+        Gets the token and validates that it is not empty.
+
+        Returns:
+            The authentication token from Authentication.getToken
+        """
+        token = Authentication.getToken()
+        if token is None or token == "":
+            raise ValueError(CASJOBSEXCEPT.LOGIN_ERROR)
+        return token
+
+    @staticmethod
+    def get_taskname(task_id: str) -> str:
+        """
+        Get the task name for either python or compute node.
+
+        Args:
+            task_id: The corresponding task id (ex: 'ExecuteQuery')
+
+        Returns:
+            if in a SciServer computer enivornment returns
+            "SciScript-Python.CasJobs. ``task_id`` " otherwise
+            returns "SciScript-Python. ``task_id`` "
+        """
+        if isSciServerComputeEnvironment():
+            return f"{CASJOBSDCONST.SCISCRIPT_PYTHON_COMPUTE}{task_id}"
+        return f"{CASJOBSDCONST.SCISCRIPT_PYTHON}{task_id}"
+
+    @staticmethod
+    def __format_to_accept_header(accept_format: str) -> str:
+        """
+        Looks up the appropriate return header for an input ``accept_format``.
+
+        Simplified look up ``SciScript-Python`` logic, minimal changes.
+
+        The 'Accept' headers accepts "application/json+array",
+        "text/plain", "application/fits". The "text/plain" and
+        "application/fits" options are not implemented here and will
+        attempted to be returned as unformatted response options if
+        provided, using these formats may throw an invalid response option.
+        See the ``SciScript-Python`` documentation for more details.
+
+        Options for "application/json+array":
+            - "pandas": For a single with output, formats as a dataframe.
+              If multiple queries with output are passed (joined by ';') will
+              output a list of dataframes.
+            - "json": outputs a json dictionary.
+            - "dict": same as "json"
+            - "list": A list of two where the first dim is the columns and
+              the second is the data for the output queries. To use this
+              all queries must have the same output columns.
+            - "pandas_concat": If multiple queries without put are passed
+              (joined by ';'), this will concatenate the final dataframes.
+              To use this all queries must have the same output columns.
+
+        Args:
+            accept_format: An accept format to use for the header. Options
+                noted above and in the ``SciScript-Python`` documentation.
+
+        Returns:
+            Returns the appropriate accept header string.
+        """
+
+        if accept_format in CASJOBSDCONST.ACCEPT_AS_JSON_ARRAY:
+            return "application/json+array"
+        if accept_format in CASJOBSDCONST.ACCEPT_AS_TEXT:
+            return "text/plain"
+        if accept_format in CASJOBSDCONST.ACCEPT_AS_FITS:
+            return "application/fits"
+        raise ValueError(
+            CASJOBSEXCEPT.ILLEGAL_FORMAT_ERROR + str(accept_format)
+        )
+
+    def set_headers(
+        self, token: str, accept_format: Optional[str] = None
+    ) -> None:
+        """
+        Updates the :attr:`~.CasJobsTask._headers` for next http requests.
+
+        This adds keys 'X-Auth-Token' (value= ``token``) and if an
+        ``accept_format`` is passed, will parse that format
+        with :meth:`~.CasJobsTask.__format_to_accept_header` and add to
+        an 'Accept' key.
+
+        Args:
+            token: Authentication.login token
+            accept_format: An accept format to use for the header. This
+                specifies the output type. See
+                :meth:`~.CasJobsTask.__format_to_accept_header` for valid
+                output formats.
+        """
+        self._headers[CASJOBSDCONST.X_AUTH_TOKEN] = token
+        self._headers["Content-Encoding"] = "gzip"
+        #
+        if accept_format is not None:
+            self._headers[CASJOBSDCONST.ACCEPT] = (
+                self.__format_to_accept_header(accept_format)
+            )
+
+    @staticmethod
+    def format_data(sql: str, task_id: str):
+        """
+        Formats the input ``sql`` and ``taskname`` to json for a request.
+
+        Args:
+            sql: the sql query to pass
+            task_id: the task id for the query
+
+        Returns:
+            A json like bytes object to pass to requests.
+        """
+        return orjson.dumps(
+            {
+                CASJOBSDCONST.QUERY: sql,
+                CASJOBSDCONST.TASKNAME: task_id,
+            }
+        )
+
+    @staticmethod
+    def _format_response(responses, accept_format):
+        """
+        Custom output formatting, based loosely on ``SciScript-Python`` logic.
+
+        Args:
+            accept_format: An accept format to use for the header. This
+                specifies the output type. See
+                :meth:`~.CasJobsTask.__format_to_accept_header` for valid
+                output formats.
+        """
+        if accept_format in (
+            CASJOBSDCONST.ACCEPT_JSON,
+            CASJOBSDCONST.ACCEPT_DICT,
+        ):
+            return responses
+        if accept_format == CASJOBSDCONST.ACCEPT_LIST:
+            columns = responses[0][CASJOBSDCONST.COLUMNS]
+            dd = [d1 for d in responses for d1 in d[CASJOBSDCONST.DATA]]
+            return columns, dd
+        if accept_format in (
+            CASJOBSDCONST.ACCEPT_PANDAS,
+            CASJOBSDCONST.ACCEPT_PANDAS_CONCAT,
+        ):
+            dfs = [
+                DataFrame(
+                    d[CASJOBSDCONST.DATA],
+                    columns=d[CASJOBSDCONST.COLUMNS],
+                )
+                for d in responses
+            ]
+            if len(dfs) == 1:
+                return dfs[0]
+            if accept_format == CASJOBSDCONST.ACCEPT_PANDAS_CONCAT:
+                return concat(dfs, ignore_index=True)
+            return dfs
+        return responses
+
+
+class CasJobsUrllib3(CasJobsTask):
+    """
+    Execute queries against CasJobs RESTAPI using ``urllib3``.
+
+    We optimize request to allow for use with ``urllib3`` and allow
+    submission of a list of queries to be passed in parallel. This
+    class will keep the connection pool open so that requests can
+    be sent without setting up a new connection.
+
+    .. danger::
+
+        As noted throughout this module, this was not designed as a
+        user facing module or as a replacement for the ``SciScript-Python``.
+    """
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.establish_pool()
+
+    def establish_pool(self, accept_format: Optional[str] = "json") -> None:
+        """
+        Creates a connection pool to allow storing the connection.
+
+        Uses the urllib3.PoolManager with a ``maxsize`` of 50 and ``block``
+        set to ``True``. Also applies default headers.
+        """
+        self.set_headers(self.get_token(), accept_format=accept_format)
+        self.http = urllib3.PoolManager(
+            maxsize=50, block=True, headers=self._headers
+        )
+
+    def _validate_headers(self, accept_format):
+        """
+        Validates that the formatting is set up correctly for the headers.
+
+        Updates them if needed.
+        """
+        if accept_format not in CASJOBSDCONST.ACCEPT_AS_JSON_ARRAY:
+            self.establish_pool(accept_format)
+        elif self._headers[CASJOBSDCONST.ACCEPT] != "application/json+array":
+            self.establish_pool(accept_format)
+
+    @staticmethod
+    def _validate_response(response) -> None:
+        """
+        Validates that the response code for a request is 200.
+
+        Will throw an error if response code is not valid.
+        """
+        if response.status != 200:
+            #
+            #  If 'Unauthorized' error is thrown in the response the token is
+            # stale. We remove the token from the sys args and set the python
+            # instance to ``None``, then pass an error.
+            #
+            isstale = ""
+            if response.status == 401 and not isSciServerComputeEnvironment():
+                for arg in sys.argv:
+                    if arg.startswith(Authentication.identArgIdentifier()):
+                        sys.argv.remove(arg)
+                Authentication.token.value = None
+                isstale = CASJOBSEXCEPT.STALE_TOKEN_ERROR
+            #
+            raise ValueError(
+                " ".join(
+                    (
+                        CASJOBSEXCEPT.EXECUTE_QUERY_ERROR,
+                        CASJOBSEXCEPT.HTTP_ERROR.replace(
+                            CASJOBSDCONST.HTTP_CODE_ID,
+                            str(response.status),
+                        ),
+                        response.data.decode(),
+                        isstale,
+                    )
+                )
+            )
+
+    def execute_query_single(
+        self,
+        sql: str,
+        context: Optional[str] = CASJOBSDCONST.DEFAULT_DATABASE,
+        format: Optional[str] = CASJOBSDCONST.DEFAULT_RETURNTYPE,
+        _futures: Optional[bool] = False,
+        **_,
+    ):
+        """
+        Executes synchronous SQL query in a CasJobs database context w/urllib3.
+
+        Will return output with the specified ``format``.
+
+        Args:
+            sql: sql query
+            context: database context
+            format: The output return type. This is to used to define the accept
+                header for the ``CasJobs`` request and to parse the output data.
+                See :meth:`~.CasJobsTask.__format_to_accept_header` for valid
+                output formats.
+            _futures: Internal variable defining whether or not the request was
+                submitted as a ``future`` . Setting this to ``True`` will not
+                format the output data.
+
+        Examples:
+            >>> table = CasJobs.executeQuery(sql="select 1 as foo, 2 as bar",
+                format="pandas", context="MyDB")
+
+        .. seealso::
+
+            CasJobs.submitJob, CasJobs.getTables, SkyServer.sqlSearch,
+            :meth:`~.CasJobsUrllib3.execute_query_futures`
+        """
+        if not _futures:
+            self._validate_headers(format)
+
+        response = self.http.urlopen(
+            "POST",
+            f"{SkyServerWSurl}/CasJobs/RestApi/contexts/{context}/query",
+            body=self.format_data(sql, self.get_taskname("executeQuery")),
+        )
+        #
+        self._validate_response(response)
+        #
+        if _futures:
+            return orjson.loads(response.data)[CASJOBSDCONST.RESULT][0]
+        #
+        return self._format_response(
+            list(orjson.loads(response.data)[CASJOBSDCONST.RESULT]),
+            format,
+        )
+
+    def execute_query_futures(
+        self,
+        sql: list[str],
+        context: Optional[str] = CASJOBSDCONST.DEFAULT_DATABASE,
+        format: Optional[str] = CASJOBSDCONST.DEFAULT_RETURNTYPE,
+        nthreads: Optional[int] = CASJOBSDCONST.DEFAULT_THREADS,
+    ):
+        """
+        Executes a list of SQL queries in a CasJobs database context w/urllib3.
+
+        Will return output with the specified ``format``. Will run the list of
+        queries in parallel.
+
+        Args:
+            sql: sql query
+            context: database context
+            format: The output return type. This is to used to define the accept
+                header for the ``CasJobs`` request and to parse the output data.
+                See :meth:`~.CasJobsTask.__format_to_accept_header` for valid
+                output formats.
+            nthreads: Number of threads to use to run in parallel.
+
+        Examples:
+            >>> table = CasJobs.executeQuery(sql="select 1 as foo, 2 as bar",
+                format="pandas", context="MyDB")
+
+        .. seealso::
+
+            CasJobs.submitJob, CasJobs.getTables, SkyServer.sqlSearch,
+            :meth:`~.CasJobsUrllib3.execute_query_single`
+        """
+        self._validate_headers(format)
+        #
+        with futures.ThreadPoolExecutor(nthreads) as executor:
+            responses = [
+                executor.submit(
+                    self.execute_query_single,
+                    sql=query,
+                    context=context,
+                    _futures=True,
+                )
+                for query in sql
+            ]
+            #
+            response_list = [
+                response.result()
+                for response in futures.as_completed(responses)
+            ]
+        #
+        return self._format_response(response_list, format)
+
+    def execute_query(self, sql: Union[str, Iterable[str]], *args, **kwargs):
+        """
+        Executes SQL query in a CasJobs database context w/urllib3.
+
+        Will return output with the specified ``format``. If a list is
+        passed will run queries in parallel.
+
+        Args:
+            sql: sql query
+            args: positional arguments for
+                :meth:`~.CasJobsUrllib3.execute_query_single` or
+                :meth:`~.CasJobsUrllib3.execute_query_futures`
+            kwargs: keyword arguments for
+                :meth:`~.CasJobsUrllib3.execute_query_single` or
+                :meth:`~.CasJobsUrllib3.execute_query_futures`
+
+        Examples:
+            >>> table = CasJobs.executeQuery(sql="select 1 as foo, 2 as bar",
+                format="pandas", context="MyDB")
+
+        .. seealso::
+
+            CasJobs.submitJob, CasJobs.getTables, SkyServer.sqlSearch,
+            :meth:`~.CasJobsUrllib3.execute_query_futures`,
+            :meth:`~.CasJobsUrllib3.execute_query_single`
+        """
+        if isinstance(sql, str):
+            return self.execute_query_single(sql, *args, **kwargs)
+        if not isinstance(sql, Iterable):
+            raise ValueError(CASJOBSEXCEPT.ILLEGAL_SQL_ERROR)
+        return self.execute_query_futures(sql, *args, **kwargs)
 
 
 class SciBase:
@@ -134,7 +549,7 @@ class SciBase:
         #
         if (
             cj.Authentication.token.value is None
-            and not cj_config.isSciServerComputeEnvironment()
+            and not isSciServerComputeEnvironment()
         ):
             return False
         #
@@ -328,8 +743,7 @@ class SciBase:
             some performance improvements in this package and to allow parallel
             running of queries for retrieval of larger data chuncks faster. This
             implementation is still experimental and may lead to errors. To use
-            the ``SciScript-Python`` implementation set ``_force_sciscript`` to
-            ``True``.
+            the ``SciScript-Python`` set ``_force_sciscript`` to ``True``.
 
         Args:
             sql: The sql statement to use.
@@ -341,9 +755,8 @@ class SciBase:
                 formats accepted by the ``Cas.Jobs`` python script.
             nthreads: Number of threads to use when running parallel queries
                 to the database by passing a list of queries.
-            _force_sciscript: Force using the ``SciScript-Python`` API
-                to run the query vs the internal methods. Will be removed
-                in the future.
+            _force_sciscript: Force using the ``SciScript-Python`` API to run
+                the query vs the internal methods. Will be removed.
 
         Returns:
             The output query results in the specified formatting.
@@ -460,12 +873,6 @@ class SciBase:
         if geometry_id == "geometry":
             raise ValueError("geometry_id cannot equal geometry")
         #
-        # if isinstance(df, list):
-        #    gdfs = []
-        #    for dfi in df:
-        #        gdfs.append(self.convert_to_geom(dfi, geometry_id))
-        #    return concat(gdfs, ignore_index=True).reset_index(drop=True)
-        #
         if df[geometry_id].iloc[0][0:2] == "0x":
             geometries = from_wkb(
                 [bytes.fromhex(x[2:]) for x in df[geometry_id]]
@@ -492,10 +899,9 @@ class SciBase:
         """
         Run :meth:`~.SciBase.query` and convert the id to a geometry type.
 
-        Passes the resultant query output to
-        :meth:`~.SciBase.convert_to_geom`, which converts the output
-        query to a :class:`~geopandas.GeoDataFrame` using the
-        ``geometry_id`` to specify the name of the ``geometry`` key.
+        Passes the resultant query output to :meth:`~.SciBase.convert_to_geom`,
+        which converts the output query to a :class:`~geopandas.GeoDataFrame`
+        using the ``geometry_id`` to specify the name of the ``geometry`` key.
 
         Note:
             ``geometry`` data types can only be returned from the database
@@ -508,9 +914,8 @@ class SciBase:
 
         Args:
             *args: Positional arguments for :meth:`~.SciBase.query`.
-            geometry_id: Argument to specify the name of the geometry
-                column (Defaults to 'wkt'). If ``None`` query will
-                be returned as normal.
+            geometry_id: Argument to specify the name of the geometry column
+                (Defaults to 'wkt'). If ``None`` query will be returned normal.
             **kwargs: keyword arguments for :meth:`~.SciBase.query`
 
         .. seealso::
@@ -542,8 +947,9 @@ class SciBase:
 
 class DirectDBConnection:
     """
-    create a direct connection to the database. specifically
-    helpful when we need to write a table to the database.
+    create a direct connection to the database.
+
+    Specifically helpful when we need to write a table to the database.
     More advanced permissions are needed for this.
     """
 
@@ -554,13 +960,11 @@ class DirectDBConnection:
 
     def open_connection(self, database="test"):
         """
-        create a direct database connection and return
-        the engine as well as the meta data object
-        for that database.
+        create a direct database connection and return the engine as well as
+        the meta data object for that database.
 
         Args:
-            creds: a dictionary with username, password,
-                IP and port for the connection.
+            creds: a dictionary with username, password, IP and port
             database: database to connect to
         """
         #
@@ -581,8 +985,7 @@ class DirectDBConnection:
         Args:
             data: the data to write
             table_name: the table name to write to
-            if_exists: how to handle the write if the table
-                already exists
+            if_exists: how to handle the write if the table already exists
             index: whether or not to create an index on the table
         """
         if self.dbengine is None:
