@@ -1,4 +1,6 @@
-"""Functions to load AstroPath data as a SpatialData object"""
+"""
+Methods to load AstroPath sample data into the ``spatialdata`` framework.
+"""
 
 from collections.abc import Mapping, Iterable
 from copy import deepcopy
@@ -13,7 +15,7 @@ from dask import delayed
 import numpy
 from pandas import concat
 from sidus.io import add_table_from_dataframe
-from sidus.tools import sidus_element_label
+from sidus.tools.sdata_utils import sidus_element_label
 from sidus.shared._constants import SIDUSCONST, MODALITYCONST, SpatialDataCONST
 from spatialdata import SpatialData
 from spatialdata.models import Image2DModel, ShapesModel, PointsModel
@@ -245,7 +247,7 @@ class SampleBaseImage:
         Build a multiscale dask datatree image for a sample's image pyramid.
 
         The scales are from 0 (highest resolution) to 9 (lowest resolution)
-        and named 'scaleX', with X indicating the resolution (ex. `scale0`).
+        and named 'scaleX', with X indicating the resolution (ex. ``scale0``).
 
         Note:
             The scale is reversed from what is in the database where the
@@ -290,10 +292,10 @@ class ElementQuery:
     """
 
     astrodb: AstroDB
+    sdata: InitVar[SpatialData]
     sampleids: Union[str, int, list[str, int]]
     element_id: InitVar[str]
     input_kwargs: InitVar[Union[bool, Mapping[str, Any]]]
-    element_keys: InitVar[list[str]]
     #
     columns: list[str] = field(default_factory=list)
     kwargs: dict[str, Any] = field(default_factory=dict)
@@ -303,14 +305,14 @@ class ElementQuery:
     def __init__(
         self,
         astrodb: AstroDB,
+        sdata: SpatialData,
         sampleids: Union[str, int, list[str, int]],
         element_id: str,
         input_kwargs: Union[bool, Mapping[str, Any]],
-        element_keys: list[str],
     ):
         #
         self.astrodb = astrodb
-        self._parse_sampleids(sampleids, element_id, element_keys)
+        self._parse_sampleids(sdata, sampleids, element_id, input_kwargs)
         #
         if input_kwargs and element_id == SIDUSCONST.IMAGES:
             self.keys = ["level", "ztype"]
@@ -323,17 +325,26 @@ class ElementQuery:
         else:
             self.results_key = self.keys.get("geometry_id")
 
-    def _parse_sampleids(self, sampleids, element_id, element_keys):
+    def _parse_sampleids(self, sdata, sampleids, element_id, input_kwargs):
         #
-        if len(element_keys) == 0:
-            self.sampleids = sampleids
-            return
+        # element_keys = (
+        #    list(sdata.images.keys())
+        #    + list(sdata.shapes.keys())
+        #    + list(sdata.tables.keys())
+        # )
+        #
+        # if len(element_keys) == 0:
+        #    self.sampleids = sampleids
+        #    return
         #
         self.sampleids = []
         #
         for sampleid in sampleids:
             _lbl = sidus_element_label(sampleid, element_id, True)
-            if _lbl not in element_keys:
+            if _lbl not in sdata:
+                self.sampleids.append(sampleid)
+            elif isinstance(input_kwargs, dict) or input_kwargs == "reload":
+                del sdata[_lbl]
                 self.sampleids.append(sampleid)
 
     def _parse_element_column_input(self, element_id: str, _input_kwargs: dict):
@@ -366,7 +377,9 @@ class ElementQuery:
         self, element_id: str, _input_kwargs: Union[bool, dict]
     ):
         #
-        _input_kwargs = {} if isinstance(_input_kwargs, bool) else _input_kwargs
+        _input_kwargs = (
+            {} if isinstance(_input_kwargs, (str, bool)) else _input_kwargs
+        )
         #
         default_arg_dict = deepcopy(APDCONST.ELEMENT_DEFAULTS[element_id])
         _input_kwargs = {**default_arg_dict, **_input_kwargs}
@@ -392,18 +405,6 @@ class AstroSample(AstroDB):
     The class enables loading AstroPath image, cell, and annotation data into a
     :class:`~spatialdata.SpatialData` to seemlessly adopt the framework.
 
-    When loaded, the data will be labeled in the object by prepending the
-    element with the unique sample specifier: "sampleid\\_\\ ``sampleid``",
-    followed by a unique element description. The ``sampleid`` will be used
-    as the :class:`~spatialdata.SpatialData` ``region_id``. The package will
-    use the specifier and element description for referencing the elements
-    later. Examples of some common labels are provided in the
-    :func:`~sidus.tools.sdata_utils.helpers.lookup_element` method which can be
-    used to lookup items in one of the elements for a sample (ex\\:
-    :attr:`~spatialdata.SpatialData.images`,
-    :attr:`~spatialdata.SpatialData.shapes`,
-    :attr:`~spatialdata.SpatialData.tables`).
-
     Args:
         %(AstroDB:args)s
         sdata: A :class:`~spatialdata.SpatialData` object to load the
@@ -411,6 +412,10 @@ class AstroSample(AstroDB):
         sampleid: A single or list of sampleids to load the data from.
         **kwargs: Keyword arguments for :class:`.AstroDB`,
             and :class:`.SciBase`.
+
+    .. seealso::
+
+        :func:`.load_astrosample` for details on the implementation.
     """
 
     def __init__(
@@ -422,11 +427,6 @@ class AstroSample(AstroDB):
     ):
         super().__init__(*args, **kwargs)
         self.__sdata = sdata
-        self.__input_elements = (
-            list(sdata.images.keys())
-            + list(sdata.shapes.keys())
-            + list(sdata.tables.keys())
-        )
         self.__elements = {}
         #
         self.sampleids = (
@@ -794,10 +794,10 @@ class AstroSample(AstroDB):
         if _input_kwargs:
             element_cls = ElementQuery(
                 self,
+                self.__sdata,
                 self.sampleids,
                 element_id,
                 _input_kwargs,
-                self.__input_elements,
             )
             if len(element_cls.sampleids) > 0:
                 self.__elements[element_id] = element_cls
@@ -811,30 +811,36 @@ class AstroSample(AstroDB):
         cells_boundaries: Union[bool, Mapping[str, Any]] = MappingProxyType({}),
     ):
         """
-        Load sample data into a :class:`~spatialdata.SpatialData` instance.
-
-        Use boolean input arguments to optionally load sample data. Previous
-        sample data can be replaced with ``reload`` otherwise only unloaded
-        objects are loaded.
+        Load sample data into the :class:`~spatialdata.SpatialData` framework.
 
         Args:
             image: Load image data into the object (Defaults to ``True``).
             annotations: A logical value to load annotations or a mapping for
                 what to load. Allowed arguments are columns, instance_id,
                 geometry_id, table_name, and any of the sql filters. Defaults
-                to True.
+                to True. Annotations are loaded from the
+                :ref:`annotations_schema` by default.
             cells_table: A logical value to load cell tables or a mapping for
                 what to load. Allowed arguments are columns, instance_id,
-                coordinate_ids, table_name, and any of the sql filters. Defaults
-                to False. Also puts the points into the points element.
+                coordinate_ids, table_name, and any of the sql filters.
+                (Defaults to ``False``). Cells are loaded from the
+                :ref:`celltag_schema` by default.
             cells_positions: A logical value to load cell centriods into the
                 shapes element or a mapping for what to load. Allowed arguments
                 are columns, instance_id, geometry_id, table_name, and any of
-                the sql filters. Defaults to False.
+                the sql filters. (Defaults to ``False``). Cells positions are
+                loaded from the :ref:`celltag_schema` by default.
             cells_boundaries: A logical value to load cell centriods into the
                 shapes element or a mapping for what to load. Allowed arguments
                 are columns, instance_id, geometry_id, table_name, and any of
-                the sql filters. Defaults to False.
+                the sql filters. (Defaults to ``False``). Cells boundaries
+                are loaded from the :ref:`cellgeom_schema` by default and
+                only membranes are loaded using ``btype``.
+
+        .. seealso::
+
+            :func:`.load_astrosample` for additional details and
+            implementation.
         """
         #
         self._parse_element_input(SIDUSCONST.IMAGES, image)
@@ -860,11 +866,23 @@ def load_astrosample(
     **kwargs,
 ):
     """
-    Load sample data into a :class:`~spatialdata.SpatialData` instance.
+    Load sample data into the :class:`~spatialdata.SpatialData` framework.
 
-    Use boolean input arguments to optionally load sample data. Previous
-    sample data can be replaced with ``reload`` otherwise only unloaded
-    objects are loaded.
+    When loaded, the data will be labeled in the object by prepending the
+    element with the unique sample specifier: "sampleid\\_\\ ``sampleid``",
+    followed by a unique element description. The package will
+    use the specifier and element description for referencing the elements
+    later. Examples of some common labels are provided in the
+    :func:`~sidus.tools.sdata_utils.helpers.lookup_element` method which can be
+    used to lookup items in one of the elements for a sample (ex\\:
+    :attr:`~spatialdata.SpatialData.images`,
+    :attr:`~spatialdata.SpatialData.shapes`,
+    :attr:`~spatialdata.SpatialData.tables`).
+
+    Use input arguments for elements to optionally load sample data. Only
+    elements with the ``sampleid`` input are affected. Sample element data is
+    only reloaded for an element if a mapping is passed to the element argument
+    or by passing ``'reload'`` to the element argument.
 
     Args:
         sampleid: A single or list of sampleids to load the data from.
@@ -873,12 +891,31 @@ def load_astrosample(
             will be returned,
         astrodb: A :class:`~.AstroDB` database connection instance to use.
             If not provided an instance will be created using the
-            `sciserver_creds.txt` file.
+            ``sciserver_creds.txt`` file.
         database: The database context that contains the sample. By default
-            we use the 'wsi01' database context. If providing an `astrodb`
-            this variable is not used, be sure the context of the `astrodb`
+            we use the 'wsi01' database context. If providing an ``astrodb``
+            this variable is not used, be sure the context of the ``astrodb``
             input specifies the appropriate database.
         %(AstroSample.load_astrosample:args)s
+
+    .. note::
+
+            When passing ``columns`` to load additional data for the elements,
+            be sure that the columns exist in the table the element requests
+            data from. If passing a ``table_name``, it is likely all of the
+            keyword arguments need to be specified (this has not been throughly
+            tested).
+
+    .. seealso::
+
+        :meth:`.AstroDB.add_sql_filters` for a full description on the
+        filters that can be applied. In brief, the data can be filtered
+        by passing a column name and values to include. For example, to
+        only include ``tdist`` between 0 and 500 pass {'tdist':[0,500]}.
+
+    %(allowed_filters_note)s
+
+    %(filter_args_note)s
     """
     if sdata is None:
         sdata = SpatialData()

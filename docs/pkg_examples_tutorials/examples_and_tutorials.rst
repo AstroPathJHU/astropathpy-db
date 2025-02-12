@@ -4,104 +4,74 @@
 Examples and Tutorials
 =======================
 
-Here we provided an introduction to some of the base classes. 
-Full descriptions can be found in the API section of the documentation.
-
-The primary elements of the API include :class:`.AstroDB`. The examples in
-this section outline how to
-create those objects and then how to use them to query the database.
+Here we provided an introduction to some of the base functionality. 
+Full descriptions of the functions, classes, and methods can be
+found in the :ref:`api` section of the documentation.
 
 .. note::
    
    - '*': Beside the names indicates tutorials that have not been started
    - '+': Indicates tutorials that are in progress
 
-:class:`.AstroDB`
-^^^^^^^^^^^^^^^^^^^
+Connect to *AstroPath* & Load Sample Data
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .. grid:: 1 3 3 3
    :gutter: 3
 
    .. grid-item-card:: 
-      :img-top: astrodb/imgs/astrodb_connection.png
-      :link: astrodb/connecting_with_astrodb
+      :img-top: connecting_to_astropath/imgs/astrodb_connection.png
+      :link: connecting_to_astropath/connecting_with_astrodb
       :link-type: doc
       :text-align: center
 
-      Connecting to *AstroPath* with :class:`.AstroDB` +
-
+      Connecting to *AstroPath* with :class:`.AstroDB`
+   
    .. grid-item-card:: 
-      :img-top: astrodb/imgs/raw_sql_queries.png
-      :link: astrodb/query_with_raw_sql
+      :img-top: connecting_to_astropath/imgs/loading_astropath_sample_data.png
+      :link: connecting_to_astropath/loading_astropath_sample_data
       :link-type: doc
       :text-align: center
 
-      Raw SQL Queries +
-
-   .. grid-item-card:: 
-      :img-top: astrodb/imgs/orm_sql_queries.png
-      :link: astrodb/query_with_sqlalchemy
-      :link-type: doc
-      :text-align: center
-
-      ORM SQL Queries with ``sqlalchemy`` +
+      Loading ``AstroPath`` Sample Data
       
 .. toctree::
    :hidden:
-   :caption: AstroDB
+   :caption: Connect to *AstroPath* & Load Sample Data
    
-   astrodb/connecting_with_astrodb
-   astrodb/query_with_raw_sql
-   astrodb/query_with_sqlalchemy
-   astrodb/query_region_densities_with_raw_sql
+   connecting_to_astropath/connecting_with_astrodb
+   connecting_to_astropath/loading_astropath_sample_data
+   
 
-``AstroSample`` Data
-^^^^^^^^^^^^^^^^^^^^^^
+Basic Query Tutorials
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .. grid:: 1 2 2 3
    :gutter: 3
 
    .. grid-item-card:: 
-      :img-top: astrosample/imgs/astrosample.png
-      :link: astrosample/loading_an_astrosample
+      :img-top: basic_raw_queries/imgs/raw_sql_queries.png
+      :link: basic_raw_queries/query_with_raw_sql
       :link-type: doc
       :text-align: center
 
-      Loading an ``AstroPath`` Sample as a ``SpatialData`` object +
+      Query the database with raw ``SQL``
 
    .. grid-item-card:: 
-      :img-top: astrosample/imgs/loading_cell_data_with_astrosample.png
-      :link: astrosample/show_images
+      :img-top: basic_orm_queries/imgs/orm_sql_queries.png
+      :link: basic_orm_queries/query_with_sqlalchemy
       :link-type: doc
       :text-align: center
 
-      Working with Images using ``SpatialData`` +
-   
-   .. grid-item-card:: 
-      :img-top: astrosample/imgs/loading_cell_data_with_astrosample.png
-      :link: astrosample/show_annotations
-      :link-type: doc
-      :text-align: center
-      
-      Working with Annotations using ``SpatialData`` +
-
-   .. grid-item-card:: 
-      :img-top: astrosample/imgs/loading_cell_data_with_astrosample.png
-      :link: astrosample/show_cells
-      :link-type: doc
-      :text-align: center
-
-      Working with Cells using ``SpatialData`` +
+      Query the database with ``SQLAlchemy``
 
 .. toctree::
    :hidden:
-   :caption: AstroSample Data
+   :caption: Basic Query Tutorials
    
-   astrosample/loading_an_astrosample
-   astrosample/show_images
-   astrosample/show_annotations
-   astrosample/show_cells
-
+   basic_raw_queries/query_with_raw_sql
+   basic_orm_queries/query_with_sqlalchemy
+   basic_raw_queries/query_region_densities_with_raw_sql
 
 Metrics
 ^^^^^^^^^^^^^^^^^^
