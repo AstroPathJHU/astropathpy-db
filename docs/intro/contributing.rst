@@ -40,7 +40,7 @@ Documentation
 ==============================================
 We have also set up extensive Sphinx documentation via |sphinx| |autoapi|
 extensions. The |autoapi| setup expects all code to be written in files 
-hosted in |subpackage| folders one level below the *src* folder. 
+hosted in |subpackage| folders one level below the *src/astropathdb* folder. 
 Spinx uses `docstrings <https://sphinxcontrib-napoleon.readthedocs.io/en/latest/example_google.html>`_ 
 in the code to build the documentation. If this format is adhered to a new
 |subpackage| can be documented with the following steps:

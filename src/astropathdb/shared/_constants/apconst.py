@@ -2,6 +2,8 @@
 
 from dataclasses import dataclass
 
+from sidus.shared._constants import SIDUSCONST, MODALITYCONST
+
 
 @dataclass
 class APDBQCONST:
@@ -32,7 +34,8 @@ class APDBTCONST:
     ANNOTATIONS = "annotations"
     CELLTAG = "celltag"
     CELLGEOM = "cellgeom"
-    ZOOMC = "zoomC"
+    ZOOMC = "zoomc"
+    CELLZINDEX = "cellzindex"
 
     # COLUMN NAMES
     BATCHID = "batchid"
@@ -75,43 +78,6 @@ class APDCONST:
     Data constants for :class:`.AstroSample` keys.
     """
 
-    LABEL_SPACER = "_"
-    """
-    Spacer used when building labels for elements.
-    """
-
-    SAMPLE_LABEL = APDBTCONST.SAMPLEID
-    """
-    Label used to identify a sample's data.
-    """
-    ANNOTATIONS = "annotations"
-    """
-    Label used to identify a sample's annotations.
-    """
-    IMAGES = "image"
-    """
-    Label used to identify a sample's image.
-    """
-    RGBS_LABEL = "rgb"
-    """
-    Label used to identify a sample's rgb image.
-    """
-    CELLS_LABEL = "cells"
-    """
-    Label used to identify a sample's cell data.
-    """
-    CELLS_BOUNDARIES = f"{CELLS_LABEL}_boundaries"
-    """
-    Label used to identify a sample's cell geometry data.
-    """
-    CELLS_POSITIONS = f"{CELLS_LABEL}_positions"
-    """
-    Label used to identify a sample's cell point data.
-    """
-    CELLS_TABLE = "mIF"
-    """
-    Label used to identify a sample's cell table data.
-    """
     RADIUS_LABEL = "radius"
     """
     Label used for the points 'radius' column.
@@ -145,14 +111,16 @@ class APDCONST:
     """
     #
     ANNOTATIONS_DEFAULTS = {
-        "columns": (),
-        "instance_id": APDBTCONST.LNAME,
-        "region_id": APDBTCONST.SAMPLEID,
+        "columns": ("lname", "color"),
+        "instance_id": "annoid",
+        "sample_id": APDBTCONST.SAMPLEID,
         "geometry_id": APDBTCONST.GANNO,
         TABLE_NAME: APDBTCONST.ANNOTATIONS,
-        "kwargs": {
-            APDBTCONST.SAMPLEID: FILTER_DEFAULTS[APDBTCONST.SAMPLEID],
-            APDBTCONST.LNAME: FILTER_DEFAULTS[APDBTCONST.LNAME],
+        APDBTCONST.SAMPLEID: "<self>",
+        APDBTCONST.LNAME: {
+            "lname": ("SegError", "outline"),
+            "table_name": "annotations",
+            "include": False,
         },
     }
     #
@@ -163,52 +131,46 @@ class APDCONST:
         ),
         "coordinate_ids": APDBTCONST.CELL_POSITIONS,
         "instance_id": APDBTCONST.CELLID,
-        "region_id": APDBTCONST.SAMPLEID,
+        "sample_id": APDBTCONST.SAMPLEID,
         TABLE_NAME: APDBTCONST.CELLTAG,
-        "kwargs": {
-            APDBTCONST.SAMPLEID: FILTER_DEFAULTS[APDBTCONST.SAMPLEID],
-        },
+        APDBTCONST.SAMPLEID: "<self>",
     }
     #
     CELL_POSITIONS_DEFAULTS = {
         "columns": (),
         "instance_id": APDBTCONST.CELLID,
-        "region_id": APDBTCONST.SAMPLEID,
+        "sample_id": APDBTCONST.SAMPLEID,
         "geometry_id": APDBTCONST.POS,
         TABLE_NAME: APDBTCONST.CELLTAG,
-        "kwargs": {
-            APDBTCONST.SAMPLEID: FILTER_DEFAULTS[APDBTCONST.SAMPLEID],
-        },
+        APDBTCONST.SAMPLEID: "<self>",
     }
     #
     CELL_BOUNDARIES_DEFAULTS = {
         "columns": (),
         "instance_id": APDBTCONST.CELLID,
-        "region_id": APDBTCONST.SAMPLEID,
+        # "sample_id": APDBTCONST.SAMPLEID,
         "geometry_id": APDBTCONST.GEOM,
         TABLE_NAME: APDBTCONST.CELLGEOM,
-        "kwargs": {
-            APDBTCONST.BTYPE: FILTER_DEFAULTS[APDBTCONST.BTYPE],
-        },
+        "btype": {"btype": 0, "table_name": "cellgeom"},
     }
     #
     ELEMENT_DEFAULTS = {
-        ANNOTATIONS: ANNOTATIONS_DEFAULTS,
-        CELLS_TABLE: CELL_TABLE_DEFAULTS,
-        CELLS_POSITIONS: CELL_POSITIONS_DEFAULTS,
-        CELLS_BOUNDARIES: CELL_BOUNDARIES_DEFAULTS,
+        SIDUSCONST.ANNOTATIONS: ANNOTATIONS_DEFAULTS,
+        MODALITYCONST.MIF_MODALITY_ID: CELL_TABLE_DEFAULTS,
+        SIDUSCONST.CELLS_POSITIONS: CELL_POSITIONS_DEFAULTS,
+        SIDUSCONST.CELLS_BOUNDARIES: CELL_BOUNDARIES_DEFAULTS,
     }
     #
     REQUIRED_COLUMNS = {
-        ANNOTATIONS: ("region_id", "instance_id", "geometry_id"),
-        CELLS_TABLE: (
-            "region_id",
+        SIDUSCONST.ANNOTATIONS: ("sample_id", "instance_id", "geometry_id"),
+        MODALITYCONST.MIF_MODALITY_ID: (
+            "sample_id",
             "instance_id",
             "coordinate_ids",
             "expression_ids",
         ),
-        CELLS_POSITIONS: ("region_id", "instance_id", "geometry_id"),
-        CELLS_BOUNDARIES: ("region_id", "instance_id", "geometry_id"),
+        SIDUSCONST.CELLS_POSITIONS: ("sample_id", "instance_id", "geometry_id"),
+        SIDUSCONST.CELLS_BOUNDARIES: ("instance_id", "geometry_id"),
     }
     #
     IMAGE_COL_KEYS = "level"
@@ -253,6 +215,7 @@ class APDBWSICONST:
     AKY_PD1_PDL1_AXIS_PANEL = "AKY PD1/PDL1 Axis Panel"
     TBET_EOMES_PANEL = "T-bet/EOMES"
     PD1_ROLL_CALL_FOXP3_PANEL = "PD1 Roll Call (FoxP3) Panel"
+    PD1_ROLL_CALL_KI67_PANEL = "PD1 Roll Call (Ki67) Panel"
     REGRESSION_PANEL = "Regression Panel"
     BMS_PD1_PDL1_AXIS_PANEL = "BMS PD1/PDL1 Axis Panel"
 
@@ -294,6 +257,15 @@ class APDBWSICONST:
             METHOD: AUTOMATED_METHOD,
             PANEL: PD1_ROLL_CALL_FOXP3_PANEL,
             STAINCONFIG: 3,
+            XLEVEL: 1,
+        },
+        "wsi05": {
+            TISSUE: MCC,
+            COHORT: 3,
+            MACHINE: JHUPOLARIS_2,
+            METHOD: AUTOMATED_METHOD,
+            PANEL: PD1_ROLL_CALL_KI67_PANEL,
+            STAINCONFIG: 5,
             XLEVEL: 1,
         },
         "wsi06": {

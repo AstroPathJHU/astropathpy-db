@@ -2,13 +2,15 @@
 
 from typing import Optional
 
+import numpy
+from pandas import DataFrame
 from sqlalchemy import text
 from sqlalchemy.orm import aliased
 
-from .analysis_utils import DatabaseAnalysisBase
+from .analysis_utils import AnalysisBase
 
 
-class CellCounts(DatabaseAnalysisBase):
+class CellCounts(AnalysisBase):
     """Class for methods to parse expression histogram inputs"""
 
     def build_and_run_query(self):
@@ -59,7 +61,7 @@ class CellCounts(DatabaseAnalysisBase):
         )
 
 
-class CellDensities(DatabaseAnalysisBase):
+class CellDensities(AnalysisBase):
     """Class for methods to parse expression histogram inputs"""
 
     def build_and_run_query(self):
@@ -112,15 +114,19 @@ class CellDensities(DatabaseAnalysisBase):
         )
 
 
-class XYExpressions(DatabaseAnalysisBase):
+class XYExpressions(AnalysisBase):
     """Class for methods to parse expression histogram inputs"""
 
     def __init__(
         self, *args, xopal="cmembrane520", yopal="cmembrane540", **kwargs
     ):
         super().__init__(*args, **kwargs)
-        self._xopal = xopal
-        self._yopal = yopal
+        self._xopal = self._validate_opal_input(
+            xopal, self.astrodb.cellmeta.expression_columns
+        )
+        self._yopal = self._validate_opal_input(
+            yopal, self.astrodb.cellmeta.expression_columns
+        )
 
     def build_and_run_query(self):
         """build and run the query"""
@@ -139,22 +145,27 @@ class XYExpressions(DatabaseAnalysisBase):
         return query
 
 
-class ExpressionHistogram(DatabaseAnalysisBase):
+class ExpressionHistogram(AnalysisBase):
     """Class for methods to parse expression histogram inputs"""
 
     def __init__(
         self,
         *args,
         opal: Optional[str] = "cmembrane520",
+        epsilon: Optional[float] = 0,
         step_size: Optional[float] = 0.05,
         **kwargs,
     ):
         super().__init__(*args, **kwargs)
         self._opal = opal
+        self._epsilon = epsilon
         self._step_size = step_size
 
     def build_and_run_query(self):
         """build and run the query"""
+        self._opal = self._validate_opal_input(
+            self._opal, self.astrodb.cellmeta.expression_columns
+        )
         queries = []
         queries.append(self._build_flux_query())
         queries.append(self._histogram_query())
@@ -164,7 +175,7 @@ class ExpressionHistogram(DatabaseAnalysisBase):
         """build histogram query"""
         columns = f"""
             count (*) as c, floor(
-                log({self._opal})/{self._step_size}
+                log({self._opal} + {self._epsilon}) / {self._step_size}
             ) * {self._step_size} as flux
         """
         query = self.astrodb.load_query_init(
@@ -175,7 +186,8 @@ class ExpressionHistogram(DatabaseAnalysisBase):
         #
         groupby = text(
             f"""
-            floor(log({self._opal})/{self._step_size}) * {self._step_size}
+            floor(log({self._opal} + {self._epsilon}) /
+                {self._step_size}) * {self._step_size}
             """
         )
         #
@@ -206,7 +218,7 @@ class ExpressionHistogram(DatabaseAnalysisBase):
             SELECT top ((@Max-@Min+1)*@st) cellid
             from dbo.celltag
             declare @allcells bigint = (select sum(c) allcells from #flux)
-            select t.mids mids, COALESCE(c, 0) counts,
+            select t.mids midpoints, COALESCE(c, 0) counts,
                 COALESCE(cast(c as float), 0) / @allcells as density
             from #flux f right outer join (
                 select (@min+(id/cast(@st as float))-@ss) mids, cellid
@@ -215,8 +227,43 @@ class ExpressionHistogram(DatabaseAnalysisBase):
             order by 1
         """
 
+    def build_from_sdata(self):
+        """build the histogram from spatialdata object"""
+        filtered_adata = self._filter_sdata(self.sdata[self._table_name])
+        #
+        self._opal = self._validate_opal_input(
+            self._opal, filtered_adata.var.index.tolist()
+        )
+        ind = filtered_adata.var.index.get_loc(self._opal)
+        hist_input = numpy.log(filtered_adata.X[:, ind] + self._epsilon)
+        #
+        hist_data = self.__get_hist(hist_input)
+        self.output_data = DataFrame(
+            numpy.stack(hist_data, axis=1),
+            columns=["midpoints", "density", "counts"],
+        )
 
-class DistanceHistogram(DatabaseAnalysisBase):
+    def __get_hist(self, d):
+        limits = numpy.squeeze(numpy.array([-5, 5]))
+        bins = numpy.floor(
+            (limits[1] - limits[0] + 1) / self._step_size
+        ).astype("int32")
+        counts, edges = numpy.histogram(
+            d, bins=bins, range=limits, density=False
+        )
+        ediff = abs(edges[1] - edges[0]) / 2
+        new_edges = edges[0:-1] - ediff
+        return new_edges, counts / counts.sum(), counts
+
+    def compute_metric(self):
+        """compute the histogram"""
+        if self.astrodb is not None:
+            self.build_and_run_query()
+        else:
+            self.build_from_sdata()
+
+
+class DistanceHistogram(AnalysisBase):
     """Class for methods to parse expression histogram inputs"""
 
     def __init__(
@@ -378,7 +425,7 @@ def get_expression_histogram(*args, **kwargs):
 
     """
     histobj = ExpressionHistogram(*args, **kwargs)
-    histobj.build_and_run_query()
+    histobj.compute_metric()
     return histobj.output_data
 
 

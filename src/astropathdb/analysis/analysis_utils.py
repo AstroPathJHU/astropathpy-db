@@ -2,6 +2,8 @@
 
 import functools
 
+from spatialdata import SpatialData
+
 from ..db_io.build_astrodb import AstroDB
 
 
@@ -21,7 +23,7 @@ def alias(aliases):
     return decorator
 
 
-class DatabaseAnalysisBase:
+class AnalysisBase:
     """base class for tools
 
     Args:
@@ -29,11 +31,50 @@ class DatabaseAnalysisBase:
         kwargs: Filters for datatype in the for of the SQL filters
     """
 
-    def __init__(self, astrodb: AstroDB = None, **data_filters):
+    def __init__(
+        self,
+        sdata: SpatialData = None,
+        astrodb: AstroDB = None,
+        table_name=None,
+        **data_filters,
+    ):
         #
         self.output_data = None
+        self.sdata = sdata
         self.astrodb = astrodb
         #
-        self._data_filters = self.astrodb.update_filter_dict(
-            **dict(data_filters)
-        )
+        if astrodb is not None:
+            self._data_filters = self.astrodb.update_filter_dict(
+                **dict(data_filters)
+            )
+        else:
+            self._data_filters = dict(data_filters)
+            if table_name is None or sdata is None:
+                raise ValueError(
+                    "Must pass both a table_name & spatialdata or astrodb"
+                )
+        #
+        self._table_name = table_name
+
+    @staticmethod
+    def _validate_opal_input(opal, cols):
+        opal = str(opal)
+        if opal not in cols:
+            opal = [col for col in cols if opal == col[-len(opal) :]]
+            if len(opal) != 1:
+                raise ValueError(f"opal input {opal} is not valid")
+            opal = opal[0]
+        return opal
+
+    def _filter_sdata(self, adata):
+        for n, f in self._data_filters.items():
+            #
+            if n not in adata.obs.columns:
+                raise ValueError(f"{n} filter not valid")
+                # add all checks on filters
+            filter_value = f.get("val", f.get(n, None))
+            if filter_value is None:
+                raise ValueError(f"{n} filter is not valid")
+            adata = adata[adata.obs[n] == filter_value]
+        #
+        return adata

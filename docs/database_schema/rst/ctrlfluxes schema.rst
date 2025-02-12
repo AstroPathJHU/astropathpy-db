@@ -42,6 +42,14 @@ Ctrlfluxes Table
          :header-rows: 1
          :class: longtable
 
+   .. tab-item:: WSI05
+
+      .. csv-table:: WSI05 Ctrlfluxes Schema
+         :file: ./../csv/wsi05/ctrlfluxes schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI06
 
       .. csv-table:: WSI06 Ctrlfluxes Schema
