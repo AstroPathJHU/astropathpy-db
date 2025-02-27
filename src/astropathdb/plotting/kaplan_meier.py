@@ -59,7 +59,6 @@ class KaplanMeierPlot:
         """
         Calculate the survival curve for a group of patients
         """
-        #
         patient_group.sort_values(self.time_col, inplace=True)
         times = []
         estimates = []

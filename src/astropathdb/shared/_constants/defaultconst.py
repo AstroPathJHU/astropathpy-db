@@ -12,7 +12,7 @@ class APDBREF:
     WSI01 = "wsi01"
     SQL_QUERY = DCONST.EMPTY_STRING
 
-    CREDS_FILEPATH = "../../../../scicreds/sciserver_creds.txt"
+    CREDS_FILEPATH = "../../../../scicreds/sciserver_wcreds.txt"
 
     GEOM_WKT_NAME = "wkt"
 
