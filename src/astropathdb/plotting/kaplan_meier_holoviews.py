@@ -1,5 +1,6 @@
 import param
 import holoviews as hv
+
 import pandas as pd
 from ..analysis import group_patients_for_survival_analysis
 
@@ -21,10 +22,10 @@ class KaplanMeier(param.Parameterized):
         self._sanity_check()
 
     @param.depends("bad_cohort_cutoff", "good_cohort_cutoff", "patient_data")
-    def _group_patients(self):
+    def _group_patients(self, bad_cohort_cutoff, good_cohort_cutoff):
         return group_patients_for_survival_analysis(
             patient_data=self.patient_data,
-            cutoffs=[self.bad_cohort_cutoff, self.good_cohort_cutoff],
+            cutoffs=[bad_cohort_cutoff, good_cohort_cutoff],
         )
 
     def _sanity_check(self) -> None:
@@ -61,3 +62,23 @@ class KaplanMeier(param.Parameterized):
         times.append(patient_group[self.time_col].max())
         estimates.append(estimates[-1])
         return pd.DataFrame({"time": times, "survival": estimates})
+
+    @param.depends("bad_cohort_cutoff", "good_cohort_cutoff", "patient_data")
+    def plot_survival(self):
+        patient_groups = self._group_patients(
+            bad_cohort_cutoff=self.bad_cohort_cutoff,
+            good_cohort_cutoff=self.good_cohort_cutoff,
+        )
+        curves = []
+        groups = patient_groups["group"].unique()
+        for group in groups:
+            patients = patient_groups[patient_groups["group"] == group]
+            survival_data = self._calculate_survival(patients)
+            curve = hv.Curve(survival_data, "time", "survival").opts(
+                xlabel="Time (months)",
+                ylabel="Survival Rate",
+                interpolation="steps-post",
+                ylim=(0, 1),
+            )
+            curves.append(curve)
+        return hv.Overlay(curves)
