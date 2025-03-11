@@ -64,13 +64,14 @@ class KaplanMeier(param.Parameterized):
         return pd.DataFrame({"time": times, "survival": estimates})
 
     @param.depends("bad_cohort_cutoff", "good_cohort_cutoff", "patient_data")
-    def plot_survival(self):
+    def plot_survival(self) -> hv.Overlay:
         patient_groups = self._group_patients(
             bad_cohort_cutoff=self.bad_cohort_cutoff,
             good_cohort_cutoff=self.good_cohort_cutoff,
         )
         curves = []
         groups = patient_groups["group"].unique()
+        groups.sort()
         for group in groups:
             patients = patient_groups[patient_groups["group"] == group]
             survival_data = self._calculate_survival(patients)
