@@ -32,7 +32,7 @@ from ..logging import astropathdb_logger
 CELL_ELEMENTS = [
     SIDUSCONST.CELLS_BOUNDARIES,
     SIDUSCONST.CELLS_POSITIONS,
-    MODALITYCONST.MIF_MODALITY_ID,
+    MODALITYCONST.MIF_DATATYPE,
 ]
 
 
@@ -320,7 +320,7 @@ class ElementQuery:
         #
         self._parse_element_input(element_id, input_kwargs)
         #
-        if element_id == MODALITYCONST.MIF_MODALITY_ID:
+        if element_id == MODALITYCONST.MIF_DATATYPE:
             self.results_key = self.keys.get("coordinate_ids")[0]
         else:
             self.results_key = self.keys.get("geometry_id")
@@ -591,7 +591,7 @@ class AstroSample(AstroDB):
 
     def _add_cells_table(self, sample, parsed_results):
         #
-        table_id = MODALITYCONST.MIF_MODALITY_ID
+        table_id = MODALITYCONST.MIF_DATATYPE
         #
         if table_id not in parsed_results:
             return
@@ -623,7 +623,8 @@ class AstroSample(AstroDB):
             cells=cells,
             label=sidus_element_label(sample, table_id, True),
             datatype_key=table_id,
-            merged_key=MODALITYCONST.MIF_MODALITY_MERGED_KEY,
+            modality_key="astropath_mIF",
+            merged_key=MODALITYCONST.MIF_MERGED_KEY,
             **self.__elements[table_id].keys,
         )
 
@@ -846,7 +847,7 @@ class AstroSample(AstroDB):
         self._parse_element_input(SIDUSCONST.IMAGES, image)
         self._parse_element_input(SIDUSCONST.ANNOTATIONS, annotations)
         self._parse_element_input(SIDUSCONST.CELLS_BOUNDARIES, cells_boundaries)
-        self._parse_element_input(MODALITYCONST.MIF_MODALITY_ID, cells_table)
+        self._parse_element_input(MODALITYCONST.MIF_DATATYPE, cells_table)
         self._parse_element_input(SIDUSCONST.CELLS_POSITIONS, cells_positions)
         #
         query_results = self._query_init_elements()
