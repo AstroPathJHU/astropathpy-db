@@ -28,6 +28,12 @@
 .. |conda| replace:: `conda`_
 .. _conda: https://anaconda.org/anaconda/conda
 
+.. |dask| replace:: `dask`_
+.. _dask: https://www.dask.org/
+
+.. |datashader| replace:: `datashader`_
+.. _datashader: https://datashader.org/
+
 .. |fix pip| replace:: `How To Fix 'Pip' Is Not Recognized As An Internal Or External Command`_
 .. _How To Fix 'Pip' Is Not Recognized As An Internal Or External Command: https://www.alphr.com/pip-is-not-recognized-as-an-internal-or-external-command/
 
@@ -89,3 +95,6 @@
 
 .. |vscode| replace:: `VSCode`_
 .. _VSCode: https://code.visualstudio.com/
+
+.. |xarray| replace:: `xarray`_
+.. _xarray: https://docs.xarray.dev/en/stable/

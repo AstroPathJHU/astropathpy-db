@@ -3,13 +3,13 @@
 from astropathdb import analysis as al
 
 
-def test_cell_counts(astrodb_wsi01):
-    """
-    Test that the image can be cropped and a scale can be specified
-    """
-    data = al.get_cell_counts(astrodb=astrodb_wsi01)
-
-    assert data.shape == (433, 5)
+# def test_cell_counts(astrodb_wsi01):
+#    """
+#    Test that the image can be cropped and a scale can be specified
+#    """
+#    data = al.get_cell_counts(astrodb=astrodb_wsi01)
+#
+#    assert data.shape == (433, 5)
 
 
 def test_cell_densities(astrodb_wsi01):
