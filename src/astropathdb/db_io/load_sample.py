@@ -16,10 +16,18 @@ import numpy
 from pandas import concat
 from sidus.io import add_table_from_dataframe
 from sidus.tools.sdata_utils import sidus_element_label
-from sidus.shared._constants import SIDUSCONST, MODALITYCONST, SpatialDataCONST
+from sidus.shared._constants import (
+    SIDUSCONST,
+    MODALITYCONST,
+    SpatialDataCONST as SDCONST,
+)
 from spatialdata import SpatialData
 from spatialdata.models import Image2DModel, ShapesModel, PointsModel
-from spatialdata.transformations.transformations import Identity, Scale
+from spatialdata.transformations.transformations import (
+    Identity,
+    Scale,
+    Sequence,
+)
 from spatialdata.transformations._utils import compute_coordinates
 from xarray import DataTree
 
@@ -89,27 +97,36 @@ class SampleBaseImage:
         chunk = numpy.zeros(
             (len(z_range), chunk_size[0], chunk_size[1]), dtype=numpy.uint8
         )
-        y_range = range(start_positions[0], start_positions[0] + num_tiles[0])
-        x_range = range(start_positions[1], start_positions[1] + num_tiles[1])
         #
         for z_idx, z in enumerate(z_range):
-            for i, y_offset in enumerate(y_range):
-                for j, x_offset in enumerate(x_range):
+            for i, y_offset in enumerate(
+                range(start_positions[0], start_positions[0] + num_tiles[0])
+            ):
+                for j, x_offset in enumerate(
+                    range(start_positions[1], start_positions[1] + num_tiles[1])
+                ):
                     img_key = (x_offset, y_offset, z)
                     if img_key in img_dict:
+                        #
                         tile = self.__hex_to_image(img_dict[img_key])
+                        #
+                        i_edge = (i * IMGCONST.N_PIXELS_IN_TILE) + tile.shape[0]
+                        j_edge = (j * IMGCONST.N_PIXELS_IN_TILE) + tile.shape[1]
+                        #
+                        if i_edge > chunk_size[0]:
+                            i_tile_edge = (
+                                chunk_size[0] - i * IMGCONST.N_PIXELS_IN_TILE
+                            )
+                            tile = tile[:i_tile_edge, :]
+                        if j_edge > chunk_size[1]:
+                            j_tile_edge = (
+                                chunk_size[1] - j * IMGCONST.N_PIXELS_IN_TILE
+                            )
+                            tile = tile[:, :j_tile_edge]
                         chunk[
                             z_idx,
-                            i
-                            * IMGCONST.N_PIXELS_IN_TILE : (
-                                i * IMGCONST.N_PIXELS_IN_TILE
-                            )
-                            + tile.shape[0],
-                            j
-                            * IMGCONST.N_PIXELS_IN_TILE : (
-                                j * IMGCONST.N_PIXELS_IN_TILE
-                            )
-                            + tile.shape[1],
+                            i * IMGCONST.N_PIXELS_IN_TILE : i_edge,
+                            j * IMGCONST.N_PIXELS_IN_TILE : j_edge,
                         ] = tile
         return chunk
 
@@ -144,8 +161,8 @@ class SampleBaseImage:
     def __retrieve_chunk(self, level, start_positions, chunk_size, z_range):
         #
         num_tiles = (
-            chunk_size[0] // IMGCONST.N_PIXELS_IN_TILE,
-            chunk_size[1] // IMGCONST.N_PIXELS_IN_TILE,
+            math.ceil(chunk_size[0] / IMGCONST.N_PIXELS_IN_TILE),
+            math.ceil(chunk_size[1] / IMGCONST.N_PIXELS_IN_TILE),
         )
         #
         img_dict = self.__query_img(
@@ -162,19 +179,18 @@ class SampleBaseImage:
         )
 
     @staticmethod
-    def __find_chunk_size(idx, direction, level_bounds):
+    def __find_chunk_size(idx, max_shape):
         _start = idx * IMGCONST.CHUNK_SIZE
         _end = min(
             _start + IMGCONST.CHUNK_SIZE,
-            (level_bounds[direction] + 1) * IMGCONST.N_PIXELS_IN_TILE,
+            max_shape,
         )
         return _end - _start
 
-    def _create_dask_img(self, level_bounds, level, z_range):
+    def _create_dask_img(self, image_tiles, level, z_range, image_edge):
         # ymin, xmin, ymax, xmax
         #
-        y_tiles = range(0, level_bounds[0] + 1, IMGCONST.TILES_PER_CHUNK)
-        x_tiles = range(0, level_bounds[1] + 1, IMGCONST.TILES_PER_CHUNK)
+        chunk_range = range(0, image_tiles, IMGCONST.TILES_PER_CHUNK)
         #
         chunks = [
             [
@@ -183,21 +199,21 @@ class SampleBaseImage:
                         level,
                         (y, x),
                         (
-                            self.__find_chunk_size(y_idx, 0, level_bounds),
-                            self.__find_chunk_size(x_idx, 1, level_bounds),
+                            self.__find_chunk_size(y_idx, image_edge),
+                            self.__find_chunk_size(x_idx, image_edge),
                         ),
                         z_range,
                     ),
                     shape=(
                         len(z_range),
-                        self.__find_chunk_size(y_idx, 0, level_bounds),
-                        self.__find_chunk_size(x_idx, 1, level_bounds),
+                        self.__find_chunk_size(y_idx, image_edge),
+                        self.__find_chunk_size(x_idx, image_edge),
                     ),
                     dtype=numpy.uint8,
                 )
-                for x_idx, x in enumerate(x_tiles)
+                for x_idx, x in enumerate(chunk_range)
             ]
-            for y_idx, y in enumerate(y_tiles)
+            for y_idx, y in enumerate(chunk_range)
         ]
 
         return da.block(chunks)
@@ -206,35 +222,38 @@ class SampleBaseImage:
         #
         _scale = IMGCONST.N_PIXELS_IN_TILE / pow(2, 17 - level)
         #
-        row_mask = (shape[APDBTCONST.LEVEL] == level) & (
-            shape[APDBTCONST.SAMPLEID] == self.__sampleid
-        )
+        transform = Identity()
+        if level == 9:
+            transform = Identity()
+        else:
+            transform = Sequence(
+                [
+                    Scale(
+                        [1 / _scale, 1 / _scale],
+                        axes=(APDBTCONST.X, APDBTCONST.Y),
+                    ),
+                    Identity(),
+                ]
+            )
         #
-        level_bounds = (
-            shape.loc[row_mask, APDBTCONST.Y].max(),
-            shape.loc[row_mask, APDBTCONST.X].max(),
-        )
+        image_tiles = int(math.floor(shape * _scale) + 1)
+        image_edge = int(((shape + 1) * IMGCONST.N_PIXELS_IN_TILE) * _scale)
         #
         dd = Image2DModel.parse(
-            self._create_dask_img(level_bounds, level, z_range),
+            self._create_dask_img(image_tiles, level, z_range, image_edge),
             dims=("c", APDBTCONST.Y, APDBTCONST.X),
             scale={APDBTCONST.X: 1 / _scale, APDBTCONST.Y: 1 / _scale},
-            transformations={
-                f"scale{9-level}": Identity(),
-                "scale0": Scale(
-                    [1 / _scale, 1 / _scale], axes=(APDBTCONST.X, APDBTCONST.Y)
-                ),
-            },
+            transformations={SDCONST.GLOBAL_CS: transform},
         )
         #
         return dd.to_dataset(name="image", promote_attrs=True)
-        # DataTree(name=f"scale{9-level}", parent=dt, data=dd)
 
     def _get_sample_img_dims(self):
         sql = f"""
-            SELECT DISTINCT {APDBTCONST.X}, {APDBTCONST.Y}, {APDBTCONST.LEVEL}
+            SELECT max({APDBTCONST.X}), max({APDBTCONST.Y})
             FROM {APDBTCONST.DBO}.{APDBTCONST.ZOOMC}
-            WHERE {APDBTCONST.SAMPLEID} = {self.__sampleid};
+            WHERE {APDBTCONST.SAMPLEID} = {self.__sampleid}
+            GROUP BY {APDBTCONST.SAMPLEID};
             SELECT DISTINCT {APDBTCONST.ZTYPE}
             FROM {APDBTCONST.DBO}.{APDBTCONST.ZOOMC}
             WHERE {APDBTCONST.SAMPLEID} = {self.__sampleid}
@@ -266,20 +285,14 @@ class SampleBaseImage:
         """
         if tile_dims is None:
             tile_dims = self._get_sample_img_dims()
-        # dt = DataTree(name="multiscale")
-        # for level in range(9, -1, -1):
-        #    self._add_scale(
-        #        tile_dims[0], level, tile_dims[1][APDBTCONST.ZTYPE].unique(),
-        #        dt
-        #    )
-        # return compute_coordinates(dt)
+
         #
         data_objects = {}
         for level in range(9, -1, -1):
             data_objects[f"scale{9-level}"] = self._add_scale(
-                tile_dims[0],
+                max(tile_dims[0].values[0]),
                 level,
-                tile_dims[1][APDBTCONST.ZTYPE].unique(),
+                tile_dims[1][APDBTCONST.ZTYPE],
             )
 
         return compute_coordinates(DataTree.from_dict(data_objects))
@@ -428,11 +441,10 @@ class AstroSample(AstroDB):
         super().__init__(*args, **kwargs)
         self.__sdata = sdata
         self.__elements = {}
-        #
-        self.sampleids = (
-            [sampleid] if isinstance(sampleid, (int, str)) else sampleid
-        )
         self.cells_sampleids = []
+        #
+        sampleid = [sampleid] if isinstance(sampleid, (int, str)) else sampleid
+        self.sampleids = [int(sample) for sample in sampleid]
 
     @classmethod
     def from_astrodb(
@@ -573,7 +585,7 @@ class AstroSample(AstroDB):
         )
         _lbl = sidus_element_label(sample, element_id, True)
         self.__sdata[_lbl] = ShapesModel.parse(
-            geoms, transformations=SpatialDataCONST.DEF_SHAPE_TRANSFORMATIONS
+            geoms, transformations=SDCONST.DEF_SHAPE_TRANSFORMATIONS
         )
 
     def _load_cell_points(self, sample, cells, pos_cols):
@@ -585,7 +597,7 @@ class AstroSample(AstroDB):
         )
         self.__sdata[points_label] = PointsModel.parse(
             positions,
-            transformations=SpatialDataCONST.DEF_SHAPE_TRANSFORMATIONS,
+            transformations=SDCONST.DEF_SHAPE_TRANSFORMATIONS,
         )
         return points_label
 
@@ -683,7 +695,7 @@ class AstroSample(AstroDB):
             shape = self.convert_to_geom(annos_sample, geometry_id=geom_key)
             self.__sdata.shapes[_lbl] = ShapesModel.parse(
                 shape,
-                transformations=SpatialDataCONST.DEF_SHAPE_TRANSFORMATIONS,
+                transformations=SDCONST.DEF_SHAPE_TRANSFORMATIONS,
             )
 
     def _load_images(self, query_results):
@@ -692,21 +704,26 @@ class AstroSample(AstroDB):
             return  # {}
         #
         ztypes = None
-        levels = None
+        zoom_dims = None
         #
         for query_result in query_results:
             if "ztype" in query_result.columns:
                 ztypes = query_result
-            elif "level" in query_result.columns:
-                levels = query_result
+            elif "max_x" in query_result.columns:
+                zoom_dims = query_result
         #
         samples = self.__elements[SIDUSCONST.IMAGES].sampleids
         #
         for sample in samples:
             _lbl = sidus_element_label(sample, SIDUSCONST.IMAGES, True)
+            #
+            zoom_dim = zoom_dims.loc[
+                zoom_dims["sampleid"] == sample, ["max_x", "max_y"]
+            ]
+            #
             self.__sdata[_lbl] = SampleBaseImage(
                 self, sample
-            ).build_multiscale_datatree_image([levels, ztypes])
+            ).build_multiscale_datatree_image([zoom_dim, ztypes])
         # return images
 
     def _image_dims_query(self) -> list:
@@ -729,20 +746,16 @@ class AstroSample(AstroDB):
         return [
             self.select(
                 APDBTCONST.SAMPLEID,
-                APDBTCONST.X,
-                APDBTCONST.Y,
-                APDBTCONST.LEVEL,
+                f"max({APDBTCONST.X}) as max_x",
+                f"max({APDBTCONST.Y}) as max_y",
                 table_name=APDBTCONST.ZOOMC,
             )
-            .distinct()
-            .sampleid_filter(samples),
+            .sampleid_filter(samples)
+            .group_by(APDBTCONST.SAMPLEID),
             self.select(
-                APDBTCONST.SAMPLEID,
                 APDBTCONST.ZTYPE,
                 table_name=APDBTCONST.ZOOMC,
-            )
-            .distinct()
-            .sampleid_filter(samples),
+            ).distinct(),
         ]
 
     def _cell_range_query(self) -> list:
@@ -860,7 +873,7 @@ class AstroSample(AstroDB):
 # pylint: disable=inconsistent-return-statements
 @_docstring.interpd
 def load_astrosample(
-    sampleid: Union[int, str, Iterable[Any]],
+    sampleid: Union[int, str, Iterable[str, int]],
     sdata: Optional[SpatialData] = None,
     astrodb: Optional[AstroDB] = None,
     database: Optional[str] = None,

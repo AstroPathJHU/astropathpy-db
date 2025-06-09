@@ -4,6 +4,7 @@ basic class for graphing and visualizing things
 
 from typing import Optional, Union
 
+import numpy as np
 import pandas
 from scipy.stats import mannwhitneyu, ranksums
 
@@ -36,11 +37,10 @@ class HotSpotAUC:
     @staticmethod
     def __handle_default_mappings(variable, default_mapping):
         #
-        if variable is not None and isinstance(variable, str):
+        if isinstance(variable, str):
             if variable == "axis_defaults":
                 return default_mapping
-            return [variable]
-        return variable
+        return variable if isinstance(variable, list) else [variable]
 
     def __handle_default_negative_correlations(self, negative_correlations):
         self.__negative_correlations = self.__handle_default_mappings(
@@ -131,47 +131,46 @@ class HotSpotAUC:
         #
         for expression, key in self.__comparison_type.items():
             filtered_hotspot_data = filtered_hotspot_data[
-                filtered_hotspot_data[f"expression_{key}"].str.contains(
-                    expression
+                filtered_hotspot_data[f"expression_{key}"].isin(
+                    (f"{expression}+", f"{expression}-")
                 )
             ]
         #
         # apply group filters, with the global_positive string first
         #
+        filters = []
+        #
         if "quantile" in self.__group_filters:
             for expression, key in self.__comparison_type.items():
-                filtered_hotspot_data = filtered_hotspot_data.drop(
-                    filtered_hotspot_data[
+                filters.append(
+                    ~(
                         (
                             filtered_hotspot_data[
                                 f"expression_{key}"
                             ].str.contains(r".*\+", regex=True)
                         )
                         & (filtered_hotspot_data[f"quantile_{key}"].isnull())
-                    ].index
+                    )
                 )
             self.__group_filters.remove("quantile")
         #
         if "binary" in self.__group_filters:
             for expression, key in self.__comparison_type.items():
-                filtered_hotspot_data = filtered_hotspot_data.drop(
-                    filtered_hotspot_data[
-                        (filtered_hotspot_data[f"quantile_{key}"].notnull())
-                    ].index
+                filters.append(
+                    filtered_hotspot_data[f"quantile_{key}"].isnull()
                 )
             self.__group_filters.remove("binary")
         #
         if self.__group_filters is not None and len(self.__group_filters) > 0:
             for expression, key in self.__comparison_type.items():
-                filtered_hotspot_data = filtered_hotspot_data.drop(
-                    filtered_hotspot_data[
-                        filtered_hotspot_data[f"phenotype_{key}"].isin(
-                            self.__group_filters
-                        )
-                    ].index
+                filters.append(
+                    ~filtered_hotspot_data[f"phenotype_{key}"].isin(
+                        self.__group_filters
+                    )
                 )
         #
-        return filtered_hotspot_data
+        filters = np.logical_and.reduce(filters)
+        return filtered_hotspot_data.loc[filters]
 
     def __compute_auc(self, filtered_hotspot_data):  # , 'all;PDL1-')
         # add grouping variable

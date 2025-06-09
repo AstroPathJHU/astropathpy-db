@@ -16,6 +16,7 @@ class SQLTYPECONST:
         "bigint",
         "smallint",
         "varchar",
+        "nvarchar",
         "binary",
         "decimal",
         "datetime",
