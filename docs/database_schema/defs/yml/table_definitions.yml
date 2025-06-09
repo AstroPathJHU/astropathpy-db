@@ -11,7 +11,7 @@ annotations:
     short_description: >- 
         This table contains the tissue annotations for each sampleid. 
     
-annotationsinfo:
+annotationinfo:
     short_description: >- 
         This table contains metadata information about annotations.
     long_description: >- 
