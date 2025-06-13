@@ -2,6 +2,7 @@
 Test that the image plotting methods work
 """
 
+from matplotlib import pyplot as plt
 from sidus import plotting as pl
 
 
@@ -10,6 +11,8 @@ def test_basic_showimage(astrosample_1):
     Default plotting
     """
     assert pl.ShowImage(sdata=astrosample_1).show() is None
+    #
+    plt.close("all")
 
 
 def test_plot_kwargs(astrosample_1):
@@ -25,6 +28,8 @@ def test_plot_kwargs(astrosample_1):
         ).show()
         is None
     )
+    #
+    plt.close("all")
 
 
 def test_scale_input(astrosample_1):
@@ -40,6 +45,8 @@ def test_scale_input(astrosample_1):
         ).show()
         is None
     )
+    #
+    plt.close("all")
 
 
 def test_axes_on(astrosample_1):
@@ -48,6 +55,8 @@ def test_axes_on(astrosample_1):
     """
     #
     assert pl.ShowImage(astrosample_1, axes_visible=True).show() is None
+    #
+    plt.close("all")
 
 
 def test_bounding_box(astrosample_1):
@@ -63,6 +72,8 @@ def test_bounding_box(astrosample_1):
         ).show()
         is None
     )
+    #
+    plt.close("all")
 
 
 def test_small_bounding_box(astrosample_1):
@@ -78,3 +89,5 @@ def test_small_bounding_box(astrosample_1):
         ).show()
         is None
     )
+    #
+    plt.close("all")

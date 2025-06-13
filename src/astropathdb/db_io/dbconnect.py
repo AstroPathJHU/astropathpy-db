@@ -224,6 +224,7 @@ class CasJobsTask:
             ]
             if len(dfs) == 1:
                 return dfs[0]
+            dfs = [df for df in dfs if not df.empty]
             if accept_format == CASJOBSDCONST.ACCEPT_PANDAS_CONCAT:
                 return concat(dfs, ignore_index=True)
             return dfs
@@ -867,11 +868,13 @@ class SciBase:
             :meth:`~.SciBase.gquery`:
                 - For implementation
         """
-        #
         astropathdb_logger.debug("start annotation conversion")
         #
         if geometry_id == "geometry":
             raise ValueError("geometry_id cannot equal geometry")
+        #
+        if isinstance(df, list):
+            df = concat(df, ignore_index=True)
         #
         if df[geometry_id].iloc[0][0:2] == "0x":
             geometries = from_wkb(
@@ -939,7 +942,6 @@ class SciBase:
         Args:
             table_name: the name of the table to pull
         """
-        #
         df = self.query(f"{SQLQCONST.SELECT_STAR_FROM}{table_name}")
         df.columns = map(str.lower, df.columns)
         return df
@@ -967,7 +969,6 @@ class DirectDBConnection:
             creds: a dictionary with username, password, IP and port
             database: database to connect to
         """
-        #
         self.dbengine = create_engine(
             f"""mssql+pymssql://{self.creds['username']}:{
                 self.creds['password']}@{self.creds['IP']}:{

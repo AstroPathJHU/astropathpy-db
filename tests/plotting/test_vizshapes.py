@@ -1,5 +1,6 @@
 """test show show shapes plotting"""
 
+from matplotlib import pyplot as plt
 from sidus import plotting as pl
 
 
@@ -9,6 +10,8 @@ def test_basic_showshapes_annotations(astrosample_1):
     """
     # basic
     assert pl.ShowShapes(astrosample_1, sampleid=1).show() is None
+    #
+    plt.close("all")
 
 
 def test_showshapes_no_image(astrosample_1):
@@ -19,6 +22,8 @@ def test_showshapes_no_image(astrosample_1):
     assert (
         pl.ShowShapes(astrosample_1, sampleid=1, imvisible=False).show() is None
     )
+    #
+    plt.close("all")
 
 
 def test_showshapes_shapes_kwargs(astrosample_1):
@@ -30,12 +35,15 @@ def test_showshapes_shapes_kwargs(astrosample_1):
         pl.ShowShapes(
             astrosample_1,
             sampleid=1,
-            column={"lname": "tumor"},
+            column="lname",
+            groups={"lname": "tumor"},
             shapes_kwargs={"cmap": ["tab:orange"], "alpha": 0.1},
             fig_kwargs={"dpi": 300},
         ).show()
         is None
     )
+    #
+    plt.close("all")
 
 
 def test_showshapes_scaling(astrosample_1):
@@ -49,6 +57,8 @@ def test_showshapes_scaling(astrosample_1):
         ).show()
         is None
     )
+    #
+    plt.close("all")
 
 
 def test_showshapes_bounding_box(astrosample_1):
@@ -65,6 +75,8 @@ def test_showshapes_bounding_box(astrosample_1):
         ).show()
         is None
     )
+    #
+    plt.close("all")
 
 
 def test_showshapes_cells_basic(astrosample_1_cells):
@@ -82,6 +94,8 @@ def test_showshapes_cells_basic(astrosample_1_cells):
         ).show()
         is None
     )
+    #
+    plt.close("all")
 
 
 def test_showshapes_cells_df_cmap(astrosample_1_cells, astrodb_wsi01):
@@ -94,15 +108,17 @@ def test_showshapes_cells_df_cmap(astrosample_1_cells, astrodb_wsi01):
             astrosample_1_cells,
             sampleid=1,
             bb=(32000, 15360, 33280, 16640),
+            column="ptype",
             shapes_kwargs={
                 "cells_kwargs": {
-                    "column": "ptype",
                     "cmap": astrodb_wsi01.cellmeta.phenotype,
                 }
             },
         ).show()
         is None
     )
+    #
+    plt.close("all")
 
 
 def test_showshapes_cells_df_and_element_id(astrosample_1_cells, astrodb_wsi01):
@@ -115,16 +131,18 @@ def test_showshapes_cells_df_and_element_id(astrosample_1_cells, astrodb_wsi01):
             astrosample_1_cells,
             sampleid=1,
             bb=(32000, 15360, 33280, 16640),
+            column="ptype",
             shapes_element_id="sampleid_1_cells_boundaries",
             shapes_kwargs={
                 "cells_kwargs": {
-                    "column": "ptype",
                     "cmap": astrodb_wsi01.cellmeta.phenotype,
                 }
             },
         ).show()
         is None
     )
+    #
+    plt.close("all")
 
 
 def test_basic_showshapes_cell_heatmap(astrosample_1_cells):
@@ -143,3 +161,5 @@ def test_basic_showshapes_cell_heatmap(astrosample_1_cells):
         ).show()
         is None
     )
+    #
+    plt.close("all")
