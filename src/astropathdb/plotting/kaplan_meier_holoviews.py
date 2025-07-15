@@ -6,10 +6,6 @@ import pandas as pd
 from ..analysis import group_patients_for_survival_analysis
 
 
-class CutoffInput(param.Parameterized):
-    cutoff = param.Number(default=7, bounds=(0, 10))
-
-
 class KaplanMeier(param.Parameterized):
     """
     A class for plotting Kaplan-Meier survival curves
@@ -29,12 +25,22 @@ class KaplanMeier(param.Parameterized):
         default=0.3, bounds=(0.1, 0.9), doc="Cutoff for good cohort"
     )
 
-    test_cutoff_obj = CutoffInput()
+    # good_cohort_cutoff_input = pn.widgets.FloatInput(
+    #     name="Good Cohort Cutoff",
+    #     value=7,
+    # )
 
-    test_cutoff_param = pn.Param(
-        test_cutoff_obj.param,
-        widgets={"cutoff": pn.widgets.FloatInput},
-    ).servable()
+    # bad_cohort_cutoff_input = pn.widgets.FloatInput(
+    #     name="Bad Cohort Cutoff",
+    #     value=7,
+    # )
+
+    # test_cutoff_obj = CutoffInput()
+
+    # test_cutoff_param = pn.Param(
+    #     test_cutoff_obj.param,
+    #     widgets={"cutoff": pn.widgets.FloatInput},
+    # ).servable()
 
     default_1 = {
         1: ["CD163;PDL1-", "Tumor;all", "Tumor;PDL1-"],
@@ -96,16 +102,44 @@ class KaplanMeier(param.Parameterized):
     event_col = param.String()
 
     def __init__(self, **params):
+
+        self.bad_cohort_cutoff_input = pn.widgets.FloatInput(
+            name="Bad Cohort Cutoff",
+            value=7,
+        )
+        self.good_cohort_cutoff_input = pn.widgets.FloatInput(
+            name="Good Cohort Cutoff",
+            value=7,
+        )
+
         super().__init__(**params)
+
+        self._sanity_check()
+
         self.param.bad_cohort_features.objects = params.get(
             "features", self.param.bad_cohort_features.objects
         )
         self.param.good_cohort_features.objects = params.get(
             "features", self.param.good_cohort_features.objects
         )
-        # self.param.bad_cohort_features.objects = bad_features
-        # self.param.good_cohort_features.objects = good_features
-        self._sanity_check()
+
+    def _handle_bad_cohort_cutoff_input(self) -> None:
+        """
+        Handle the bad cohort cutoff input change
+        """
+        new_value = self.bad_cohort_cutoff_input.value
+        if new_value > 1:
+            rounded_value = round(new_value)
+            self.bad_cohort_cutoff_input.value = rounded_value
+
+    def _handle_good_cohort_cutoff_input(self) -> None:
+        """
+        Handle the good cohort cutoff input change
+        """
+        new_value = self.good_cohort_cutoff_input.value
+        if new_value > 1:
+            rounded_value = round(new_value)
+            self.good_cohort_cutoff_input.value = rounded_value
 
     def _sanity_check(self) -> None:
         """
@@ -123,46 +157,6 @@ class KaplanMeier(param.Parameterized):
             assert (
                 feature in columns
             ), f"Feature {feature} not present in survival data"
-
-    # @param.depends("cutoff_type", watch=True)
-    # def _update_cutoffs(self) -> None:
-    #     if self.cutoff_type == "Integers":
-    #         self.bad_cohort_cutoff = param.Integer(
-    #             default=7, bounds=(1, 10), doc="Cutoff for bad cohort"
-    #         )
-    #         self.good_cohort_cutoff = param.Integer(
-    #             default=7, bounds=(1, 10), doc="Cutoff for good cohort"
-    #         )
-    #     else:
-    #         self.bad_cohort_cutoff = param.Number(
-    #             default=0.3, bounds=(0.1, 0.9), doc="Cutoff for bad cohort"
-    #         )
-    #         self.good_cohort_cutoff = param.Number(
-    #             default=0.3, bounds=(0.1, 0.9), doc="Cutoff for good cohort"
-    #         )
-
-    # def _enforce_cutoff_sums_to_one(self):
-    #     if self.cutoff_type == "Fractional":
-    #         sum_cutoffs = self.bad_cohort_cutoff + self.good_cohort_cutoff
-    #         if sum_cutoffs > 1:
-    #             self.bad_cohort_cutoff = 1 - self.good_cohort_cutoff
-
-    # @param.depends("bad_cohort_cutoff", "good_cohort_cutoff", watch=True)
-    # def _enforce_cutoff_behavior(self):
-    #     if self.good_cohort_cutoff >= 1:
-    #         self.good_cohort_cutoff = int(self.good_cohort_cutoff)
-    #     if self.bad_cohort_cutoff >= 1:
-    #         self.bad_cohort_cutoff = int(self.bad_cohort_cutoff)
-    #     if self.good_cohort_cutoff <= 0:
-    #         self.good_cohort_cutoff = 0.1
-    #     if self.bad_cohort_cutoff <= 0:
-    #         self.bad_cohort_cutoff = 0.1
-    #     if (
-    #         self.good_cohort_cutoff < 1
-    #         and self.bad_cohort_cutoff < 1
-    #         and self.good_cohort_cutoff + self.bad_cohort_cutoff > 1
-    #     ):
-    #         self.bad_cohort_cutoff = 1 - self.good_cohort_cutoff
 
     @param.depends("default_feature_groups_selector", watch=True)
     def _update_feature_groups(self):
@@ -223,48 +217,48 @@ class KaplanMeier(param.Parameterized):
         return pd.DataFrame({"time": times, "survival": estimates})
 
     @param.depends(
-        "bad_cohort_integer_cutoff",
-        "good_cohort_integer_cutoff",
-        "bad_cohort_fractional_cutoff",
-        "good_cohort_fractional_cutoff",
         "bad_cohort_features",
         "good_cohort_features",
         "patient_data",
-        "use_integer_cutoffs",
+        "bad_cohort_cutoff_input.value",
+        "good_cohort_cutoff_input.value",
         watch=True,
     )
     def _plot_survival_overlay(self) -> hv.Overlay:
-        if self.use_integer_cutoffs:
-            bad_cohort_cutoff = self.bad_cohort_integer_cutoff
-            good_cohort_cutoff = self.good_cohort_integer_cutoff
-        else:
-            bad_cohort_cutoff = self.bad_cohort_fractional_cutoff
-            good_cohort_cutoff = self.good_cohort_fractional_cutoff
 
-        patient_groups = self._group_patients(
-            bad_cohort_cutoff=bad_cohort_cutoff,
-            good_cohort_cutoff=good_cohort_cutoff,
-            bad_cohort_features=self.bad_cohort_features,
-            good_cohort_features=self.good_cohort_features,
-        )
+        self._handle_bad_cohort_cutoff_input()
+        self._handle_good_cohort_cutoff_input()
+
+        bad_cohort_cutoff = self.bad_cohort_cutoff_input.value
+        good_cohort_cutoff = self.good_cohort_cutoff_input.value
+
         curves = {}
-        groups = patient_groups["group"].unique()
-        groups.sort()
-        for group in groups:
-            patients = patient_groups[patient_groups["group"] == group]
-            survival_data = self._calculate_survival(patients)
-            label = (
-                "Bad Cohort"
-                if group == 1
-                else "Good Cohort" if group == 2 else "Intermediate Cohort"
+        if (bad_cohort_cutoff >= 1 and good_cohort_cutoff >= 1) or (
+            bad_cohort_cutoff < 1 and good_cohort_cutoff < 1
+        ):
+            patient_groups = self._group_patients(
+                bad_cohort_cutoff=bad_cohort_cutoff,
+                good_cohort_cutoff=good_cohort_cutoff,
+                bad_cohort_features=self.bad_cohort_features,
+                good_cohort_features=self.good_cohort_features,
             )
-            curve = hv.Curve(survival_data, "time", "survival").opts(
-                xlabel="Time (months)",
-                ylabel="Survival Rate",
-                interpolation="steps-post",
-                ylim=(0, 1),
-            )
-            curves[label] = curve
+            groups = patient_groups["group"].unique()
+            groups.sort()
+            for group in groups:
+                patients = patient_groups[patient_groups["group"] == group]
+                survival_data = self._calculate_survival(patients)
+                label = (
+                    "Bad Cohort"
+                    if group == 1
+                    else "Good Cohort" if group == 2 else "Intermediate Cohort"
+                )
+                curve = hv.Curve(survival_data, "time", "survival").opts(
+                    xlabel="Time (months)",
+                    ylabel="Survival Rate",
+                    interpolation="steps-post",
+                    ylim=(0, 1),
+                )
+                curves[label] = curve
         return hv.NdOverlay(curves).opts(
             title="Kaplan-Meier Survival Curves",
             legend_position="right",
@@ -280,15 +274,11 @@ class KaplanMeier(param.Parameterized):
         surival_dmap = hv.DynamicMap(self._plot_survival_overlay)
         return pn.Row(
             pn.Column(
-                self.param.bad_cohort_integer_cutoff,
-                self.param.good_cohort_integer_cutoff,
-                self.param.bad_cohort_fractional_cutoff,
-                self.param.good_cohort_fractional_cutoff,
-                self.param.use_integer_cutoffs,
+                self.good_cohort_cutoff_input,
+                self.bad_cohort_cutoff_input,
                 self.param.default_feature_groups_selector,
                 self.param.bad_cohort_features,
                 self.param.good_cohort_features,
-                self.test_cutoff_param,
             ),
             surival_dmap,
         )

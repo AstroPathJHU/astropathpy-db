@@ -40,6 +40,13 @@ class SurvivalAnalysisGroups:
             else sum(cutoffs) < num_patients
         )
 
+    def set_cutoff_type(self, cutoff_type) -> None:
+        """
+        Set the cutoff type for the analysis
+        """
+        assert cutoff_type in (int, float), "Cutoff type must be int or float"
+        self.fractional_cutoffs = cutoff_type == float
+
     def _sanity_check(self) -> None:
         patient_columns = list(self.patient_data.columns.values)
 
