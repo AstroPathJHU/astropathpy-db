@@ -233,6 +233,7 @@ class KaplanMeier(param.Parameterized):
         good_cohort_cutoff = self.good_cohort_cutoff_input.value
 
         curves = {}
+        # only calculate survival curves if both cutoffs are floats or both are integers
         if (bad_cohort_cutoff >= 1 and good_cohort_cutoff >= 1) or (
             bad_cohort_cutoff < 1 and good_cohort_cutoff < 1
         ):
