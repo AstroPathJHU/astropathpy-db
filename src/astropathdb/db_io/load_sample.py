@@ -576,7 +576,7 @@ class AstroSample(AstroDB):
         if element_id not in parsed_results:
             return
         geoms = concat(parsed_results[element_id])
-        geoms["cellid"] = geoms["cellid"].astype(numpy.int64)
+        geoms["cellid"] = geoms["cellid"].astype(str).astype(object)
         geoms = geoms.set_index("cellid").sort_index()
         if element_id == SIDUSCONST.CELLS_POSITIONS:
             geoms["radius"] = 5
@@ -609,9 +609,10 @@ class AstroSample(AstroDB):
             return
         #
         cells = concat(parsed_results[table_id])
-        cells["cellid"] = cells["cellid"].astype(str)
-        cells = cells.set_index("cellid", drop=False).sort_index()
-        cells["cellid"] = cells["cellid"].astype(numpy.int64)
+        cells["cellid"] = cells["cellid"].astype(str).astype(object)
+        cells = cells.sort_values("cellid").reset_index(drop=True)
+        # cells = cells.set_index("cellid", drop=False).sort_index()
+        # cells["cellid"] = cells["cellid"].astype(numpy.int64)
         #
         # pos_cols = self.__elements[table_id].keys["coordinate_ids"]
         # points_label = self._load_cell_points(sample, cells, pos_cols)

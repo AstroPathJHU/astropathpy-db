@@ -20,7 +20,6 @@ dependencies = [
     "geoalchemy2",
     "imantics",
     "opencv-python",
-    "orjson",
     "SciServer @ git+https://github.com/sciserver/SciScript-Python.git/#egg=pkg&subdirectory=py3",
     "sidus @ git+https://github.com/AstroPathJHU/sidus.git@main",
     "seaborn",
@@ -89,7 +88,7 @@ allow-direct-references = true
 [tool.pytest.ini_options]
 filterwarnings = [
     "error",
-    'ignore:pkg_resources is deprecated as an API.:DeprecationWarning', # xarray_schema
+    'ignore:pkg_resources is deprecated as an API.', # xarray_schema
     'ignore:Deprecated call to `pkg_resources.:DeprecationWarning', # xarray_schema
     'ignore:This package has been superseded by the `leidenalg`', # spaGCN
     'ignore:Importing read_text from `anndata` is deprecated.', # spaGCN

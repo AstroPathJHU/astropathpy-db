@@ -10,7 +10,7 @@ import numpy
 import pandas
 import seaborn
 
-from sidus.plotting.vizbase import VizBase
+from sidus.plotting.viz_base import VizBase
 
 
 class HotspotAUCHeatmap(VizBase):
