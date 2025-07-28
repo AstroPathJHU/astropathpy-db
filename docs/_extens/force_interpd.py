@@ -10,7 +10,9 @@ import inspect
 from importlib import import_module
 from pathlib import Path
 import pkgutil
-from typing import MethodWrapperType, MethodDescriptorType
+from types import GetSetDescriptorType, MemberDescriptorType
+from typing import MethodDescriptorType, MethodWrapperType
+from warnings import warn
 
 import nbformat as nbf
 from sphinx.util.docstrings import prepare_docstring
@@ -19,6 +21,12 @@ from sphinx.util.typing import stringify_annotation
 from astropathdb.shared._docs._docstring import interpd
 import astropathdb
 
+NON_WRITABLE_TYPES = (
+    GetSetDescriptorType,
+    MemberDescriptorType,
+    MethodDescriptorType,
+    MethodWrapperType,
+)
 #
 modules = [
     m
@@ -99,14 +107,14 @@ def process_docstring(app, what, name, obj, options, lines):
         #  https://stackoverflow.com/a/70311041
         #
         obj = find_attr(name)
-        if (
-            isinstance(obj, (MethodDescriptorType, MethodWrapperType))
-            or obj.__doc__ is None
-            or "doc" in obj.__name__
-            or (name.startswith("__") and name.endswith("__"))
-        ):
+        if isinstance(obj, NON_WRITABLE_TYPES) or obj.__doc__ is None:
             return
-        obj = interpd(obj)
+        #
+        try:
+            obj = interpd(obj)
+        except Exception as e:
+            warn(f"Error processing docstring for {str(obj)}: {e}")
+            return
         lines[:] = prepare_docstring(obj.__doc__)
         #
         is_args_section = False

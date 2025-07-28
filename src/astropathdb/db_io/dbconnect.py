@@ -272,6 +272,7 @@ class CasJobsUrllib3Client(CasJobsTask):
         instance to ``None``, then pass an error.
         """
         if response.status == 401 and not isSciServerComputeEnvironment():
+            # pylint: disable = modified-iterating-list
             for arg in sys_argv:
                 if arg.startswith(Authentication.identArgIdentifier()):
                     sys_argv.remove(arg)
