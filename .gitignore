@@ -49,9 +49,11 @@ po/*~
 rsconnect/
 .Rproj.user
 .Rproj
-# user credentials
-*sciserver_creds.txt
-*creds.txt
+
+# SCISERVER credentials
+scicreds/*
+!scicreds/sciserver_creds_template.txt
+
 
 # python
 

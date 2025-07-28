@@ -17,9 +17,9 @@ from collections.abc import Iterable
 from concurrent import futures
 from typing import Optional, Union
 import pathlib
-from time import time
-import random
-import sys
+from time import time, sleep
+from random import uniform
+from sys import argv as sys_argv
 
 import orjson
 from pandas import DataFrame, concat
@@ -272,9 +272,9 @@ class CasJobsUrllib3Client(CasJobsTask):
         instance to ``None``, then pass an error.
         """
         if response.status == 401 and not isSciServerComputeEnvironment():
-            for arg in sys.argv:
+            for arg in sys_argv:
                 if arg.startswith(Authentication.identArgIdentifier()):
-                    sys.argv.remove(arg)
+                    sys_argv.remove(arg)
             Authentication.token.value = None
             self._headers.pop(CASJOBSDCONST.X_AUTH_TOKEN, None)
             raise CasJobsConnectionRefusedError(response.status, data)
@@ -332,7 +332,7 @@ class CasJobsUrllib3Client(CasJobsTask):
         if not _futures:
             self.set_headers(accept_format=format)
         else:
-            time.sleep(random.uniform(0, 0.25))  # jitter to avoid collisions
+            sleep(uniform(0, 0.25))  # jitter to avoid collisions
         try:
             response = self.http.urlopen(
                 "POST",
