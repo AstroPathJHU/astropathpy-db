@@ -95,4 +95,5 @@ filterwarnings = [
     'ignore:Importing read_csv from `anndata` is deprecated.', # spaGCN
     'ignore:Importing read_mtx from `anndata` is deprecated.', # spaGCN
     'ignore:The legacy Dask DataFrame implementation is deprecated', # spatialdata
+    "ignore: 'mode' parameter is deprecated and will be.", # matplotlib
 ]

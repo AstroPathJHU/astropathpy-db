@@ -1,14 +1,48 @@
 """Constants for the log messages"""
 
+from dataclasses import dataclass
 
-class LOGDEFS:  # pylint: disable=too-few-public-methods
+
+@dataclass
+class LOGDEFS:
     """Logging defaults"""
 
     PACKAGE_NAME = "astropathdb"
     LOGGING_FORMAT = "%(name)s; %(levelname)s: %(message)s; %(asctime)s"
 
 
-class EXCEPT:  # pylint: disable=too-few-public-methods
+@dataclass
+class CASJOBSEXCEPT:
+    """
+    Exception strings from ``SciScript-Python``
+    """
+
+    LOGIN_ERROR = "User token is not defined. First log into SciServer."
+    ILLEGAL_FORMAT_ERROR = (
+        "Error when executing query. Illegal format parameter "
+        "specification: %s"
+    )
+    HTTP_ERROR = (
+        "Error when executing query. Http Response from CasJobs API returned "
+        "status code %s:\n%s"
+    )
+    SESSION_NOT_CLOSED = "Http session from CasJobs API did not close"
+    ILLEGAL_SQL_ERROR = (
+        "Error when executing query. Illegal sql format for: %s. "
+        "Format must be a string or Iterable, found %s."
+    )
+    STALE_TOKEN_ERROR = (
+        "Error when executing query. Http Response from CasJobs API returned "
+        "status code %s:\n%s\nThis may indicate that the authentication token "
+        "is stale. The token has attempted to be reset, please try to login "
+        "again.\nIf issues persist, you may need to restart your Python "
+        "environment to clear the token."
+    )
+    FUTURES_ERROR = "%d error(s) occurred while executing queries in parallel."
+
+
+@dataclass
+class EXCEPT:
     """Error messages"""
 
     STD_ASTROPATHDB_ERROR = "database: %s"
@@ -16,22 +50,16 @@ class EXCEPT:  # pylint: disable=too-few-public-methods
     STD_ASTROPATHDB_IMAGE_ERROR = "database: %s, sampleid: %s, level: %s"
 
     #
-    CREDS_FILE_NOT_FOUND = "".join(
-        ("[credential_filename] added but file does not exist: %s",)
+    CREDS_FILE_NOT_FOUND = (
+        "[credential_filename] added but file does not exist: %s"
     )
-    INVALID_CREDS_INPUT = " ".join(
-        (
-            "credentials file not attached to package, please use",
-            "input a username AND password or input a credential_filename",
-            "to attach to AstroPath database. Database will not be attached.",
-        )
+    INVALID_CREDS_INPUT = (
+        "credentials file not attached to package, please use "
+        "input a username AND password or input a credential_filename "
+        "to attach to AstroPath database. Database will not be attached."
     )
     #
-    DATABASE_NOT_INIT = "database %s not defined cannot load db sesssion"
-    #
-    CREDS_FILE_NOT_FOUND = "".join(
-        ("sampleid %s does not exist in %s, some methods may not work",)
-    )
+    DATABASE_NOT_INIT = "database %s not defined cannot load db session"
     #
     NO_VALID_TILES = "No valid tiles for sample and level in the database."
     #
@@ -75,7 +103,8 @@ class EXCEPT:  # pylint: disable=too-few-public-methods
     INVALID_ANNOTATION_FILTER_2 = "Valid annotation filters are %s"
 
 
-class WARN:  # pylint: disable=too-few-public-methods
+@dataclass
+class WARN:
     """warning messages"""
 
     #

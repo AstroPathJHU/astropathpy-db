@@ -18,6 +18,7 @@ from concurrent import futures
 from typing import Optional, Union
 import pathlib
 from time import time
+import random
 import sys
 
 import orjson
@@ -38,13 +39,18 @@ from ..shared._constants import (
     FCONST,
     SQLINCONST,
     SQLQCONST,
-    CASJOBSEXCEPT,
     CASJOBSDCONST,
 )
 from ..logging.astropathdb_logging import astropathdb_logger
 from ..logging.exceptions import (
     CredFileNotFoundError,
     InvalidCredsInputError,
+    CasJobsLoginError,
+    CasJobsIllegalFormatError,
+    CasJobsConnectionError,
+    CasJobsConnectionRefusedError,
+    InvalidSQLFormatError,
+    CasJobsFuturesConnectionError,
 )
 
 
@@ -53,15 +59,16 @@ class CasJobsTask:
     Builds various ``CasJobs`` header formats and handles responses.
 
     Most logic is simplified and reused from the ``SciScript-Python``.
-    This is NOT a user facing class, use
-    :class:`.CasJobsUrllib3` to submit low level requests with this API.
-    Preferably, please use :class:`.SciBase` or the higher level classes.
+    This is NOT a user facing class, use :class:`.CasJobsUrllib3Client`
+    to submit low level requests with this API. Preferably, please use
+    :class:`.AstroDB` to create a database connection.
     """
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self):
         self._headers: dict = {
-            CASJOBSDCONST.CONTENT_TYPE: CASJOBSDCONST.CONTENT_JSON
+            CASJOBSDCONST.CONTENT_TYPE: CASJOBSDCONST.CONTENT_JSON,
+            CASJOBSDCONST.X_AUTH_TOKEN: self._token,
+            "Content-Encoding": "gzip",
         }
         """
         Headers for the ``CasJobs`` request.
@@ -71,8 +78,8 @@ class CasJobsTask:
         :meth:`~.CasJobsTask.set_headers` before each request.
         """
 
-    @staticmethod
-    def get_token() -> str:
+    @property
+    def _token(self) -> str:
         """
         Gets the token and validates that it is not empty.
 
@@ -81,7 +88,7 @@ class CasJobsTask:
         """
         token = Authentication.getToken()
         if token is None or token == "":
-            raise ValueError(CASJOBSEXCEPT.LOGIN_ERROR)
+            raise CasJobsLoginError()
         return token
 
     @staticmethod
@@ -142,13 +149,9 @@ class CasJobsTask:
             return "text/plain"
         if accept_format in CASJOBSDCONST.ACCEPT_AS_FITS:
             return "application/fits"
-        raise ValueError(
-            CASJOBSEXCEPT.ILLEGAL_FORMAT_ERROR + str(accept_format)
-        )
+        raise CasJobsIllegalFormatError(accept_format)
 
-    def set_headers(
-        self, token: str, accept_format: Optional[str] = None
-    ) -> None:
+    def set_headers(self, accept_format: Optional[str] = None) -> None:
         """
         Updates the :attr:`~.CasJobsTask._headers` for next http requests.
 
@@ -158,19 +161,16 @@ class CasJobsTask:
         an 'Accept' key.
 
         Args:
-            token: Authentication.login token
             accept_format: An accept format to use for the header. This
                 specifies the output type. See
                 :meth:`~.CasJobsTask.__format_to_accept_header` for valid
                 output formats.
         """
-        self._headers[CASJOBSDCONST.X_AUTH_TOKEN] = token
-        self._headers["Content-Encoding"] = "gzip"
-        #
-        if accept_format is not None:
-            self._headers[CASJOBSDCONST.ACCEPT] = (
-                self.__format_to_accept_header(accept_format)
-            )
+        if CASJOBSDCONST.X_AUTH_TOKEN not in self._headers:
+            self._headers[CASJOBSDCONST.X_AUTH_TOKEN] = self._token
+        self._headers[CASJOBSDCONST.ACCEPT] = self.__format_to_accept_header(
+            accept_format
+        )
 
     @staticmethod
     def format_data(sql: str, task_id: str):
@@ -231,7 +231,7 @@ class CasJobsTask:
         return responses
 
 
-class CasJobsUrllib3(CasJobsTask):
+class CasJobsUrllib3Client(CasJobsTask):
     """
     Execute queries against CasJobs RESTAPI using ``urllib3``.
 
@@ -246,67 +246,55 @@ class CasJobsUrllib3(CasJobsTask):
         user facing module or as a replacement for the ``SciScript-Python``.
     """
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.establish_pool()
+    http = urllib3.PoolManager(
+        maxsize=50,
+        block=True,
+        retries=urllib3.Retry(
+            total=10,
+            backoff_factor=1,
+            status_forcelist=[503],
+            allowed_methods=["POST"],
+        ),
+    )
+    """
+    Creates a connection pool to allow storing the connection.
 
-    def establish_pool(self, accept_format: Optional[str] = "json") -> None:
+    Uses the urllib3.PoolManager with a ``maxsize`` of 50 and ``block``
+    set to ``True``. Also applies default headers.
+    """
+
+    def _check_for_authentication_error(self, response, data) -> str:
         """
-        Creates a connection pool to allow storing the connection.
+        Checks if the response has an authentication error.
 
-        Uses the urllib3.PoolManager with a ``maxsize`` of 50 and ``block``
-        set to ``True``. Also applies default headers.
+        If 'Unauthorized' error is thrown in the response the token is
+        stale. We remove the token from the sys args and set the python
+        instance to ``None``, then pass an error.
         """
-        self.set_headers(self.get_token(), accept_format=accept_format)
-        self.http = urllib3.PoolManager(
-            maxsize=50, block=True, headers=self._headers
-        )
+        if response.status == 401 and not isSciServerComputeEnvironment():
+            for arg in sys.argv:
+                if arg.startswith(Authentication.identArgIdentifier()):
+                    sys.argv.remove(arg)
+            Authentication.token.value = None
+            self._headers.pop(CASJOBSDCONST.X_AUTH_TOKEN, None)
+            raise CasJobsConnectionRefusedError(response.status, data)
 
-    def _validate_headers(self, accept_format):
-        """
-        Validates that the formatting is set up correctly for the headers.
-
-        Updates them if needed.
-        """
-        if accept_format not in CASJOBSDCONST.ACCEPT_AS_JSON_ARRAY:
-            self.establish_pool(accept_format)
-        elif self._headers[CASJOBSDCONST.ACCEPT] != "application/json+array":
-            self.establish_pool(accept_format)
-
-    @staticmethod
-    def _validate_response(response) -> None:
+    def _validate_response(self, response, data) -> None:
         """
         Validates that the response code for a request is 200.
 
         Will throw an error if response code is not valid.
         """
-        if response.status != 200:
-            #
-            #  If 'Unauthorized' error is thrown in the response the token is
-            # stale. We remove the token from the sys args and set the python
-            # instance to ``None``, then pass an error.
-            #
-            isstale = ""
-            if response.status == 401 and not isSciServerComputeEnvironment():
-                for arg in sys.argv:
-                    if arg.startswith(Authentication.identArgIdentifier()):
-                        sys.argv.remove(arg)
-                Authentication.token.value = None
-                isstale = CASJOBSEXCEPT.STALE_TOKEN_ERROR
-            #
-            raise ValueError(
-                " ".join(
-                    (
-                        CASJOBSEXCEPT.EXECUTE_QUERY_ERROR,
-                        CASJOBSEXCEPT.HTTP_ERROR.replace(
-                            CASJOBSDCONST.HTTP_CODE_ID,
-                            str(response.status),
-                        ),
-                        response.data.decode(),
-                        isstale,
-                    )
-                )
-            )
+        if response.status == 200:
+            return
+        if response.status == 503:
+            raise CasJobsConnectionError(response.status, data.decode())
+        try:
+            data = orjson.loads(data)
+        except orjson.JSONDecodeError:
+            pass
+        self._check_for_authentication_error(response, data)
+        raise CasJobsConnectionError(response.status, data)
 
     def execute_query_single(
         self,
@@ -339,25 +327,38 @@ class CasJobsUrllib3(CasJobsTask):
         .. seealso::
 
             CasJobs.submitJob, CasJobs.getTables, SkyServer.sqlSearch,
-            :meth:`~.CasJobsUrllib3.execute_query_futures`
+            :meth:`~.CasJobsUrllib3Client.execute_query_futures`
         """
         if not _futures:
-            self._validate_headers(format)
+            self.set_headers(accept_format=format)
+        else:
+            time.sleep(random.uniform(0, 0.25))  # jitter to avoid collisions
+        try:
+            response = self.http.urlopen(
+                "POST",
+                f"{SkyServerWSurl}/CasJobs/RestApi/contexts/{context}/query",
+                body=self.format_data(sql, self.get_taskname("executeQuery")),
+                headers=self._headers,
+                preload_content=False,
+            )
+            #
+            data = response.read(decode_content=True)
+            self._validate_response(response, data)
+        except (
+            urllib3.exceptions.HTTPError,
+            CasJobsConnectionError,
+            CasJobsConnectionRefusedError,
+        ) as e:
+            raise e
+        finally:
+            response.release_conn()
 
-        response = self.http.urlopen(
-            "POST",
-            f"{SkyServerWSurl}/CasJobs/RestApi/contexts/{context}/query",
-            body=self.format_data(sql, self.get_taskname("executeQuery")),
-        )
-        #
-        self._validate_response(response)
         #
         if _futures:
-            return orjson.loads(response.data)[CASJOBSDCONST.RESULT][0]
+            return orjson.loads(data)[CASJOBSDCONST.RESULT][0]
         #
         return self._format_response(
-            list(orjson.loads(response.data)[CASJOBSDCONST.RESULT]),
-            format,
+            list(orjson.loads(data)[CASJOBSDCONST.RESULT]), format
         )
 
     def execute_query_futures(
@@ -389,9 +390,9 @@ class CasJobsUrllib3(CasJobsTask):
         .. seealso::
 
             CasJobs.submitJob, CasJobs.getTables, SkyServer.sqlSearch,
-            :meth:`~.CasJobsUrllib3.execute_query_single`
+            :meth:`~.CasJobsUrllib3Client.execute_query_single`
         """
-        self._validate_headers(format)
+        self.set_headers(accept_format=format)
         #
         with futures.ThreadPoolExecutor(nthreads) as executor:
             responses = [
@@ -404,11 +405,23 @@ class CasJobsUrllib3(CasJobsTask):
                 for query in sql
             ]
             #
-            response_list = [
-                response.result()
-                for response in futures.as_completed(responses)
-            ]
+            response_list = []
+            errors = []
+            #
+            for response in futures.as_completed(responses):
+                try:
+                    response_list.append(response.result())
+                except (
+                    urllib3.exceptions.HTTPError,
+                    CasJobsConnectionError,
+                    CasJobsConnectionRefusedError,
+                ) as e:
+                    errors.append(e)
         #
+        # Handle errors
+        #
+        if errors:
+            raise CasJobsFuturesConnectionError(errors)
         return self._format_response(response_list, format)
 
     def execute_query(self, sql: Union[str, Iterable[str]], *args, **kwargs):
@@ -421,11 +434,11 @@ class CasJobsUrllib3(CasJobsTask):
         Args:
             sql: sql query
             args: positional arguments for
-                :meth:`~.CasJobsUrllib3.execute_query_single` or
-                :meth:`~.CasJobsUrllib3.execute_query_futures`
+                :meth:`~.CasJobsUrllib3Client.execute_query_single` or
+                :meth:`~.CasJobsUrllib3Client.execute_query_futures`
             kwargs: keyword arguments for
-                :meth:`~.CasJobsUrllib3.execute_query_single` or
-                :meth:`~.CasJobsUrllib3.execute_query_futures`
+                :meth:`~.CasJobsUrllib3Client.execute_query_single` or
+                :meth:`~.CasJobsUrllib3Client.execute_query_futures`
 
         Examples:
             >>> table = CasJobs.executeQuery(sql="select 1 as foo, 2 as bar",
@@ -434,13 +447,13 @@ class CasJobsUrllib3(CasJobsTask):
         .. seealso::
 
             CasJobs.submitJob, CasJobs.getTables, SkyServer.sqlSearch,
-            :meth:`~.CasJobsUrllib3.execute_query_futures`,
-            :meth:`~.CasJobsUrllib3.execute_query_single`
+            :meth:`~.CasJobsUrllib3Client.execute_query_futures`,
+            :meth:`~.CasJobsUrllib3Client.execute_query_single`
         """
         if isinstance(sql, str):
             return self.execute_query_single(sql, *args, **kwargs)
         if not isinstance(sql, Iterable):
-            raise ValueError(CASJOBSEXCEPT.ILLEGAL_SQL_ERROR)
+            raise InvalidSQLFormatError(sql)
         return self.execute_query_futures(sql, *args, **kwargs)
 
 
@@ -468,20 +481,19 @@ class SciBase:
 
     def __init__(
         self,
-        *args,
         database: str = APDBREF.WSI01,
         username: Optional[str] = None,
         password: Optional[str] = None,
         credential_filename: Optional[Union[str, pathlib.Path]] = None,
-        db_connection: Optional[Union[bool, CasJobsUrllib3]] = True,
-        **kwargs,
+        db_connection: Optional[Union[bool, CasJobsUrllib3Client]] = True,
+        reset_connection: bool = False,
     ):
-        #
-        super().__init__(*args, **kwargs)
-        #
+        if reset_connection:
+            Authentication.token.value = None
         if db_connection in [None, True]:
             self.__sci_login(username, password, credential_filename)
-            db_connection = CasJobsUrllib3()
+            db_connection = CasJobsUrllib3Client()
+        #
         self.__database = database
         self.__sql = APDBREF.SQL_QUERY
         self._sql_alchemy_contruct = None
@@ -543,19 +555,6 @@ class SciBase:
         """
         self.__database = value
 
-    def _check_authentication(self) -> bool:
-        """
-        Checks for access to the sciserver.
-        """
-        #
-        if (
-            cj.Authentication.token.value is None
-            and not isSciServerComputeEnvironment()
-        ):
-            return False
-        #
-        return True
-
     def __sci_login(
         self,
         username: Optional[str] = None,
@@ -565,10 +564,10 @@ class SciBase:
         """
         Private method to login to the SciServer.
 
-        First, checks for an authentication token. If no token, looks, in order
+        If not in a SciServer compute environment, looks in order
         for username / password, creds file from input, creds file at default
-        location ('_/src/astropathdb/creds/sciserver_creds.txt'). Returns a
-        warning if it fails.
+        location ('_/src/astropathdb/creds/sciserver_creds.txt'), and if the
+        connection was previously set. Returns an error if it fails.
 
         Args:
             username: the username for sciserver (default: None)
@@ -576,26 +575,23 @@ class SciBase:
             credential_filename: the full path to a txt file with the
                 username and password on two lines of the file.
         """
-        #
-        # first check if we have already authenticated
-        #
-        if self._check_authentication():
+        if isSciServerComputeEnvironment():
             return
         #
-        # if provided, login with supplied creds
+        # if username & password was provided use it to login.
         #
         if username is not None and password is not None:
-            cj.Authentication.login(username, password)
+            Authentication.login(username, password)
             return
         #
-        # if no input, try to determine the path to creds file.
+        # if credential_filename was provided use that.
         #
         if credential_filename is not None:
             if isinstance(credential_filename, str):
                 credential_filename = pathlib.Path(credential_filename)
             if not credential_filename.is_file():
                 raise CredFileNotFoundError(credential_filename)
-        else:
+        else:  # or look in the default location for the file.
             here = pathlib.Path(__file__).parent
             credential_filename = here / APDBREF.CREDS_FILEPATH
         #
@@ -607,7 +603,7 @@ class SciBase:
             ) as f:
                 username = f.readline()
                 password = f.readline()
-            cj.Authentication.login(
+            Authentication.login(
                 username.replace(
                     FCONST.NEWLINE_CHAR, SIDUSDCONST.EMPTY_STRING
                 ).strip(),
@@ -615,8 +611,12 @@ class SciBase:
                     FCONST.NEWLINE_CHAR, SIDUSDCONST.EMPTY_STRING
                 ).strip(),
             )
-        else:
-            raise InvalidCredsInputError
+        #
+        # finally check if we have already authenticated otherwise
+        # raise an error.
+        #
+        if Authentication.token.value is None:
+            raise InvalidCredsInputError()
 
     @staticmethod
     def __sql_compile(sql: ClauseElement) -> str:

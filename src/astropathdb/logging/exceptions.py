@@ -1,19 +1,82 @@
 """astropathdb log exceptions"""
 
+from typing import Union
 from .astropathdb_logging import astropathdb_logger
-from ._log_constants import EXCEPT
+from ._log_constants import EXCEPT, CASJOBSEXCEPT
 from ..shared._constants import APDCONST
 
 
-class CredFileNotFoundError(Exception):
+class CasJobsLoginError(ConnectionError):
+    """Connection error for CasJobs login."""
+
+    def __init__(self):
+        astropathdb_logger.error(CASJOBSEXCEPT.LOGIN_ERROR)
+        super().__init__(CASJOBSEXCEPT.LOGIN_ERROR)
+
+
+class CasJobsIllegalFormatError(ValueError):
+    """Illegal input format for CasJobs."""
+
+    def __init__(self, accept_format: str):
+        astropathdb_logger.error(
+            CASJOBSEXCEPT.ILLEGAL_FORMAT_ERROR, accept_format
+        )
+        super().__init__(CASJOBSEXCEPT.ILLEGAL_FORMAT_ERROR % accept_format)
+
+
+class CasJobsConnectionError(ConnectionError):
+    """Connection error for CasJobs."""
+
+    def __init__(self, status_code: int, data: Union[dict, str]):
+        if isinstance(data, dict):
+            datas = []
+            for key, value in data.items():
+                datas.append(f"     {key}: {value}")
+            data = "\n".join(datas)
+        astropathdb_logger.error(
+            CASJOBSEXCEPT.HTTP_ERROR, str(status_code), data
+        )
+        super().__init__(CASJOBSEXCEPT.HTTP_ERROR % (status_code, data))
+
+
+class CasJobsFuturesConnectionError(ConnectionError):
+    """Connection error for CasJobs."""
+
+    def __init__(self, errors: list[Exception]):
+        astropathdb_logger.error(CASJOBSEXCEPT.FUTURES_ERROR, len(errors))
+        super().__init__(CASJOBSEXCEPT.FUTURES_ERROR % len(errors))
+
+
+class CasJobsConnectionRefusedError(ConnectionRefusedError):
+    """Connection refused error for CasJobs."""
+
+    def __init__(self, status_code: int, data: str):
+        astropathdb_logger.error(
+            CASJOBSEXCEPT.STALE_TOKEN_ERROR, str(status_code), data
+        )
+        super().__init__(CASJOBSEXCEPT.STALE_TOKEN_ERROR % (status_code, data))
+
+
+class InvalidSQLFormatError(TypeError):
+    """Invalid SQL format error for CasJobs."""
+
+    def __init__(self, sql):
+        astropathdb_logger.error(
+            CASJOBSEXCEPT.ILLEGAL_SQL_ERROR, sql, type(sql)
+        )
+        super().__init__(CASJOBSEXCEPT.ILLEGAL_SQL_ERROR % sql, type(sql))
+
+
+class CredFileNotFoundError(FileNotFoundError):
     """Credential file input could not be identified."""
 
     def __init__(self, file_name: str):
+        file_name = str(file_name)
         astropathdb_logger.error(EXCEPT.CREDS_FILE_NOT_FOUND, file_name)
-        super().__init__(file_name)
+        super().__init__(EXCEPT.CREDS_FILE_NOT_FOUND % file_name)
 
 
-class InvalidCredsInputError(Exception):
+class InvalidCredsInputError(ValueError):
     """Credentials were invalid."""
 
     def __init__(self):

@@ -148,31 +148,3 @@ class CASJOBSDCONST:
     COLUMNS = "Columns"
     DATA = "Data"
     #
-
-
-@dataclass
-class CASJOBSEXCEPT:
-    """
-    Exception strings from ``SciScript-Python``
-    """
-
-    LOGIN_ERROR = "User token is not defined. First log into SciServer."
-    ILLEGAL_FORMAT_ERROR = _join_str(
-        "Error when executing query. Illegal format parameter specification: "
-    )
-    EXECUTE_QUERY_ERROR = "Error when executing query."
-    HTTP_ERROR = _join_str(
-        "Http Response from CasJobs API",
-        f"returned status code {CASJOBSDCONST.HTTP_CODE_ID}:\n",
-    )
-    SESSION_NOT_CLOSED = "Http session from CasJobs API did not close"
-    ILLEGAL_SQL_ERROR = _join_str(
-        "Error when executing query. Illegal sql format specification",
-        "Format must be a string or Iterable.",
-    )
-    STALE_TOKEN_ERROR = _join_str(
-        "\nResponse indicates a stale authentication token.",
-        "The token has been reset, please try to login again.",
-        "\nEither using CasJobs.Authentication or by building a",
-        "new astropathdb class object with appropriate credentials input.",
-    )
