@@ -16,8 +16,6 @@ from sidus.plotting.viz_base import VizBase
 class HotspotAUCHeatmap(VizBase):
     """
     class for computing the AUC Heatmap
-
-    Args:
     """
 
     def __init__(  # pylint: disable=too-many-arguments
@@ -180,7 +178,9 @@ class HotspotAUCHeatmap(VizBase):
         self.__auc_data.sort_index(axis=1, inplace=True)
 
     def show(self):
-        #
+        """
+        Show the heatmap on the axes provided
+        """
         super().show()
         seaborn.heatmap(self.__auc_data, ax=self.ax, **self.__heatmap_kwargs)
         #
