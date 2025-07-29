@@ -9,8 +9,8 @@ with ``CasJobs``.
 This module was NOT designed to be used directly by users or as a replacement
 for ``SciScript-Python``. This module is used internally by :class:`.AstroDB`
 to optimize queries. It is highly recommended that you use that class for
-querying the databases. For queries not related to
-``AstroPath`` data please use the ``SciScript-Python``.
+accessing the databases. For queries not related to ``AstroPath`` data please
+use the ``SciScript-Python``.
 """
 
 from collections.abc import Iterable
@@ -19,15 +19,16 @@ from typing import Optional, Union
 import pathlib
 from time import time, sleep
 from random import uniform
-from sys import argv as sys_argv
+import warnings
 
 import orjson
 from pandas import DataFrame, concat
 from geopandas import GeoDataFrame
 from SciServer import Authentication
 import SciServer.CasJobs as cj
-from SciServer.Config import isSciServerComputeEnvironment, SkyServerWSurl
+from SciServer.Config import isSciServerComputeEnvironment, CasJobsRESTUri
 from shapely import from_wkb, from_wkt
+from sidus.logging._log_constants import LOGDEFS
 from sidus.shared._constants import DCONST as SIDUSDCONST
 from sqlalchemy import create_engine, MetaData
 from sqlalchemy.dialects.mssql import dialect
@@ -52,6 +53,7 @@ from ..logging.exceptions import (
     InvalidSQLFormatError,
     CasJobsFuturesConnectionError,
 )
+from ..logging._log_constants import WARN
 
 
 class CasJobsTask:
@@ -67,15 +69,15 @@ class CasJobsTask:
     def __init__(self):
         self._headers: dict = {
             CASJOBSDCONST.CONTENT_TYPE: CASJOBSDCONST.CONTENT_JSON,
-            CASJOBSDCONST.X_AUTH_TOKEN: self._token,
             "Content-Encoding": "gzip",
         }
         """
         Headers for the ``CasJobs`` request.
 
         Per documentation ``Content_Type`` is always specified as
-        'application/json'. Other fields are updated by
-        :meth:`~.CasJobsTask.set_headers` before each request.
+        'application/json'. The accept format is updated before each request
+        and the token is set  when logging in with the
+        :meth:`~.SciBase.sci_login` method in :class:`~.SciBase`.
         """
 
     @property
@@ -83,10 +85,18 @@ class CasJobsTask:
         """
         Gets the token and validates that it is not empty.
 
+        We ignore the token not defined warning because we want to
+        repass as an error if the token is not defined. Note that
+        we always require a token... for some reason ``CasJobs``
+        will still pass the query and lets the server kick back
+        an error in the ``executeQuery`` function.
+
         Returns:
             The authentication token from Authentication.getToken
         """
-        token = Authentication.getToken()
+        with warnings.catch_warnings():
+            warnings.filterwarnings(LOGDEFS.IGNORE, message=WARN.CASJOBS_TOKEN)
+            token = Authentication.getToken()
         if token is None or token == "":
             raise CasJobsLoginError()
         return token
@@ -166,8 +176,7 @@ class CasJobsTask:
                 :meth:`~.CasJobsTask.__format_to_accept_header` for valid
                 output formats.
         """
-        if CASJOBSDCONST.X_AUTH_TOKEN not in self._headers:
-            self._headers[CASJOBSDCONST.X_AUTH_TOKEN] = self._token
+        self._headers[CASJOBSDCONST.X_AUTH_TOKEN] = self._token
         self._headers[CASJOBSDCONST.ACCEPT] = self.__format_to_accept_header(
             accept_format
         )
@@ -263,23 +272,6 @@ class CasJobsUrllib3Client(CasJobsTask):
     set to ``True``. Also applies default headers.
     """
 
-    def _check_for_authentication_error(self, response, data) -> str:
-        """
-        Checks if the response has an authentication error.
-
-        If 'Unauthorized' error is thrown in the response the token is
-        stale. We remove the token from the sys args and set the python
-        instance to ``None``, then pass an error.
-        """
-        if response.status == 401 and not isSciServerComputeEnvironment():
-            # pylint: disable = modified-iterating-list
-            for arg in sys_argv:
-                if arg.startswith(Authentication.identArgIdentifier()):
-                    sys_argv.remove(arg)
-            Authentication.token.value = None
-            self._headers.pop(CASJOBSDCONST.X_AUTH_TOKEN, None)
-            raise CasJobsConnectionRefusedError(response.status, data)
-
     def _validate_response(self, response, data) -> None:
         """
         Validates that the response code for a request is 200.
@@ -290,11 +282,12 @@ class CasJobsUrllib3Client(CasJobsTask):
             return
         if response.status == 503:
             raise CasJobsConnectionError(response.status, data.decode())
+        if response.status == 401 and not isSciServerComputeEnvironment():
+            raise CasJobsConnectionRefusedError(response.status, data)
         try:
             data = orjson.loads(data)
         except orjson.JSONDecodeError:
             pass
-        self._check_for_authentication_error(response, data)
         raise CasJobsConnectionError(response.status, data)
 
     def execute_query_single(
@@ -308,7 +301,9 @@ class CasJobsUrllib3Client(CasJobsTask):
         """
         Executes synchronous SQL query in a CasJobs database context w/urllib3.
 
-        Will return output with the specified ``format``.
+        Will return output with the specified ``format``. May benefit from
+        removing the ?TaskName=self.get_taskname("executeQuery") at the end
+        of the url, but it is in CasJobs and is unclear if it is needed.
 
         Args:
             sql: sql query
@@ -335,10 +330,11 @@ class CasJobsUrllib3Client(CasJobsTask):
         else:
             sleep(uniform(0, 0.25))  # jitter to avoid collisions
         try:
+            tname = self.get_taskname("executeQuery")
             response = self.http.urlopen(
                 "POST",
-                f"{SkyServerWSurl}/CasJobs/RestApi/contexts/{context}/query",
-                body=self.format_data(sql, self.get_taskname("executeQuery")),
+                f"{CasJobsRESTUri}/contexts/{context}/query?TaskName={tname}",
+                body=self.format_data(sql, tname),
                 headers=self._headers,
                 preload_content=False,
             )
@@ -487,18 +483,16 @@ class SciBase:
         password: Optional[str] = None,
         credential_filename: Optional[Union[str, pathlib.Path]] = None,
         db_connection: Optional[Union[bool, CasJobsUrllib3Client]] = True,
-        reset_connection: bool = False,
     ):
-        if reset_connection:
-            Authentication.token.value = None
         if db_connection in [None, True]:
-            self.__sci_login(username, password, credential_filename)
-            db_connection = CasJobsUrllib3Client()
+            self.sci_login(username, password, credential_filename)
+            self._casjobs_urllib3_pool = CasJobsUrllib3Client()
+        else:
+            self._casjobs_urllib3_pool = db_connection
         #
         self.__database = database
         self.__sql = APDBREF.SQL_QUERY
         self._sql_alchemy_contruct = None
-        self._casjobs_urllib3_pool = db_connection
 
     @property
     def sql(self) -> str:
@@ -556,14 +550,14 @@ class SciBase:
         """
         self.__database = value
 
-    def __sci_login(
+    def sci_login(
         self,
         username: Optional[str] = None,
         password: Optional[str] = None,
         credential_filename: Optional[Union[str, pathlib.Path]] = None,
     ) -> None:
         """
-        Private method to login to the SciServer.
+        Method to login to the SciServer, can be used to reset the connection.
 
         If not in a SciServer compute environment, looks in order
         for username / password, creds file from input, creds file at default
@@ -614,9 +608,10 @@ class SciBase:
             )
         #
         # finally check if we have already authenticated otherwise
-        # raise an error.
+        # raise an error, could use _getToken() but this makes it
+        # easier to test.
         #
-        if Authentication.token.value is None:
+        if Authentication.token.value in (None, ""):
             raise InvalidCredsInputError()
 
     @staticmethod
@@ -668,9 +663,7 @@ class SciBase:
 
     @staticmethod
     def _merge_queries(sql: list):
-        """
-        Merge a list of queries with ";" as the separator.
-        """
+        """Merge a list of queries with ";" as the separator."""
         return ";".join(sql)
 
     def query(

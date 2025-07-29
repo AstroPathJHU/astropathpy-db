@@ -39,4 +39,3 @@ def test_crop_astro_image(astrodb_wsi01):
     ).compute()
     assert img.shape == (8, 2000, 2000)
     assert list(img.transform.keys()) == ["scale0"]
-    #

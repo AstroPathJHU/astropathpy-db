@@ -11,6 +11,7 @@ class LOGDEFS:
     LOGGING_FORMAT = "%(name)s; %(levelname)s: %(message)s; %(asctime)s"
 
 
+
 @dataclass
 class CASJOBSEXCEPT:
     """
@@ -34,9 +35,8 @@ class CASJOBSEXCEPT:
     STALE_TOKEN_ERROR = (
         "Error when executing query. Http Response from CasJobs API returned "
         "status code %s:\n%s\nThis may indicate that the authentication token "
-        "is stale. The token has attempted to be reset, please try to login "
-        "again.\nIf issues persist, you may need to restart your Python "
-        "environment to clear the token."
+        "is stale. Use `AstroDB.sci_login()` to refresh the token. If the "
+        "issue persists, you may need to restart you Python session"
     )
     FUTURES_ERROR = "%d error(s) occurred while executing queries in parallel."
 
@@ -115,3 +115,4 @@ class WARN:
         )
     )
     #
+    CASJOBS_TOKEN = ".*Authentication token is not defined.*"

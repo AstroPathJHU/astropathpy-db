@@ -3,6 +3,7 @@
 import time
 
 import pytest
+from SciServer import Authentication
 
 from astropathdb import AstroDB
 from astropathdb.logging import astropathdb_logger
@@ -73,8 +74,10 @@ def test_astrodb_casjobs_errors(astrodb_wsi02):
 def test_astrodb_credentials_errors():
     """test the credential input error checking"""
     #
+    Authentication.token.value = None
+    #
     with pytest.raises(InvalidCredsInputError):
-        AstroDB(reset_connection=True)
+        AstroDB()
     #
     with pytest.raises(Exception, match=r"Error when logging in*"):
         AstroDB(username="b", password="a")

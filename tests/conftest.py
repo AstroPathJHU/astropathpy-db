@@ -1,6 +1,17 @@
 # pylint: skip-file
 
-"""my conftest"""
+"""
+my conftest
+
+
+Note, making these all session scoped means they are
+reused throughout the test session. If one of the tests
+looses connection to the database, it will not be able to
+reconnect, so be careful with this. Problems may arrise with
+running large numbers of queries and the server denying requests.
+Could make them module scoped, but connecting to the database also
+counts as a ping.
+"""
 
 import os
 import pytest
