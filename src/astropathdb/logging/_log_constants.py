@@ -11,7 +11,6 @@ class LOGDEFS:
     LOGGING_FORMAT = "%(name)s; %(levelname)s: %(message)s; %(asctime)s"
 
 
-
 @dataclass
 class CASJOBSEXCEPT:
     """
@@ -65,36 +64,29 @@ class EXCEPT:
     #
     NO_VALID_TILES_IN_RANGE = "No valid tiles in range x: %s y: %s"
     #
-    IMG_DF_EMPTY = " ".join(
-        (
-            "Image dataframe is empty, check the image query and that",
-            "the image data exists for the sample and level in the",
-            "databasec context.",
-        )
+    IMG_DF_EMPTY = (
+        "Image dataframe is empty, check the image query and that"
+        "the image data exists for the sample and level in the"
+        "database context."
     )
     #
-    SPECIFY_IMAGE_KEY = " ".join(
-        (
-            "More than one image key found for sample.",
-            "Please specify an image_key.",
-        )
+    SPECIFY_IMAGE_KEY = (
+        "More than one image key found for sample."
+        "Please specify an image_key."
     )
     #
-    INVALID_PHENOTYPE_FILTER = " ".join(
-        (
-            "Only one of 'val'/'ptype', or 'phenotype' should be",
-            "specified. If using the 'phenotype' string use the 'phenotype'",
-            "key. \nOtherwise use 'val' or 'ptype'. filter applied: %s",
-        )
+    INVALID_PHENOTYPE_FILTER = (
+        "Only one of 'val'/'ptype', or 'phenotype' should be"
+        "specified. If using the 'phenotype' string use the 'phenotype'"
+        "key. \nOtherwise use 'val' or 'ptype'. filter applied: %s"
     )
     #
-    INVALID_PTYPE_FILTER = " ".join(
-        (
-            "Both 'val' and 'ptype' were supplied to the filter,",
-            "but they do not match. Either one key should be indicated",
-            "or they should match. Filter applied: %s",
-        )
+    INVALID_PTYPE_FILTER = (
+        "Both 'val' and 'ptype' were supplied to the filter,"
+        "but they do not match. Either one key should be indicated"
+        "or they should match. Filter applied: %s"
     )
+
     #
     INVALID_CELL_FILTER = "An invalid cell filter was passed %s"
     INVALID_CELL_FILTER_2 = "Valid cell filters are %s"
@@ -108,11 +100,9 @@ class WARN:
     """warning messages"""
 
     #
-    SAMPLEID_NOT_IN_DATABASE = " ".join(
-        (
-            "sampleid %s does not exist in %s, some methods may not work",
-            "as expected.",
-        )
+    SAMPLEID_NOT_IN_DATABASE = (
+        "sampleid %s does not exist in %s, some methods may not work"
+        "as expected."
     )
     #
     CASJOBS_TOKEN = ".*Authentication token is not defined.*"
