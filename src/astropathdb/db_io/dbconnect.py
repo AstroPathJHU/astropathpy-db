@@ -166,8 +166,8 @@ class CasJobsTask:
         Updates the :attr:`~.CasJobsTask._headers` for next http requests.
 
         This adds keys 'X-Auth-Token' (value= ``token``) and if an
-        ``accept_format`` is passed, will parse that format
-        with :meth:`~.CasJobsTask.__format_to_accept_header` and add to
+        ``accept_format`` is passed, will parse that format with
+        :meth:`~.CasJobsTask.__format_to_accept_header` and add to
         an 'Accept' key.
 
         Args:
