@@ -1,4 +1,5 @@
 Table Name, Description 
+:ref:`Annotationinfo<annotationinfo_schema>`,\ |annotationinfo_short_description| 
 :ref:`Annotations<annotations_schema>`,\ |annotations_short_description| 
 :ref:`Boundarytype<boundarytype_schema>`,\ |boundarytype_short_description| 
 :ref:`Cell<cell_schema>`,\ |cell_short_description| 

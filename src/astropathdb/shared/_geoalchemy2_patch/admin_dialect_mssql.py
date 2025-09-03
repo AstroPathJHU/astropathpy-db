@@ -3,12 +3,14 @@
 
 from sqlalchemy import text  # noqa
 from sqlalchemy.ext.compiler import compiles
+from sqlalchemy.dialects.mssql.base import ischema_names as _mssql_ischema_names
 from sqlalchemy.sql.sqltypes import NullType  # noqa
 
 from geoalchemy2 import functions
-from geoalchemy2.admin.dialects.common import _check_spatial_type  # noqa
-from geoalchemy2.admin.dialects.common import _spatial_idx_name  # noqa
-from geoalchemy2.admin.dialects.common import setup_create_drop  # noqa
+from geoalchemy2.admin.dialects.common import _check_spatial_type
+from geoalchemy2.admin.dialects.common import _spatial_idx_name
+from geoalchemy2.admin.dialects.common import setup_create_drop
+from geoalchemy2.admin.dialects.common import compile_bin_literal
 from geoalchemy2.types import Geography  # noqa
 from geoalchemy2.types import Geometry
 from geoalchemy2.functions import GenericFunction  # noqa
@@ -23,17 +25,64 @@ _POSSIBLE_TYPES = [
     "multipolygon",
     "geometrycollection",
 ]
+for _type in _POSSIBLE_TYPES:
+    _mssql_ischema_names[_type] = Geometry
 
 
 def reflect_geometry_column(inspector, table, column_info):
+    """
+    geoalchemy2 uses this to get attributes of the column on reflection.
+
+    primarily used to get SRID, new dimensions, specific geometry type, and
+    spatial index. i don't know if we need to do anything here unless we
+    start using the SRID, dimensions, or spatial indexing.
+    """
+    if not isinstance(column_info.get("type"), Geometry):
+        column_info["type"]._spatial_index_reflected = False
+        return
     return
 
 
 def before_create(table, bind, **kw):
-    return
+
+    dialect, gis_cols, regular_cols = setup_create_drop(table, bind)
+    current_indexes = set(table.indexes)
+    for idx in current_indexes:
+        for col in table.info["_saved_columns"]:
+            if (
+                _check_spatial_type(col.type, Geometry, dialect)
+            ) and col in idx.columns.values():
+                table.indexes.remove(idx)
+                if idx.name != _spatial_idx_name(
+                    table.name, col.name
+                ) or not getattr(col.type, "spatial_index", False):
+                    table.info["_after_create_indexes"].append(idx)
+
+    table.columns = table.info.pop("_saved_columns")
 
 
 def after_create(table, bind, **kw):
+    # dialect = bind.dialect
+
+    # table.columns = table.info.pop("_saved_columns")
+
+    # for col in table.columns:
+    #    # Add spatial indices for the Geometry and Geography columns
+    #     if (
+    #        _check_spatial_type(col.type, (Geometry, Geography), dialect)
+    #         and col.type.spatial_index is True
+    #         and col.computed is None
+    #    ):
+    #       # If the index does not exist, define it and create it
+    #       if not [i for i in table.indexes if col in i.columns.values()]:
+    #           sql = "ALTER TABLE {} ADD SPATIAL INDEX({});".format(
+    #               table.name, col.name
+    #           )
+    #           q = text(sql)
+    #            bind.execute(q)
+
+    # for idx in table.info.pop("_after_create_indexes"):
+    #    table.indexes.add(idx)
     return
 
 
@@ -173,28 +222,44 @@ register_mssql_mapping(_MSSQL_FUNCTIONS)
 
 
 def _compile_GeomFromText_MSSql(element, compiler, **kw):
-    element.identifier = "ST_GeomFromText"
+    identifier = "geometry::STGeomFromText"
     compiled = compiler.process(element.clauses, **kw)
     srid = element.type.srid
 
     if srid > 0:
-        return "{}({}, {})".format(element.identifier, compiled, srid)
+        return "{}({}, {})".format(identifier, compiled, srid)
     else:
-        return "{}({})".format(element.identifier, compiled)
+        return "{}({}, 0)".format(identifier, compiled)
 
 
 def _compile_GeomFromWKB_MSSql(element, compiler, **kw):
-    element.identifier = "ST_GeomFromWKB"
-    wkb_data = list(element.clauses)[0].value
-    if isinstance(wkb_data, memoryview):
-        list(element.clauses)[0].value = wkb_data.tobytes()
-    compiled = compiler.process(element.clauses, **kw)
-    srid = element.type.srid
+    #
+    identifier = "geometry::STGeomFromWKB"
+    #
+    clauses = list(element.clauses)
+    #
+    try:
+        srid = clauses[1].value
+    except (IndexError, TypeError, ValueError):
+        srid = element.type.srid
 
-    if srid > 0:
-        return "{}({}, {})".format(element.identifier, compiled, srid)
+    if kw.get("literal_binds", False):
+        wkb_clause = compile_bin_literal(clauses[0])
+        prefix = "0x"
+        suffix = ""
     else:
-        return "{}({})".format(element.identifier, compiled)
+        wkb_clause = clauses[0]
+        prefix = ""
+        suffix = ""
+    #
+    compiled = compiler.process(wkb_clause, **kw)
+    #
+    if srid > 0:
+        return "{}({}{}{}, {})".format(
+            identifier, prefix, compiled, suffix, srid
+        )
+    else:
+        return "{}({}{}{}, 0)".format(identifier, prefix, compiled, suffix)
 
 
 @compiles(functions.ST_GeomFromText, "mssql")  # type: ignore

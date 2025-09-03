@@ -145,7 +145,7 @@ Data Clustering Approaches
    data_clustering_approaches/normal_umap
    data_clustering_approaches/spatial_features_umap
 
-Experimental
+MISC
 ^^^^^^^^^^^^^^^^
 
 .. list-table::
@@ -153,12 +153,26 @@ Experimental
 
    * - :ref:`adding_tables_to_database_example` +
    * - :ref:`update_db_schema_example` +
+   * - :ref:`create_cells_parquet_example` +
+
+.. toctree::
+   :hidden:
+   :caption: MISC
+
+   misc/adding_tables_to_database
+   misc/update_db_schema
+   misc/create_cells_parquet_example
+
+Experimental
+^^^^^^^^^^^^^^^^
+
+.. list-table::
+   :width: 50
+
    * - :ref:`donut_analysis_example` +
 
 .. toctree::
    :hidden:
    :caption: Experimental
 
-   experimental/adding_tables_to_database
-   experimental/update_db_schema
    experimental/donut_analysis

@@ -51,6 +51,11 @@ class CasJobsConnectionRefusedError(ConnectionRefusedError):
     """Connection refused error for CasJobs."""
 
     def __init__(self, status_code: int, data: str):
+        if isinstance(data, dict):
+            datas = []
+            for key, value in data.items():
+                datas.append(f"     {key}: {value}")
+            data = "\n".join(datas)
         astropathdb_logger.error(
             CASJOBSEXCEPT.STALE_TOKEN_ERROR, str(status_code), data
         )

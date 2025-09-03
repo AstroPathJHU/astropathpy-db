@@ -155,6 +155,7 @@ clinical data is stored).
 
    rst/affine schema
    rst/align schema
+   rst/annotationinfo schema
    rst/annotations schema
    rst/batch schema
    rst/boundarytype schema

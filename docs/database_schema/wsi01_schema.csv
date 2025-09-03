@@ -13,9 +13,6 @@ Table Name, Description
 :ref:`Clinical<clinical_schema>`,\ |clinical_short_description| 
 :ref:`Cohort<cohort_schema>`,\ |cohort_short_description| 
 :ref:`Constants<constants_schema>`,\ |constants_short_description| 
-:ref:`Ctrlcores<ctrlcores_schema>`,\ |ctrlcores_short_description| 
-:ref:`Ctrlfluxes<ctrlfluxes_schema>`,\ |ctrlfluxes_short_description| 
-:ref:`Ctrlsamples<ctrlsamples_schema>`,\ |ctrlsamples_short_description| 
 :ref:`Duplicates<duplicates_schema>`,\ |duplicates_short_description| 
 :ref:`Exposures<exposures_schema>`,\ |exposures_short_description| 
 :ref:`Exprmarkers<exprmarkers_schema>`,\ |exprmarkers_short_description| 

@@ -259,7 +259,7 @@ class CasJobsUrllib3Client(CasJobsTask):
         maxsize=50,
         block=True,
         retries=urllib3.Retry(
-            total=10,
+            total=5,
             backoff_factor=1,
             status_forcelist=[503],
             allowed_methods=["POST"],
@@ -272,22 +272,28 @@ class CasJobsUrllib3Client(CasJobsTask):
     set to ``True``. Also applies default headers.
     """
 
-    def _validate_response(self, response, data) -> None:
+    def _validate_response(self, response) -> None:
         """
         Validates that the response code for a request is 200.
 
         Will throw an error if response code is not valid.
         """
+        astropathdb_logger.debug(response.status)
         if response.status == 200:
             return
+        data = response.read(decode_content=True)
+        astropathdb_logger.debug("Response data type: %s", type(data))
+        if isinstance(data, bytes):
+            try:
+                data = orjson.loads(data)
+            except orjson.JSONDecodeError:
+                astropathdb_logger.warning(
+                    "Failed to decode JSON %s", type(data)
+                )
         if response.status == 503:
-            raise CasJobsConnectionError(response.status, data.decode())
+            raise CasJobsConnectionError(response.status, data)
         if response.status == 401 and not isSciServerComputeEnvironment():
             raise CasJobsConnectionRefusedError(response.status, data)
-        try:
-            data = orjson.loads(data)
-        except orjson.JSONDecodeError:
-            pass
         raise CasJobsConnectionError(response.status, data)
 
     def execute_query_single(
@@ -339,8 +345,10 @@ class CasJobsUrllib3Client(CasJobsTask):
                 preload_content=False,
             )
             #
+            astropathdb_logger.debug("connection set")
+            #
+            self._validate_response(response)
             data = response.read(decode_content=True)
-            self._validate_response(response, data)
         except (
             urllib3.exceptions.HTTPError,
             CasJobsConnectionError,
@@ -348,7 +356,10 @@ class CasJobsUrllib3Client(CasJobsTask):
         ) as e:
             raise e
         finally:
-            response.release_conn()
+            try:
+                response.release_conn()
+            except UnboundLocalError:
+                pass
 
         #
         if _futures:
@@ -598,6 +609,7 @@ class SciBase:
             ) as f:
                 username = f.readline()
                 password = f.readline()
+            #
             Authentication.login(
                 username.replace(
                     FCONST.NEWLINE_CHAR, SIDUSDCONST.EMPTY_STRING

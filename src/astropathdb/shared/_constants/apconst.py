@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from sidus.shared._constants import SIDUSCONST, MODALITYCONST
+from sidus.shared._constants import SIDUSCONST
 
 
 @dataclass
@@ -58,6 +58,7 @@ class APDBTCONST:
     X = "x"
     Y = "y"
     ZTYPE = "ztype"
+    TDIST = "tdist"
     #
     CELL_POSITIONS = ["py", "px"]
     #
@@ -128,6 +129,7 @@ class APDCONST:
         "columns": (
             APDBTCONST.PTYPE,
             APDBTCONST.EXPRPHENOTYPE,
+            APDBTCONST.TDIST,
         ),
         "coordinate_ids": APDBTCONST.CELL_POSITIONS,
         "instance_id": APDBTCONST.CELLID,
@@ -148,7 +150,6 @@ class APDCONST:
     CELL_BOUNDARIES_DEFAULTS = {
         "columns": (),
         "instance_id": APDBTCONST.CELLID,
-        # "sample_id": APDBTCONST.SAMPLEID,
         "geometry_id": APDBTCONST.GEOM,
         TABLE_NAME: APDBTCONST.CELLGEOM,
         "btype": {"btype": 0, "table_name": "cellgeom"},
@@ -156,14 +157,14 @@ class APDCONST:
     #
     ELEMENT_DEFAULTS = {
         SIDUSCONST.ANNOTATIONS: ANNOTATIONS_DEFAULTS,
-        MODALITYCONST.MIF_DATATYPE: CELL_TABLE_DEFAULTS,
+        SIDUSCONST.CELLS_TABLE: CELL_TABLE_DEFAULTS,
         SIDUSCONST.CELLS_POSITIONS: CELL_POSITIONS_DEFAULTS,
         SIDUSCONST.CELLS_BOUNDARIES: CELL_BOUNDARIES_DEFAULTS,
     }
     #
     REQUIRED_COLUMNS = {
         SIDUSCONST.ANNOTATIONS: ("sample_id", "instance_id", "geometry_id"),
-        MODALITYCONST.MIF_DATATYPE: (
+        SIDUSCONST.CELLS_TABLE: (
             "sample_id",
             "instance_id",
             "coordinate_ids",
@@ -264,7 +265,7 @@ class APDBWSICONST:
             COHORT: 3,
             MACHINE: JHUPOLARIS_2,
             METHOD: AUTOMATED_METHOD,
-            PANEL: PD1_ROLL_CALL_KI67_PANEL,
+            PANEL: REGRESSION_PANEL,
             STAINCONFIG: 5,
             XLEVEL: 1,
         },
@@ -277,6 +278,15 @@ class APDBWSICONST:
             STAINCONFIG: 4,
             XLEVEL: 3,
         },
+        # "wsi07": {
+        #    TISSUE: MCC,
+        #    COHORT: 3,
+        #    MACHINE: JHUPOLARIS_2,
+        #    METHOD: AUTOMATED_METHOD,
+        #    PANEL: PD1_ROLL_CALL_KI67_PANEL,
+        #    STAINCONFIG: 5,
+        #    XLEVEL: 1,
+        # },
         "wsi09": {
             TISSUE: MCC,
             COHORT: 4,
