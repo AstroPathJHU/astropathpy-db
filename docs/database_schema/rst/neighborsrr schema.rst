@@ -58,6 +58,14 @@ Neighborsrr Table
          :header-rows: 1
          :class: longtable
 
+   .. tab-item:: WSI07
+
+      .. csv-table:: WSI07 Neighborsrr Schema
+         :file: ./../csv/wsi07/neighborsrr schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI09
 
       .. csv-table:: WSI09 Neighborsrr Schema
