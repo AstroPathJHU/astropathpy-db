@@ -70,6 +70,14 @@ clinical data is stored).
          :header-rows: 1
          :class: longtable
 
+   .. tab-item:: WSI07
+
+      .. csv-table:: WSI07 Schema
+         :file: ./wsi07_schema.csv
+         :widths: 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI09
 
       .. csv-table:: WSI09 Schema
@@ -155,6 +163,7 @@ clinical data is stored).
 
    rst/affine schema
    rst/align schema
+   rst/annotationinfo schema
    rst/annotations schema
    rst/batch schema
    rst/boundarytype schema

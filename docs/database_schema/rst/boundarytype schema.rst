@@ -42,6 +42,14 @@ Boundarytype Table
          :header-rows: 1
          :class: longtable
 
+   .. tab-item:: WSI07
+
+      .. csv-table:: WSI07 Boundarytype Schema
+         :file: ./../csv/wsi07/boundarytype schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI11
 
       .. csv-table:: WSI11 Boundarytype Schema

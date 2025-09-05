@@ -1,6 +1,7 @@
 Table Name, Description 
 :ref:`Affine<affine_schema>`,\ |affine_short_description| 
 :ref:`Align<align_schema>`,\ |align_short_description| 
+:ref:`Annotationinfo<annotationinfo_schema>`,\ |annotationinfo_short_description| 
 :ref:`Annotations<annotations_schema>`,\ |annotations_short_description| 
 :ref:`Batch<batch_schema>`,\ |batch_short_description| 
 :ref:`Boundarytype<boundarytype_schema>`,\ |boundarytype_short_description| 

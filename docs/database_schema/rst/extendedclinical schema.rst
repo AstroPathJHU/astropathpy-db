@@ -34,6 +34,14 @@ Extendedclinical Table
          :header-rows: 1
          :class: longtable
 
+   .. tab-item:: WSI05
+
+      .. csv-table:: WSI05 Extendedclinical Schema
+         :file: ./../csv/wsi05/extendedclinical schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI06
 
       .. csv-table:: WSI06 Extendedclinical Schema
@@ -46,6 +54,14 @@ Extendedclinical Table
 
       .. csv-table:: WSI13 Extendedclinical Schema
          :file: ./../csv/wsi13/extendedclinical schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI16
+
+      .. csv-table:: WSI16 Extendedclinical Schema
+         :file: ./../csv/wsi16/extendedclinical schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable

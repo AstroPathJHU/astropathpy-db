@@ -12,9 +12,6 @@
 .. |clinical_short_description| replace:: The clinical data for each sample in the project. 
 .. |cohort_short_description| replace:: The ``project`` ``cohort`` ids for the database. 
 .. |constants_short_description| replace:: A table of constants from the samples. 
-.. |ctrlcores_short_description| replace:: The control cores used for the calibrations. 
-.. |ctrlfluxes_short_description| replace:: The intensity measured for each core in the controls. 
-.. |ctrlsamples_short_description| replace:: A table for identifying information from each control. 
 .. |duplicates_short_description| replace:: A table of duplicate cells in the overlap regions. 
 .. |exposures_short_description| replace:: A table of the exposures used to capture the images. 
 .. |exprmarkers_short_description| replace:: A table with extended information related to the expression markers. 
@@ -43,7 +40,11 @@
 .. |slides_short_description| replace:: A table that includes the ``sampleid``, ``slideid`` and ``redcap`` translation. 
 .. |zindexlookup_short_description| replace:: NA 
 .. |zoomc_short_description| replace:: A table with all of the image data for the whole slide images. 
+.. |annotationinfo_short_description| replace:: This table contains metadata information about annotations. 
 .. |boundarytype_short_description| replace:: A table specifying the boundary name (``bname``) to boundary name (``btype``)  translation (``btype`` is used in the ``cellgeom`` table). 
+.. |ctrlcores_short_description| replace:: The control cores used for the calibrations. 
+.. |ctrlfluxes_short_description| replace:: The intensity measured for each core in the controls. 
+.. |ctrlsamples_short_description| replace:: A table for identifying information from each control. 
 .. |gridarea_short_description| replace:: Areas of the ``zoomC`` grid in different annotations. 
 .. |griddefinition_short_description| replace:: The pixel and maximum image size for different image resolution layers. 
 .. |gridgeometry_short_description| replace:: The tissue annotations in a specified ``zoomC`` grid. 

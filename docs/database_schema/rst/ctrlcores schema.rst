@@ -10,14 +10,6 @@ Ctrlcores Table
 
 .. tab-set::
 
-   .. tab-item:: WSI01
-
-      .. csv-table:: WSI01 Ctrlcores Schema
-         :file: ./../csv/wsi01/ctrlcores schema.csv
-         :widths: 10, 10, 5, 70
-         :header-rows: 1
-         :class: longtable
-
    .. tab-item:: WSI02
 
       .. csv-table:: WSI02 Ctrlcores Schema
@@ -54,6 +46,14 @@ Ctrlcores Table
 
       .. csv-table:: WSI06 Ctrlcores Schema
          :file: ./../csv/wsi06/ctrlcores schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: WSI07
+
+      .. csv-table:: WSI07 Ctrlcores Schema
+         :file: ./../csv/wsi07/ctrlcores schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable

@@ -7,3 +7,4 @@
 .. |randomcell_long_description| replace:: Because we know the cells & area of the random field we can use  this random field to approximate areas of interest. We can also  use this table to estimate things that deviate significantly from  random. 
 .. |responders_long_description| replace:: This table is not in projects loaded more recently. 
 .. |samples_long_description| replace:: This table may also contain project and cohort information depending  on the project. Slides are distingished throughout the database by the  sampleid and SlideID during preprocessing. 
+.. |annotationinfo_long_description| replace:: This includes things like file names, annotation source, and original  vs. database naming of the annotation layers. 

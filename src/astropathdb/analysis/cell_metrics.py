@@ -154,17 +154,21 @@ class ExpressionHistogram(AnalysisBase):
         opal: Optional[str] = "cmembrane520",
         epsilon: Optional[float] = 0,
         step_size: Optional[float] = 0.05,
+        table_name: Optional[str] = "celltag",
+        opal_cols: Optional[list[str]] = None,
         **kwargs,
     ):
         super().__init__(*args, **kwargs)
         self._opal = opal
         self._epsilon = epsilon
         self._step_size = step_size
+        self._table_name = table_name
+        self._opal_cols = opal_cols
 
     def build_and_run_query(self):
         """build and run the query"""
         self._opal = self._validate_opal_input(
-            self._opal, self.astrodb.cellmeta.expression_columns
+            self._opal, self._table_name, self._opal_cols
         )
         queries = []
         queries.append(self._build_flux_query())
@@ -179,7 +183,7 @@ class ExpressionHistogram(AnalysisBase):
             ) * {self._step_size} as flux
         """
         query = self.astrodb.load_query_init(
-            columns, table_name="celltag", **self._data_filters
+            columns, table_name=self._table_name, **self._data_filters
         )
         #
         where = text(f"{self._opal} is not null and {self._opal} > 0")
