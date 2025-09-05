@@ -599,7 +599,7 @@ class StructuredQuery(BasicSampleQueries):
             keys[item] = item_value
             #
             if isinstance(item_value, (list, tuple)):
-                final_cols += [i for i in item_value]
+                final_cols += list(item_value)
             elif item_value:
                 final_cols.append(item_value)
         #

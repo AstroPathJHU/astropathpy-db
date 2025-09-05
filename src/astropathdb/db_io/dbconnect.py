@@ -244,10 +244,9 @@ class CasJobsUrllib3Client(CasJobsTask):
     """
     Execute queries against CasJobs RESTAPI using ``urllib3``.
 
-    We optimize request to allow for use with ``urllib3`` and allow
-    submission of a list of queries to be passed in parallel. This
-    class will keep the connection pool open so that requests can
-    be sent without setting up a new connection.
+    We optimize request to allow for use with ``urllib3`` and allow submission
+    of a list of queries to be passed in parallel. This class will keep the
+    connection pool open so that requests do not need a new connection.
 
     .. danger::
 
@@ -546,16 +545,6 @@ class SciBase:
         A separate setter method was used so that the setter can be overriden
         by child classes but we can still access the previous using
         ``super().database_setter(value)``.
-
-        An alternative approach was to use @SciBase.database.setter in child
-        classes to replace the setter, then access the intermediate parent
-        setters using ``[parentclassname].database.fset(self, value)``. This had
-        three draw backs: first, this creates a new property in the child
-        class vs. modifying the existing parent property; second,
-        we have to import SciBase and the intermediate parent (where
-        the setter was last redefined); finally, pylint couldn't
-        find the member and threw a warning. We use this logic
-        for other properties as well and refer here for rationale.
 
         Args:
             value: the new database to link to
