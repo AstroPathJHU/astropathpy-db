@@ -56,9 +56,15 @@ class AnalysisBase:
         #
         self._table_name = table_name
 
-    @staticmethod
-    def _validate_opal_input(opal, cols):
+    def _validate_opal_input(self, opal, table_name="celltag", cols=None):
+        #
         opal = str(opal)
+        #
+        if table_name == "celltag" and cols is None:
+            cols = self.astrodb.cellmeta.expression_columns
+        if cols is None:
+            return opal
+        #
         if opal not in cols:
             opal = [col for col in cols if opal == col[-len(opal) :]]
             if len(opal) != 1:
