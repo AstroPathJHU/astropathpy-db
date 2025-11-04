@@ -196,6 +196,7 @@ class APDBWSICONST:
     LUNG = "lung"
     PDAC = "pdac"
     CRC = "crc"
+    PROSTATE = "prostate"
 
     DESCRIPTION = "description"
     COHORT = "cohort"
@@ -390,5 +391,6 @@ class APDBWSICONST:
     """
     Metadata dictionary about the projects.
     """
+
 
 
