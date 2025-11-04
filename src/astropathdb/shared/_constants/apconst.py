@@ -287,6 +287,15 @@ class APDBWSICONST:
             STAINCONFIG: 5,
             XLEVEL: 1,
         },
+        "wsi08": {
+            TISSUE: PROSTATE,
+            COHORT: 6,
+            MACHINE: JHUPOLARIS_2,
+            METHOD: AUTOMATED_METHOD,
+            PANEL: PD1_PDL1_AXIS_PANEL,
+            STAINCONFIG: 6,
+            XLEVEL: UNKNOWN,
+        }
         "wsi09": {
             TISSUE: MCC,
             COHORT: 4,
@@ -381,3 +390,4 @@ class APDBWSICONST:
     """
     Metadata dictionary about the projects.
     """
+
