@@ -295,7 +295,7 @@ class APDBWSICONST:
             PANEL: PD1_PDL1_AXIS_PANEL,
             STAINCONFIG: 6,
             XLEVEL: UNKNOWN,
-        }
+        },
         "wsi09": {
             TISSUE: MCC,
             COHORT: 4,
@@ -390,4 +390,5 @@ class APDBWSICONST:
     """
     Metadata dictionary about the projects.
     """
+
 
