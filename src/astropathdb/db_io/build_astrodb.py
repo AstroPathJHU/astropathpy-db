@@ -10,7 +10,7 @@ from typing import Union, Optional, Any, Iterable
 import geoalchemy2
 from pandas import DataFrame
 from sidus.shared._constants import MIFDEFCONST
-from sidus.tools._utils import _hexcolor_df_to_cmap
+from sidus.tools._colors import _hexcolor_df_to_cmap
 import sqlalchemy
 from sqlalchemy.orm import declarative_base
 from sqlalchemy.dialects import mssql

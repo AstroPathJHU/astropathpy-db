@@ -1,5 +1,13 @@
+# pylint: skip-file
+# flake8: noqa
+
 """test show show shapes plotting"""
 
+import matplotlib
+
+matplotlib.use("Agg")
+
+# pylint: disable=C0413
 from matplotlib import pyplot as plt
 from sidus import plotting as pl
 
