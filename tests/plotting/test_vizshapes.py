@@ -1,3 +1,5 @@
+# pylint: skip-file
+
 """test show show shapes plotting"""
 
 import matplotlib
