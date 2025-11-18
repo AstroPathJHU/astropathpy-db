@@ -51,8 +51,8 @@ jobs:
       run: pip install .["test"]
     - name: run pytest
       run: |
-      set MPLBACKEND=Agg
-      pytest tests -W ignore::DeprecationWarning
+        set MPLBACKEND=Agg
+        pytest tests -W ignore::DeprecationWarning
       env:
         SCISERVER_USERNAME: ${{ secrets.SCISERVER_USERNAME }}
         SCISERVER_PASSWORD: ${{ secrets.SCISERVER_PASSWORD }}
