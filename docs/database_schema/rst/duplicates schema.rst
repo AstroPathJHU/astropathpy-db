@@ -66,6 +66,14 @@ Duplicates Table
          :header-rows: 1
          :class: longtable
 
+   .. tab-item:: WSI08
+
+      .. csv-table:: WSI08 Duplicates Schema
+         :file: ./../csv/wsi08/duplicates schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI09
 
       .. csv-table:: WSI09 Duplicates Schema

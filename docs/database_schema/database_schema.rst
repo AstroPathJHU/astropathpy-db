@@ -78,6 +78,14 @@ clinical data is stored).
          :header-rows: 1
          :class: longtable
 
+   .. tab-item:: WSI08
+
+      .. csv-table:: WSI08 Schema
+         :file: ./wsi08_schema.csv
+         :widths: 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI09
 
       .. csv-table:: WSI09 Schema

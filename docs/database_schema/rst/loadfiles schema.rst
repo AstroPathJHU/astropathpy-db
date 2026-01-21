@@ -66,6 +66,14 @@ Loadfiles Table
          :header-rows: 1
          :class: longtable
 
+   .. tab-item:: WSI08
+
+      .. csv-table:: WSI08 Loadfiles Schema
+         :file: ./../csv/wsi08/loadfiles schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI09
 
       .. csv-table:: WSI09 Loadfiles Schema

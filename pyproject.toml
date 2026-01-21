@@ -12,21 +12,16 @@ maintainers = [
     {name = "Benjamin Green", email = "bgreen42@jh.edu"},
 ]
 dynamic = ["version"]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 
 license = {file = "LICENSE"}
 readme = "README.md"
 dependencies = [
     "geoalchemy2",
-    "imantics",
-    "opencv-python",
     "SciServer @ git+https://github.com/sciserver/SciScript-Python.git/#egg=pkg&subdirectory=py3",
-    "sidus @ git+https://github.com/AstroPathJHU/sidus.git@main",
-    "seaborn",
     "segment.anything",
+    "sidus @ git+https://github.com/AstroPathJHU/sidus.git@main",
     "sqlalchemy>=2",
-    "torch",
-    "torchvision",
     "urllib3",
 ]
 
@@ -90,10 +85,5 @@ filterwarnings = [
     "error",
     'ignore:pkg_resources is deprecated as an API.', # xarray_schema
     'ignore:Deprecated call to `pkg_resources.:DeprecationWarning', # xarray_schema
-    'ignore:This package has been superseded by the `leidenalg`', # spaGCN
-    'ignore:Importing read_text from `anndata` is deprecated.', # spaGCN
-    'ignore:Importing read_csv from `anndata` is deprecated.', # spaGCN
-    'ignore:Importing read_mtx from `anndata` is deprecated.', # spaGCN
-    'ignore:The legacy Dask DataFrame implementation is deprecated', # spatialdata
-    "ignore: 'mode' parameter is deprecated and will be.", # matplotlib
+    'ignore:The legacy Dask DataFrame implementation is deprecated' # spatialdata
 ]
