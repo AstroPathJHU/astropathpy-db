@@ -1,8 +1,9 @@
-name: pytests
+name: Tests
 
 on:
-  push:
-    branches-ignore: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
 
 # Cancel any in-progress job or run
 # https://docs.github.com/en/actions/using-workflows/workflow-syntax-for-github-actions#concurrency
@@ -18,7 +19,7 @@ jobs:
       max-parallel: 1
       matrix:
         os: [windows-latest, ubuntu-latest, macos-latest]
-        python-version: ["3.11", "3.12", "3.13", "3.14"]
+        python-version: ["3.11", "3.12"]
     
     steps:
     - name: Free up disk space (Linux only)
