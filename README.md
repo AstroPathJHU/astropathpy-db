@@ -1,6 +1,6 @@
 ![astropathdb](./docs/_figs/astropathdb_logo.svg)
-[![python](https://img.shields.io/badge/Python-3.10-3776AB.svg?style=flat&logo=python&logoColor=ffdd54)](https://www.python.org)
-[![python](https://img.shields.io/badge/Python-3.11-3776AB?style=plastic&logo=python&logoColor=ffdd54)](https://www.python.org)
+[![python](https://img.shields.io/badge/Python-3.11-3776AB.svg?style=flat&logo=python&logoColor=ffdd54)](https://www.python.org)
+[![python](https://img.shields.io/badge/Python-3.12-3776AB?style=plastic&logo=python&logoColor=ffdd54)](https://www.python.org)
 <br>
 <br>
 *astropathdb* is an analysis package developed to provide a user friendly 
