@@ -453,10 +453,15 @@ class CellMeta(WsiMirrorBase):
             )
         if not isinstance(phenotype, str) and isinstance(phenotype, Iterable):
             phenotype = list(phenotype)
-        return (
+        ptypes = (
             self.phenotype.set_index(APDBTCONST.PHENOTYPE)
             .loc[phenotype]
             .ptype.tolist()
+        )
+        return (
+            [int(ptype) for ptype in ptypes]
+            if isinstance(ptypes, list)
+            else int(ptypes)
         )
 
     def get_exprphenotype(
@@ -893,7 +898,7 @@ class AstroDB(WsiMirror, SQL):
                     database=self.database,
                 )
             #
-            ptype["val"] = int(self.cellmeta.get_ptype(ptype["phenotype"]))
+            ptype["val"] = self.cellmeta.get_ptype(ptype["phenotype"])
             #
         #
         if "ptype" not in ptype:
