@@ -35,13 +35,11 @@ def test_astrosample_wsi02_init(astrodb_wsi02):
     assert sdata["sampleid_100_mIF"].shape == (2111, 6)
 
 
-def test_astrosample_wsi03_init(username, password):
+def test_astrosample_wsi03_init():
     """
     Test astrosample init for wsi03 sample (has different image layers)
     """
-    astrodb_wsi03 = AstroDB(
-        username=username, password=password, database="wsi03"
-    )
+    astrodb_wsi03 = AstroDB(database="wsi03")
     #
     sdata = load_astrosample(
         sampleid=201,

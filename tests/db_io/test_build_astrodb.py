@@ -23,11 +23,11 @@ def test_astrodb_init(astrodb_wsi02):
     assert db.database == "wsi02"
 
 
-def test_astrodb_all_dbs(astrodb_wsi02, username, password):
+def test_astrodb_all_dbs(astrodb_wsi02):
     """test astrodb init on all available dbs"""
     for db in astrodb_wsi02.wsi_dbs_metadata:
         #
-        testdb = AstroDB(username=username, password=password, database=db)
+        testdb = AstroDB(database=db)
         #
         if db in ["wsi21", "ap10xtest"]:
             continue

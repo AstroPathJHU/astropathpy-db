@@ -790,6 +790,8 @@ class AstroDB(WsiMirror, SQL):
         #
         if "db_connection" not in kwargs:
             self._create_db_attr(*args, **kwargs)
+        #
+        self.load_db_session(db=self.database)
 
     def _database_setter(self, value):
         """
