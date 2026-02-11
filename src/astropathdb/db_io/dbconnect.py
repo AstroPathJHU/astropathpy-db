@@ -260,7 +260,7 @@ class CasJobsUrllib3Client(CasJobsTask):
         retries=urllib3.Retry(
             total=5,
             backoff_factor=0.1,
-            # status_forcelist=[503],
+            status_forcelist=[503],
             allowed_methods=["POST"],
             backoff_max=5,
         ),
