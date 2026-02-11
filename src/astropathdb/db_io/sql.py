@@ -20,7 +20,6 @@ from sqlalchemy.sql.selectable import Select
 from .dbconnect import SciBase
 from ..shared._docs import _docstring
 
-
 AP_FILTER_SPEC = "_filter"
 
 

@@ -138,8 +138,7 @@ class LoadDBSession(SciBase):
         https://stackoverflow.com/questions/3930338/sql-server-get-
         table-primary-key-using-sql-query
         """
-        return self.query(
-            f"""
+        return self.query(f"""
             SELECT LOWER(TABLE_NAME) as {SchemaColumnNames.table_name},
                 LOWER(COLUMN_NAME) as {SchemaColumnNames.column_name},
                 DATA_TYPE as {SchemaColumnNames.data_type},
@@ -155,8 +154,7 @@ class LoadDBSession(SciBase):
                     AND TC.CONSTRAINT_NAME = KU.CONSTRAINT_NAME
                     AND TC.CONSTRAINT_SCHEMA = 'dbo'
             ORDER BY KU.TABLE_NAME,KU.ORDINAL_POSITION;
-            """
-        )
+            """)
 
     #
     def __get_primary_key(self):

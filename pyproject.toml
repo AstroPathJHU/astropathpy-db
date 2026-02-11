@@ -22,6 +22,7 @@ dependencies = [
     "segment.anything",
     "sidus @ git+https://github.com/AstroPathJHU/sidus.git@main",
     "sqlalchemy>=2",
+    "torchvision",
     "urllib3",
 ]
 
