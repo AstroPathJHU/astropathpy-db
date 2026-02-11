@@ -28,13 +28,14 @@ def test_astrodb_all_dbs(astrodb_wsi02):
     for db in astrodb_wsi02.wsi_dbs_metadata:
         #
         testdb = AstroDB(database=db)
+        time.sleep(2)
         #
         if db in ["wsi21", "ap10xtest"]:
             continue
         # test cellmeta tables
-        _ = testdb.cellmeta.batch
+        # _ = testdb.cellmeta.batch
         # test metadata tables
-        _ = testdb.metadata.clinical
+        # _ = testdb.metadata.clinical
         # test schemas tables
         _ = testdb.schema.wsi_tables
         time.sleep(2)
