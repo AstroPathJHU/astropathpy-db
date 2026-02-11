@@ -1,3 +1,5 @@
+# pylint: skip-file
+
 """tests for astrodb"""
 
 import time
@@ -27,7 +29,9 @@ def test_astrodb_all_dbs(astrodb_wsi02):
     """test astrodb init on all available dbs"""
     for db in astrodb_wsi02.wsi_dbs_metadata:
         #
-        testdb = AstroDB(database=db)
+        testdb = AstroDB(
+            database=db, db_connection=astrodb_wsi02._casjobs_urllib3_pool
+        )
         time.sleep(2)
         #
         if db in ["wsi21", "ap10xtest"]:
