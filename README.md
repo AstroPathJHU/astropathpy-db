@@ -1,8 +1,13 @@
-![astropathdb](./docs/_figs/astropathdb_logo.svg)
+# <p align="center"><img src='./docs/_figs/astropathdb_logo.svg' alt="astropathdb" /></p>
+
+[![Format and Lint](https://github.com/AstroPathJHU/astropathpy-db/actions/workflows/format-and-lint.yml/badge.svg)](https://github.com/AstroPathJHU/astropathpy-db/actions/workflows/format-and-lint.yml)
+[![Tests](https://github.com/AstroPathJHU/astropathpy-db/actions/workflows/pytests.yml/badge.svg)](https://github.com/AstroPathJHU/astropathpy-db/actions/workflows/pytests.yml)
+[![Sphinx Deployment](https://github.com/AstroPathJHU/astropathpy-db/actions/workflows/sphinx-deployment.yml/badge.svg)](https://github.com/AstroPathJHU/astropathpy-db/actions/workflows/sphinx-deployment.yml)
+
 [![python](https://img.shields.io/badge/Python-3.11-3776AB.svg?style=flat&logo=python&logoColor=ffdd54)](https://www.python.org)
-[![python](https://img.shields.io/badge/Python-3.12-3776AB?style=plastic&logo=python&logoColor=ffdd54)](https://www.python.org)
-<br>
-<br>
+[![python](https://img.shields.io/badge/Python-3.12-3776AB.svg?style=flat&logo=python&logoColor=ffdd54)](https://www.python.org)
+[![python](https://img.shields.io/badge/Python-3.13-3776AB.svg?style=flat&logo=python&logoColor=ffdd54)](https://www.python.org)
+# 
 *astropathdb* is an analysis package developed to provide a user friendly 
 [Python](https://www.python.org/) API to query the [AstroPath](https://www.astropath.org/) databases from the [SciServer](https://sciserver.org/). The [AstroPath](https://www.astropath.org/) databases are a set of Microsoft SQL Server databases that contain multispectral imaging data of whole slide specimens at single cell resolution. The documentation contains a full schema for the databases and some example analyses using *astropathdb*.
 
