@@ -19,7 +19,7 @@ jobs:
       max-parallel: 1
       matrix:
         os: [windows-latest, ubuntu-latest, macos-latest]
-        python-version: ["3.11", "3.12"]
+        python-version: ["3.11", "3.12", "3.13"]
     
     steps:
     - name: Free up disk space (Linux only)
