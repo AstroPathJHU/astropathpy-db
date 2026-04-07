@@ -138,8 +138,7 @@ class LoadDBSession(SciBase):
         https://stackoverflow.com/questions/3930338/sql-server-get-
         table-primary-key-using-sql-query
         """
-        return self.query(
-            f"""
+        return self.query(f"""
             SELECT LOWER(TABLE_NAME) as {SchemaColumnNames.table_name},
                 LOWER(COLUMN_NAME) as {SchemaColumnNames.column_name},
                 DATA_TYPE as {SchemaColumnNames.data_type},
@@ -155,8 +154,7 @@ class LoadDBSession(SciBase):
                     AND TC.CONSTRAINT_NAME = KU.CONSTRAINT_NAME
                     AND TC.CONSTRAINT_SCHEMA = 'dbo'
             ORDER BY KU.TABLE_NAME,KU.ORDINAL_POSITION;
-            """
-        )
+            """)
 
     #
     def __get_primary_key(self):
@@ -455,10 +453,15 @@ class CellMeta(WsiMirrorBase):
             )
         if not isinstance(phenotype, str) and isinstance(phenotype, Iterable):
             phenotype = list(phenotype)
-        return (
+        ptypes = (
             self.phenotype.set_index(APDBTCONST.PHENOTYPE)
             .loc[phenotype]
             .ptype.tolist()
+        )
+        return (
+            [int(ptype) for ptype in ptypes]
+            if isinstance(ptypes, list)
+            else int(ptypes)
         )
 
     def get_exprphenotype(
@@ -787,6 +790,8 @@ class AstroDB(WsiMirror, SQL):
         #
         if "db_connection" not in kwargs:
             self._create_db_attr(*args, **kwargs)
+        #
+        self.load_db_session(db=self.database)
 
     def _database_setter(self, value):
         """
@@ -895,7 +900,7 @@ class AstroDB(WsiMirror, SQL):
                     database=self.database,
                 )
             #
-            ptype["val"] = int(self.cellmeta.get_ptype(ptype["phenotype"]))
+            ptype["val"] = self.cellmeta.get_ptype(ptype["phenotype"])
             #
         #
         if "ptype" not in ptype:

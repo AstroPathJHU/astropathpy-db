@@ -1,8 +1,9 @@
 name: Format and Lint
 
 on:
-  push:
-    branches-ignore: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
 
 # Cancel any in-progress job or run
 # https://docs.github.com/en/actions/using-workflows/workflow-syntax-for-github-actions#concurrency
@@ -19,7 +20,7 @@ jobs:
     - name: Set up Python
       uses: actions/setup-python@v5
       with:
-        python-version: '3.10'
+        python-version: '3.12'
         cache: 'pip'
     - name: Setup ssh key
       uses: webfactory/ssh-agent@v0.7.0
@@ -32,5 +33,5 @@ jobs:
     - name: Check code with flake8
       run: flake8 .
     - name: Lint code with pylint
-      run: pylint --rcfile=.pylintrc src/
+      run: pylint src/
 

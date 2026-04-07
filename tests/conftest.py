@@ -58,9 +58,11 @@ def astrodb_wsi01(username, password):
 
 
 @pytest.fixture(scope="session")
-def astrodb_wsi02(username, password):
+def astrodb_wsi02(astrodb_wsi01):
     """a sample path"""
-    return AstroDB(username=username, password=password, database="wsi02")
+    return AstroDB(
+        database="wsi02", db_connection=astrodb_wsi01._casjobs_urllib3_pool
+    )
 
 
 @pytest.fixture(scope="session")

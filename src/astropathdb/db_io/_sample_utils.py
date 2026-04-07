@@ -886,7 +886,8 @@ class SampleBaseImage:
         #
         data_objects = {}
         for level in range(9, -1, -1):
-            data_objects[f"scale{9-level}"] = self._add_scale(
+            scale_key_num = 9 - level
+            data_objects[f"scale{scale_key_num}"] = self._add_scale(
                 max(tile_dims[0].values[0]),
                 level,
                 tile_dims[1][APDBTCONST.ZTYPE],

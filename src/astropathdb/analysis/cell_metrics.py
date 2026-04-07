@@ -188,12 +188,10 @@ class ExpressionHistogram(AnalysisBase):
         #
         where = text(f"{self._opal} is not null and {self._opal} > 0")
         #
-        groupby = text(
-            f"""
+        groupby = text(f"""
             floor(log({self._opal} + {self._epsilon}) /
                 {self._step_size}) * {self._step_size}
-            """
-        )
+            """)
         #
         flux_table = """
             CREATE TABLE #flux (
@@ -295,20 +293,16 @@ class DistanceHistogram(AnalysisBase):
         self.output_data = self.astrodb.query("\n".join(queries))
 
     def _where_and_group_by_clauses(self):
-        where = text(
-            f"""
+        where = text(f"""
             {self._distance_column} between {self._distance_low}
             and {self._distance_high}
-            """
-        )
+            """)
         #
-        groupby = text(
-            f"""
+        groupby = text(f"""
             floor(
                 {self._distance_column}/
                 {self._step_size}) * {self._step_size}
-            """
-        )
+            """)
         return where, groupby
 
     def _build_distance_query(self):

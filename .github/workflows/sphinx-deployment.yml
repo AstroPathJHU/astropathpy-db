@@ -1,9 +1,9 @@
-name: Deploy Sphinx documentation to Pages
+name: Sphinx Deployment
 
-# Runs on pushes targeting the default branch
 on:
   push:
     branches: [main]
+
 
 # Cancel any in-progress job or run
 # https://docs.github.com/en/actions/using-workflows/workflow-syntax-for-github-actions#concurrency

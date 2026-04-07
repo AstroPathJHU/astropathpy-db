@@ -51,6 +51,14 @@ Annotationinfo Table
          :header-rows: 1
          :class: longtable
 
+   .. tab-item:: WSI08
+
+      .. csv-table:: WSI08 Annotationinfo Schema
+         :file: ./../csv/wsi08/annotationinfo schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
    .. tab-item:: WSI11
 
       .. csv-table:: WSI11 Annotationinfo Schema

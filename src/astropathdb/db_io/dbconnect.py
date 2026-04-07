@@ -255,14 +255,15 @@ class CasJobsUrllib3Client(CasJobsTask):
     """
 
     http = urllib3.PoolManager(
-        maxsize=50,
+        maxsize=30,
         block=True,
         retries=urllib3.Retry(
-            total=5,
-            backoff_factor=0.1,
-            # status_forcelist=[503],
+            total=15,
+            backoff_factor=0.2,
+            status_forcelist=[503],
             allowed_methods=["POST"],
             backoff_max=5,
+            backoff_jitter=0.5,
         ),
     )
     """
