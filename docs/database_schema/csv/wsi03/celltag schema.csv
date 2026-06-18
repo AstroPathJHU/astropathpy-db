@@ -5,7 +5,7 @@ hpfid, int, 4, "The id used in the database for this high powered field's (hpf) 
 px, float, 8, "The x position in pixels."
 py, float, 8, "The y position in pixels."
 ptype, tinyint, 1, "The numeric value indicating a particular phenotype  positivity for a cell."
-ccyto520, real, 4, "The calibrated intensity of the <compartment> for Opal <X> fluorophore for this cell."
+ccyto520, real, 4, "The calibrated intensity of the cytoplasm for the Opal 520 fluorophore for this cell."
 cmembrane540, real, 4, "The calibrated intensity of the membrane for the Opal 540 fluorophore for this cell."
 cnucleus570, real, 4, "The calibrated intensity of the nucleus for the Opal 570 fluorophore for this cell."
 cmembrane620, real, 4, "The calibrated intensity of the membrane for the Opal 620 fluorophore for this cell."
