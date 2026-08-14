@@ -505,7 +505,9 @@ class StructuredQuery(BasicSampleQueries):
         super().__init__(*args, **kwargs)
         input_kwargs = self._validate_input_kwargs(input_kwargs=input_kwargs)
         self.kind = kind
-        self.columns, self.keys, _input_kwargs = self._parse_input_kwargs(input_kwargs)
+        self.columns, self.keys, _input_kwargs = self._parse_input_kwargs(
+            input_kwargs=input_kwargs
+        )
         self.kwargs = self.astrodb.update_filter_dict(**_input_kwargs)
 
     def _validate_input_kwargs(self, *, input_kwargs: bool | str | Mapping[str, Any]) -> None:
@@ -799,7 +801,7 @@ class SampleBaseImage:
             FROM {DBO}.{ZOOMC}
             WHERE {SAMPLEID} = {sample}
         """
-        self.format(
+        sql = sql.format(
             X=APDBTCONST.X,
             Y=APDBTCONST.Y,
             ZTYPE=APDBTCONST.ZTYPE,

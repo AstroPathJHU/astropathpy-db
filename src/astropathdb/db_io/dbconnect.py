@@ -1,5 +1,3 @@
-# pylint: disable=redefined-builtin
-
 """Basic database utilities for setting up and launching queries.
 
 Also contains an extension for the ``SciScript-Python`` interface
@@ -463,7 +461,7 @@ class SciBase:
         db_connection: bool | CasJobsUrllib3Client = True,
     ) -> None:
         if db_connection in [None, True]:
-            self.sci_login(username, password, credential_filename)
+            self.sci_login(username, password, credential_filename=credential_filename)
             self._casjobs_urllib3_pool = CasJobsUrllib3Client()
         else:
             self._casjobs_urllib3_pool = db_connection

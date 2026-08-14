@@ -135,10 +135,12 @@ def _create_dynamic_filter(name: str) -> None:
             val = list(val)
         #
         if isinstance(val, list):
-            return _parse_dynamic_filter_as_list(sql, val, fname, include, between, bitwise)
+            return _parse_dynamic_filter_as_list(
+                sql, val, fname, include=include, between=between, bitwise=bitwise
+            )
         #
         if bitwise:
-            return _parse_dynamic_filter_as_bitwise(sql, val, fname, include)
+            return _parse_dynamic_filter_as_bitwise(sql, val, fname, include=include)
         #
         if operator is not None:
             return sql.where(column(fname, is_literal=True).op(operator)(val))
