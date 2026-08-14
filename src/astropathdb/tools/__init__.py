@@ -1,6 +1,4 @@
-"""
-Tools for modifying elements in the objects
-"""
+"""Tools for modifying elements in the objects."""
 
 from .spatial_heatmap import get_spatial_heatmap
 

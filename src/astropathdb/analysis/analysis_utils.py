@@ -1,18 +1,21 @@
-"""base class for analysis"""
+"""base class for analysis."""
 
 import functools
+from collections.abc import Callable
+from typing import Any
 
+from anndata import AnnData
 from spatialdata import SpatialData
 
-from ..db_io.build_astrodb import AstroDB
+from astropathdb.db_io.build_astrodb import AstroDB
 
 
-def alias(aliases):
-    """from https://stackoverflow.com/a/29374525"""
+def alias(aliases: dict[str, str]) -> Callable[[Callable], Callable]:
+    """From https://stackoverflow.com/a/29374525."""
 
-    def decorator(func):
+    def decorator(func: Callable) -> Callable:
         @functools.wraps(func)
-        def wrapper(**kwargs):
+        def wrapper(**kwargs) -> Any:
             for name, alia in aliases.items():
                 if name not in kwargs and alia in kwargs:
                     kwargs[name] = kwargs[alia]
@@ -24,7 +27,7 @@ def alias(aliases):
 
 
 class AnalysisBase:
-    """base class for tools
+    """base class for tools.
 
     Args:
         spatial: The spatial data object
@@ -33,30 +36,29 @@ class AnalysisBase:
 
     def __init__(
         self,
-        sdata: SpatialData = None,
-        astrodb: AstroDB = None,
-        table_name=None,
+        sdata: SpatialData | None = None,
+        astrodb: AstroDB | None = None,
+        table_name: str | None = None,
         **data_filters,
-    ):
+    ) -> None:
         #
         self.output_data = None
         self.sdata = sdata
         self.astrodb = astrodb
         #
         if astrodb is not None:
-            self._data_filters = self.astrodb.update_filter_dict(
-                **dict(data_filters)
-            )
+            self._data_filters = self.astrodb.update_filter_dict(**dict(data_filters))
         else:
             self._data_filters = dict(data_filters)
             if table_name is None or sdata is None:
-                raise ValueError(
-                    "Must pass both a table_name & spatialdata or astrodb"
-                )
+                msg = "Must pass both a table_name & spatialdata or astrodb"
+                raise ValueError(msg)
         #
         self._table_name = table_name
 
-    def _validate_opal_input(self, opal, table_name="celltag", cols=None):
+    def _validate_opal_input(
+        self, opal: str, table_name: str | None = "celltag", cols: list[str] | None = None
+    ) -> str:
         #
         opal = str(opal)
         #
@@ -68,19 +70,22 @@ class AnalysisBase:
         if opal not in cols:
             opal = [col for col in cols if opal == col[-len(opal) :]]
             if len(opal) != 1:
-                raise ValueError(f"opal input {opal} is not valid")
+                msg = f"opal input {opal} is not valid"
+                raise ValueError(msg)
             opal = opal[0]
         return opal
 
-    def _filter_sdata(self, adata):
+    def _filter_sdata(self, adata: AnnData) -> AnnData:
         for n, f in self._data_filters.items():
             #
             if n not in adata.obs.columns:
-                raise ValueError(f"{n} filter not valid")
+                msg = f"{n} filter not valid"
+                raise ValueError(msg)
                 # add all checks on filters
             filter_value = f.get("val", f.get(n, None))
             if filter_value is None:
-                raise ValueError(f"{n} filter is not valid")
+                msg = f"{n} filter is not valid"
+                raise ValueError(msg)
             adata = adata[adata.obs[n] == filter_value]
         #
         return adata

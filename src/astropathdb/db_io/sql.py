@@ -1,5 +1,4 @@
-"""
-Creates subclasses of :ref:`sqlalchemy<sqlalchemy:index_toplevel>` constructs.
+"""Creates subclasses of :ref:`sqlalchemy<sqlalchemy:index_toplevel>` constructs.
 
 We do this so that we can use textual expressions in Object Relational
 Mapping (ORM) clauses vs always having to use explicit expressions as well
@@ -10,23 +9,24 @@ as applying our own default custom filters functions based on the unique
 
 from dataclasses import dataclass
 from types import MappingProxyType
-from typing import Union, Optional, Any
+from typing import Any
 
-from sqlalchemy import column, Selectable, text, select
-from sqlalchemy.sql.expression import Select as ExpressionSelect
+from sqlalchemy import Selectable, column, select, text
 from sqlalchemy.orm.decl_api import DeclarativeBase
+from sqlalchemy.sql.expression import Select as ExpressionSelect
 from sqlalchemy.sql.selectable import Select
 
+from astropathdb.shared._docs import _docstring
+
 from .dbconnect import SciBase
-from ..shared._docs import _docstring
 
 AP_FILTER_SPEC = "_filter"
 
 
 def _parse_dynamic_filter_as_bitwise(
-    sql: ExpressionSelect, val: list[Union[str, int]], fname: str, include: bool
-):
-    """write better docstrings for docstrings sake"""
+    sql: ExpressionSelect, val: list[str | int], fname: str, *, include: bool
+) -> ExpressionSelect:
+    """Write better docstrings for docstrings sake."""
     if include:
         return sql.where(column(fname, is_literal=True).op("&")(val) == (val))
     return sql.where(column(fname, is_literal=True).op("&")(val) == (0))
@@ -34,22 +34,22 @@ def _parse_dynamic_filter_as_bitwise(
 
 def _parse_dynamic_filter_as_list(
     sql: ExpressionSelect,
-    val: list[Union[str, int]],
+    val: list[str | int],
     fname: str,
+    *,
     include: bool,
     between: bool,
     bitwise: bool,
-):
-    """write better docstrings for docstrings sake"""
+) -> ExpressionSelect:
+    """Write better docstrings for docstrings sake."""
     if bitwise:
         val = sum(val)
-        return _parse_dynamic_filter_as_bitwise(sql, val, fname, include)
+        return _parse_dynamic_filter_as_bitwise(sql, val, fname, include=include)
     if between:
-        if len(val) == 2:
-            return sql.where(
-                column(fname, is_literal=True).between(val[0], val[1])
-            )
-        raise ValueError("between specified, input should be a list of 2.", val)
+        if len(val) == 2:  # noqa: PLR2004
+            return sql.where(column(fname, is_literal=True).between(val[0], val[1]))
+        msg = "between specified, input should be a list of 2."
+        raise ValueError(msg, val)
     if include:
         return sql.where(column(fname, is_literal=True).in_(val))
     return sql.where(column(fname, is_literal=True).not_in(val))
@@ -104,24 +104,22 @@ def _create_dynamic_filter(name: str) -> None:
 
     def func_filter(
         sql: ExpressionSelect,
-        val: Union[
-            str, int, tuple[Union[str, int]], list[Union[str, int]]
-        ] = None,
-        table_name: Optional[str] = None,
-        context: Optional[str] = None,
-        include: Optional[bool] = True,
-        between: Optional[bool] = False,
-        bitwise: Optional[bool] = False,
-        operator: Optional[str] = None,
+        val: str | int | tuple[str | int] | list[str | int] | None = None,
+        table_name: str | None = None,
+        context: str | None = None,
+        *,
+        include: bool = True,
+        between: bool | None = False,
+        bitwise: bool | None = False,
+        operator: str | None = None,
         **kwargs,
     ) -> Select:
 
         fname = name
         #
         if fname in kwargs and val is not None:
-            raise ValueError(
-                f"Only one of 'val' or '{fname}' should be passed not both"
-            )
+            msg = f"Only one of 'val' or '{fname}' should be passed not both"
+            raise ValueError(msg)
         #
         val = kwargs.get(fname, val)
         #
@@ -137,9 +135,7 @@ def _create_dynamic_filter(name: str) -> None:
             val = list(val)
         #
         if isinstance(val, list):
-            return _parse_dynamic_filter_as_list(
-                sql, val, fname, include, between, bitwise
-            )
+            return _parse_dynamic_filter_as_list(sql, val, fname, include, between, bitwise)
         #
         if bitwise:
             return _parse_dynamic_filter_as_bitwise(sql, val, fname, include)
@@ -158,8 +154,7 @@ def _create_dynamic_filter(name: str) -> None:
 @_docstring.interpd
 @dataclass
 class APFilters:
-    """
-    The custom :ref:`sqlalchemy<sqlalchemy:index_toplevel>` filters we apply.
+    """The custom :ref:`sqlalchemy<sqlalchemy:index_toplevel>` filters we apply.
 
     We apply :func:`._create_dynamic_filter` over the list of filters defined
     in the ``__slots__`` of this class. This way columns that we typically
@@ -179,17 +174,17 @@ class APFilters:
     """
 
     __slots__ = (
-        "sampleid",
-        "ptype",
+        "btype",
         "exprphenotype",
+        "lname",
+        "ptype",
         "px",
         "py",
-        "btype",
-        "lname",
-        "tdist",
         "rdist",
-        "tdist2",
         "rdist2",
+        "sampleid",
+        "tdist",
+        "tdist2",
     )
 
 
@@ -199,8 +194,7 @@ for key in APFilters.__slots__:
 
 @_docstring.interpd
 class SQL(SciBase):
-    """
-    An SQL base class that wraps :func:`~sqlalchemy.sql.expression.select`.
+    """An SQL base class that wraps :func:`~sqlalchemy.sql.expression.select`.
 
     We do this so that we can use textual expressions in Object Relational
     Mapping (ORM) clauses vs always having to use explicit expressions as well
@@ -241,11 +235,10 @@ class SQL(SciBase):
     def select(
         self,
         *columns,
-        table_name: Optional[Union[str, DeclarativeBase]] = None,
-        context: Optional[Union[str, DeclarativeBase]] = None,
+        table_name: str | DeclarativeBase | None = None,
+        context: str | DeclarativeBase | None = None,
     ) -> ExpressionSelect:
-        """
-        Custom wrapper for :func:`~sqlalchemy.sql.expression.select`.
+        """Custom wrapper for :func:`~sqlalchemy.sql.expression.select`.
 
         We do this so that we can use text expressions in Object Relational
         Mapping (ORM) clauses vs always having to use explicit expressions.
@@ -269,7 +262,6 @@ class SQL(SciBase):
         ``obj.select(obj.wsi01.celltag.sampleid, obj.wsi01.celltag.cellid)``.
 
         Warning:
-
             If the attribute for the ``context`` does not exist
             this will return an attribute not found error.
 
@@ -302,25 +294,19 @@ class SQL(SciBase):
         #
         if len(columns) == 0:
             if this_table is None:
-                raise ValueError("Either args or table_name must be provided")
+                msg = "Either args or table_name must be provided"
+                raise ValueError(msg)
             return select(this_table)
         #
-        # if isinstance(columns[0], str):
         this_columns = self._get_columns(*columns, this_table=this_table)
         if this_table is not None:
             return select(*this_columns).select_from(this_table)
         return select(*this_columns)
-        #
-        # if this_table is not None:
-        #    return select(*this_columns).select_from(this_table)
-        # return select(*columns)
 
     def _get_context(
-        self,
-        context: Optional[Union[str, DeclarativeBase]] = None,
-    ):
-        """
-        Get the database context to create the query.
+        self, context: str | DeclarativeBase | None = None
+    ) -> str | DeclarativeBase | None:
+        """Get the database context to create the query.
 
         Args:
             context: The database context to query as either the mapping object
@@ -344,11 +330,10 @@ class SQL(SciBase):
 
     def get_table(
         self,
-        context: Optional[Union[str, DeclarativeBase]] = None,
-        table_name: Optional[Union[str, DeclarativeBase]] = None,
+        context: str | DeclarativeBase | None = None,
+        table_name: str | DeclarativeBase | None = None,
     ) -> DeclarativeBase:
-        """
-        If a table name is passed this will get that ORM attribute.
+        """If a table name is passed this will get that ORM attribute.
 
         Will include the context using :meth:`~.SQL._get_context` for
         a lookup. If the context is not provided we use the
@@ -383,10 +368,9 @@ class SQL(SciBase):
     @staticmethod
     def _get_columns(
         *columns,
-        this_table: Optional[Union[str, DeclarativeBase]] = None,
+        this_table: str | DeclarativeBase | None = None,
     ) -> list:
-        """
-        Get the database columns from string inputs to create the query.
+        """Get the database columns from string inputs to create the query.
 
         Args:
             *columns: The columns to query.
@@ -415,8 +399,7 @@ class SQL(SciBase):
 
     @staticmethod
     def _default_between(filter_name: str, func_filter: dict) -> dict:
-        """
-        For some queries the default should be a between.
+        """For some queries the default should be a between.
 
         Args:
             filter_name: The name of the filter
@@ -438,9 +421,8 @@ class SQL(SciBase):
         return func_filter
 
     @staticmethod
-    def add_sql_filters(construct: Select, **filter_mappings):
-        """
-        Using mappings add our custom filters to a ``Select`` construct.
+    def add_sql_filters(construct: Select, **filter_mappings) -> Select:
+        """Using mappings add our custom filters to a ``Select`` construct.
 
         We extend the :class:`~sqlalchemy.sql.expression.Select` adding
         keyword arguments as filter mappings, where the argument name is one
@@ -476,26 +458,21 @@ class SQL(SciBase):
         for filter_id, filter_args in filter_mappings.items():
             if filter_args is None:
                 continue
-            if not isinstance(filter_args, dict):
-                filter_args = {"val": filter_args}
-            # filter_args = dict(filter_args)
-            construct = getattr(construct, f"{filter_id}{AP_FILTER_SPEC}")(
-                **filter_args
-            )
+            in_args = filter_args if isinstance(filter_args, dict) else {"val": filter_args}
+            construct = getattr(construct, f"{filter_id}{AP_FILTER_SPEC}")(**in_args)
         #
         return construct
 
     def load_query_init(
         self,
         *columns,
-        table_name: Optional[Union[str, DeclarativeBase]] = None,
-        top_n: Optional[int] = None,
-        where: Optional[Any] = None,
-        sql: Optional[Union[str, Select]] = None,
+        table_name: str | DeclarativeBase | None = None,
+        top_n: int | None = None,
+        where: Any | None = None,
+        sql: str | Select | None = None,
         **kwargs,
-    ) -> Union[str, Select]:
-        """
-        The basic initialization for load_<element>_queries.
+    ) -> str | Select:
+        """The basic initialization for load_<element>_queries.
 
         If ``sql`` is not empty, will return the query. Otherwise it will use
         our custom :meth:`.SQL.select` to generate a

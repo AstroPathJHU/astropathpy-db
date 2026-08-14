@@ -15,9 +15,9 @@ can be found in the following subsections.
 
 .. note::
     
-   We recommend using |conda| to create a virtual environment when working locally.
-   A brief introduction to virtual environments can be found in the
-   :ref:`sidus:setting_up_a_local_environment_doc` section of the |sidus| documentation. 
+   We recommend using |uv| to create the project environment when working locally.
+   A brief introduction to |uv| environments can be found in the
+   :ref:`sidus:setting_up_a_local_environment_doc` section of the |sidus| documentation.
 
 -----------------------------------------------------------------------------------------------------------
 

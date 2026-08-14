@@ -1,24 +1,18 @@
-"""
-Test that the image plotting methods work
-"""
+"""Test that the image plotting methods work."""
 
 from matplotlib import pyplot as plt
 from sidus import plotting as pl
 
 
 def test_basic_showimage(astrosample_1):
-    """
-    Default plotting
-    """
+    """Default plotting."""
     assert pl.ShowImage(sdata=astrosample_1).show() is None
     #
     plt.close("all")
 
 
 def test_plot_kwargs(astrosample_1):
-    """
-    change fig_kwargs and imshow_kwargs
-    """
+    """Change fig_kwargs and imshow_kwargs."""
     #
     assert (
         pl.ShowImage(
@@ -33,9 +27,7 @@ def test_plot_kwargs(astrosample_1):
 
 
 def test_scale_input(astrosample_1):
-    """
-    change the coordinate system
-    """
+    """Change the coordinate system."""
     #
     assert (
         pl.ShowImage(
@@ -50,9 +42,7 @@ def test_scale_input(astrosample_1):
 
 
 def test_axes_on(astrosample_1):
-    """
-    turn the axes on
-    """
+    """Turn the axes on."""
     #
     assert pl.ShowImage(astrosample_1, axes_visible=True).show() is None
     #
@@ -60,9 +50,7 @@ def test_axes_on(astrosample_1):
 
 
 def test_bounding_box(astrosample_1):
-    """
-    bounding box
-    """
+    """Bounding box."""
     #
     assert (
         pl.ShowImage(
@@ -77,9 +65,7 @@ def test_bounding_box(astrosample_1):
 
 
 def test_small_bounding_box(astrosample_1):
-    """
-    test smaller bounding box
-    """
+    """Test smaller bounding box."""
     #
     assert (
         pl.ShowImage(

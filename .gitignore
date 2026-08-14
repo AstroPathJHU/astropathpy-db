@@ -58,8 +58,13 @@ scicreds/*
 # python
 
 *.pyc
+__pycache__/
 .ipynb_checkpoints
 _version.py
+.coverage
+.pytest_cache/
+.ruff_cache/
+.venv/
 # Compiled source #
 ###################
 *.com

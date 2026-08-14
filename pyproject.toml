@@ -27,6 +27,28 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+jupyter = [
+    "ipykernel",
+    "ipython>=8.6.0",
+    "jupyter",
+    "jupyter_bokeh",
+]
+
+sciserver = [
+    "numexpr==2.8.4",
+    "bottleneck==1.3.6",
+]
+
+[dependency-groups]
+test = [
+    "black",
+    "flake8",
+    "pre-commit",
+    "pylint",
+    "pylint-pytest",
+    "pytest",
+    "ruff",
+]
 docs = [
     "ipykernel",
     "ipython>=8.6.0",
@@ -40,34 +62,13 @@ docs = [
     "sphinx-autodoc-typehints",
     "sphinx-design",
 ]
-
-test = [
-    "black",
-    "flake8",
-    "pylint",
-    "pytest",
-    "pylint-pytest",
-    "pre-commit",
-]
-
-jupyter = [
-    "ipykernel",
-    "ipython>=8.6.0",
-    "jupyter",
-    "jupyter_bokeh",
-]
-
 dev = [
-    "astropathdb[docs,test,jupyter]",
+    { include-group = "test" },
+    { include-group = "docs" },
+    "ipykernel",
+    "jupyter",
+    "jupyter-bokeh",
 ]
-
-sciserver = [
-    "numexpr==2.8.4",
-    "bottleneck==1.3.6",
-]
-
-[tool.black]
-line-length = 80
 
 [tool.hatch.build.targets.wheel]
 packages = ['src/astropathdb']
@@ -94,6 +95,10 @@ log_cli_level = "INFO"
 log_cli_format = "%(asctime)s [%(levelname)8s] %(message)s (%(filename)s:%(lineno)s)"
 log_cli_date_format = "%Y-%m-%d %H:%M:%S"
 
+[tool.coverage.run]
+# omit anything in the _docs documenter directory
+omit = ["*/_docs/*"]
+
 [tool.pylint.main]
 extension-pkg-allow-list = [
     "cv2",
@@ -105,6 +110,10 @@ extension-pkg-whitelist = [
 ]
 source-roots = 'src/.'
 unsafe-load-any-extension = true
+load-plugins = ["pylint_pytest"]
+
+[tool.pylint.messages_control]
+enable = ["useless-suppression"]
 
 [tool.pylint.design]
 # exclude-too-few-public-methods = '*'
@@ -113,12 +122,13 @@ max-attributes = 25 # 7
 max-locals = 20 # pipeline functions in image_masking
 max-parents = 25 # 7
 max-public-methods = 35 # 20
-max-returns = 7 # 6
+max-returns = 8 # 6
 min-public-methods = 0 # 2
 max-positional-arguments = 15
+max-bool-expr = 6 # 5
 
 [tool.pylint.format]
-max-line-length = 85
+max-line-length = 100
 
 [tool.pylint.similarities]
 min-similarity-lines = 10 # 4
@@ -128,3 +138,66 @@ generated-members = [
     'cv2.*',
     'torch.*'
 ]
+
+[tool.black]
+line-length = 95
+target-version = ['py311']
+
+[tool.ruff]
+line-length = 95
+include = ["src/**/*.py", "tests/**/*.py"]
+
+[tool.ruff.format]
+docstring-code-format = true
+docstring-code-line-length = 80
+
+[tool.ruff.lint]
+ignore = [
+    "ANN002", # args type hints
+    "ANN003", # kwargs type hints
+    "ANN401", # use of Any
+    "COM812",
+    "D107",   # missing docstring in __init__
+    "D105",   # missing docstring in magic method
+    "D301",   # use r formatting for docstrings with backslashes
+    "E501",   # line too long, black compatibility
+    "PD",
+    "PLR2044",
+    "S311",
+    "TC001",
+    "TC002",
+    "TC003",
+    "TRY003",
+    "UP040",
+    "CPY001",
+]
+select = ["ALL"]
+unfixable = ["B", "C4", "UP", "BLE", "T20", "RET"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 15
+
+[tool.ruff.lint.pylint]
+max-args = 15            # 5
+max-locals = 20          # pipeline functions in image_masking
+max-returns = 8          # 6
+max-positional-args = 15
+max-bool-expr = 6        # 5
+
+[tool.ruff.lint.pycodestyle]
+max-line-length = 95
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+ignore-decorators = ["astropathdb.shared._docs._docstring.interpd"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/astropathdb/__init__.py" = ["I001"]
+
+"tests/*" = ["S101", "PLR2004", "SLF001", "ANN"]
+"tests/conftest.py" = ["E402"]
+"docs/*" = ["ALL"]
+"**/_geoalchemy2_patch/*" = ["ALL"]
+
+[tool.ruff.lint.flake8-annotations]
+suppress-dummy-args = true

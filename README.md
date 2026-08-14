@@ -33,10 +33,14 @@ For local installation, clone the repository with: <br>
 ```
 git clone https://github.com/AstroPathJHU/astropathpy-db.git
 ```
-Then navigate to the repository in a command prompt and use the following command to install:
+Then navigate to the repository in a command prompt and use uv to create the
+project environment and install the locked dependencies:
 ```
-pip install .
+uv sync --no-default-groups
 ```
+
+Run commands in the project environment with `uv run`, for example
+`uv run python` or `uv run pytest tests`.
 
 Additional builds can be found on the on the [installation page](https://laughing-adventure-mzoz3p7.pages.github.io/intro/astropathdbpy_install.html) of the documentation.
 

@@ -1,7 +1,6 @@
 # pylint: disable=redefined-builtin
 
-"""
-Basic database utilities for setting up and launching queries.
+"""Basic database utilities for setting up and launching queries.
 
 Also contains an extension for the ``SciScript-Python`` interface
 with ``CasJobs``.
@@ -13,52 +12,46 @@ accessing the databases. For queries not related to ``AstroPath`` data please
 use the ``SciScript-Python``.
 """
 
-from collections.abc import Iterable
-from concurrent import futures
-from typing import Optional, Union
+import contextlib
 import pathlib
-from time import time, sleep
-from random import uniform
 import warnings
+from collections.abc import Iterable, Sequence
+from concurrent import futures
+from http import HTTPStatus
+from pathlib import Path
+from random import uniform
+from time import sleep, time
 
 import orjson
-from pandas import DataFrame, concat
+import pandas as pd
+import urllib3
 from geopandas import GeoDataFrame
-from SciServer import Authentication
-import SciServer.CasJobs as cj
-from SciServer.Config import isSciServerComputeEnvironment, CasJobsRESTUri
+from SciServer import Authentication, CasJobs
+from SciServer.Config import CasJobsRESTUri, isSciServerComputeEnvironment
 from shapely import from_wkb, from_wkt
 from sidus.logging._log_constants import LOGDEFS
 from sidus.shared._constants import DCONST as SIDUSDCONST
-from sqlalchemy import create_engine, MetaData
+from sqlalchemy import MetaData, create_engine
 from sqlalchemy.dialects.mssql import dialect
 from sqlalchemy.sql.expression import ClauseElement
-import urllib3
 
-from ..shared._constants import (
-    APDBREF,
-    FCONST,
-    SQLINCONST,
-    SQLQCONST,
-    CASJOBSDCONST,
-)
-from ..logging.astropathdb_logging import astropathdb_logger
-from ..logging.exceptions import (
-    CredFileNotFoundError,
-    InvalidCredsInputError,
-    CasJobsLoginError,
-    CasJobsIllegalFormatError,
+from astropathdb.logging._log_constants import WARN
+from astropathdb.logging.astropathdb_logging import astropathdb_logger
+from astropathdb.logging.exceptions import (
+    AstroPathCredentialsError,
+    AstroPathCredentialsFileNotFoundError,
     CasJobsConnectionError,
     CasJobsConnectionRefusedError,
-    InvalidSQLFormatError,
     CasJobsFuturesConnectionError,
+    CasJobsLoginError,
+    InvalidSQLFormatError,
 )
-from ..logging._log_constants import WARN
+from astropathdb.logging.exceptions._connection import CasJobsInvalidFormatError
+from astropathdb.shared._constants import APDBREF, CASJOBSDCONST, FCONST, SQLINCONST, SQLQCONST
 
 
 class CasJobsTask:
-    """
-    Builds various ``CasJobs`` header formats and handles responses.
+    """Builds various ``CasJobs`` header formats and handles responses.
 
     Most logic is simplified and reused from the ``SciScript-Python``.
     This is NOT a user facing class, use :class:`.CasJobsUrllib3Client`
@@ -66,7 +59,7 @@ class CasJobsTask:
     :class:`.AstroDB` to create a database connection.
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._headers: dict = {
             CASJOBSDCONST.CONTENT_TYPE: CASJOBSDCONST.CONTENT_JSON,
             "Content-Encoding": "gzip",
@@ -82,8 +75,7 @@ class CasJobsTask:
 
     @property
     def _token(self) -> str:
-        """
-        Gets the token and validates that it is not empty.
+        """Gets the token and validates that it is not empty.
 
         We ignore the token not defined warning because we want to
         repass as an error if the token is not defined. Note that
@@ -95,16 +87,15 @@ class CasJobsTask:
             The authentication token from Authentication.getToken
         """
         with warnings.catch_warnings():
-            warnings.filterwarnings(LOGDEFS.IGNORE, message=WARN.CASJOBS_TOKEN)
+            warnings.filterwarnings(LOGDEFS.IGNORE, message=WARN.CASJOBS_ERROR)
             token = Authentication.getToken()
         if token is None or token == "":
-            raise CasJobsLoginError()
+            raise CasJobsLoginError
         return token
 
     @staticmethod
     def get_taskname(task_id: str) -> str:
-        """
-        Get the task name for either python or compute node.
+        """Get the task name for either python or compute node.
 
         Args:
             task_id: The corresponding task id (ex: 'ExecuteQuery')
@@ -120,8 +111,7 @@ class CasJobsTask:
 
     @staticmethod
     def __format_to_accept_header(accept_format: str) -> str:
-        """
-        Looks up the appropriate return header for an input ``accept_format``.
+        """Looks up the appropriate return header for an input ``accept_format``.
 
         Simplified look up ``SciScript-Python`` logic, minimal changes.
 
@@ -152,18 +142,16 @@ class CasJobsTask:
         Returns:
             Returns the appropriate accept header string.
         """
-
         if accept_format in CASJOBSDCONST.ACCEPT_AS_JSON_ARRAY:
             return "application/json+array"
         if accept_format in CASJOBSDCONST.ACCEPT_AS_TEXT:
             return "text/plain"
         if accept_format in CASJOBSDCONST.ACCEPT_AS_FITS:
             return "application/fits"
-        raise CasJobsIllegalFormatError(accept_format)
+        raise CasJobsInvalidFormatError(accept_format)
 
-    def set_headers(self, accept_format: Optional[str] = None) -> None:
-        """
-        Updates the :attr:`~.CasJobsTask._headers` for next http requests.
+    def set_headers(self, accept_format: str | None = None) -> None:
+        """Updates the :attr:`~.CasJobsTask._headers` for next http requests.
 
         This adds keys 'X-Auth-Token' (value= ``token``) and if an
         ``accept_format`` is passed, will parse that format with
@@ -177,14 +165,11 @@ class CasJobsTask:
                 output formats.
         """
         self._headers[CASJOBSDCONST.X_AUTH_TOKEN] = self._token
-        self._headers[CASJOBSDCONST.ACCEPT] = self.__format_to_accept_header(
-            accept_format
-        )
+        self._headers[CASJOBSDCONST.ACCEPT] = self.__format_to_accept_header(accept_format)
 
     @staticmethod
-    def format_data(sql: str, task_id: str):
-        """
-        Formats the input ``sql`` and ``taskname`` to json for a request.
+    def format_data(sql: str, task_id: str) -> bytes:
+        """Formats the input ``sql`` and ``taskname`` to json for a request.
 
         Args:
             sql: the sql query to pass
@@ -193,56 +178,43 @@ class CasJobsTask:
         Returns:
             A json like bytes object to pass to requests.
         """
-        return orjson.dumps(
-            {
-                CASJOBSDCONST.QUERY: sql,
-                CASJOBSDCONST.TASKNAME: task_id,
-            }
-        )
+        return orjson.dumps({CASJOBSDCONST.QUERY: sql, CASJOBSDCONST.TASKNAME: task_id})
 
     @staticmethod
-    def _format_response(responses, accept_format):
-        """
-        Custom output formatting, based loosely on ``SciScript-Python`` logic.
+    def _format_response(
+        responses: list[dict], accept_format: str
+    ) -> dict | list | pd.DataFrame:
+        """Custom output formatting, based loosely on ``SciScript-Python`` logic.
 
         Args:
+            responses: A list of dictionaries containing the response data.
             accept_format: An accept format to use for the header. This
                 specifies the output type. See
                 :meth:`~.CasJobsTask.__format_to_accept_header` for valid
                 output formats.
         """
-        if accept_format in (
-            CASJOBSDCONST.ACCEPT_JSON,
-            CASJOBSDCONST.ACCEPT_DICT,
-        ):
+        if accept_format in (CASJOBSDCONST.ACCEPT_JSON, CASJOBSDCONST.ACCEPT_DICT):
             return responses
         if accept_format == CASJOBSDCONST.ACCEPT_LIST:
             columns = responses[0][CASJOBSDCONST.COLUMNS]
             dd = [d1 for d in responses for d1 in d[CASJOBSDCONST.DATA]]
             return columns, dd
-        if accept_format in (
-            CASJOBSDCONST.ACCEPT_PANDAS,
-            CASJOBSDCONST.ACCEPT_PANDAS_CONCAT,
-        ):
+        if accept_format in (CASJOBSDCONST.ACCEPT_PANDAS, CASJOBSDCONST.ACCEPT_PANDAS_CONCAT):
             dfs = [
-                DataFrame(
-                    d[CASJOBSDCONST.DATA],
-                    columns=d[CASJOBSDCONST.COLUMNS],
-                )
+                pd.DataFrame(d[CASJOBSDCONST.DATA], columns=d[CASJOBSDCONST.COLUMNS])
                 for d in responses
             ]
             if len(dfs) == 1:
                 return dfs[0]
             dfs = [df for df in dfs if not df.empty]
             if accept_format == CASJOBSDCONST.ACCEPT_PANDAS_CONCAT:
-                return concat(dfs, ignore_index=True)
+                return pd.concat(dfs, ignore_index=True)
             return dfs
         return responses
 
 
 class CasJobsUrllib3Client(CasJobsTask):
-    """
-    Execute queries against CasJobs RESTAPI using ``urllib3``.
+    """Execute queries against CasJobs RESTAPI using ``urllib3``.
 
     We optimize request to allow for use with ``urllib3`` and allow submission
     of a list of queries to be passed in parallel. This class will keep the
@@ -260,7 +232,7 @@ class CasJobsUrllib3Client(CasJobsTask):
         retries=urllib3.Retry(
             total=15,
             backoff_factor=0.2,
-            status_forcelist=[503],
+            status_forcelist=[HTTPStatus.SERVICE_UNAVAILABLE],
             allowed_methods=["POST"],
             backoff_max=5,
             backoff_jitter=0.5,
@@ -273,14 +245,13 @@ class CasJobsUrllib3Client(CasJobsTask):
     set to ``True``. Also applies default headers.
     """
 
-    def _validate_response(self, response) -> None:
-        """
-        Validates that the response code for a request is 200.
+    def _validate_response(self, response: urllib3.BaseHTTPResponse) -> None:
+        """Validates that the response code for a request is 200.
 
         Will throw an error if response code is not valid.
         """
         astropathdb_logger.debug(response.status)
-        if response.status == 200:
+        if response.status == HTTPStatus.OK:
             return
         data = response.read(decode_content=True)
         astropathdb_logger.debug("Response data type: %s", type(data))
@@ -288,25 +259,23 @@ class CasJobsUrllib3Client(CasJobsTask):
             try:
                 data = orjson.loads(data)
             except orjson.JSONDecodeError:
-                astropathdb_logger.warning(
-                    "Failed to decode JSON %s", type(data)
-                )
-        if response.status == 503:
+                astropathdb_logger.warning("Failed to decode JSON %s", type(data))
+        if response.status == HTTPStatus.SERVICE_UNAVAILABLE:
             raise CasJobsConnectionError(response.status, data)
-        if response.status == 401 and not isSciServerComputeEnvironment():
+        if response.status == HTTPStatus.UNAUTHORIZED and not isSciServerComputeEnvironment():
             raise CasJobsConnectionRefusedError(response.status, data)
         raise CasJobsConnectionError(response.status, data)
 
     def execute_query_single(
         self,
         sql: str,
-        context: Optional[str] = CASJOBSDCONST.DEFAULT_DATABASE,
-        format: Optional[str] = CASJOBSDCONST.DEFAULT_RETURNTYPE,
-        _futures: Optional[bool] = False,
+        context: str | None = CASJOBSDCONST.DEFAULT_DATABASE,
+        _format: str | None = CASJOBSDCONST.DEFAULT_RETURNTYPE,
+        *,
+        _futures: bool = False,
         **_,
-    ):
-        """
-        Executes synchronous SQL query in a CasJobs database context w/urllib3.
+    ) -> dict | list | pd.DataFrame:
+        """Executes synchronous SQL query in a CasJobs database context w/urllib3.
 
         Will return output with the specified ``format``. May benefit from
         removing the ?TaskName=self.get_taskname("executeQuery") at the end
@@ -315,7 +284,7 @@ class CasJobsUrllib3Client(CasJobsTask):
         Args:
             sql: sql query
             context: database context
-            format: The output return type. This is to used to define the accept
+            _format: The output return type. This is to used to define the accept
                 header for the ``CasJobs`` request and to parse the output data.
                 See :meth:`~.CasJobsTask.__format_to_accept_header` for valid
                 output formats.
@@ -333,7 +302,7 @@ class CasJobsUrllib3Client(CasJobsTask):
             :meth:`~.CasJobsUrllib3Client.execute_query_futures`
         """
         if not _futures:
-            self.set_headers(accept_format=format)
+            self.set_headers(accept_format=_format)
         else:
             sleep(uniform(0, 0.25))  # jitter to avoid collisions
         try:
@@ -355,38 +324,33 @@ class CasJobsUrllib3Client(CasJobsTask):
             CasJobsConnectionError,
             CasJobsConnectionRefusedError,
         ) as e:
-            raise e
+            raise CasJobsConnectionError from e
         finally:
-            try:
+            with contextlib.suppress(UnboundLocalError):
                 response.release_conn()
-            except UnboundLocalError:
-                pass
 
         #
         if _futures:
             return orjson.loads(data)[CASJOBSDCONST.RESULT][0]
         #
-        return self._format_response(
-            list(orjson.loads(data)[CASJOBSDCONST.RESULT]), format
-        )
+        return self._format_response(list(orjson.loads(data)[CASJOBSDCONST.RESULT]), _format)
 
     def execute_query_futures(
         self,
         sql: list[str],
-        context: Optional[str] = CASJOBSDCONST.DEFAULT_DATABASE,
-        format: Optional[str] = CASJOBSDCONST.DEFAULT_RETURNTYPE,
-        nthreads: Optional[int] = CASJOBSDCONST.DEFAULT_THREADS,
-    ):
-        """
-        Executes a list of SQL queries in a CasJobs database context w/urllib3.
+        context: str | None = CASJOBSDCONST.DEFAULT_DATABASE,
+        _format: str | None = CASJOBSDCONST.DEFAULT_RETURNTYPE,
+        nthreads: int = CASJOBSDCONST.DEFAULT_THREADS,
+    ) -> dict | list | pd.DataFrame:
+        """Executes a list of SQL queries in a CasJobs database context w/urllib3.
 
-        Will return output with the specified ``format``. Will run the list of
+        Will return output with the specified ``_format``. Will run the list of
         queries in parallel.
 
         Args:
             sql: sql query
             context: database context
-            format: The output return type. This is to used to define the accept
+            _format: The output return type. This is to used to define the accept
                 header for the ``CasJobs`` request and to parse the output data.
                 See :meth:`~.CasJobsTask.__format_to_accept_header` for valid
                 output formats.
@@ -394,14 +358,14 @@ class CasJobsUrllib3Client(CasJobsTask):
 
         Examples:
             >>> table = CasJobs.executeQuery(sql="select 1 as foo, 2 as bar",
-                format="pandas", context="MyDB")
+                _format="pandas", context="MyDB")
 
         .. seealso::
 
             CasJobs.submitJob, CasJobs.getTables, SkyServer.sqlSearch,
             :meth:`~.CasJobsUrllib3Client.execute_query_single`
         """
-        self.set_headers(accept_format=format)
+        self.set_headers(accept_format=_format)
         #
         with futures.ThreadPoolExecutor(nthreads) as executor:
             responses = [
@@ -431,13 +395,14 @@ class CasJobsUrllib3Client(CasJobsTask):
         #
         if errors:
             raise CasJobsFuturesConnectionError(errors)
-        return self._format_response(response_list, format)
+        return self._format_response(response_list, _format)
 
-    def execute_query(self, sql: Union[str, Iterable[str]], *args, **kwargs):
-        """
-        Executes SQL query in a CasJobs database context w/urllib3.
+    def execute_query(
+        self, sql: str | Sequence[str], *args, **kwargs
+    ) -> dict | list | pd.DataFrame:
+        """Executes SQL query in a CasJobs database context w/urllib3.
 
-        Will return output with the specified ``format``. If a list is
+        Will return output with the specified ``_format``. If a list is
         passed will run queries in parallel.
 
         Args:
@@ -451,7 +416,7 @@ class CasJobsUrllib3Client(CasJobsTask):
 
         Examples:
             >>> table = CasJobs.executeQuery(sql="select 1 as foo, 2 as bar",
-                format="pandas", context="MyDB")
+                _format="pandas", context="MyDB")
 
         .. seealso::
 
@@ -491,11 +456,12 @@ class SciBase:
     def __init__(
         self,
         database: str = APDBREF.WSI01,
-        username: Optional[str] = None,
-        password: Optional[str] = None,
-        credential_filename: Optional[Union[str, pathlib.Path]] = None,
-        db_connection: Optional[Union[bool, CasJobsUrllib3Client]] = True,
-    ):
+        username: str | None = None,
+        password: str | None = None,
+        credential_filename: str | pathlib.Path | None = None,
+        *,
+        db_connection: bool | CasJobsUrllib3Client = True,
+    ) -> None:
         if db_connection in [None, True]:
             self.sci_login(username, password, credential_filename)
             self._casjobs_urllib3_pool = CasJobsUrllib3Client()
@@ -508,8 +474,7 @@ class SciBase:
 
     @property
     def sql(self) -> str:
-        """
-        This attribute stores the last run query.
+        """This attribute stores the last run query.
 
         The attribute will store the string that was directly passed to the
         database. We can also set this attribute directly, with either a sql
@@ -521,13 +486,12 @@ class SciBase:
         return self.__sql
 
     @sql.setter
-    def sql(self, value: str):
+    def sql(self, value: str) -> None:
         self.__sql = value
 
     @property
     def database(self) -> str:
-        """
-        This stores the database to interact with.
+        """This stores the database to interact with.
 
         This is always used to stored the primary database. The property
         is set using a wrapper method :meth:`~.SciBase._database_setter`.
@@ -536,12 +500,11 @@ class SciBase:
         return self.__database
 
     @database.setter
-    def database(self, value: str):
+    def database(self, value: str) -> None:
         self._database_setter(value)
 
     def _database_setter(self, value: str) -> None:
-        """
-        Sets the current active database for use.
+        """Sets the current active database for use.
 
         A separate setter method was used so that the setter can be overriden
         by child classes but we can still access the previous using
@@ -554,12 +517,12 @@ class SciBase:
 
     def sci_login(
         self,
-        username: Optional[str] = None,
-        password: Optional[str] = None,
-        credential_filename: Optional[Union[str, pathlib.Path]] = None,
+        username: str | None = None,
+        password: str | None = None,
+        *,
+        credential_filename: str | pathlib.Path | None = None,
     ) -> None:
-        """
-        Method to login to the SciServer, can be used to reset the connection.
+        """Method to login to the SciServer, can be used to reset the connection.
 
         If not in a SciServer compute environment, looks in order
         for username / password, creds file from input, creds file at default
@@ -587,7 +550,7 @@ class SciBase:
             if isinstance(credential_filename, str):
                 credential_filename = pathlib.Path(credential_filename)
             if not credential_filename.is_file():
-                raise CredFileNotFoundError(credential_filename)
+                raise AstroPathCredentialsFileNotFoundError(credential_filename)
         else:  # or look in the default location for the file.
             here = pathlib.Path(__file__).parent
             credential_filename = here / APDBREF.CREDS_FILEPATH
@@ -595,19 +558,13 @@ class SciBase:
         # if creds file exists use it otherwise pass an error.
         #
         if credential_filename.is_file():
-            with open(
-                credential_filename, FCONST.READ_ONLY, encoding=FCONST.UTF_8
-            ) as f:
+            with Path.open(credential_filename, FCONST.READ_ONLY, encoding=FCONST.UTF_8) as f:
                 username = f.readline()
                 password = f.readline()
             #
             Authentication.login(
-                username.replace(
-                    FCONST.NEWLINE_CHAR, SIDUSDCONST.EMPTY_STRING
-                ).strip(),
-                password.replace(
-                    FCONST.NEWLINE_CHAR, SIDUSDCONST.EMPTY_STRING
-                ).strip(),
+                username.replace(FCONST.NEWLINE_CHAR, SIDUSDCONST.EMPTY_STRING).strip(),
+                password.replace(FCONST.NEWLINE_CHAR, SIDUSDCONST.EMPTY_STRING).strip(),
             )
         #
         # finally check if we have already authenticated otherwise
@@ -615,12 +572,11 @@ class SciBase:
         # easier to test.
         #
         if Authentication.token.value in (None, ""):
-            raise InvalidCredsInputError()
+            raise AstroPathCredentialsError
 
     @staticmethod
     def __sql_compile(sql: ClauseElement) -> str:
-        """
-        Run the sqlalchemy compile method on an sql input and return it.
+        """Run the sqlalchemy compile method on an sql input and return it.
 
         Args:
             sql: The sqlalchemy construct.
@@ -633,11 +589,9 @@ class SciBase:
         )
 
     def __handle_sql(
-        self,
-        sql: Optional[Union[str, Iterable[str], ClauseElement]] = None,
+        self, sql: str | ClauseElement | Sequence[str | ClauseElement] | None = None
     ) -> None:
-        """
-        Handle the sql argument for :meth:`~.SciBase.query`.
+        """Handle the sql argument for :meth:`~.SciBase.query`.
 
         Will get the sql statement from :attr:`~.SciBase.sql` if no statment
         is supplied. If the statement is not a string or iterable, we assume
@@ -665,21 +619,21 @@ class SciBase:
         return sql
 
     @staticmethod
-    def _merge_queries(sql: list):
+    def _merge_queries(sql: list) -> str:
         """Merge a list of queries with ";" as the separator."""
         return ";".join(sql)
 
     def query(
         self,
-        sql: Optional[Union[str, ClauseElement, Iterable[str]]] = None,
-        long: Optional[bool] = False,
-        db: Optional[str] = None,
-        output_format: Optional[str] = CASJOBSDCONST.DEFAULT_RETURNTYPE,
-        nthreads: Optional[int] = CASJOBSDCONST.DEFAULT_THREADS,
-        _force_sciscript: Optional[bool] = False,
-    ):
-        """
-        Queries a specified database with an input sql statement.
+        sql: str | ClauseElement | Sequence[str | ClauseElement] | None = None,
+        *,
+        long: bool = False,
+        db: str | None = None,
+        output_format: str | None = CASJOBSDCONST.DEFAULT_RETURNTYPE,
+        nthreads: int = CASJOBSDCONST.DEFAULT_THREADS,
+        _force_sciscript: bool = False,
+    ) -> dict | list | pd.DataFrame:
+        """Queries a specified database with an input sql statement.
 
         The input ``sql`` can be a string, iterable (like a list or tuple),
         or an sqlalchemy construct. If ``sql`` is a string it is passed
@@ -773,10 +727,10 @@ class SciBase:
             db = self.__database
         #
         if long:
-            job_id = cj.submitJob(sql, context=db)
-            df = cj.waitForJob(job_id, verbose=False)
+            job_id = CasJobs.submitJob(sql, context=db)
+            df = CasJobs.waitForJob(job_id, verbose=False)
         elif _force_sciscript:
-            df = cj.executeQuery(sql, context=db, format=output_format)
+            df = CasJobs.executeQuery(sql, context=db, format=output_format)
         else:
             df = self._casjobs_urllib3_pool.execute_query(
                 sql,
@@ -790,12 +744,12 @@ class SciBase:
 
     def print_sql(
         self,
-        sql: Optional[Union[str, ClauseElement, Iterable[str]]] = None,
-        construct: Optional[bool] = False,
-        as_string: Optional[bool] = False,
+        sql: str | ClauseElement | Sequence[str] | None = None,
+        *,
+        construct: bool | None = False,
+        as_string: bool | None = False,
     ) -> None:
-        """
-        Print the sql statement to the console.
+        """Print the sql statement to the console.
 
         Will get the sql statement from :attr:`~.SciBase.sql` if no
         statment is applied.
@@ -813,20 +767,19 @@ class SciBase:
                 sql = self._sql_alchemy_contruct
             else:
                 sql = self.sql
-        if not construct and not isinstance(sql, Iterable):
+        if not construct and not isinstance(sql, Sequence):
             sql = self.__sql_compile(sql)
         #
         if as_string:
             return sql
         #
-        print(str(sql))
+        print(str(sql))  # noqa: T201
         return None
         #
 
     @staticmethod
     def dbstring(sql_str: str) -> str:
-        """
-        A helper function that wraps quotes to a string.
+        """A helper function that wraps quotes to a string.
 
         This can be used for passing strings into the sql statement.
 
@@ -836,9 +789,10 @@ class SciBase:
         return f"'{sql_str}'"
 
     @staticmethod
-    def convert_to_geom(df, geometry_id: str) -> GeoDataFrame:
-        """
-        Convert :class:`~pandas.DataFrame` to :class:`~geopandas.GeoDataFrame`.
+    def convert_to_geom(
+        df: pd.DataFrame | list[pd.DataFrame], geometry_id: str
+    ) -> GeoDataFrame:
+        """Convert :class:`~pandas.DataFrame` to :class:`~geopandas.GeoDataFrame`.
 
         ``geometry`` data types can only be returned from the database as
         either a ``string`` or as ``binary``, using the ``mssql`` methods
@@ -868,18 +822,15 @@ class SciBase:
         astropathdb_logger.debug("start annotation conversion")
         #
         if geometry_id == "geometry":
-            raise ValueError("geometry_id cannot equal geometry")
+            msg = "geometry_id cannot equal geometry"
+            raise ValueError(msg)
         #
         if isinstance(df, list):
-            df = concat(df, ignore_index=True)
+            df = pd.concat(df, ignore_index=True)
         #
         if df[geometry_id].iloc[0][0:2] == "0x":
-            geometries = from_wkb(
-                [bytes.fromhex(x[2:]) for x in df[geometry_id]]
-            )
-            gdf = GeoDataFrame(
-                df.drop(columns=geometry_id), geometry=geometries
-            )
+            geometries = from_wkb([bytes.fromhex(x[2:]) for x in df[geometry_id]])
+            gdf = GeoDataFrame(df.drop(columns=geometry_id), geometry=geometries)
         #
         else:
             gdf = GeoDataFrame(
@@ -891,13 +842,9 @@ class SciBase:
         return gdf[~gdf.is_empty]
 
     def gquery(
-        self,
-        *args,
-        geometry_id: Optional[str] = APDBREF.GEOM_WKT_NAME,
-        **kwargs,
-    ) -> Union[DataFrame, GeoDataFrame]:
-        """
-        Run :meth:`~.SciBase.query` and convert the id to a geometry type.
+        self, *args, geometry_id: str | None = APDBREF.GEOM_WKT_NAME, **kwargs
+    ) -> pd.DataFrame | GeoDataFrame:
+        """Run :meth:`~.SciBase.query` and convert the id to a geometry type.
 
         Passes the resultant query output to :meth:`~.SciBase.convert_to_geom`,
         which converts the output query to a :class:`~geopandas.GeoDataFrame`
@@ -930,9 +877,8 @@ class SciBase:
             return self.query(*args, **kwargs)
         return self.convert_to_geom(self.query(*args, **kwargs), geometry_id)
 
-    def _get_sql_table(self, table_name: str) -> DataFrame:
-        """
-        Selects a specified table from a database.
+    def _get_sql_table(self, table_name: str) -> pd.DataFrame:
+        """Selects a specified table from a database.
 
         Converts all column names to lowercase.
 
@@ -945,40 +891,42 @@ class SciBase:
 
 
 class DirectDBConnection:
-    """
-    create a direct connection to the database.
+    """create a direct connection to the database.
 
     Specifically helpful when we need to write a table to the database.
     More advanced permissions are needed for this.
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.dbengine = None
         self.dbmeta = None
         self.creds = dict.fromkeys({"username", "password", "IP", "port"})
 
-    def open_connection(self, database="test"):
-        """
-        create a direct database connection and return the engine as well as
-        the meta data object for that database.
+    def open_connection(self, database: str = "test") -> None:
+        """Create a direct database connection and return the engine.
+
+        Also returns the meta data object for that database.
 
         Args:
-            creds: a dictionary with username, password, IP and port
             database: database to connect to
         """
         self.dbengine = create_engine(
-            f"""mssql+pymssql://{self.creds['username']}:{
-                self.creds['password']}@{self.creds['IP']}:{
-                self.creds['port']}/{database}""",
+            f"""mssql+pymssql://{self.creds["username"]}:{self.creds["password"]}@{
+                self.creds["IP"]
+            }:{self.creds["port"]}/{database}""",
         )
         self.dbmeta = MetaData()
         self.dbmeta.reflect(bind=self.dbengine)
 
     def write_to_database(
-        self, data, table_name, if_exists="append", index=False
-    ):
-        """
-        write data to the database
+        self,
+        data: pd.DataFrame | GeoDataFrame,
+        table_name: str,
+        if_exists: str = "append",
+        *,
+        index: bool = False,
+    ) -> None:
+        """Write data to the database.
 
         Args:
             data: the data to write
@@ -992,6 +940,4 @@ class DirectDBConnection:
         if isinstance(data, GeoDataFrame):
             data = GeoDataFrame.to_wkt(data)
         #
-        data.to_sql(
-            name=table_name, con=self.dbengine, if_exists=if_exists, index=index
-        )
+        data.to_sql(name=table_name, con=self.dbengine, if_exists=if_exists, index=index)

@@ -29,11 +29,19 @@ Code formatting
 ==============================================
 GitHub Actions are set up this repository to check the code formatting during
 a |PR| or |push|, the format is checked using |black| formatter and linted with
-|pylint| as well as |flake8|. 
+|pylint| as well as |flake8|. |ruff| is also run through |pre_commit| for
+formatting and linting.
 
-Some of the settings for this repository are unique, for example line length is 
-specified to |linelength| for |black|, |pylint|, and |flake8|. Please try to
-adhear to those standards when developing. 
+Some of the settings for this repository are unique, for example line length is
+specified to |linelength| for |black| and |ruff|, and to 100 for |pylint| and
+|flake8|. Please try to adhear to those standards when developing.
+
+The |pre_commit| hooks are installed into the project environment by
+``uv sync``. Enable them once per clone with:
+
+.. code-block:: text
+
+    uv run pre-commit install --hook-type pre-commit --hook-type pre-push
 
 
 Documentation

@@ -1,3 +1,9 @@
 [flake8]
 ignore=E203,W503
-max-line-length=80
+max-line-length=100
+exclude=.git,.venv
+
+per-file-ignores =
+    src/astropathdb/__init__.py: I001
+    tests/*: S101, PLR2004, SLF001
+    tests/conftest.py: E402

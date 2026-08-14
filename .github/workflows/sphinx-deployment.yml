@@ -45,7 +45,7 @@ jobs:
     - name: install graphviz
       run: sudo apt-get install -y default-jre graphviz
     - name: checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
     - name: download plantuml
       shell: bash
       env:
@@ -59,7 +59,7 @@ jobs:
             --output '/home/runner/work/astropathpy-db/astropathpy-db//./docs/_extens/plantuml.jar'
         chmod +x /home/runner/work/astropathpy-db/astropathpy-db//./docs/_extens/plantuml.jar
     - name: Setup ssh key
-      uses: webfactory/ssh-agent@v0.7.0
+      uses: webfactory/ssh-agent@v0.10.0
       with:
         ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY_SIDUS }}
     - id: deployment

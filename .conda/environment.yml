@@ -1,6 +1,0 @@
-name: astropath_test
-channels:
-  - defaults
-dependencies:
-  - python=3.10
-prefix: e:\astropath\envs\astropath_test

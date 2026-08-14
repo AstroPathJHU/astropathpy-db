@@ -17,21 +17,22 @@ jobs:
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
-    - name: Set up Python
-      uses: actions/setup-python@v5
+    - name: Install the latest version of uv
+      uses: astral-sh/setup-uv@v9.0.0
       with:
-        python-version: '3.12'
-        cache: 'pip'
+        version: "0.11.29"
+        python-version: "3.12"
+        enable-cache: true
     - name: Setup ssh key
       uses: webfactory/ssh-agent@v0.7.0
       with:
         ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY_SIDUS }}
     - name: Install dependencies
-      run: pip install .["test"]
+      run: uv sync --locked --no-default-groups --group test
     - name: Format code with Black
-      run: black src/astropathdb --check --line-length 80
+      run: uv run --no-sync black src/astropathdb --check --line-length 95
     - name: Check code with flake8
-      run: flake8 .
+      run: uv run --no-sync flake8 .
     - name: Lint code with pylint
-      run: pylint src/
+      run: uv run --no-sync pylint src/
 

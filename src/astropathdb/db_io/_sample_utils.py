@@ -1,60 +1,46 @@
-"""
-Utilities for querying parts of the database related to samples.
-"""
+"""Utilities for querying parts of the database related to samples."""
 
+import math
 from collections.abc import Mapping
 from copy import deepcopy
-from dataclasses import dataclass, InitVar, field
-import math
-from typing import Union, Any
+from dataclasses import InitVar, dataclass, field
 from pathlib import Path
+from typing import Any, ClassVar
 
 import cv2
 import dask.array as da
+import numpy as np
+import xarray as xr
 from dask import delayed
-import numpy
 from pandas import DataFrame, concat
+from sidus.shared._constants import MODALITYCONST, SIDUSCONST, SpatialDataCONST
 from sidus.tools.sdata_utils import sidus_element_label
-from sidus.shared._constants import (
-    MODALITYCONST,
-    SIDUSCONST,
-    SpatialDataCONST as SDCONST,
-)
 from spatialdata import SpatialData
 from spatialdata.models import Image2DModel
-from spatialdata.transformations.transformations import (
-    Identity,
-    Scale,
-    Sequence,
-)
 from spatialdata.transformations._utils import compute_coordinates
-from xarray import DataTree
+from spatialdata.transformations.transformations import Identity, Scale, Sequence
 
-from .build_astrodb import AstroDB
-from ..shared._constants import IMGCONST, APDBTCONST, APDCONST
-from ..logging import astropathdb_logger
+from astropathdb.db_io.build_astrodb import AstroDB
+from astropathdb.logging import astropathdb_logger
+from astropathdb.shared._constants import APDBTCONST, APDCONST, IMGCONST
 
 
-def _validate_sampleids(sampleid: Union[str, int, list[str, int]]):
-    """
-    Validate sampleid input to be a list of integers or strings.
-    """
+def _validate_sampleids(sampleid: str | int | list[str | int]) -> list[int]:
+    """Validate sampleid input to be a list of integers or strings."""
     if isinstance(sampleid, (int, str)):
         sampleid = [sampleid]
     elif not isinstance(sampleid, list):
-        raise TypeError(
-            "sampleid must be integers, strings, or a list of integers and/or "
-            "strings."
-        )
+        msg = "sampleid must be integers, strings, or a list of integers and/or strings."
+        raise TypeError(msg)
     #
     return [int(sample) for sample in sampleid]
 
 
 @dataclass(init=False)
 class SamplesToLoad:
-    """
-    A dataclass that can be used to determine which samples to load
-    based on input kwargs and sampleids passed to the constructor.
+    """A dataclass that can be used to determine which samples to load.
+
+    Loads samples based on input kwargs and sampleids passed to the constructor.
 
     Args:
         sdata: The spatial data object.
@@ -64,19 +50,19 @@ class SamplesToLoad:
     """
 
     sdata: InitVar[SpatialData]
-    input_kwargs: InitVar[Union[bool, str, Mapping[str, Any]]]
+    input_kwargs: InitVar[bool | str | Mapping[str, Any]]
     #
-    sampleids: Union[str, int, list[str, int]]
+    sampleids: str | int | list[str | int]
     element_id: str
     __input_kwargs: Mapping[str, Any] = field(init=False, default_factory=dict)
 
     def __init__(
         self,
         sdata: SpatialData,
-        sampleids: Union[str, int, list[str, int]],
+        sampleids: str | int | list[str | int],
         element_id: str,
-        input_kwargs: Union[bool, Mapping[str, Any]],
-    ):
+        input_kwargs: str | Mapping[str, Any],
+    ) -> None:
 
         self.sampleids = []
         self.element_id = element_id
@@ -90,7 +76,7 @@ class SamplesToLoad:
             element_id = MODALITYCONST.MIF_DATATYPE
         #
         for sampleid in sampleids:
-            _lbl = sidus_element_label(sampleid, element_id, True)
+            _lbl = sidus_element_label(sampleid, element_id, sample_label=True)
             if _lbl not in sdata:
                 self.sampleids.append(sampleid)
             elif isinstance(input_kwargs, dict) or input_kwargs == "reload":
@@ -99,15 +85,12 @@ class SamplesToLoad:
 
     @property
     def has_samples(self) -> bool:
-        """
-        Check if there are samples to load
-        """
+        """Check if there are samples to load."""
         return len(self.sampleids) > 0
 
     @property
     def input_kwargs(self) -> Mapping[str, Any]:
-        """
-        Holds the input kwargs for the element query.
+        """Holds the input kwargs for the element query.
 
         If the input_kwargs is a bool or str, it will be converted to an
         empty dict. If it is a Mapping, it will be returned as a dict.
@@ -116,21 +99,18 @@ class SamplesToLoad:
         return self.__input_kwargs
 
     @input_kwargs.setter
-    def input_kwargs(
-        self, input_kwargs: Union[bool, str, Mapping[str, Any]]
-    ) -> None:
+    def input_kwargs(self, input_kwargs: bool | str | Mapping[str, Any]) -> None:
         if isinstance(input_kwargs, (str, bool)):
             self.__input_kwargs = {}
         elif isinstance(input_kwargs, Mapping):
             self.__input_kwargs = dict(input_kwargs)
         else:
-            raise TypeError("input_kwargs must be a bool, str, or dict")
+            msg = "input_kwargs must be a bool, str, or dict"
+            raise TypeError(msg)
 
     @property
     def results_key(self) -> str:
-        """
-        Returns the results key for the element query.
-        """
+        """Returns the results key for the element query."""
         if self.element_id == SIDUSCONST.IMAGES:
             return ["ztype", "max_x"]
         if self.element_id != SIDUSCONST.ANNOTATIONS:
@@ -139,20 +119,15 @@ class SamplesToLoad:
 
 
 class BasicSampleQueries:
-    """
-    Basic queries for samples in the AstroPath databases.
-    """
+    """Basic queries for samples in the AstroPath databases."""
 
-    def __init__(
-        self, astrodb: AstroDB, sampleid: Union[str, int, list[str, int]]
-    ):
+    def __init__(self, astrodb: AstroDB, sampleid: str | int | list[str | int]) -> None:
         self.astrodb = astrodb
         self.__samples = _validate_sampleids(sampleid)
 
     @property
-    def samples(self) -> Union[int, list[int]]:
-        """
-        Returns the sampleids to query.
+    def samples(self) -> str | int | list[int]:
+        """Returns the sampleids to query.
 
         If the element is 'cells', it returns the sampleids for all cell
         elements; otherwise it returns the sampleids for the specified element.
@@ -163,8 +138,7 @@ class BasicSampleQueries:
 
     @property
     def cell_range_query(self) -> list:
-        """
-        Returns a list of one query for the max and min cellid in a sample.
+        """Returns a list of one query for the max and min cellid in a sample.
 
         Note:
             Returns the strings for the query not the results.
@@ -183,8 +157,7 @@ class BasicSampleQueries:
 
     @property
     def image_dims_query(self) -> list:
-        """
-        Returns a list of two queries for the image dimensions for a sample.
+        """Returns a list of two queries for the image dimensions for a sample.
 
         The first query is for the unique (x, y, level) combinations, the
         second is for the unique ztype layers.
@@ -208,38 +181,32 @@ class BasicSampleQueries:
             ).distinct(),
         ]
 
-    def _sample_cell_range(
-        self, cell_ranges: DataFrame, sample: int
-    ) -> tuple[int, int]:
-        """
-        Get the min and max cellid for the sample.
+    def _sample_cell_range(self, cell_ranges: DataFrame, sample: int) -> tuple[int, int]:
+        """Get the min and max cellid for the sample.
 
         Args:
             cell_ranges: A DataFrame with the min and max cellid for a
-            sample.
+                sample.
+            sample: The sample for which to get the cell range.
 
         Returns:
             A tuple with the min and max cellid for the sample.
         """
-        min_cellid = cell_ranges.loc[
-            cell_ranges["sampleid"] == sample, "min_cellid"
-        ].values[0]
-        max_cellid = cell_ranges.loc[
-            cell_ranges["sampleid"] == sample, "max_cellid"
-        ].values[0]
+        min_cellid = cell_ranges.loc[cell_ranges["sampleid"] == sample, "min_cellid"].values[0]
+        max_cellid = cell_ranges.loc[cell_ranges["sampleid"] == sample, "max_cellid"].values[0]
         return min_cellid, max_cellid
 
     def query_by_cell_ranges(
         self,
         base_query: str,
-        min_cellid: int = None,
-        max_cellid: int = None,
+        min_cellid: int | None = None,
+        max_cellid: int | None = None,
         cell_ranges: DataFrame = None,
-        sample=None,
+        sample: int | None = None,
+        *,
         is_and: bool = True,
     ) -> list:
-        """
-        Parse the cell boundaries queries into 20 separate queries for speed.
+        """Parse the cell boundaries queries into 20 separate queries for speed.
 
         The cell boundaries take longer to query. To improve the speed
         we parse the cell boundaries into 20 queries based on the cellid range
@@ -261,9 +228,7 @@ class BasicSampleQueries:
             return qd
         #
         if None in (min_cellid, max_cellid):
-            min_cellid, max_cellid = self._sample_cell_range(
-                cell_ranges, sample
-            )
+            min_cellid, max_cellid = self._sample_cell_range(cell_ranges, sample)
         #
         sql = self.astrodb.print_sql(base_query, as_string=True)
         clause = "and" if is_and else "where"
@@ -272,50 +237,42 @@ class BasicSampleQueries:
         cell_ranges = range(min_cellid, max_cellid + step_size, step_size)
         #
         for idxs, crange in enumerate(cell_ranges[:-1]):
-            m = (
-                max_cellid
-                if idxs == len(cell_ranges) - 2
-                else cell_ranges[idxs + 1] - 1
-            )
+            m = max_cellid if idxs == len(cell_ranges) - 2 else cell_ranges[idxs + 1] - 1
             qd.append(sql + f" {clause} cellid >= {crange} and cellid <={m}")
         return qd
 
-    def _check_slideids_input(self, slideids: Union[list, DataFrame]):
+    def _check_slideids_input(self, slideids: list | DataFrame) -> None:
         if slideids is None:
             return
         if not isinstance(slideids, (list, DataFrame)):
-            raise TypeError(
-                "slideids must be a list or a DataFrame "
-                "with columns 'sampleid' and 'slideid'."
+            msg = (
+                "slideids must be a list or a DataFrame with columns 'sampleid' and 'slideid'."
             )
-        if isinstance(slideids, DataFrame):
-            if not set(["sampleid", "slideid"]).issubset(slideids.columns):
-                raise ValueError(
-                    "DataFrame must contain 'sampleid' and 'slideid' columns."
-                )
+            raise TypeError(msg)
+        if isinstance(slideids, DataFrame) and not set("sampleid", "slideid").issubset(
+            slideids.columns
+        ):
+            msg = "DataFrame must contain 'sampleid' and 'slideid' columns."
+            raise ValueError(msg)
 
-    def _lookup_slideid(
-        self, slideids: Union[list, DataFrame], sample: int, idx: int
-    ):
+    def _lookup_slideid(self, slideids: list | DataFrame, sample: int, idx: int) -> int:
         #
         if isinstance(slideids, list):
             return slideids[idx]
         if isinstance(slideids, DataFrame):
-            return slideids.loc[
-                slideids["sampleid"] == sample, "slideid"
-            ].values[0]
+            return slideids.loc[slideids["sampleid"] == sample, "slideid"].values[0]
         return sample
 
     def _write_cells_parquet(
         self, directory: str, slideid: int, file_spec: str, df: DataFrame
-    ):
-        """
-        Write the DataFrame to a parquet file in the specified directory.
+    ) -> None:
+        """Write the DataFrame to a parquet file in the specified directory.
 
         Args:
             directory: The directory to save the parquet file.
-            df: The DataFrame to save.
+            slideid: The slide ID.
             file_spec: The file specification for the parquet file.
+            df: The DataFrame to save.
         """
         df = df.sort_values(["cellid"]).reset_index(drop=True)
         sample_path = Path(directory) / str(slideid) / "wsi"
@@ -330,13 +287,13 @@ class BasicSampleQueries:
     def create_cells_parquet(
         self,
         directory: str,
-        slideids: Union[list, DataFrame] = None,
-        base_query="SELECT * FROM CELLTAG",
+        slideids: list | DataFrame = None,
+        base_query: str = "SELECT * FROM CELLTAG",
+        *,
         is_and: bool = False,
         file_spec: str = "cells",
-    ):
-        """
-        Create parquet files for the cells in the samples.
+    ) -> None:
+        """Create parquet files for the cells in the samples.
 
         Args:
             directory: The directory to save the parquet files.
@@ -355,21 +312,15 @@ class BasicSampleQueries:
         #
         for idx, sample in enumerate(self.samples):
             #
-            astropathdb_logger.info(
-                "STARTED sample %d of %d", idx + 1, len(self.samples)
-            )
+            astropathdb_logger.info("STARTED sample %d of %d", idx + 1, len(self.samples))
             slideid = self._lookup_slideid(slideids, sample, idx)
             #
             astropathdb_logger.info(
                 "querying cells for sample %s with slideid %s", sample, slideid
             )
             #
-            min_cellid, max_cellid = self._sample_cell_range(
-                cell_ranges, sample
-            )
-            astropathdb_logger.info(
-                "cellid range: %d - %d", min_cellid, max_cellid
-            )
+            min_cellid, max_cellid = self._sample_cell_range(cell_ranges, sample)
+            astropathdb_logger.info("cellid range: %d - %d", min_cellid, max_cellid)
             #
             queries = self.query_by_cell_ranges(
                 base_query=base_query,
@@ -386,18 +337,15 @@ class BasicSampleQueries:
                 df=concat(self.astrodb.query(queries)),
             )
             #
-            astropathdb_logger.info(
-                "FINISHED sample %d of %d", idx + 1, len(self.samples)
-            )
+            astropathdb_logger.info("FINISHED sample %d of %d", idx + 1, len(self.samples))
 
     def create_cells_geoms_parquet(
         self,
         directory: str,
-        slideids: Union[list, DataFrame] = None,
+        slideids: list | DataFrame = None,
         btype: int = 0,
-    ):
-        """
-        Create parquet files for the cells geometries in the samples.
+    ) -> None:
+        """Create parquet files for the cells geometries in the samples.
 
         Args:
             directory: The directory to save the parquet files.
@@ -410,11 +358,12 @@ class BasicSampleQueries:
         """
         btype_str = "boundaries" if btype == 0 else "nuclei"
         #
-        base_query = f"""
+        base_query = """
             SELECT cellid, hpfid, tileindex, geom
             FROM CELLGEOM
             WHERE btype = {btype}
         """
+        base_query = base_query.format(btype=btype)
         #
         self.create_cells_parquet(
             directory=directory,
@@ -425,10 +374,9 @@ class BasicSampleQueries:
         )
 
     def create_cells_positions_parquet(
-        self, directory: str, slideids: Union[list, DataFrame] = None
-    ):
-        """
-        Create parquet files for the cells positions in the samples.
+        self, directory: str, slideids: list | DataFrame = None
+    ) -> None:
+        """Create parquet files for the cells positions in the samples.
 
         Args:
             directory: The directory to save the parquet files.
@@ -453,14 +401,14 @@ class BasicSampleQueries:
 
 def create_cells_parquet(
     astrodb: AstroDB,
-    samples: Union[str, int, list[str, int]],
+    samples: str | int | list[str | int],
     directory: str,
-    slideids: Union[list, DataFrame] = None,
-    base_query="SELECT * FROM CELLTAG",
+    slideids: list | DataFrame = None,
+    base_query: str = "SELECT * FROM CELLTAG",
+    *,
     is_and: bool = False,
-):
-    """
-    Create parquet files for the cells in the samples.
+) -> None:
+    """Create parquet files for the cells in the samples.
 
     Args:
         astrodb: The AstroDB instance to use for the query.
@@ -474,18 +422,17 @@ def create_cells_parquet(
         is_and: Whether to use 'and' or 'where' in the query.
     """
     BasicSampleQueries(astrodb, samples).create_cells_parquet(
-        directory, slideids, base_query, is_and
+        directory, slideids, base_query, is_and=is_and
     )
 
 
 def create_cells_boundaries_parquet(
     astrodb: AstroDB,
-    samples: Union[str, int, list[str, int]],
+    samples: str | int | list[str, int],
     directory: str,
-    slideids: Union[list, DataFrame] = None,
-):
-    """
-    Create parquet files for the cells boundaries in the samples.
+    slideids: list | DataFrame = None,
+) -> None:
+    """Create parquet files for the cells boundaries in the samples.
 
     Args:
         astrodb: The AstroDB instance to use for the query.
@@ -503,12 +450,11 @@ def create_cells_boundaries_parquet(
 
 def create_cells_nuclei_parquet(
     astrodb: AstroDB,
-    samples: Union[str, int, list[str, int]],
+    samples: str | int | list[str, int],
     directory: str,
-    slideids: Union[list, DataFrame] = None,
-):
-    """
-    Create parquet files for the cells nuclei in the samples.
+    slideids: list | DataFrame = None,
+) -> None:
+    """Create parquet files for the cells nuclei in the samples.
 
     Args:
         astrodb: The AstroDB instance to use for the query.
@@ -526,12 +472,11 @@ def create_cells_nuclei_parquet(
 
 def create_cells_positions_parquet(
     astrodb: AstroDB,
-    samples: Union[str, int, list[str, int]],
+    samples: str | int | list[str, int],
     directory: str,
-    slideids: Union[list, DataFrame] = None,
-):
-    """
-    Create parquet files for the cells positions in the samples.
+    slideids: list | DataFrame = None,
+) -> None:
+    """Create parquet files for the cells positions in the samples.
 
     Args:
         astrodb: The AstroDB instance to use for the query.
@@ -542,37 +487,29 @@ def create_cells_positions_parquet(
         slideids: A list of slide IDs to use for the samples.
             If None, the sample name will be used as the slide ID.
     """
-    BasicSampleQueries(astrodb, samples).create_cells_positions_parquet(
-        directory, slideids
-    )
+    BasicSampleQueries(astrodb, samples).create_cells_positions_parquet(directory, slideids)
 
 
 class StructuredQuery(BasicSampleQueries):
-    """
-    Create a structured query for elements.
-    """
+    """Create a structured query for elements."""
 
-    def __init__(self, *args, input_kwargs: str, kind: str, **kwargs):
-        """
-        Initialize the StructuredQuery with a kind and input_kwargs.
+    def __init__(self, *args, input_kwargs: str, kind: str, **kwargs) -> None:
+        """Initialize the StructuredQuery with a kind and input_kwargs.
 
         Args:
-            kind (str): The kind of query to create.
+            *args: The positional arguments for the parent class.
             input_kwargs (str): The input arguments for the query.
+            kind (str): The kind of query to create.
+            **kwargs: The keyword arguments for the parent class.
         """
         super().__init__(*args, **kwargs)
-        input_kwargs = self._validate_input_kwargs(input_kwargs)
+        input_kwargs = self._validate_input_kwargs(input_kwargs=input_kwargs)
         self.kind = kind
-        self.columns, self.keys, _input_kwargs = self._parse_input_kwargs(
-            input_kwargs
-        )
+        self.columns, self.keys, _input_kwargs = self._parse_input_kwargs(input_kwargs)
         self.kwargs = self.astrodb.update_filter_dict(**_input_kwargs)
 
-    def _validate_input_kwargs(
-        self, input_kwargs: Union[bool, str, Mapping[str, Any]]
-    ) -> None:
-        """
-        validates the input kwargs for the element query.
+    def _validate_input_kwargs(self, *, input_kwargs: bool | str | Mapping[str, Any]) -> None:
+        """Validates the input kwargs for the element query.
 
         If the input_kwargs is a bool or str, it will be converted to an empty
         dict. If it is a Mapping, it will be returned as a dict. If it is not
@@ -582,9 +519,12 @@ class StructuredQuery(BasicSampleQueries):
             return {}
         if isinstance(input_kwargs, Mapping):
             return dict(input_kwargs)
-        raise TypeError("input_kwargs must be a bool, str, or dict")
+        msg = "input_kwargs must be a bool, str, or dict"
+        raise TypeError(msg)
 
-    def _parse_element_column_input(self, _input_kwargs: dict):
+    def _parse_element_column_input(
+        self, _input_kwargs: dict[str, Any]
+    ) -> tuple[list, dict, dict]:
         #
         keys = {}
         # parse the columns argument if passed
@@ -608,13 +548,8 @@ class StructuredQuery(BasicSampleQueries):
         #
         return final_cols, keys, _input_kwargs
 
-    def _parse_input_kwargs(
-        self, input_kwargs: Union[bool, str, Mapping[str, Any]]
-    ) -> None:
-        """
-        Parse the input kwargs for the query.
-        """
-
+    def _parse_input_kwargs(self, *, input_kwargs: bool | str | Mapping[str, Any]) -> tuple:
+        """Parse the input kwargs for the query."""
         default_arg_dict = deepcopy(APDCONST.ELEMENT_DEFAULTS[self.kind])
         _input_kwargs = {**default_arg_dict, **input_kwargs}
         #
@@ -628,10 +563,8 @@ class StructuredQuery(BasicSampleQueries):
         return self._parse_element_column_input(_input_kwargs)
 
     @property
-    def query_string(self):
-        """
-        Returns the query string for the element query.
-        """
+    def query_string(self) -> str:
+        """Returns the query string for the element query."""
         cols = self.columns
         kwargs = deepcopy(self.kwargs)
         #
@@ -642,8 +575,7 @@ class StructuredQuery(BasicSampleQueries):
 
 
 class SampleBaseImage:
-    """
-    Helper class for the lazy image loading.
+    """Helper class for the lazy image loading.
 
     Functionality is driven through
     :meth:`~.SampleBaseImage.build_multiscale_datatree_image` which
@@ -655,14 +587,15 @@ class SampleBaseImage:
         astrodb: The :class:`.AstroDB` to use as the query engine.
     """
 
-    def __init__(self, astrodb, sampleid):
+    DB_LEVELS: ClassVar[int] = 9
+
+    def __init__(self, astrodb: "AstroDB", sampleid: str) -> None:
         self.__astrodb = astrodb
         self.__sampleid = sampleid
 
     @staticmethod
-    def __hex_to_image(x: str, image_dtype=IMGCONST.DTYPE):
-        """
-        Convert image hex string to an image.
+    def __hex_to_image(x: str, image_dtype: np.dtype = np.int8) -> np.ndarray:
+        """Convert image hex string to an image.
 
         Args:
             x: The hex string to convert to an image.
@@ -670,15 +603,19 @@ class SampleBaseImage:
                 (Defaults to ``int8``).
         """
         return cv2.imdecode(
-            numpy.frombuffer(bytes.fromhex(x[2:]), dtype=image_dtype),
+            np.frombuffer(bytes.fromhex(x[2:]), dtype=image_dtype),
             cv2.IMREAD_UNCHANGED,
         )
 
     def __organize_chunk(
-        self, img_dict, start_positions, chunk_size, num_tiles, z_range
-    ):
-        """
-        Organize the image chunk from the query into a usable (z,y,x) image.
+        self,
+        img_dict: dict,
+        start_positions: tuple,
+        chunk_size: tuple,
+        num_tiles: tuple,
+        z_range: list,
+    ) -> np.ndarray:
+        """Organize the image chunk from the query into a usable (z,y,x) image.
 
         Args:
             img_dict: A dictionary mapping of the query with keys (x,y,z) and
@@ -691,9 +628,7 @@ class SampleBaseImage:
         Returns:
             A numpy array the size of the input chunk
         """
-        chunk = numpy.zeros(
-            (len(z_range), chunk_size[0], chunk_size[1]), dtype=numpy.uint8
-        )
+        chunk = np.zeros((len(z_range), chunk_size[0], chunk_size[1]), dtype=np.uint8)
         #
         for z_idx, z in enumerate(z_range):
             for i, y_offset in enumerate(
@@ -711,14 +646,10 @@ class SampleBaseImage:
                         j_edge = (j * IMGCONST.N_PIXELS_IN_TILE) + tile.shape[1]
                         #
                         if i_edge > chunk_size[0]:
-                            i_tile_edge = (
-                                chunk_size[0] - i * IMGCONST.N_PIXELS_IN_TILE
-                            )
+                            i_tile_edge = chunk_size[0] - i * IMGCONST.N_PIXELS_IN_TILE
                             tile = tile[:i_tile_edge, :]
                         if j_edge > chunk_size[1]:
-                            j_tile_edge = (
-                                chunk_size[1] - j * IMGCONST.N_PIXELS_IN_TILE
-                            )
+                            j_tile_edge = chunk_size[1] - j * IMGCONST.N_PIXELS_IN_TILE
                             tile = tile[:, :j_tile_edge]
                         chunk[
                             z_idx,
@@ -728,34 +659,47 @@ class SampleBaseImage:
         return chunk
 
     @staticmethod
-    def __preprocess_img_result(q_result):
-        """
-        Pre-process the query result into a dictionary for faster access.
+    def __preprocess_img_result(q_result: DataFrame) -> dict[tuple[int, int, int], str]:
+        """Pre-process the query result into a dictionary for faster access.
 
         Create a dictionary to store (x, y, z) -> img for fast access
         """
         return {
-            (row[APDBTCONST.X], row[APDBTCONST.Y], row[APDBTCONST.ZTYPE]): row[
-                APDBTCONST.IMG
-            ]
+            (row[APDBTCONST.X], row[APDBTCONST.Y], row[APDBTCONST.ZTYPE]): row[APDBTCONST.IMG]
             for _, row in q_result.iterrows()
         }
 
-    def __query_img(self, start_positions, end_positions, level):
-        sql = f"""
-            SELECT {APDBTCONST.X}, {APDBTCONST.Y}, {APDBTCONST.ZTYPE},
-                {APDBTCONST.IMG}
-            FROM {APDBTCONST.ZOOMC}
-            WHERE {APDBTCONST.X} BETWEEN {start_positions[1]} AND
-                {end_positions[1]}
-            AND {APDBTCONST.Y} BETWEEN {start_positions[0]} AND
-                {end_positions[0]}
-            AND {APDBTCONST.LEVEL} = {level}
-            AND {APDBTCONST.SAMPLEID} = {self.__sampleid}
+    def __query_img(
+        self, start_positions: tuple, end_positions: tuple, level: int
+    ) -> dict[tuple[int, int, int], str]:
+        sql = """
+            SELECT {X}, {Y}, {ZTYPE}, {IMG}
+            FROM {ZOOMC}
+            WHERE {X} BETWEEN {start_x} AND {end_x}
+            AND {Y} BETWEEN {start_y} AND {end_y}
+            AND {LEVEL} = {level}
+            AND {SAMPLEID} = {sample}
         """
+        sql = sql.format(
+            X=APDBTCONST.X,
+            Y=APDBTCONST.Y,
+            ZTYPE=APDBTCONST.ZTYPE,
+            IMG=APDBTCONST.IMG,
+            ZOOMC=APDBTCONST.ZOOMC,
+            start_x=start_positions[1],
+            end_x=end_positions[1],
+            start_y=start_positions[0],
+            end_y=end_positions[0],
+            LEVEL=APDBTCONST.LEVEL,
+            SAMPLEID=APDBTCONST.SAMPLEID,
+            sample=self.__sampleid,
+            level=level,
+        )
         return self.__preprocess_img_result(self.__astrodb.query(sql))
 
-    def __retrieve_chunk(self, level, start_positions, chunk_size, z_range):
+    def __retrieve_chunk(
+        self, level: int, start_positions: tuple, chunk_size: tuple, z_range: list
+    ) -> np.ndarray:
         #
         num_tiles = (
             math.ceil(chunk_size[0] / IMGCONST.N_PIXELS_IN_TILE),
@@ -771,12 +715,10 @@ class SampleBaseImage:
             level,
         )
         #
-        return self.__organize_chunk(
-            img_dict, start_positions, chunk_size, num_tiles, z_range
-        )
+        return self.__organize_chunk(img_dict, start_positions, chunk_size, num_tiles, z_range)
 
     @staticmethod
-    def __find_chunk_size(idx, max_shape):
+    def __find_chunk_size(idx: int, max_shape: int) -> int:
         _start = idx * IMGCONST.CHUNK_SIZE
         _end = min(
             _start + IMGCONST.CHUNK_SIZE,
@@ -784,7 +726,9 @@ class SampleBaseImage:
         )
         return _end - _start
 
-    def _create_dask_img(self, image_tiles, level, z_range, image_edge):
+    def _create_dask_img(
+        self, image_tiles: int, level: int, z_range: list, image_edge: int
+    ) -> da.Array:
         # ymin, xmin, ymax, xmax
         #
         chunk_range = range(0, image_tiles, IMGCONST.TILES_PER_CHUNK)
@@ -806,7 +750,7 @@ class SampleBaseImage:
                         self.__find_chunk_size(y_idx, image_edge),
                         self.__find_chunk_size(x_idx, image_edge),
                     ),
-                    dtype=numpy.uint8,
+                    dtype=np.uint8,
                 )
                 for x_idx, x in enumerate(chunk_range)
             ]
@@ -815,12 +759,12 @@ class SampleBaseImage:
 
         return da.block(chunks)
 
-    def _add_scale(self, shape, level, z_range):
+    def _add_scale(self, shape: int, level: int, z_range: list) -> xr.Dataset:
         #
         _scale = IMGCONST.N_PIXELS_IN_TILE / pow(2, 17 - level)
         #
         transform = Identity()
-        if level == 9:
+        if level == SampleBaseImage.DB_LEVELS:
             transform = Identity()
         else:
             transform = Sequence(
@@ -840,27 +784,37 @@ class SampleBaseImage:
             self._create_dask_img(image_tiles, level, z_range, image_edge),
             dims=("c", APDBTCONST.Y, APDBTCONST.X),
             scale={APDBTCONST.X: 1 / _scale, APDBTCONST.Y: 1 / _scale},
-            transformations={SDCONST.GLOBAL_CS: transform},
+            transformations={SpatialDataCONST.GLOBAL_CS: transform},
         )
         #
         return dd.to_dataset(name="image", promote_attrs=True)
 
-    def _get_sample_img_dims(self):
-        sql = f"""
-            SELECT max({APDBTCONST.X}), max({APDBTCONST.Y})
-            FROM {APDBTCONST.DBO}.{APDBTCONST.ZOOMC}
-            WHERE {APDBTCONST.SAMPLEID} = {self.__sampleid}
-            GROUP BY {APDBTCONST.SAMPLEID};
-            SELECT DISTINCT {APDBTCONST.ZTYPE}
-            FROM {APDBTCONST.DBO}.{APDBTCONST.ZOOMC}
-            WHERE {APDBTCONST.SAMPLEID} = {self.__sampleid}
+    def _get_sample_img_dims(self) -> tuple[xr.DataArray, xr.DataArray]:
+        sql = """
+            SELECT max({X}), max({Y})
+            FROM {DBO}.{ZOOMC}
+            WHERE {SAMPLEID} = {sample}
+            GROUP BY {SAMPLEID};
+            SELECT DISTINCT {ZTYPE}
+            FROM {DBO}.{ZOOMC}
+            WHERE {SAMPLEID} = {sample}
         """
+        self.format(
+            X=APDBTCONST.X,
+            Y=APDBTCONST.Y,
+            ZTYPE=APDBTCONST.ZTYPE,
+            DBO=APDBTCONST.DBO,
+            ZOOMC=APDBTCONST.ZOOMC,
+            SAMPLEID=APDBTCONST.SAMPLEID,
+            sample=self.__sampleid,
+        )
         #
         return self.__astrodb.query(sql)
 
-    def build_multiscale_datatree_image(self, tile_dims=None):
-        """
-        Build a multiscale dask datatree image for a sample's image pyramid.
+    def build_multiscale_datatree_image(
+        self, tile_dims: tuple[xr.DataArray, xr.DataArray] | None = None
+    ) -> xr.DataTree:
+        """Build a multiscale dask datatree image for a sample's image pyramid.
 
         The scales are from 0 (highest resolution) to 9 (lowest resolution)
         and named 'scaleX', with X indicating the resolution (ex. ``scale0``).
@@ -885,12 +839,12 @@ class SampleBaseImage:
 
         #
         data_objects = {}
-        for level in range(9, -1, -1):
-            scale_key_num = 9 - level
+        for level in range(SampleBaseImage.DB_LEVELS, -1, -1):
+            scale_key_num = SampleBaseImage.DB_LEVELS - level
             data_objects[f"scale{scale_key_num}"] = self._add_scale(
                 max(tile_dims[0].values[0]),
                 level,
                 tile_dims[1][APDBTCONST.ZTYPE],
             )
 
-        return compute_coordinates(DataTree.from_dict(data_objects))
+        return compute_coordinates(xr.DataTree.from_dict(data_objects))

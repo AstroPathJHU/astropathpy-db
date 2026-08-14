@@ -1,12 +1,10 @@
-"""tests for astrosample"""
+"""tests for astrosample."""
 
 from astropathdb import AstroDB, load_astrosample
 
 
 def test_astrosample_wsi01_init(astrodb_wsi01):
-    """
-    Test astrosample init for wsi01 sample
-    """
+    """Test astrosample init for wsi01 sample."""
     sdata = load_astrosample(
         sampleid=1,
         astrodb=astrodb_wsi01,
@@ -22,9 +20,7 @@ def test_astrosample_wsi01_init(astrodb_wsi01):
 
 
 def test_astrosample_wsi02_init(astrodb_wsi02):
-    """
-    Test astrosample init for wsi02 sample (has different markers)
-    """
+    """Test astrosample init for wsi02 sample (has different markers)."""
     sdata = load_astrosample(
         sampleid=100,
         astrodb=astrodb_wsi02,
@@ -36,9 +32,7 @@ def test_astrosample_wsi02_init(astrodb_wsi02):
 
 
 def test_astrosample_wsi03_init():
-    """
-    Test astrosample init for wsi03 sample (has different image layers)
-    """
+    """Test astrosample init for wsi03 sample (has different image layers)."""
     astrodb_wsi03 = AstroDB(database="wsi03")
     #
     sdata = load_astrosample(
@@ -52,9 +46,7 @@ def test_astrosample_wsi03_init():
 
 
 def test_astrosample_load_two_samples(astrodb_wsi01):
-    """
-    Test astrosample init for wsi03 sample
-    """
+    """Test astrosample init for wsi03 sample."""
     sdata = load_astrosample(sampleid=1, astrodb=astrodb_wsi01)
     assert len(sdata["sampleid_1_image"].groups) == 11
     load_astrosample(sampleid=2, sdata=sdata, astrodb=astrodb_wsi01)
@@ -62,9 +54,7 @@ def test_astrosample_load_two_samples(astrodb_wsi01):
 
 
 def test_astrosample_load_boundaries_later(astrodb_wsi01):
-    """
-    Test astrosample init for wsi03 sample
-    """
+    """Test astrosample init for wsi03 sample."""
     sdata = load_astrosample(sampleid=1, astrodb=astrodb_wsi01)
     assert len(sdata["sampleid_1_image"].groups) == 11
     load_astrosample(
