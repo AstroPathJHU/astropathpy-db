@@ -1,0 +1,40 @@
+name: 'Setup astropathdb for tests and format checks'
+description: 'Sets up astropathdb for the checks to keep things in sync, provisions ssh access to the private sidus dependency, and cleans up linux runners (only 15G of space on ubuntu-latest and the test runs need ~5-15G)'
+
+inputs:
+  python-version:
+    description: 'The Python version to use'
+    required: true
+    default: '3.12'
+  ssh-private-key:
+    description: 'SSH key with read access to the private AstroPathJHU/sidus repository'
+    required: true
+
+runs:
+  using: 'composite'
+  steps:
+  - name: Free up disk space on linux runners
+    if: ${{ runner.os == 'Linux' }}
+    shell: bash
+    run: |
+      echo "Disk before cleanup:"
+      df -h
+
+      sudo rm -rf /usr/share/dotnet
+      sudo rm -rf /usr/local/lib/android
+      sudo rm -rf /opt/ghc
+      sudo rm -rf /opt/hostedtoolcache/CodeQL || true
+      sudo rm -rf /usr/local/share/powershell
+
+      echo "Disk after cleanup:"
+      df -h
+  - name: Setup ssh key
+    uses: webfactory/ssh-agent@e83874834305fe9a4a2997156cb26c5de65a8555 # v0.10.0
+    with:
+      ssh-private-key: ${{ inputs.ssh-private-key }}
+  - name: Install uv and Python ${{ inputs.python-version }}
+    uses: astral-sh/setup-uv@ae62891fec2bb8e7d6c99fc78c9fec3a63790f8d # v10.0.0
+    with:
+      python-version: ${{ inputs.python-version }}
+      enable-cache: true
+      version: "0.11.29"
