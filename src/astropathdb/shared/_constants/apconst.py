@@ -220,6 +220,7 @@ class APDBWSICONST:
     PD1_ROLL_CALL_KI67_PANEL = "PD1 Roll Call (Ki67) Panel"
     REGRESSION_PANEL = "Regression Panel"
     BMS_PD1_PDL1_AXIS_PANEL = "BMS PD1/PDL1 Axis Panel"
+    MANASCORE_PANEL = "MANAscore Panel"
 
     STAINCONFIG = "stainconfig"
     XLEVEL = "xlevel"
@@ -377,6 +378,15 @@ class APDBWSICONST:
             PANEL: BMS_PD1_PDL1_AXIS_PANEL,
             STAINCONFIG: 7,
             XLEVEL: 1,
+        },
+        "wsi51": {
+            TISSUE: LUNG,
+            COHORT: 23,          
+            MACHINE: JHUPOLARIS_3,  
+            METHOD: AUTOMATED_METHOD,
+            PANEL: MANASCORE_PANEL,
+            STAINCONFIG: 20,     
+            XLEVEL: 1,         
         },
         "ap10xtest": {
             TISSUE: UNKNOWN,
