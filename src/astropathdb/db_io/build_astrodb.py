@@ -396,6 +396,30 @@ class CellMeta(WsiMirrorBase):
         return filtered_mergeconfig.apply(
             lambda row: merge_and_clean(row["target"], row["imageqa"]), axis=1
         ).tolist()
+        
+    @property
+    def _callable_mask(self) -> list:
+        """True for each expression target that carries a positivity call"""
+        valid = (
+            set(self.exprmarkers["target"])
+            | set(self.phenotype["phenotype"])
+        )
+        return [t in valid for t in self.expression_targets]
+
+    @property
+    def callable_targets(self) -> list:
+        """
+        Expression targets that carry a positivity call.
+
+        Excludes stained channels absent from both exprmarkers and
+        phenotype, such as segmentation or reference channels.
+        """
+        return [t for t, ok in zip(self.expression_targets, self._callable_mask) if ok]
+
+    @property
+    def callable_columns(self) -> list:
+        """Intensity columns matching callable_targets, in the same order."""
+        return [c for c, ok in zip(self.expression_columns, self._callable_mask) if ok]
 
     @property
     def _filtered_mergeconfig(self) -> DataFrame:
