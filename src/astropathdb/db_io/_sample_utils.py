@@ -722,10 +722,7 @@ class SampleBaseImage:
     @staticmethod
     def __find_chunk_size(idx: int, max_shape: int) -> int:
         _start = idx * IMGCONST.CHUNK_SIZE
-        _end = min(
-            _start + IMGCONST.CHUNK_SIZE,
-            max_shape,
-        )
+        _end = min(_start + IMGCONST.CHUNK_SIZE, max_shape)
         return _end - _start
 
     def _create_dask_img(
