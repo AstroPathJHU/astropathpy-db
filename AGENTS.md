@@ -30,3 +30,22 @@ It returns query results and lazily loaded images as `SpatialData` for analysis 
 - `src/astropathdb/shared/_geoalchemy2_patch/` is copied from `geoalchemy2` and adapted
   for the MSSQL dialect; Ruff and pylint skip it. Edit it only to fix MSSQL spatial
   behavior, and keep it close to upstream so it can be re-synced.
+
+## Agent skills
+
+### Issue tracker
+
+Issues live as markdown files under `.agents/issues/<feature>/` in this repo. See
+`.agents/docs/issue-tracker.md`. When a spec or issue is named in a task, update the relevant spec or tickets before completing it.
+
+### Triage labels
+
+The five canonical roles with their default names: `needs-triage`, `needs-info`,
+`ready-for-agent`, `ready-for-human`, `wontfix`. See `.agents/docs/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `.agents/CONTEXT.md` plus `.agents/docs/adr/`. See
+`.agents/docs/domain.md`.
+
+Issues and specs are only created upon request. Review the referenced markdown files before editing or creating.
