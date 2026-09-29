@@ -71,7 +71,7 @@ def _create_dynamic_filter(name: str) -> None:
     found in the documentation for :class:`.APFilters`. The arguments for
     the filters are displayed below.
 
-    %(filter_args_note)s
+    %{filter_args_note}s
 
     .. warning::
 
@@ -167,7 +167,7 @@ class APFilters:
     They are added to a class so that we can better document them vs using a
     constant ``list``.
 
-    %(allowed_filters_note)s
+    %{allowed_filters_note}s
 
     .. seealso::
 
@@ -219,7 +219,7 @@ class SQL(SciBase):
     filters and :class:`.APFilters` for a list of the filters.
 
     Args:
-        %(SciBase:args)s
+        %{SciBase:args}s
         **kwargs: Keyword arguments for :class:`.SciBase`.
 
     .. seealso::
