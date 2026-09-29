@@ -732,7 +732,7 @@ class SciBase:
             job_id = CasJobs.submitJob(sql, context=db)
             df = CasJobs.waitForJob(job_id, verbose=False)
         elif _force_sciscript:
-            df = CasJobs.executeQuery(sql, context=db, _format=output_format)
+            df = CasJobs.executeQuery(sql, context=db, format=output_format)
         else:
             df = self._casjobs_urllib3_pool.execute_query(
                 sql, context=db, _format=output_format, nthreads=nthreads
