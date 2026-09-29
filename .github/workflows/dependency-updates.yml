@@ -29,7 +29,7 @@ jobs:
         run: |
           uv sync --upgrade
       - name: Run pytest with maximal dependencies
-        run: uv run pytest
+        run: uv run pytest --disable-recording
         env:
           SCISERVER_USERNAME: ${{ secrets.SCISERVER_USERNAME }}
           SCISERVER_PASSWORD: ${{ secrets.SCISERVER_PASSWORD }}

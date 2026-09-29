@@ -42,6 +42,7 @@ from astropathdb.logging.exceptions import (
     CasJobsConnectionRefusedError,
     CasJobsFuturesConnectionError,
     CasJobsLoginError,
+    CasJobsRequestError,
     InvalidSQLFormatError,
 )
 from astropathdb.logging.exceptions._connection import CasJobsInvalidFormatError
@@ -290,6 +291,13 @@ class CasJobsUrllib3Client(CasJobsTask):
                 submitted as a ``future`` . Setting this to ``True`` will not
                 format the output data.
 
+        Raises:
+            CasJobsRequestError: The request did not complete, for example
+                because retries were exhausted or the connection dropped.
+            CasJobsConnectionError: The CasJobs API returned an error status.
+            CasJobsConnectionRefusedError: The CasJobs API refused the
+                authentication token.
+
         Examples:
             >>> table = CasJobs.executeQuery(sql="select 1 as foo, 2 as bar",
                 _format="pandas", context="MyDB")
@@ -317,12 +325,8 @@ class CasJobsUrllib3Client(CasJobsTask):
             #
             self._validate_response(response)
             data = response.read(decode_content=True)
-        except (
-            urllib3.exceptions.HTTPError,
-            CasJobsConnectionError,
-            CasJobsConnectionRefusedError,
-        ) as e:
-            raise CasJobsConnectionError from e
+        except urllib3.exceptions.HTTPError as e:
+            raise CasJobsRequestError(e) from e
         finally:
             with contextlib.suppress(UnboundLocalError):
                 response.release_conn()
@@ -383,7 +387,7 @@ class CasJobsUrllib3Client(CasJobsTask):
                 try:
                     response_list.append(response.result())
                 except (
-                    urllib3.exceptions.HTTPError,
+                    CasJobsRequestError,
                     CasJobsConnectionError,
                     CasJobsConnectionRefusedError,
                 ) as e:

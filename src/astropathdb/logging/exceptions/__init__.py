@@ -13,6 +13,7 @@ from astropathdb.logging.exceptions._connection import (
     CasJobsFuturesConnectionError,
     CasJobsInvalidFormatError,
     CasJobsLoginError,
+    CasJobsRequestError,
 )
 from astropathdb.logging.exceptions._database import (
     AstroPathDatabaseError,
@@ -35,6 +36,7 @@ __all__ = (
     "CasJobsFuturesConnectionError",
     "CasJobsInvalidFormatError",
     "CasJobsLoginError",
+    "CasJobsRequestError",
     "DatabaseNotValidError",
     "InvalidCellFilterError",
     "InvalidPhenotypeFilterError",

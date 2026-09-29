@@ -5,14 +5,14 @@ SQL Server databases of whole-slide multispectral imaging data at single-cell re
 It returns query results and lazily loaded images as `SpatialData` for analysis with
 `sidus`, so users can start analyzing AstroPath data with little SQL knowledge.
 
-## Live database
+## Database tests
 
-- Tests query the live AstroPath SQL Server on SciServer (`wsi01`, `wsi02`) through the
-  session-scoped fixtures in `tests/conftest.py`. They read credentials from
-  `SCISERVER_USERNAME` / `SCISERVER_PASSWORD`, or from
-  `uv run pytest <node> --username <user> --password <password>`. When credentials are
-  unavailable, report the database-backed tests as not run.
-- One pytest session shares one connection: a dropped connection or a server refusing
+- Tests replay recorded CasJobs traffic from `tests/cassettes/casjobs.yaml` and need no
+  credentials. A `CannotOverwriteExistingCassetteException` means a query is new or
+  changed: re-record with credentials as `tests/conftest.py` documents and commit the
+  cassette. Without credentials, report the re-record as not done.
+- Re-recording and `--disable-recording` query the live AstroPath SQL Server on SciServer.
+  One pytest session shares one connection: a dropped connection or a server refusing
   requests fails every later database test in that run. Rerun the narrowest failing node
   before treating the failure as a code defect.
 - Raw SQL is T-SQL. Before writing a query,

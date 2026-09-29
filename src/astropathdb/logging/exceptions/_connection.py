@@ -44,6 +44,17 @@ class CasJobsInvalidFormatError(AstroPathConnectionError):
         super().__init__(self.FORMAT_ERROR % accept_format)
 
 
+class CasJobsRequestError(AstroPathConnectionError):
+    """The request to CasJobs failed before any response was received."""
+
+    REQUEST_ERROR: ClassVar[str] = (
+        "Error when executing query. The request to the CasJobs API failed: %s"
+    )
+
+    def __init__(self, error: Exception) -> None:
+        super().__init__(self.REQUEST_ERROR % error)
+
+
 class CasJobsConnectionError(AstroPathConnectionError):
     """Connection error for CasJobs."""
 

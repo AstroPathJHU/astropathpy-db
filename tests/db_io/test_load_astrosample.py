@@ -46,21 +46,22 @@ def test_astrosample_wsi03_init():
 
 
 def test_astrosample_load_two_samples(astrodb_wsi01):
-    """Test astrosample init for wsi03 sample."""
-    sdata = load_astrosample(sampleid=1, astrodb=astrodb_wsi01)
+    """Test loading a second sample into an existing SpatialData."""
+    sdata = load_astrosample(sampleid=1, astrodb=astrodb_wsi01, annotations=False)
     assert len(sdata["sampleid_1_image"].groups) == 11
-    load_astrosample(sampleid=2, sdata=sdata, astrodb=astrodb_wsi01)
+    load_astrosample(sampleid=2, sdata=sdata, astrodb=astrodb_wsi01, annotations=False)
     assert len(sdata["sampleid_2_image"].groups) == 11
 
 
 def test_astrosample_load_boundaries_later(astrodb_wsi01):
-    """Test astrosample init for wsi03 sample."""
-    sdata = load_astrosample(sampleid=1, astrodb=astrodb_wsi01)
+    """Test adding cell boundaries to an already loaded sample."""
+    sdata = load_astrosample(sampleid=1, astrodb=astrodb_wsi01, annotations=False)
     assert len(sdata["sampleid_1_image"].groups) == 11
     load_astrosample(
         sampleid=1,
         sdata=sdata,
         astrodb=astrodb_wsi01,
+        annotations=False,
         cells_boundaries={"ptype": 2},
     )
     assert sdata["sampleid_1_cells_boundaries"].shape == (1032, 1)

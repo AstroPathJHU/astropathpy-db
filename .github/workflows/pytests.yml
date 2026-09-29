@@ -28,14 +28,8 @@ jobs:
         ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY_SIDUS }}
     - name: Install dependencies
       run: uv sync --locked --no-default-groups --group test
-      env:
-        SCISERVER_USERNAME: ${{ secrets.SCISERVER_USERNAME }}
-        SCISERVER_PASSWORD: ${{ secrets.SCISERVER_PASSWORD }}
     - name: run pytest
       run: uv run --locked pytest
-      env:
-        SCISERVER_USERNAME: ${{ secrets.SCISERVER_USERNAME }}
-        SCISERVER_PASSWORD: ${{ secrets.SCISERVER_PASSWORD }}
   minimal-deps:
     runs-on: ubuntu-latest
     env:
@@ -55,11 +49,5 @@ jobs:
         run: |
           uv lock --resolution lowest-direct
           uv sync --frozen --no-default-groups --group test
-        env:
-          SCISERVER_USERNAME: ${{ secrets.SCISERVER_USERNAME }}
-          SCISERVER_PASSWORD: ${{ secrets.SCISERVER_PASSWORD }}
       - name: Run pytest with minimal dependencies
         run: uv run --frozen --no-default-groups --group test pytest
-        env:
-          SCISERVER_USERNAME: ${{ secrets.SCISERVER_USERNAME }}
-          SCISERVER_PASSWORD: ${{ secrets.SCISERVER_PASSWORD }}

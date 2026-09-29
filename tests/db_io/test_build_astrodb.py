@@ -2,18 +2,21 @@
 
 """tests for astrodb."""
 
-import time
+import re
 
 import pytest
+import urllib3
 from SciServer import Authentication
 
 from astropathdb import AstroDB
+from astropathdb.db_io.dbconnect import CasJobsUrllib3Client
 from astropathdb.logging import astropathdb_logger
 from astropathdb.logging.exceptions import (
     AstroPathCredentialsError,
     AstroPathCredentialsFileNotFoundError,
     CasJobsConnectionError,
     CasJobsFuturesConnectionError,
+    CasJobsRequestError,
 )
 
 astropathdb_logger.setLevel("CRITICAL")
@@ -30,12 +33,10 @@ def test_astrodb_all_dbs(astrodb_wsi02):
     for db in astrodb_wsi02.wsi_dbs_metadata:
         #
         testdb = AstroDB(database=db, db_connection=astrodb_wsi02._casjobs_urllib3_pool)
-        time.sleep(2)
         #
         if db in ["wsi21", "ap10xtest"]:
             continue
         _ = testdb.schema.wsi_tables
-        time.sleep(2)
 
 
 def test_astrodb_load_db_session(astrodb_wsi02):
@@ -57,14 +58,25 @@ def test_astrodb_get_ptype(astrodb_wsi02):
     assert astrodb_wsi02.cellmeta.get_ptype("CD8") == 1
 
 
-def test_astrodb_casjobs_errors(astrodb_wsi02):
+def test_astrodb_casjobs_errors(astrodb_wsi02, mocker):
     """Test the casjobs error checking."""
     # bad query
-    with pytest.raises(CasJobsConnectionError):
+    message = CasJobsConnectionError.HTTP_ERROR.split("\n")[0] % 500
+    with pytest.raises(CasJobsConnectionError, match=re.escape(message)):
         astrodb_wsi02.query("select * from nothing")
     # bad futures query
-    with pytest.raises(CasJobsFuturesConnectionError):
+    message = CasJobsFuturesConnectionError.FUTURES_ERROR % 1
+    with pytest.raises(CasJobsFuturesConnectionError, match=re.escape(message)):
         astrodb_wsi02.query(["select * from nothing", "select top 2 * from dbo.celltag"])
+    # request that never reaches the API
+    mocker.patch.object(
+        CasJobsUrllib3Client.http,
+        "urlopen",
+        side_effect=urllib3.exceptions.ProtocolError("dropped"),
+    )
+    message = CasJobsRequestError.REQUEST_ERROR % "dropped"
+    with pytest.raises(CasJobsRequestError, match=re.escape(message)):
+        astrodb_wsi02.query("select top 2 * from dbo.celltag")
 
 
 def test_astrodb_credentials_errors():
