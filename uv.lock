@@ -367,7 +367,7 @@ requires-dist = [
     { name = "numexpr", marker = "extra == 'sciserver'", specifier = "==2.8.4" },
     { name = "sciserver", git = "https://github.com/sciserver/SciScript-Python.git/?subdirectory=py3" },
     { name = "segment-anything" },
-    { name = "sidus", git = "https://github.com/AstroPathJHU/sidus.git?rev=dev" },
+    { name = "sidus", git = "https://github.com/AstroPathJHU/sidus.git?rev=dev-1" },
     { name = "sqlalchemy", specifier = ">=2" },
     { name = "torchvision" },
     { name = "urllib3" },
@@ -4460,7 +4460,7 @@ wheels = [
 [[package]]
 name = "sidus"
 version = "0.1.dev581+g8da4daae8"
-source = { git = "https://github.com/AstroPathJHU/sidus.git?rev=dev#8da4daae87ef9eb5de23f43d9cdd1f2fc24f769c" }
+source = { git = "https://github.com/AstroPathJHU/sidus.git?rev=dev-1#8da4daae87ef9eb5de23f43d9cdd1f2fc24f769c" }
 dependencies = [
     { name = "awkward" },
     { name = "bokeh" },

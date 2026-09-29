@@ -37,7 +37,7 @@ class AstroSample(AstroDB):
     :class:`~spatialdata.SpatialData` to seemlessly adopt the framework.
 
     Args:
-        %(AstroDB:args)s
+        %{AstroDB:args}s
         sdata: A :class:`~spatialdata.SpatialData` object to load the
             data into.
         sampleid: A single or list of sampleids to load the data from.
@@ -481,9 +481,9 @@ def load_astrosample(
         by passing a column name and values to include. For example, to
         only include ``tdist`` between 0 and 500 pass {'tdist':[0,500]}.
 
-    %(allowed_filters_note)s
+    %{allowed_filters_note}s
 
-    %(filter_args_note)s
+    %{filter_args_note}s
     """
     if sdata is None:
         sdata = SpatialData()

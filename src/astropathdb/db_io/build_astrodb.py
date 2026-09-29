@@ -59,7 +59,7 @@ class LoadDBSession(SciBase):
     tables and columns, we convert all to lower case.
 
     Args:
-        %(SciBase:args)s
+        %{SciBase:args}s
         db: database to map
         **kwargs: Keyword arguments for :class:`.SciBase`.
     """
@@ -232,7 +232,7 @@ class WsiMirrorBase(SciBase):
     name to :class:`.AstroDB`.
 
     Args:
-        %(SciBase:args)s
+        %{SciBase:args}s
         **kwargs: Keyword arguments for :class:`.SciBase`.
     """
 
@@ -264,7 +264,7 @@ class CellMeta(WsiMirrorBase):
     This allows for easy access to the database tables as class properties.
 
     Args:
-        %(SciBase:args)s
+        %{SciBase:args}s
         **kwargs: Keyword arguments for :class:`.SciBase`.
     """
 
@@ -442,7 +442,7 @@ class MetaDat(WsiMirrorBase):
     This allows some tables to be referenced as class properties.
 
     Args:
-        %(SciBase:args)s
+        %{SciBase:args}s
         **kwargs: Keyword arguments for :class:`.SciBase`.
     """
 
@@ -464,7 +464,7 @@ class WsiSchema(SciBase):
     This allows reference to them as class properties.
 
     Args:
-        %(SciBase:args)s
+        %{SciBase:args}s
         **kwargs: Keyword arguments for :class:`.SciBase`.
     """
 
@@ -553,7 +553,7 @@ class WsiMirror(SciBase):
     """Class to mirrors tables utility tables from the database and allow caching.
 
     Args:
-        %(SciBase:args)s
+        %{SciBase:args}s
         **kwargs: Keyword arguments for :class:`.SciBase`.
     """
 
@@ -678,7 +678,7 @@ class AstroDB(WsiMirror, SQL):
     properties.
 
     Args:
-        %(WsiMirror:args)s
+        %{WsiMirror:args}s
         **kwargs: Keyword arguments for :class:`.SciBase`.
 
     .. seealso::
