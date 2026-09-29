@@ -1,32 +1,33 @@
-"""shared data constants for the package"""
+"""shared data constants for the package."""
 
 from dataclasses import dataclass
+from typing import ClassVar
 
-import numpy
+import numpy as np
 
 
-@dataclass
+@dataclass(frozen=True)
 class IMGCONST:
-    """basic constants for dealing with the images"""
+    """basic constants for dealing with the images."""
 
-    PIXELS = "pixels"
-    TILES = "tiles"
+    PIXELS: ClassVar[str] = "pixels"
+    TILES: ClassVar[str] = "tiles"
     #
-    MIN = "min"
-    MAX = "max"
+    MIN: ClassVar[str] = "min"
+    MAX: ClassVar[str] = "max"
     #
-    N_PIXELS_IN_TILE = 256
-    CHUNK_SIZE = 1024
-    TILES_PER_CHUNK = CHUNK_SIZE // N_PIXELS_IN_TILE
-    RESOLUTION_LEVELS = range(1, 10)
+    N_PIXELS_IN_TILE: ClassVar[int] = 256
+    CHUNK_SIZE: ClassVar[int] = 1024
+    TILES_PER_CHUNK: ClassVar[int] = CHUNK_SIZE // N_PIXELS_IN_TILE
+    RESOLUTION_LEVELS: ClassVar[range] = range(1, 10)
 
-    DTYPE = numpy.uint8
+    DTYPE: ClassVar[type] = np.uint8
 
 
-@dataclass
+@dataclass(frozen=True)
 class FCONST:
-    """constants used throughout the package for file things"""
+    """constants used throughout the package for file things."""
 
-    UTF_8 = "utf-8"
-    READ_ONLY = "r"
-    NEWLINE_CHAR = "/n"
+    UTF_8: ClassVar[str] = "utf-8"
+    READ_ONLY: ClassVar[str] = "r"
+    NEWLINE_CHAR: ClassVar[str] = "/n"

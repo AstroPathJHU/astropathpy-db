@@ -29,9 +29,8 @@ for _type in _POSSIBLE_TYPES:
     _mssql_ischema_names[_type] = Geometry
 
 
-def reflect_geometry_column(inspector, table, column_info):
-    """
-    geoalchemy2 uses this to get attributes of the column on reflection.
+def reflect_geometry_column(inspector, table, column_info) -> None:
+    """geoalchemy2 uses this to get attributes of the column on reflection.
 
     primarily used to get SRID, new dimensions, specific geometry type, and
     spatial index. i don't know if we need to do anything here unless we
@@ -43,9 +42,9 @@ def reflect_geometry_column(inspector, table, column_info):
     return
 
 
-def before_create(table, bind, **kw):
+def before_create(table, bind, **kw) -> None:
 
-    dialect, gis_cols, regular_cols = setup_create_drop(table, bind)
+    dialect, _gis_cols, _regular_cols = setup_create_drop(table, bind)
     current_indexes = set(table.indexes)
     for idx in current_indexes:
         for col in table.info["_saved_columns"]:
@@ -53,15 +52,15 @@ def before_create(table, bind, **kw):
                 _check_spatial_type(col.type, Geometry, dialect)
             ) and col in idx.columns.values():
                 table.indexes.remove(idx)
-                if idx.name != _spatial_idx_name(
-                    table.name, col.name
-                ) or not getattr(col.type, "spatial_index", False):
+                if idx.name != _spatial_idx_name(table.name, col.name) or not getattr(
+                    col.type, "spatial_index", False
+                ):
                     table.info["_after_create_indexes"].append(idx)
 
     table.columns = table.info.pop("_saved_columns")
 
 
-def after_create(table, bind, **kw):
+def after_create(table, bind, **kw) -> None:
     # dialect = bind.dialect
 
     # table.columns = table.info.pop("_saved_columns")
@@ -86,11 +85,11 @@ def after_create(table, bind, **kw):
     return
 
 
-def before_drop(table, bind, **kw):
+def before_drop(table, bind, **kw) -> None:
     return
 
 
-def after_drop(table, bind, **kw):
+def after_drop(table, bind, **kw) -> None:
     return
 
 
@@ -169,12 +168,12 @@ _MSSQL_FUNCTIONS = {
     "ST_GeomFromEWKB": "STGeomFromWKB",
     "ST_GeomFromWKB": "STGeomFromWKB",
     # "ST_AsGeoJSON": ""
-    # ToDo: should add the OGC Static Geometry Methods
-    # ToDo: should empty methods not available in MSSQL
+    # TODO: should add the OGC Static Geometry Methods
+    # TODO: should empty methods not available in MSSQL
 }
 
 
-def _compiles_mssql(cls, fn):
+def _compiles_mssql(cls, fn) -> None:
     #
     # edit by Benjamin Green - 02.04.2024
     # allows for changing the type of the function
@@ -202,7 +201,7 @@ def _compiles_mssql(cls, fn):
     compiles(getattr(functions, cls), "mssql")(_compile_mssql)
 
 
-def register_mssql_mapping(mapping):
+def register_mssql_mapping(mapping) -> None:
     """Register compilation mappings for the given functions.
 
     Args:
@@ -255,9 +254,7 @@ def _compile_GeomFromWKB_MSSql(element, compiler, **kw):
     compiled = compiler.process(wkb_clause, **kw)
     #
     if srid > 0:
-        return "{}({}{}{}, {})".format(
-            identifier, prefix, compiled, suffix, srid
-        )
+        return "{}({}{}{}, {})".format(identifier, prefix, compiled, suffix, srid)
     else:
         return "{}({}{}{}, 0)".format(identifier, prefix, compiled, suffix)
 

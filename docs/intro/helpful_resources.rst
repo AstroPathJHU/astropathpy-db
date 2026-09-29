@@ -16,8 +16,8 @@ Helpful Resources
      - Helpful information on how to run queries directly with the `CasJobs` API.
    * - `CasJobs Guide <https://skyserver.sdss.org/CasJobs/Guide.aspx>`_
      - Nuances with `CasJobs` and the `MyDB` scratch context.
-   * - |conda|
-     - Help with all things |conda|.
+   * - |uv|
+     - Help with all things |uv|.
    * - |jupyter|
      - The Jupyter documentation for all things |jupyter|.
    * - `Link for a Jupyter tutorial <https://www.dataquest.io/blog/jupyter-notebook-tutorial/>`_

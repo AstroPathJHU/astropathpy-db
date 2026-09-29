@@ -23,9 +23,9 @@ sections and head to the :ref:`installation instructions<astropathdbpy_install>`
 
 .. note::
     
-   We recommend using |conda| to create a virtual environment when working locally.
+   We recommend using |uv| to create the project environment when working locally.
    The :ref:`sidus:setting_up_a_local_environment_doc` section of the |sidus|
-   documentation contains a brief introduction to virtual environments. 
+   documentation contains a brief introduction to |uv| environments.
 
 Next, the :ref:`Schema<database_schema_doc>` details each table and their respective columns and is 
 a great place for new users to familarize themselves with the |astropath| database schema. In

@@ -1,43 +1,76 @@
 # pylint: skip-file
 
+"""Shared fixtures.
+
+Every CasJobs request in a session is recorded to, or replayed from, one cassette at
+``tests/cassettes/casjobs.yaml``. By default (``--record-mode=none``) every request must
+already be in the cassette, so the suite runs without SciServer credentials. Refresh the
+cassette against the live database with::
+
+    uv run pytest --record-mode=rewrite --username <user> --password <password>
+
+Run against the live database without touching the cassette with::
+
+    uv run pytest --disable-recording --username <user> --password <password>
+
+Credentials may also be given as ``SCISERVER_USERNAME`` / ``SCISERVER_PASSWORD``.
 """
-my conftest
 
+import matplotlib as mpl
 
-Note, making these all session scoped means they are
-reused throughout the test session. If one of the tests
-looses connection to the database, it will not be able to
-reconnect, so be careful with this. Problems may arrise with
-running large numbers of queries and the server denying requests.
-Could make them module scoped, but connecting to the database also
-counts as a ping.
-"""
+mpl.use("Agg")
 
+import logging
 import os
-import pytest
+import threading
+from pathlib import Path
+from urllib.parse import urlparse
 
-from astropathdb import AstroDB, load_astrosample
+import matplotlib.pyplot as plt
+import pytest
+import vcr
+from SciServer import Authentication, Config
+from urllib3.response import HTTPResponse
+from vcr.stubs import VCRHTTPResponse
+
+from astropathdb import AstroDB
+from astropathdb.db_io.dbconnect import CasJobsUrllib3Client
+
+CASSETTE = Path(__file__).parent / "cassettes" / "casjobs.yaml"
+
+
+def deduplicate(cassette: vcr.cassette.Cassette) -> None:
+    """Keep one interaction per request; replay allows repeats, so duplicates only add bytes."""
+    seen = set()
+    unique = []
+    for request, response in cassette.data:
+        key = (request.method, request.uri, request.body)
+        if key not in seen:
+            seen.add(key)
+            unique.append((request, response))
+    cassette.data = unique
+
+
+@pytest.fixture(autouse=True)
+def close_matplotlib_figures():
+    """Automatically close Matplotlib figures before and after each test.
+
+    prevents resource leaks.
+    """
+    plt.close("all")
+    yield
+    plt.close("all")
 
 
 def pytest_addoption(parser):
     """Add input options for credentials so that tests can run locally."""
-    parser.addoption(
-        "--username",
-        action="store",
-        default="",
-        help="Base URL for the API tests",
-    )
-    parser.addoption(
-        "--password",
-        action="store",
-        default="",
-        help="Base URL for the API tests",
-    )
+    parser.addoption("--username", action="store", default="", help="SciServer username")
+    parser.addoption("--password", action="store", default="", help="SciServer password")
 
 
 @pytest.fixture(scope="session")
 def username(request):
-    """Get the SciServer username, first looking in env then for input"""
+    """Get the SciServer username, first looking in env then for input."""
     if "SCISERVER_USERNAME" in os.environ:
         return os.environ["SCISERVER_USERNAME"]
     return request.config.getoption("--username")
@@ -45,43 +78,82 @@ def username(request):
 
 @pytest.fixture(scope="session")
 def password(request):
-    """Get the SciServer password, first looking in env then for input"""
+    """Get the SciServer password, first looking in env then for input."""
     if "SCISERVER_PASSWORD" in os.environ:
         return os.environ["SCISERVER_PASSWORD"]
     return request.config.getoption("--password")
 
 
-@pytest.fixture(scope="session")
-def astrodb_wsi01(username, password):
-    """a sample path"""
-    return AstroDB(username=username, password=password, database="wsi01")
+@pytest.fixture(scope="session", autouse=True)
+def casjobs_session(username, password, record_mode, disable_recording):
+    """Log in to SciServer, then record or replay every CasJobs request of the session.
 
+    As an autouse session fixture this runs before every other session fixture. The
+    login happens before the cassette opens and the login host is ignored, so credentials
+    never enter the cassette. Without credentials a placeholder token lets requests be
+    built and served from the cassette. Requests are matched on their body because every
+    query posts to the same URL, and each distinct request is stored once.
+    """
+    if username and password:
+        Authentication.login(username, password)
+    else:
+        Authentication.setToken("offline")
+    #
+    if disable_recording:
+        yield
+        return
+    #
+    # vcrpy logs every recorded response body at INFO, which log_cli would echo.
+    logging.getLogger("vcr").setLevel(logging.WARNING)
+    #
+    # "rewrite" is a pytest-recording mode, not a vcrpy one: discard the old cassette.
+    if record_mode == "rewrite":
+        CASSETTE.unlink(missing_ok=True)
+        record_mode = "all"
+    #
+    # vcrpy's replayed response mimics urllib3's but lacks release_conn, which hands the
+    # connection back to the pool; without it the blocking pool runs dry after 30 requests.
+    VCRHTTPResponse._pool = None
+    VCRHTTPResponse._connection = None
+    VCRHTTPResponse.release_conn = HTTPResponse.release_conn
+    #
+    # vcrpy drops its patches process-wide while it forwards a request to the real server,
+    # so requests other threads open in that window escape recording. Serialize the pool.
+    lock = threading.Lock()
+    urlopen = CasJobsUrllib3Client.http.urlopen
 
-@pytest.fixture(scope="session")
-def astrodb_wsi02(astrodb_wsi01):
-    """a sample path"""
-    return AstroDB(
-        database="wsi02", db_connection=astrodb_wsi01._casjobs_urllib3_pool
+    def locked_urlopen(*args, **kwargs):
+        with lock:
+            return urlopen(*args, **kwargs)
+
+    CasJobsUrllib3Client.http.urlopen = locked_urlopen
+    recorder = vcr.VCR(
+        record_mode=record_mode,
+        match_on=["method", "uri", "body"],
+        filter_headers=["X-Auth-Token"],
+        ignore_hosts=[urlparse(Config.AuthenticationURL).hostname],
+        decode_compressed_response=True,
     )
+    CASSETTE.parent.mkdir(exist_ok=True)
+    with recorder.use_cassette(str(CASSETTE), allow_playback_repeats=True) as cassette:
+        yield
+        deduplicate(cassette)
+    del CasJobsUrllib3Client.http.urlopen
 
 
 @pytest.fixture(scope="session")
-def astrosample_1(astrodb_wsi01):
-    """a sample path"""
-    return load_astrosample(sampleid=1, astrodb=astrodb_wsi01)
+def casjobs_client():
+    """The CasJobs client shared by every database connection in the session."""
+    return CasJobsUrllib3Client()
 
 
 @pytest.fixture(scope="session")
-def astrosample_1_cells(astrosample_1, astrodb_wsi01):
-    """a sample path"""
-    load_astrosample(
-        sampleid=1,
-        sdata=astrosample_1,
-        astrodb=astrodb_wsi01,
-        cells_table={"ptype": [2, 3]},
-        cells_boundaries={
-            "columns": ["ptype"],
-            "ptype": {"ptype": [2, 3]},
-        },
-    )
-    return astrosample_1
+def astrodb_wsi01(casjobs_client):
+    """An AstroDB connection to wsi01."""
+    return AstroDB(database="wsi01", db_connection=casjobs_client)
+
+
+@pytest.fixture(scope="session")
+def astrodb_wsi02(casjobs_client):
+    """An AstroDB connection to wsi02."""
+    return AstroDB(database="wsi02", db_connection=casjobs_client)

@@ -25,17 +25,11 @@
 .. |cmd| replace:: `command prompt`_
 .. _command prompt: https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands#command-line-shells
 
-.. |conda| replace:: `conda`_
-.. _conda: https://anaconda.org/anaconda/conda
-
 .. |dask| replace:: `dask`_
 .. _dask: https://www.dask.org/
 
 .. |datashader| replace:: `datashader`_
 .. _datashader: https://datashader.org/
-
-.. |fix pip| replace:: `How To Fix 'Pip' Is Not Recognized As An Internal Or External Command`_
-.. _How To Fix 'Pip' Is Not Recognized As An Internal Or External Command: https://www.alphr.com/pip-is-not-recognized-as-an-internal-or-external-command/
 
 .. |flake8| replace:: `flake8`_
 .. _flake8: https://flake8.pycqa.org/en/latest/
@@ -49,7 +43,7 @@
 .. |jupyter| replace:: `Jupyter`_
 .. _Jupyter: https://jupyter.org/
 
-.. |linelength| replace:: 80
+.. |linelength| replace:: 95
 
 .. |main| replace:: `main`_
 .. _main: https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-branches#about-branches
@@ -66,11 +60,17 @@
 .. |pylint| replace:: `pylint`_
 .. _pylint: https://pylint.readthedocs.io/en/stable/#pylint
 
+.. |pre_commit| replace:: `pre-commit`_
+.. _pre-commit: https://pre-commit.com/
+
 .. |python| replace:: `Python`_
 .. _Python: https://www.python.org/
 
 .. |pypi| replace:: `PyPI`_
 .. _PyPI: https://pypi.org/
+
+.. |ruff| replace:: `ruff`_
+.. _ruff: https://docs.astral.sh/ruff/
 
 .. |sciserver| replace:: `SciServer`_
 .. _SciServer: https://sciserver.org/
@@ -92,6 +92,9 @@
 
 .. |subpackage| replace:: `subpackage`_
 .. _subpackage: https://packaging.python.org/en/latest/guides/packaging-namespace-packages/#packaging-namespace-packages
+
+.. |uv| replace:: `uv`_
+.. _uv: https://docs.astral.sh/uv/
 
 .. |vscode| replace:: `VSCode`_
 .. _VSCode: https://code.visualstudio.com/

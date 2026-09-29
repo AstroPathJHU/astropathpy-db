@@ -1,19 +1,15 @@
 # pylint: skip-file
-"""
-basic utilities classes for images
-"""
+"""basic utilities classes for images."""
 
 from dataclasses import dataclass
 
 import cv2
-from geopandas import clip as gclip
-import numpy
+import numpy as np
 
 
 @dataclass
 class ImageOperationParams:
-    """
-    dataclass for a grouped image operation
+    """dataclass for a grouped image operation.
 
     Args:
         dilate_size: the size of the image dilation
@@ -32,24 +28,22 @@ class ImageOperationParams:
 
 
 class ImageUtils:
-    """
-    basic image utilities class
-    """
+    """basic image utilities class."""
 
     @staticmethod
-    def imsize_filter(im, size=500):
-        """
-        perform a size filter on an image
-        https://www.geeksforgeeks.org/python-opencv-connected-component-labeling-and-analysis/
+    def imsize_filter(im: np.ndarray, size: int = 500) -> np.ndarray:
+        """Perform a size filter on an image.
+
+        https://www.geeksforgeeks.org/python-opencv-connected-component-labeling-and-analysis/.
 
         Args:
             im: the image
             size: the minimum size of objects allowed
         """
-        output = numpy.zeros(im.shape, "uint8")
+        output = np.zeros(im.shape, "uint8")
         #
         total_labels, label_id, values, _ = cv2.connectedComponentsWithStats(
-            im.astype(numpy.uint8), connectivity=8
+            im.astype(np.uint8), connectivity=8
         )
         #
         if total_labels is None:
@@ -63,9 +57,10 @@ class ImageUtils:
         return output
 
     @staticmethod
-    def structuring_element(element_size_1=9, element_size_2=None):
-        """
-        get a cv structuring ellipse element
+    def structuring_element(
+        element_size_1: int = 9, element_size_2: int | None = None
+    ) -> np.ndarray:
+        """Get a cv structuring ellipse element.
 
         Args:
             element_size_1: the first dimension for the kernel
@@ -74,16 +69,15 @@ class ImageUtils:
         if element_size_2 is None:
             element_size_2 = element_size_1
         #
-        return cv2.getStructuringElement(
-            cv2.MORPH_ELLIPSE, (element_size_1, element_size_2)
-        )
+        return cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (element_size_1, element_size_2))
 
     def get_ellipse_kernel(
-        self, kernel=None, element_size_1=None, element_size_2=None
-    ):
-        """
-        get an ellipse kernel, useful for optionally providing a kernel
-        to other functions
+        self,
+        kernel: np.ndarray | None = None,
+        element_size_1: int | None = None,
+        element_size_2: int | None = None,
+    ) -> np.ndarray:
+        """Get an ellipse kernel, useful for optionally providing a kernel to other functions.
 
         Args:
             kernel: if provided returns the kernel
@@ -94,17 +88,18 @@ class ImageUtils:
             if element_size_1 is None:
                 kernel = self.structuring_element()
             else:
-                kernel = self.structuring_element(
-                    element_size_1, element_size_2
-                )
+                kernel = self.structuring_element(element_size_1, element_size_2)
         #
         return kernel
 
     def imdilate(
-        self, image, kernel=None, element_size_1=None, element_size_2=None
-    ):
-        """
-        performs a dilate operation on an image
+        self,
+        image: np.ndarray,
+        kernel: np.ndarray | None = None,
+        element_size_1: int | None = None,
+        element_size_2: int | None = None,
+    ) -> np.ndarray:
+        """Performs a dilate operation on an image.
 
         Args:
             image: the image to dilate
@@ -118,10 +113,13 @@ class ImageUtils:
         )
 
     def imerode(
-        self, image, kernel=None, element_size_1=None, element_size_2=None
-    ):
-        """
-        performs an erode operation on an image
+        self,
+        image: np.ndarray,
+        kernel: np.ndarray | None = None,
+        element_size_1: int | None = None,
+        element_size_2: int | None = None,
+    ) -> np.ndarray:
+        """Performs an erode operation on an image.
 
         Args:
             image: the image to erode
@@ -135,11 +133,13 @@ class ImageUtils:
         )
 
     def imopen(
-        self, image, kernel=None, element_size_1=None, element_size_2=None
-    ):
-        """
-        performs an open operation on an image, an
-        erosion followed by a dilation of the same size
+        self,
+        image: np.ndarray,
+        kernel: np.ndarray | None = None,
+        element_size_1: int | None = None,
+        element_size_2: int | None = None,
+    ) -> np.ndarray:
+        """Performs an open operation on an image, an erosion followed by a dilation.
 
         Args:
             image: the image to open
@@ -162,11 +162,13 @@ class ImageUtils:
         )
 
     def imclose(
-        self, image, kernel=None, element_size_1=None, element_size_2=None
-    ):
-        """
-        performs a close operation on an image, a
-        dilation followed by an erosion of the same size
+        self,
+        image: np.ndarray,
+        kernel: np.ndarray | None = None,
+        element_size_1: int | None = None,
+        element_size_2: int | None = None,
+    ) -> np.ndarray:
+        """Performs a close operation on an image, a dilation followed by an erosion.
 
         Args:
             image: the image to open
@@ -189,12 +191,12 @@ class ImageUtils:
         )
 
     def im_grouped_noise_reduction(
-        self, mask, params=ImageOperationParams, **_
-    ):
-        """
-        performing some basic image noise reduction techniques.
+        self, mask: np.ndarray, params: ImageOperationParams = ImageOperationParams, **_
+    ) -> np.ndarray:
+        """Performing some basic image noise reduction techniques.
+
         Use a value of None to skip an operation, the operation order is
-        dilate (9), erode (9), open (None), close (None) -- defaults in parens
+        dilate (9), erode (9), open (None), close (None) -- defaults in parens.
 
         Args:
             mask: an image mask to turn into an annotation
@@ -215,39 +217,32 @@ class ImageUtils:
         return self.imsize_filter(mask, size=params.min_size)
 
     @staticmethod
-    def imthreshold_max(image, threshold):
-        """
-        return an image thresholded by a value of
-        0 to 1 relative to the max
+    def imthreshold_max(image: np.ndarray, threshold: float) -> np.ndarray:
+        """Return an image thresholded by a value of 0 to 1 relative to the max.
 
         Args:
             image: the image
             threshold: the threshold to use of 0 to 1 (relative to the max)
         """
         if threshold < 0 or threshold > 1:
-            raise ValueError(
-                "threshold relative to the max must be values between 0 and 1"
-            )
+            msg = "threshold relative to the max must be values between 0 and 1"
+            raise ValueError(msg)
         #
-        return image / numpy.max(image) > threshold
+        return image / np.max(image) > threshold
 
     @staticmethod
-    def imthreshold_median(image, threshold):
-        """
-        return an image thresholded by a value
-        relative to the median
+    def imthreshold_median(image: np.ndarray, threshold: float) -> np.ndarray:
+        """Return an image thresholded by a value relative to the median.
 
         Args:
             image: the image
             threshold: the threshold to use
         """
-        return image / numpy.median(image) > threshold
+        return image / np.median(image) > threshold
 
     @staticmethod
-    def imthreshold_image(image, threshold):
-        """
-        return an image thresholded by a value
-        relative to the image itself
+    def imthreshold_image(image: np.ndarray, threshold: float) -> np.ndarray:
+        """Return an image thresholded by a value relative to the image itself.
 
         Args:
             image: the image
@@ -256,27 +251,25 @@ class ImageUtils:
         return image > threshold
 
     @staticmethod
-    def immask(image):
-        """
-        convert an image to a mask, where image is > 0
+    def immask(image: np.ndarray) -> np.ndarray:
+        """Convert an image to a mask, where image is > 0.
 
         Args:
             image: the image
         """
-        output = numpy.zeros(image.shape, "uint8")
+        output = np.zeros(image.shape, "uint8")
         output[image] = 1
         #
         return output
 
     def threshold_mask(
         self,
-        image,
-        threshold=0.2,
-        threshold_method="max",
+        image: np.ndarray,
+        threshold: float = 0.2,
+        threshold_method: str = "max",
         **_,
-    ):
-        """
-        build a threholded mask from an image
+    ) -> np.ndarray:
+        """Build a threholded mask from an image.
 
         Args:
             image: the image to threshold
@@ -292,42 +285,5 @@ class ImageUtils:
         if threshold_method == "image":
             return self.immask(self.imthreshold_image(image, threshold))
         #
-        raise ValueError("threshold_method must be max, median, or image")
-
-
-def scale_geom(self, gdf, bb, clip: bool = True, shift: bool = True):
-    """
-    Scale a geometry object.
-
-    If xmin and ymin are included, will also shift the annotation to
-    that origin. If xmax and ymax are also included will clip the
-    region with a bounding box
-
-    Args:
-        gdf: the geometry object to scale/shift
-    """
-    #
-    if clip:
-        gdf = gclip(
-            gdf,
-            (
-                bb["xmin"],
-                bb["ymin"],
-                bb["xmax"],
-                bb["ymax"],
-            ),
-        )
-    #
-    if shift:
-        gdf = gdf.geometry.translate(-bb["xmin_offset"], -bb["ymin_offset"])
-    #
-    gdf = gdf.scale(
-        self.resolution.scale,
-        self.resolution.scale,
-        origin=(0, 0, 0),
-    )
-    #
-    # geopandas uses the middle of the pixel for the referencing
-    # but AstroPath uses the edge
-    #
-    return gdf.geometry.translate(-0.5, -0.5)
+        msg = "threshold_method must be max, median, or image"
+        raise ValueError(msg)

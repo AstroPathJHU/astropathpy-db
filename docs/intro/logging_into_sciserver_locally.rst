@@ -6,12 +6,12 @@
 Logging into SciServer Locally
 ===============================
 
-To get started using |astropath| locally, the first step is to set up an
-environment and :ref:`pip install the package <astropathdbpy_install>`. The
+To get started using |astropath| locally, the first step is to
+:ref:`install the package <astropathdbpy_install>`. The
 :ref:`sidus:setting_up_a_local_environment_doc` section of the |sidus|
 documentation provides a brief set of instructions for creating a |python|
 environemnt, including installing |vscode|, setting up a |jupyter| Notebook,
-setting up a |conda| environment, and introduces *pip* installs.
+and setting up a |uv| environment.
 
 Once the package is installed, a connection to the |astropath| databases
 can be created through the class :class:`.AstroDB`. On initialization of an

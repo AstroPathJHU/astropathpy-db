@@ -1,16 +1,14 @@
-"""constanst for using sqlalchemy"""
+"""constanst for using sqlalchemy."""
 
 from dataclasses import dataclass
+from typing import ClassVar
 
 
-@dataclass
+@dataclass(frozen=True)
 class SQLTYPECONST:
-    """
-    SQL data type constant names for sqlalchemy and
-    astropath/sciserver compatibility
-    """
+    """SQL type constants for sqlalchemy and astropath/sciserver compatibility."""
 
-    SQLALCHEMY = [
+    SQLALCHEMY: ClassVar[list[str]] = [
         "int",
         "float",
         "bigint",
@@ -26,45 +24,40 @@ class SQLTYPECONST:
     #
     # data types specific for mssql
     #
-    MSSQL = ["bit", "real", "tinyint", "xml"]
+    MSSQL: ClassVar[list[str]] = ["bit", "real", "tinyint", "xml"]
     #
-    GEOMETERY = "geometry"
+    GEOMETERY: ClassVar[str] = "geometry"
 
 
 @dataclass
 class SQLINCONST:
-    """
-    sqlalchemy arg input constants
-    """
+    """sqlalchemy arg input constants."""
 
-    LITERAL_BINDS = "literal_binds"
+    LITERAL_BINDS: ClassVar[str] = "literal_binds"
 
 
 @dataclass
 class SQLQCONST:
-    """
-    sql query constants
-    """
+    """sql query constants."""
 
-    SELECT = "SELECT"
-    FROM = "FROM"
-    WHERE = "WHERE"
-    ORDERBY = "ORDER BY"
-    AND = "AND"
-    DISTINCT = "distinct"
-    IN = "IN"
-    EQUAL_TO = "="
-    GREATER_THAN = ">"
-    LESS_THAN = "<"
-    GREATER_OR_EQUAL_TO = f"{GREATER_THAN}{EQUAL_TO}"
-    LESS_OR_EQUAL_TO = f"{LESS_THAN}{EQUAL_TO}"
+    SELECT: ClassVar[str] = "SELECT"
+    FROM: ClassVar[str] = "FROM"
+    WHERE: ClassVar[str] = "WHERE"
+    ORDERBY: ClassVar[str] = "ORDER BY"
+    AND: ClassVar[str] = "AND"
+    DISTINCT: ClassVar[str] = "distinct"
+    IN: ClassVar[str] = "IN"
+    EQUAL_TO: ClassVar[str] = "="
+    GREATER_THAN: ClassVar[str] = ">"
+    LESS_THAN: ClassVar[str] = "<"
+    GREATER_OR_EQUAL_TO: ClassVar[str] = f"{GREATER_THAN}{EQUAL_TO}"
+    LESS_OR_EQUAL_TO: ClassVar[str] = f"{LESS_THAN}{EQUAL_TO}"
 
-    SELECT_STAR_FROM = f"{SELECT} * {FROM} "
+    SELECT_STAR_FROM: ClassVar[str] = f"{SELECT} * {FROM} "
 
 
 def _join_str(*args, sep: str = " ") -> str:
-    """
-    Join a lists of strings
+    """Join a lists of strings.
 
     Args:
         args: Strings to join.
@@ -78,30 +71,28 @@ def _join_str(*args, sep: str = " ") -> str:
 
 @dataclass
 class CASJOBSDCONST:
-    """
-    General data constants for submitting requests to ``CasJobs``
-    """
+    """General data constants for submitting requests to ``CasJobs``."""
 
-    JOB_ID = "<job_id>"
-    TABLENAME_ID = "<tablename>"
-    HTTP_CODE_ID = "<code>"
-    CONTEXT_ID = "<context>"
-    TASKNAME_ID = "<taskname>"
+    JOB_ID: ClassVar[str] = "<job_id>"
+    TABLENAME_ID: ClassVar[str] = "<tablename>"
+    HTTP_CODE_ID: ClassVar[str] = "<code>"
+    CONTEXT_ID: ClassVar[str] = "<context>"
+    TASKNAME_ID: ClassVar[str] = "<taskname>"
     #
-    DEFAULT_THREADS = 25
-    DEFAULT_DATABASE = "MyDB"
+    DEFAULT_THREADS: ClassVar[int] = 25
+    DEFAULT_DATABASE: ClassVar[str] = "MyDB"
     #
     # custom and default accept output formats
     #
     # for "application/json+array"
     #
-    ACCEPT_PANDAS = "pandas"
-    ACCEPT_JSON = "json"
-    ACCEPT_DICT = "dict"
-    ACCEPT_LIST = "list"
-    ACCEPT_PANDAS_CONCAT = "pandas_concat"
+    ACCEPT_PANDAS: ClassVar[str] = "pandas"
+    ACCEPT_JSON: ClassVar[str] = "json"
+    ACCEPT_DICT: ClassVar[str] = "dict"
+    ACCEPT_LIST: ClassVar[str] = "list"
+    ACCEPT_PANDAS_CONCAT: ClassVar[str] = "pandas_concat"
     #
-    ACCEPT_AS_JSON_ARRAY = (
+    ACCEPT_AS_JSON_ARRAY: ClassVar[tuple] = (
         ACCEPT_PANDAS,
         ACCEPT_JSON,
         ACCEPT_DICT,
@@ -112,39 +103,38 @@ class CASJOBSDCONST:
     #
     # for "text/plain"
     #
-    ACCEPT_CSV = "csv"
-    ACCEPT_READABLE = "readable"
-    ACCEPT_STRINGIO = "StringIO"
-    ACCEPT_AS_TEXT = (ACCEPT_CSV, ACCEPT_READABLE, ACCEPT_STRINGIO)
+    ACCEPT_CSV: ClassVar[str] = "csv"
+    ACCEPT_READABLE: ClassVar[str] = "readable"
+    ACCEPT_STRINGIO: ClassVar[str] = "StringIO"
+    ACCEPT_AS_TEXT: ClassVar[tuple] = (ACCEPT_CSV, ACCEPT_READABLE, ACCEPT_STRINGIO)
     #
     # for "application/fits
     #
-    ACCEPT_FITS = "fits"
-    ACCEPT_BYTESIO = "BytesIO"
-    ACCEPT_AS_FITS = (
+    ACCEPT_FITS: ClassVar[str] = "fits"
+    ACCEPT_BYTESIO: ClassVar[str] = "BytesIO"
+    ACCEPT_AS_FITS: ClassVar[tuple] = (
         ACCEPT_FITS,
         ACCEPT_BYTESIO,
     )
     #
-    DEFAULT_RETURNTYPE = ACCEPT_PANDAS
+    DEFAULT_RETURNTYPE: ClassVar[str] = ACCEPT_PANDAS
     #
     # For CasJobs input variables and fields
     #
-    SCISCRIPT_PYTHON = "SciScript-Python.CasJobs."
-    SCISCRIPT_PYTHON_COMPUTE = f"Compute.{SCISCRIPT_PYTHON}"
-    TASKNAME = "TaskName"
-    QUERY = "Query"
+    SCISCRIPT_PYTHON: ClassVar[str] = "SciScript-Python.CasJobs."
+    SCISCRIPT_PYTHON_COMPUTE: ClassVar[str] = f"Compute.{SCISCRIPT_PYTHON}"
+    TASKNAME: ClassVar[str] = "TaskName"
+    QUERY: ClassVar[str] = "Query"
     #
     # CasJobs header contents
     #
-    X_AUTH_TOKEN = "X-Auth-Token"
-    CONTENT_TYPE = "Content-Type"
-    CONTENT_JSON = "application/json"
-    ACCEPT = "Accept"
+    X_AUTH_TOKEN: ClassVar[str] = "X-Auth-Token"  # noqa: S105
+    CONTENT_TYPE: ClassVar[str] = "Content-Type"
+    CONTENT_JSON: ClassVar[str] = "application/json"
+    ACCEPT: ClassVar[str] = "Accept"
     #
     # CasJobs return fields
     #
-    RESULT = "Result"
-    COLUMNS = "Columns"
-    DATA = "Data"
-    #
+    RESULT: ClassVar[str] = "Result"
+    COLUMNS: ClassVar[str] = "Columns"
+    DATA: ClassVar[str] = "Data"
