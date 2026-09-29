@@ -6,9 +6,9 @@ from typing import Any, Self
 
 import geopandas as gpd
 import pandas as pd
-from sidus.io import add_table_from_dataframe
 from sidus.shared._constants import MODALITYCONST, SIDUSCONST, SpatialDataCONST
-from sidus.tools.sdata_utils import sidus_element_label
+from sidus.utils._tables import add_table_from_dataframe
+from sidus.utils.sdata_utils import sidus_element_label
 from spatialdata import SpatialData
 from spatialdata.models import PointsModel, ShapesModel
 
@@ -285,8 +285,8 @@ class AstroSample(AstroDB):
             self.__sdata,
             cells=cells,
             label=sidus_element_label(sample, MODALITYCONST.MIF_DATATYPE, sample_label=True),
-            datatype_key=MODALITYCONST.MIF_DATATYPE,
-            modality_key="astropath_mIF",
+            datatype=MODALITYCONST.MIF_DATATYPE,
+            modality="astropath_mIF",
             merged_key=MODALITYCONST.MIF_MERGED_KEY,
             uns=self._astropath_keys(),
             **query_struct.keys,

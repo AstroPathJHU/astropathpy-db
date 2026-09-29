@@ -16,6 +16,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
         python-version: ["3.12", "3.13"]
+      max-parallel: 1
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -29,3 +30,6 @@ jobs:
           uv sync --upgrade
       - name: Run pytest with maximal dependencies
         run: uv run pytest
+        env:
+          SCISERVER_USERNAME: ${{ secrets.SCISERVER_USERNAME }}
+          SCISERVER_PASSWORD: ${{ secrets.SCISERVER_PASSWORD }}

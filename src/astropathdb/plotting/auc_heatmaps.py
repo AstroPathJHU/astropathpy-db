@@ -7,10 +7,12 @@ from typing import Any, ClassVar
 import numpy as np
 import pandas as pd
 import seaborn as sns
-from sidus.plotting.viz_base import VizBase
+from matplotlib.axes import Axes
+from matplotlib.figure import Figure
+from sidus.plotting._spatial._base_styles import PlotContext
 
 
-class HotspotAUCHeatmap(VizBase):
+class HotspotAUCHeatmap:
     """class for computing the AUC Heatmap."""
 
     N_TERTILES: ClassVar[int] = 3
@@ -29,21 +31,24 @@ class HotspotAUCHeatmap(VizBase):
         aspercent: bool = True,
         colorbar_kwargs: Mapping[str, Any] = MappingProxyType({}),
         heatmap_kwargs: Mapping[str, Any] = MappingProxyType({}),
-        **kwargs,
+        ax: Axes | None = None,
+        fig_kwargs: Mapping[str, Any] = MappingProxyType({}),
+        **axes_kwargs,
     ) -> None:
         #
         self.__expression_marker = expression_marker.lower()
         self.__auc_data = auc_data.copy()
         #
-        kwargs = self.__fig_defaults(kwargs)
-        kwargs = self.__axes_defaults(kwargs)
-        #
-        super().__init__(spatial=None, **kwargs)
+        fig_kwargs = self.__fig_defaults(fig_kwargs)
+        axes_kwargs = self.__axes_defaults(axes_kwargs)
         #
         self.__parse_ylabels(group_mapping, ntiles)
         self.__add_zeros_and_sort_columns(add_zeros=add_zeros, aspercent=aspercent)
         self.__colorbar_defaults(colorbar_kwargs, metric)
         self.__heatmap_defaults(heatmap_kwargs)
+        axes_kwargs = dict(axes_kwargs)
+        axes_kwargs.setdefault("axes_visible", False)
+        self.plot_context = PlotContext(ax=ax, fig_kwargs=fig_kwargs, axes_kwargs=axes_kwargs)
 
     def __fig_defaults(self, kwargs: Mapping[str, Any]) -> dict:
         #
@@ -79,9 +84,11 @@ class HotspotAUCHeatmap(VizBase):
         colorbar_kwargs.setdefault("loc", "top")
         colorbar_kwargs.setdefault("rotation", 0)
         colorbar_kwargs.setdefault("labelpad", -8)
-        if self._fontsize_dict:
+        if self.plot_context.axes_style.fontsize:
             colorbar_kwargs.setdefault("fontname", "arial")
-            colorbar_kwargs.setdefault("fontsize", self._fontsize_dict["small"])
+            colorbar_kwargs.setdefault(
+                "fontsize", self.plot_context.axes_style.fontsize_style.small
+            )
         colorbar_kwargs.setdefault("position", (1, 1.05))
         self.__colorbar_kwargs = colorbar_kwargs
 
@@ -157,14 +164,19 @@ class HotspotAUCHeatmap(VizBase):
             self.__auc_data.rename(lambda x: int(x * 100), axis="columns", inplace=True)
         self.__auc_data.sort_index(axis=1, inplace=True)
 
-    def show(self) -> None:
+    def show(self) -> tuple[Figure, Axes]:
         """Show the heatmap on the axes provided."""
-        super().show()
-        sns.heatmap(self.__auc_data, ax=self.ax, **self.__heatmap_kwargs)
         #
-        cbar = self.ax.collections[0].colorbar
+        self.plot_context.create_axes()
+        sns.heatmap(self.__auc_data, ax=self.plot_context.ax, **self.__heatmap_kwargs)
+        cbar = self.plot_context.ax.collections[0].colorbar
         cbar.set_label(**self.__colorbar_kwargs)
         cbar.ax.yaxis.label.set_position(self.__colorbar_kwargs["position"])
-        self._handle_fonts()
-        if self._fontsize_dict:
-            self._handle_tick_fonts("y", max_def=None, ax=cbar.ax)
+        self.plot_context.ax.set(**self.plot_context.axes_style.kwargs)
+        self.plot_context.handle_fontsizes()
+        if self.plot_context.axes_style.fontsize is not None:
+            # pylint: disable=protected-access
+            self.plot_context.axes_style.fontsize_style._handle_tick_fontsize(  # noqa: SLF001
+                ax=cbar.ax, tick_id="y"
+            )
+        return self.plot_context.figure, self.plot_context.ax

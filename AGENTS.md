@@ -1,0 +1,32 @@
+# astropathdb Project Context
+
+`astropathdb` is a Python API for querying the AstroPath databases on SciServer: Microsoft
+SQL Server databases of whole-slide multispectral imaging data at single-cell resolution.
+It returns query results and lazily loaded images as `SpatialData` for analysis with
+`sidus`, so users can start analyzing AstroPath data with little SQL knowledge.
+
+## Live database
+
+- Tests query the live AstroPath SQL Server on SciServer (`wsi01`, `wsi02`) through the
+  session-scoped fixtures in `tests/conftest.py`. They read credentials from
+  `SCISERVER_USERNAME` / `SCISERVER_PASSWORD`, or from
+  `uv run pytest <node> --username <user> --password <password>`. When credentials are
+  unavailable, report the database-backed tests as not run.
+- One pytest session shares one connection: a dropped connection or a server refusing
+  requests fails every later database test in that run. Rerun the narrowest failing node
+  before treating the failure as a code defect.
+- Raw SQL is T-SQL. Before writing a query,
+  read the target database's table and column schema in
+  `docs/database_schema/<database>_schema.csv`.
+
+## Credentials
+
+- `scicreds/` holds local SciServer credentials and is git-ignored except
+  `sciserver_creds_template.txt`. Keep real credentials in `scicreds/` or the
+  environment only; tracked files, logs, and test code carry placeholders.
+
+## Vendored code
+
+- `src/astropathdb/shared/_geoalchemy2_patch/` is copied from `geoalchemy2` and adapted
+  for the MSSQL dialect; Ruff and pylint skip it. Edit it only to fix MSSQL spatial
+  behavior, and keep it close to upstream so it can be re-synced.

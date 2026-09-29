@@ -31,7 +31,7 @@ po/*~
 # SciServer files #
 ###################
 SciScript-Python/
-scicreds/*
+**/*scicreds/**
 !scicreds/sciserver_creds_template.txt
 
 # Python files #
@@ -42,7 +42,6 @@ scicreds/*
 .pytest_cache/
 .ruff_cache/
 .venv/
-.worktrees/
 _version.py
 __pycache__/
 
@@ -59,7 +58,7 @@ __pycache__/
 /docs/_build
 /docs/_generated
 /_test_notebooks
-/.worktrees
+*worktrees/
 
 # Packages #
 ############
@@ -94,3 +93,8 @@ Thumbs.db
 # MS Office backups #
 #####################
 ~$*.pptx
+
+# Agent extras #
+################
+.agents/reflections/
+scratch/

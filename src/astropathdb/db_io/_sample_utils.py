@@ -14,7 +14,7 @@ import xarray as xr
 from dask import delayed
 from pandas import DataFrame, concat
 from sidus.shared._constants import MODALITYCONST, SIDUSCONST, SpatialDataCONST
-from sidus.tools.sdata_utils import sidus_element_label
+from sidus.utils.sdata_utils import sidus_element_label
 from spatialdata import SpatialData
 from spatialdata.models import Image2DModel
 from spatialdata.transformations._utils import compute_coordinates

@@ -9,7 +9,7 @@ import geoalchemy2
 import pandas as pd
 import sqlalchemy
 from sidus.shared._constants import MIFDEFCONST
-from sidus.tools._colors import _hexcolor_df_to_cmap
+from sidus.tools._colors import validate_dataframe_cmap
 from sqlalchemy.dialects import mssql
 from sqlalchemy.orm import declarative_base
 
@@ -301,7 +301,10 @@ class CellMeta(WsiMirrorBase):
             self.mergeconfig[APDBTCONST.BATCHID] == self.mergeconfig[APDBTCONST.BATCHID].min()
         ]
         #
-        return _hexcolor_df_to_cmap(hexcolors_df)
+        return validate_dataframe_cmap(
+            column="color",
+            data_df=hexcolors_df,
+        )
 
     @mixing_matrix.setter
     def mixing_matrix(self, value: str | Mapping[str, Any]) -> None:

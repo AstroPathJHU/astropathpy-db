@@ -94,6 +94,7 @@ allow-direct-references = true
 [tool.pytest.ini_options]
 filterwarnings = [
     "error",
+    'ignore:Call to deprecated class Scaler.', # ome_zarr
 ]
 log_cli = true
 log_cli_level = "INFO"

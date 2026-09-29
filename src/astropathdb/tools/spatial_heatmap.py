@@ -5,8 +5,7 @@ import math
 import cv2
 import matplotlib.pyplot as plt
 import numpy as np
-from sidus.io import add_image
-from sidus.tools.sdata_utils import lookup_element
+from sidus.utils.sdata_utils import lookup_element
 
 from .toolutils import SampleToolsBase, create_2d_mesh
 
@@ -37,6 +36,7 @@ class BuildHeatmap(SampleToolsBase):
         self.cmap = cmap
         self.alpha = alpha
         self.table_id = lookup_element(self.sdata.tables, "mIF")[0]
+        self.image_id = lookup_element(self.sdata.images, "image")[0]
 
     def get_expression_weights(self) -> np.ndarray | None:
         """Return weights for each x and y spot of the column attribute."""
@@ -73,9 +73,7 @@ class BuildHeatmap(SampleToolsBase):
         transform_matrix = np.array([[scale_factor, 0, 0], [0, scale_factor, 0], [0, 0, 1]])
         transform_array = np.float32(transform_matrix.flatten()[:6].reshape(2, 3))
         #
-
-        #
-        im_shape = self.sdata[lookup_element(self.sdata.images, "image")[0]].shape
+        im_shape = self.sdata[self.image_id].shape
         #
         return cv2.warpAffine(clipped_mesh, transform_array, (im_shape[2], im_shape[1]))
 
@@ -89,17 +87,15 @@ class BuildHeatmap(SampleToolsBase):
         colormap.set_bad(color="black")  # set background
         #
         return colormap(normalized_mesh)[:, :, 0:3]  # apply color map and get rgb
-        #
 
     def alpha_shade_with_image(self, heatmap: np.ndarray) -> np.ndarray:
         """Add two images with alpha shading."""
         #
         heatmap = np.transpose(heatmap, (2, 0, 1))  # reshape
         heatmap2 = 255 * (heatmap / heatmap.max())  # renormalize
-        color_mesh = (1 - self.alpha) * self.sdata[
-            lookup_element(self.sdata.images, "rgb")[0]
-        ] + self.alpha * heatmap2  # add to image
-        #
+        # add to image
+        image = self.sdata[self.image_id]
+        color_mesh = (1 - self.alpha) * image + self.alpha * heatmap2
         return np.clip(color_mesh, 0, 255).astype("uint8")
 
     def get_heatmap(self) -> np.ndarray:
@@ -120,10 +116,11 @@ class BuildHeatmap(SampleToolsBase):
             label = f"sampleid_{self.sampleid}_hmap_{self.scale}"
             if self.column is not None:
                 label = f"{label}_{self.column}"
-            coord_system = lookup_element(self.sdata.images, "image")[0][-1]
+            coord_system = self.image_id
             label = f"{label}_{coord_system}"
-        #
-        add_image(self.sdata, heatmap, label=label)
+        image = self.sdata[self.image_id]
+        image = image.copy(data=heatmap)
+        self.sdata[label] = image
 
 
 def get_spatial_heatmap(

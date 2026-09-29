@@ -48,6 +48,6 @@ Allowed filters:
 """
 
 
-interpd = _KwdocSubstitution(default_loader=_SciBaseKwdocLoader())
+interpd = _KwdocSubstitution(default_loader=_SciBaseKwdocLoader)
 interpd.params["filter_args_note"] = FILTER_ARGS_NOTE
 interpd.params["allowed_filters_note"] = ALLOWED_FILTERS_NOTE
