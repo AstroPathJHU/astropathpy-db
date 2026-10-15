@@ -17,13 +17,13 @@ requires-python = ">=3.12, <3.14"
 license = {file = "LICENSE"}
 readme = "README.md"
 dependencies = [
-    "geoalchemy2",
+    "geoalchemy2>=0.18",
     "SciServer @ git+https://github.com/sciserver/SciScript-Python.git/#egg=pkg&subdirectory=py3",
     "segment.anything",
-    "sidus @ git+https://github.com/AstroPathJHU/sidus.git@dev-1",
-    "sqlalchemy>=2",
+    "sidus @ git+https://github.com/AstroPathJHU/sidus.git@dev",
+    "sqlalchemy>=2.0.31",
     "torchvision",
-    "urllib3",
+    "urllib3>=2",
 ]
 
 [project.optional-dependencies]

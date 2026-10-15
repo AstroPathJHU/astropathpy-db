@@ -46,5 +46,20 @@ Additional builds can be found on the on the [installation page](https://laughin
 
 To install the package on the [SciServer](https://sciserver.org/) please refer to the end of the [Getting Started with SciServer Compute](https://laughing-adventure-mzoz3p7.pages.github.io/intro/creating_containers.html) section of the documentation.
 
+## Testing
+The tests replay recorded CasJobs traffic from `tests/cassettes/casjobs.yaml`, so they run
+without SciServer credentials:
+```
+uv run pytest
+```
+
+When a query is added or changed, re-record the cassette against the live database with
+your SciServer credentials and commit the result:
+```
+uv run pytest --record-mode=rewrite --username <user> --password <password>
+```
+Credentials may also be given as the `SCISERVER_USERNAME` and `SCISERVER_PASSWORD`
+environment variables.
+
 ## Contributing
 See the [Contributing Page](https://laughing-adventure-mzoz3p7.pages.github.io/intro/contributing.html) for details on how to contribute.

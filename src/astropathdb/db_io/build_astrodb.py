@@ -301,10 +301,7 @@ class CellMeta(WsiMirrorBase):
             self.mergeconfig[APDBTCONST.BATCHID] == self.mergeconfig[APDBTCONST.BATCHID].min()
         ]
         #
-        return validate_dataframe_cmap(
-            column="color",
-            data_df=hexcolors_df,
-        )
+        return validate_dataframe_cmap(data_df=hexcolors_df, column_name=APDBTCONST.LAYER)
 
     @mixing_matrix.setter
     def mixing_matrix(self, value: str | Mapping[str, Any]) -> None:
