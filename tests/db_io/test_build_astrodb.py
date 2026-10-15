@@ -79,16 +79,23 @@ def test_astrodb_casjobs_errors(astrodb_wsi02, mocker):
         astrodb_wsi02.query("select top 2 * from dbo.celltag")
 
 
-def test_astrodb_credentials_errors():
-    """Test the credential input error checking."""
-    #
-    Authentication.token.value = None
-    #
-    with pytest.raises(AstroPathCredentialsError):
-        AstroDB()
-    #
-    with pytest.raises(Exception, match=r"Error when logging in*"):
+def test_astrodb_init_raises_when_credentials_are_missing_or_rejected(mocker):
+    """Init fails for a missing credentials file, rejected credentials, or no credentials."""
+    mocker.patch.object(Authentication.token, "value", None)
+    login = mocker.patch.object(
+        Authentication, "login", side_effect=Exception("Error when logging in")
+    )
+    # credential_filename that does not exist
+    path = "invalid_path.txt"
+    message = AstroPathCredentialsFileNotFoundError.CREDENTIALS_FILE_NOT_FOUND % path
+    with pytest.raises(AstroPathCredentialsFileNotFoundError, match=re.escape(message)):
+        AstroDB(credential_filename=path)
+    # username and password that SciServer rejects
+    with pytest.raises(Exception, match="Error when logging in"):
         AstroDB(username="b", password="a")  # noqa: S106
-    #
-    with pytest.raises(AstroPathCredentialsFileNotFoundError):
-        AstroDB(credential_filename="invalid_path.txt")
+    login.assert_called_once_with("b", "a")
+    # nothing given and no earlier login; the mocked login never sets a token
+    login.side_effect = None
+    message = AstroPathCredentialsError.INVALID_CREDENTIALS_INPUT
+    with pytest.raises(AstroPathCredentialsError, match=re.escape(message)):
+        AstroDB()
