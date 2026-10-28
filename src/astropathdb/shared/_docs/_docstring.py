@@ -4,6 +4,7 @@ Logic is from matplotlib\\:
 https://github.com/matplotlib/matplotlib/blob/main/lib/matplotlib/_docstring.py
 """
 
+from textwrap import indent
 from typing import ClassVar
 
 from sidus.shared._docs._docstring import _KwdocLoader, _KwdocSubstitution
@@ -51,3 +52,23 @@ Allowed filters:
 interpd = _KwdocSubstitution(default_loader=_SciBaseKwdocLoader)
 interpd.params["filter_args_note"] = FILTER_ARGS_NOTE
 interpd.params["allowed_filters_note"] = ALLOWED_FILTERS_NOTE
+
+AUTHENTICATION_ARGS = """
+username: The SciServer account. With ``password``, it takes priority over every other
+    source. Alone, it ranks below ``credential_filename`` and ``token``, and a missing
+    password may be completed from this account's keyring.
+password: The selected account's password, preserved exactly when supplied directly.
+credential_filename: A local .env, JSON, or two-line text credential file, used unless
+    ``username`` and ``password`` are both given. Relative paths use the current
+    directory; home-directory paths may start with ``~``.
+token: An explicit SciServer token, used unless a username and password pair or
+    ``credential_filename`` is given.
+store: Where to store authentication after a successful login. ``"env"`` exports the
+    active token to ``ASTROPATHDB_TOKEN``; ``"keyring"`` saves the resolved username and
+    password to the ``astropathdb`` keyring service, replacing that account's stored
+    password; ``"both"`` does both, exporting only after the keyring write succeeds.
+    ``None`` stores nothing, so later automatic discovery may select an older
+    environment token. Keyring storage requires the keyring extra, an available
+    backend, and a complete username/password pair, and is unavailable in Compute.
+"""
+interpd.params["authentication_args"] = indent(AUTHENTICATION_ARGS.strip(), "    ").lstrip()

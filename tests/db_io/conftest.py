@@ -1,0 +1,98 @@
+# ruff: noqa: S105
+# Authentication tests use inert sentinel credentials only.
+"""Isolated authentication boundaries, requested only by authentication tests."""
+
+import os
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+from SciServer import Authentication
+
+from astropathdb.db_io import dbconnect
+from astropathdb.db_io.credentials import CredentialManager
+from astropathdb.shared._constants import APDBREF
+
+
+@pytest.fixture
+def auth_environment(tmp_path, mocker):
+    """Exclude ambient accounts and local credential files without touching their contents."""
+    mocker.patch.dict(os.environ)
+    for name in (
+        "ASTROPATHDB_USERNAME",
+        "ASTROPATHDB_PASSWORD",
+        "ASTROPATHDB_TOKEN",
+        "ASTROPATHDB_CREDENTIALS_FILE",
+    ):
+        os.environ.pop(name, None)
+    home = tmp_path / "home"
+    home.mkdir()
+    os.environ["HOME"] = str(home)
+    cwd = Path.cwd()
+    os.chdir(tmp_path)
+    mocker.patch.object(APDBREF, "CREDS_FILEPATH", str(tmp_path / "legacy.txt"))
+    yield tmp_path
+    os.chdir(cwd)
+
+
+@pytest.fixture
+def fake_keyring(mocker):
+    """Provide a stateful keyring boundary with no operating-system access."""
+
+    class KeyringError(Exception):
+        """Backend failure."""
+
+    passwords = {}
+    backend = SimpleNamespace(
+        priority=1,
+        get_password=mocker.Mock(
+            side_effect=lambda service, user: passwords.get((service, user))
+        ),
+        set_password=mocker.Mock(
+            side_effect=lambda service, user, password: passwords.update(
+                {(service, user): password}
+            )
+        ),
+    )
+    module = SimpleNamespace(
+        errors=SimpleNamespace(KeyringError=KeyringError),
+        get_keyring=mocker.Mock(return_value=backend),
+    )
+    module.get_password = lambda *args: module.get_keyring().get_password(*args)
+    module.set_password = lambda *args: module.get_keyring().set_password(*args)
+    mocker.patch.dict(sys.modules, {"keyring": module})
+    return SimpleNamespace(
+        module=module, backend=backend, passwords=passwords, error=KeyringError
+    )
+
+
+@pytest.fixture
+def auth_session(auth_environment, fake_keyring, mocker):  # noqa: ARG001
+    """Replace SciScript I/O with process-local token state and explicit login outcomes."""
+    state = SimpleNamespace(token=None)
+
+    def login(_username, _password):
+        """Simulate SciScript registering and returning the successful token."""
+        state.token = "new-session"
+        return state.token
+
+    def set_token(token):
+        """Register a token without a remote request."""
+        state.token = token
+
+    state.login = mocker.patch.object(Authentication, "login", side_effect=login)
+    state.get = mocker.patch.object(
+        Authentication, "getToken", side_effect=lambda: state.token
+    )
+    state.set = mocker.patch.object(Authentication, "setToken", side_effect=set_token)
+    state.compute = mocker.patch.object(
+        dbconnect, "isSciServerComputeEnvironment", return_value=False
+    )
+    return state
+
+
+@pytest.fixture
+def credential_manager(auth_environment, fake_keyring):  # noqa: ARG001
+    """Build the real resolver against the isolated credential locations."""
+    return CredentialManager()

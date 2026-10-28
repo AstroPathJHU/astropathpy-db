@@ -84,17 +84,17 @@ def password(request):
     return request.config.getoption("--password")
 
 
-@pytest.fixture(scope="session", autouse=True)
+@pytest.fixture(scope="session")
 def casjobs_session(username, password, record_mode, disable_recording):
     """Log in to SciServer, then record or replay every CasJobs request of the session.
 
-    As an autouse session fixture this runs before every other session fixture. The
+    Only database fixture consumers request this session. The
     login happens before the cassette opens and the login host is ignored, so credentials
     never enter the cassette. Without credentials a placeholder token lets requests be
     built and served from the cassette. Requests are matched on their body because every
     query posts to the same URL, and each distinct request is stored once.
     """
-    if username and password:
+    if (disable_recording or record_mode != "none") and username and password:
         Authentication.login(username, password)
     else:
         Authentication.setToken("offline")
@@ -142,7 +142,7 @@ def casjobs_session(username, password, record_mode, disable_recording):
 
 
 @pytest.fixture(scope="session")
-def casjobs_client():
+def casjobs_client(casjobs_session):  # noqa: ARG001 - request cassette lifetime
     """The CasJobs client shared by every database connection in the session."""
     return CasJobsUrllib3Client()
 

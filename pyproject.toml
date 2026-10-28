@@ -18,6 +18,7 @@ license = {file = "LICENSE"}
 readme = "README.md"
 dependencies = [
     "geoalchemy2>=0.18",
+    "python-dotenv",
     "SciServer @ git+https://github.com/sciserver/SciScript-Python.git/#egg=pkg&subdirectory=py3",
     "segment.anything",
     "sidus @ git+https://github.com/AstroPathJHU/sidus.git@dev",
@@ -27,6 +28,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+keyring = ["keyring"]
 jupyter = [
     "ipykernel >= 6.29.0",
     "ipython >= 8.6.0",
