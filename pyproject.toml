@@ -20,7 +20,7 @@ dependencies = [
     "geoalchemy2",
     "SciServer @ git+https://github.com/sciserver/SciScript-Python.git/#egg=pkg&subdirectory=py3",
     "segment.anything",
-    "sidus @ git+https://github.com/AstroPathJHU/sidus.git@main",
+    "sidus @ git+https://github.com/AstroPathJHU/sidus.git@fix-noise-sd-target-order",
     "sqlalchemy>=2",
     "torchvision",
     "urllib3",
