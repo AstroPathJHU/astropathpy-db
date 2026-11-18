@@ -1036,6 +1036,11 @@ Ccytoplasm690:
   description: >-
     The calibrated intensity of the cytoplasm for the Opal 690 fluorophore for this cell.
 
+ccytomembrane690:
+  name: Cexpression
+  description: >-
+    The calibrated intensity of the cytoplasm plus that of the membrane for the Opal 690 fluorophore for this cell.
+
 Ccytoplasm780:
   name: Cexpression
   description: >-
