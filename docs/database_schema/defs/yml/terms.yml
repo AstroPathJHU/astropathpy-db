@@ -1024,7 +1024,7 @@ Ccytoplasm620:
 ccytomembrane620:
   name: Cexpression
   description: >-
-    The calibrated intensity of the cytoplasm for the Opal 620 fluorophore for this cell.
+    The calibrated intensity of the cytoplasm plus that of the membrane for the Opal 620 fluorophore for this cell.
 
 Ccytoplasm650:
   name: Cexpression
