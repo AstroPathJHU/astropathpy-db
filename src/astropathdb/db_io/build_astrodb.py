@@ -58,6 +58,14 @@ class LoadDBSession(SciBase):
     ``geoalchemy2`` package. Since SQL Server is not case senstive for
     tables and columns, we convert all to lower case.
 
+    The tables and views come from the information schema, which does not list
+    synonyms. A table that is a synonym in the database (``zoomc`` in the public
+    databases) gets its ORM on first use: the first lookup of an attribute that the
+    session does not have sends one query for the columns of the synonyms and defines
+    their tables (see :meth:`~.LoadDBSession.load_synonym_tables`). A database whose
+    tables are all in the information schema never sends that query unless a table that
+    it doesn't have is asked for.
+
     Args:
         %{SciBase:args}s
         db: database to map
@@ -83,6 +91,30 @@ class LoadDBSession(SciBase):
         """the current column to work on"""
         self._primary_key = None
         """the primary key of the current table."""
+        self._synonyms_loaded = False
+        """whether :meth:`~.LoadDBSession.load_synonym_tables` has run"""
+
+    def __getattr__(self, name: str) -> Any:
+        """Load the synonym tables on the first lookup of a missing public name.
+
+        Python calls this only when the normal lookup fails. A name with a leading
+        underscore never loads anything, so copying and pickling send no query, and
+        neither does a lookup before ``__init__`` has finished.
+
+        Args:
+            name: The attribute that was not found.
+
+        Returns:
+            The table ORM called ``name``, once the synonym tables are loaded.
+
+        Raises:
+            AttributeError: ``name`` is not a table, even with the synonyms loaded.
+        """
+        if name.startswith("_") or self.__dict__.get("_synonyms_loaded", True):
+            msg = f"{type(self).__name__!r} object has no attribute {name!r}"
+            raise AttributeError(msg, name=name, obj=self)
+        self.load_synonym_tables()
+        return getattr(self, name)
 
     def _define_all_tables(self) -> None:
         """Loop for the tables in the schema."""
@@ -116,6 +148,79 @@ class LoadDBSession(SciBase):
                 class_attrs,
             ),
         )
+
+    def load_synonym_tables(self) -> None:
+        """Define an ORM table for each synonym of the ``dbo`` schema, once.
+
+        The information schema lists tables and views but not synonyms, so the schema
+        query does not see them; in the public databases ``zoomc`` is a synonym. One
+        separate query describes the columns of the synonyms, and each synonym is then
+        added to the session as a table: its columns join the listing of the session's
+        columns, its name joins :attr:`~.LoadDBSession.table_names`, and its ORM is an
+        attribute. The length and precision are given as the information schema gives
+        them for a table. A synonym has no primary key, so its first column is used.
+
+        A table that is not in the session is looked up here by ``__getattr__``, so a
+        database without synonyms never sends this query unless a missing table is asked
+        for. Calling it again does nothing.
+        """
+        if self._synonyms_loaded:
+            return
+        self._synonyms_loaded = True
+        columns, table_names = self._dbcolumns, self.table_names
+        sql = """
+            SELECT LOWER(s.name) COLLATE DATABASE_DEFAULT AS {table_name},
+                LOWER(r.name) COLLATE DATABASE_DEFAULT AS {column_name},
+                t.type_name COLLATE DATABASE_DEFAULT AS {data_type},
+                CASE WHEN t.type_name IN ('char', 'varchar', 'binary', 'varbinary')
+                    THEN r.max_length
+                    WHEN t.type_name IN ('nchar', 'nvarchar')
+                    THEN CASE WHEN r.max_length = -1 THEN -1 ELSE r.max_length / 2 END
+                END AS {max_len},
+                CASE WHEN t.type_name IN ('tinyint', 'smallint', 'int', 'bigint', 'real',
+                    'float', 'decimal', 'numeric', 'money', 'smallmoney')
+                    THEN r.precision
+                END AS {num_prec}
+            FROM sys.synonyms AS s
+                CROSS APPLY sys.dm_exec_describe_first_result_set(
+                    N'SELECT * FROM ' + QUOTENAME(SCHEMA_NAME(s.schema_id))
+                    + N'.' + QUOTENAME(s.name), NULL, 0) AS r
+                CROSS APPLY (
+                    SELECT ISNULL(TYPE_NAME(r.system_type_id), TYPE_NAME(r.user_type_id))
+                        AS type_name
+                ) AS t
+            WHERE s.schema_id = SCHEMA_ID('dbo')
+                AND r.name IS NOT NULL
+            """
+        try:
+            synonym_columns = self.query(
+                sql.format(
+                    table_name=SchemaColumnNames.table_name,
+                    column_name=SchemaColumnNames.column_name,
+                    data_type=SchemaColumnNames.data_type,
+                    max_len=SchemaColumnNames.max_len,
+                    num_prec=SchemaColumnNames.num_prec,
+                )
+            )
+            if synonym_columns.empty:
+                return
+            # the same column types keep an all-null length or precision from changing
+            # the type of the combined column
+            self._dbcolumns = pd.concat(
+                [columns, synonym_columns.astype(columns.dtypes.to_dict())],
+                ignore_index=True,
+            )
+            self.table_names = self._dbcolumns[SchemaColumnNames.table_name].unique()
+            for table_name in synonym_columns[SchemaColumnNames.table_name].unique():
+                self._define_generic_table(table_name)
+        except Exception:
+            self._synonyms_loaded = False
+            self._dbcolumns, self.table_names = columns, table_names
+            raise
+        finally:
+            self._table_name = None
+            self._table_columns = None
+            self._primary_key = None
 
     #
     def __get_columns_and_primary_keys(self) -> pd.DataFrame:
