@@ -708,6 +708,9 @@ class WsiMirror(SciBase):
             - :ref:`extendedclinical<extendedclinical_schema>`
             - :ref:`samples<samples_schema>`
             - :ref:`slides<slides_schema>`
+
+        The ``extendedclinical`` and ``slides`` tables exist only in the private
+        databases. Reading them on a public database raises ``CasJobsConnectionError``.
         """
         return self.__metadata
 

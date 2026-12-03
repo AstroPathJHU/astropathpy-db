@@ -2,6 +2,7 @@
 
 """tests for the database schema documentation builder."""
 
+import re
 import shutil
 from pathlib import Path
 
@@ -11,6 +12,8 @@ import pytest
 from astropathdb.shared._docs._build_database_schema import BuildDocsSchema
 
 DOCS_DEFS = Path(__file__).parents[2] / "docs" / "database_schema" / "defs"
+SCHEMA_PAGES = Path(__file__).parents[2] / "docs" / "database_schema" / "rst"
+PACKAGE = Path(__file__).parents[2] / "src" / "astropathdb"
 PUBLIC_DATABASES = ("apmifwsi001_DR2", "apmifwsi002_DR3")
 PRIVATE_DATABASES = ("wsi01", "wsi02")
 DATABASES = (*PUBLIC_DATABASES, *PRIVATE_DATABASES)
@@ -154,3 +157,17 @@ def test_build_documents_every_database_with_its_synonym_tables(tmp_path):
         assert first_column.startswith("sampleid, int, 4,")
         assert f":file: ./../csv/{database}/zoomc schema.csv\n" in zoomc_rst
         assert f"   :file: ./{database}_schema.csv\n" in global_rst
+
+
+def test_docstrings_link_existing_schema_pages():
+    """Every schema page that a docstring of the package links to exists in the docs."""
+    pages = {page.name.removesuffix(" schema.rst") for page in SCHEMA_PAGES.glob("*.rst")}
+    links = {
+        (module.relative_to(PACKAGE).as_posix(), table)
+        for module in PACKAGE.rglob("*.py")
+        for table in re.findall(
+            r":ref:`(?:[^`<]*<)?(\w+)_schema>?`", module.read_text(encoding="utf-8")
+        )
+    }
+    assert {table for _, table in links} >= {"clinical", "samples", "celltag"}
+    assert {link for link in links if link[1] not in pages} == set()
