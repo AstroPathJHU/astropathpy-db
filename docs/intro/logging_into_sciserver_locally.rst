@@ -22,7 +22,6 @@ Outside SciServer Compute, authentication selects the first applicable source:
 
 #. Explicit ``username`` and ``password``.
 #. Explicit ``credential_filename``.
-#. Explicit ``token``.
 #. Explicit ``username`` without a password. A password without a username is invalid.
 #. ``ASTROPATHDB_TOKEN``.
 #. The existing SciScript session token, including its ``--ident`` behavior.
@@ -79,16 +78,19 @@ Install the extra and configure an available operating-system keyring backend:
 
     uv pip install 'astropathdb[keyring]'
 
-Explicit saving writes only after a successful login and replaces that account's
-password under service ``astropathdb``:
+Saving is requested on the credential manager rather than on :class:`~.AstroDB`. It
+writes only after a successful login and replaces that account's password under
+service ``astropathdb``:
 
 .. code-block:: python
 
     from getpass import getpass
 
-    db = AstroDB(username="account", password=getpass(), store="keyring")
+    from astropathdb.db_io.credentials import CredentialManager
+
+    CredentialManager(store="keyring").login("account", getpass())
     # A subsequent explicit account selection can use its stored password.
-    db.sci_login(username="account")
+    db = AstroDB(username="account")
 
 Without ``store="keyring"`` or ``store="both"``, no keyring write occurs. Missing or
 inaccessible keyrings during automatic lookup leave the password unresolved. Saving
@@ -103,19 +105,20 @@ Export is opt-in and happens after authentication and any requested keyring writ
 
 .. code-block:: python
 
-    db = AstroDB(username="account", password=getpass(), store="env")
+    CredentialManager(store="env").login("account", getpass())
 
-Explicit token-only authentication registers the token with SciScript without a login
-request. Other code in the same process can use either SciScript's active session or
-the exported environment token:
+Token-only authentication, from ``ASTROPATHDB_TOKEN``, a credential file, or
+``CredentialManager().login(token=token)``, registers the token with SciScript without
+a login request. Other code in the same process can use either SciScript's active
+session or the exported environment token:
 
 .. code-block:: python
 
     import os
     from SciServer import Authentication
 
+    db = AstroDB()  # selects ASTROPATHDB_TOKEN when it is set
     token = os.environ.get("ASTROPATHDB_TOKEN")
-    db = AstroDB(token=token)
     active_token = Authentication.getToken()
     # Do not print or log either token.
 
@@ -126,8 +129,9 @@ older environment token ahead of the current SciScript session.
 Authentication is process-wide: instances do not own independent identities. Existing
 ``db_connection`` objects bypass credential discovery and persistence entirely. Reusing
 or registering a token does not validate it with the server. After a 401 response,
-reauthenticate with explicit credentials or a replacement token; a bare
-:meth:`~.SciBase.sci_login` may reuse the rejected session.
+reauthenticate with explicit credentials, or register a replacement token through
+``CredentialManager``; a bare :meth:`~.SciBase.sci_login` may reuse the rejected
+session.
 
 Authentication never prompts for input, including in notebooks. Environment export
 lasts for the current process and can be inherited by subsequently launched child

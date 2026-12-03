@@ -12,7 +12,6 @@ use the ``SciScript-Python``.
 
 import contextlib
 import pathlib
-import warnings
 from collections.abc import Iterable, Sequence
 from concurrent import futures
 from http import HTTPStatus
@@ -24,20 +23,16 @@ import orjson
 import pandas as pd
 import urllib3
 from geopandas import GeoDataFrame
-from SciServer import Authentication, CasJobs
+from SciServer import CasJobs
 from SciServer.Config import CasJobsRESTUri, isSciServerComputeEnvironment
 from shapely import from_wkb, from_wkt
-from sidus.logging._log_constants import LOGDEFS
 from sqlalchemy import MetaData, create_engine
 from sqlalchemy.dialects.mssql import dialect
 from sqlalchemy.sql.expression import ClauseElement
 
-from astropathdb.db_io.credentials import CredentialManager, Credentials, CredentialStore
-from astropathdb.logging._log_constants import WARN
+from astropathdb.db_io.credentials import CredentialManager, active_token
 from astropathdb.logging.astropathdb_logging import astropathdb_logger
 from astropathdb.logging.exceptions import (
-    AstroPathAuthenticationError,
-    AstroPathCredentialsError,
     CasJobsConnectionError,
     CasJobsConnectionRefusedError,
     CasJobsFuturesConnectionError,
@@ -71,21 +66,6 @@ class CasJobsTask:
         headers are set by :meth:`~.CasJobsTask.set_headers` before each request.
         """
 
-    @staticmethod
-    def active_token() -> str | None:
-        """Get the token SciScript sends with requests, or ``None`` without a session.
-
-        SciScript's missing-token warnings are ignored because a missing session is
-        reported by the caller; an empty token counts as missing.
-
-        Returns:
-            The authentication token from ``Authentication.getToken``, or ``None``.
-        """
-        with warnings.catch_warnings():
-            warnings.filterwarnings(LOGDEFS.IGNORE, message=WARN.CASJOBS_ERROR)
-            token = Authentication.getToken()
-        return token or None
-
     @property
     def _token(self) -> str:
         """Gets the token and validates that it is not empty.
@@ -100,7 +80,7 @@ class CasJobsTask:
         Raises:
             CasJobsLoginError: No SciServer login token is set.
         """
-        token = self.active_token()
+        token = active_token()
         if token is None:
             raise CasJobsLoginError
         return token
@@ -151,8 +131,8 @@ class CasJobsTask:
         """Set the token and 'Accept' in :attr:`~.CasJobsTask._headers` for next requests.
 
         Args:
-            accept_format: The output format name. See
-                :meth:`~.SciBase.query` for the output formats.
+            accept_format: The output format name. See :meth:`~.SciBase.query` for the output
+                formats.
         """
         self._headers[CASJOBSDCONST.X_AUTH_TOKEN] = self._token
         self._headers[CASJOBSDCONST.ACCEPT] = self.__format_to_accept_header(accept_format)
@@ -226,7 +206,7 @@ class CasJobsUrllib3Client(CasJobsTask):
             total=15,
             backoff_factor=0.2,
             status_forcelist=[HTTPStatus.SERVICE_UNAVAILABLE],
-            allowed_methods=["POST"],
+            allowed_methods=[CASJOBSDCONST.POST],
             backoff_max=5,
             backoff_jitter=0.5,
         ),
@@ -279,8 +259,8 @@ class CasJobsUrllib3Client(CasJobsTask):
         Args:
             sql: The SQL query.
             context: The database context.
-            _format: The output format name. See
-                :meth:`~.SciBase.query` for the output formats.
+            _format: The output format name. See :meth:`~.SciBase.query` for the output
+                formats.
             _futures: Whether the request runs inside
                 :meth:`~.CasJobsUrllib3Client.execute_query_futures`. If ``True``,
                 reuses the headers already set and returns the first raw result set
@@ -305,9 +285,9 @@ class CasJobsUrllib3Client(CasJobsTask):
         else:
             sleep(uniform(0, 0.25))  # jitter to avoid collisions
         try:
-            tname = self.get_taskname("executeQuery")
+            tname = self.get_taskname(CASJOBSDCONST.EXECUTE)
             response = self.http.urlopen(
-                "POST",
+                CASJOBSDCONST.POST,
                 f"{CasJobsRESTUri}/contexts/{context}/query?TaskName={tname}",
                 body=self.format_data(sql, tname),
                 headers=self._headers,
@@ -425,7 +405,7 @@ class SciBase:
 
     Opens a :class:`~.CasJobsUrllib3Client` using the process-wide identity selected
     by :meth:`~.SciBase.sci_login`. Multiple instances share that identity. Supplying
-    an existing connection bypasses all authentication and persistence options.
+    an existing connection bypasses authentication.
 
     Args:
         database: The database to query by default.
@@ -436,7 +416,7 @@ class SciBase:
     Examples:
         .. code-block:: python
 
-            db = SciBase(token=token)
+            db = SciBase(username="account", password=password)
     """
 
     def __init__(
@@ -447,17 +427,9 @@ class SciBase:
         credential_filename: str | pathlib.Path | None = None,
         *,
         db_connection: bool | CasJobsUrllib3Client = True,
-        token: str | None = None,
-        store: CredentialStore | None = None,
     ) -> None:
         if db_connection in [None, True]:
-            self.sci_login(
-                username,
-                password,
-                credential_filename=credential_filename,
-                token=token,
-                store=store,
-            )
+            self.sci_login(username, password, credential_filename=credential_filename)
             self._casjobs_urllib3_pool = CasJobsUrllib3Client()
         else:
             self._casjobs_urllib3_pool = db_connection
@@ -505,20 +477,6 @@ class SciBase:
         """
         self.__database = value
 
-    def _activate_credentials(self, credentials: Credentials) -> str | None:
-        """Apply the resolver's decision, returning the token SciScript now holds."""
-        if credentials.reuse_token:
-            return credentials.token
-        if not credentials.token and not (credentials.username and credentials.password):
-            raise AstroPathCredentialsError
-        try:
-            if credentials.token:
-                Authentication.setToken(credentials.token)
-                return credentials.token
-            return Authentication.login(credentials.username, credentials.password)
-        except Exception:  # noqa: BLE001 - SciScript raises untyped errors with secrets
-            raise AstroPathAuthenticationError from None
-
     @_docstring.interpd
     def sci_login(
         self,
@@ -526,54 +484,31 @@ class SciBase:
         password: str | None = None,
         *,
         credential_filename: str | Path | None = None,
-        token: str | None = None,
-        store: CredentialStore | None = None,
     ) -> None:
         """Authenticate or reuse the process-wide SciServer session.
 
         Automatic local discovery selects an environment token, the existing session,
         a configured file, environment credentials, then ``scicreds/sciserver_creds.txt``
-        in a source checkout. Supply explicit
-        credentials or a token to reauthenticate after a rejected query. Reused tokens
+        in a source checkout. Supply explicit credentials to reauthenticate after a
+        rejected query; a bare call may reuse the rejected session. Reused tokens
         are not validated against the server. Compute uses its managed session only.
 
         Args:
             %{authentication_args}s
 
         Raises:
-            AstroPathAuthenticationInputError: Inputs or the requested storage are invalid.
+            AstroPathAuthenticationInputError: Inputs are invalid.
             AstroPathCredentialsError: No complete credentials or token are available.
             FileNotFoundError: A selected credential file does not exist.
-            AstroPathCredentialDependencyError: A requested credential dependency is missing.
-            AstroPathCredentialStorageError: Keyring storage failed after authentication.
             AstroPathAuthenticationError: SciServer authentication failed.
             CasJobsLoginError: No active token was obtained.
 
         Examples:
             .. code-block:: python
 
-                db.sci_login(username="account", password=password, store="env")
+                db.sci_login(username="account", password=password)
         """
-        explicit = any(
-            value is not None for value in (username, password, credential_filename, token)
-        )
-        manager = CredentialManager(store)
-        if isSciServerComputeEnvironment():
-            credentials = Credentials(token=CasJobsTask.active_token(), reuse_token=True)
-        else:
-            existing = None if explicit else CasJobsTask.active_token()
-            credentials = manager.resolve(
-                username,
-                password,
-                token=token,
-                credential_filename=credential_filename,
-                existing_token=existing,
-            )
-        manager.check_store(credentials)
-        active = self._activate_credentials(credentials)
-        if not active:
-            raise CasJobsLoginError
-        manager.save(credentials, active)
+        CredentialManager().login(username, password, credential_filename=credential_filename)
 
     @staticmethod
     def __sql_compile(sql: ClauseElement) -> str:

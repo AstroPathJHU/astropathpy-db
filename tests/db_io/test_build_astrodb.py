@@ -79,13 +79,10 @@ def test_astrodb_casjobs_errors(astrodb_wsi02, mocker):
 
 
 @pytest.mark.usefixtures("casjobs_session")
-def test_authentication_forwarding_when_constructing_and_reusing_astrodb(
-    auth_session, fake_keyring
-):
-    """AstroDB forwards authentication options and child databases reuse its client."""
-    db = AstroDB(username="account", password="placeholder", store="keyring")
+def test_authentication_forwarding_when_constructing_and_reusing_astrodb(auth_session):
+    """AstroDB forwards credentials to login and child databases reuse its client."""
+    db = AstroDB(username="account", password="placeholder")
     assert db.database == "wsi01"
-    assert fake_keyring.passwords == {("astropathdb", "account"): "placeholder"}
     auth_session.login.assert_called_once_with("account", "placeholder")
     db.load_db_session("wsi02")
     assert db.wsi02 is not None

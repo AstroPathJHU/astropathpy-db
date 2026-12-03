@@ -10,8 +10,7 @@ from types import SimpleNamespace
 import pytest
 from SciServer import Authentication
 
-from astropathdb.db_io import dbconnect
-from astropathdb.db_io.credentials import CredentialManager
+from astropathdb.db_io import credentials, dbconnect
 from astropathdb.shared._constants import APDBREF
 
 
@@ -89,10 +88,11 @@ def auth_session(auth_environment, fake_keyring, mocker):  # noqa: ARG001
     state.compute = mocker.patch.object(
         dbconnect, "isSciServerComputeEnvironment", return_value=False
     )
+    mocker.patch.object(credentials, "isSciServerComputeEnvironment", new=state.compute)
     return state
 
 
 @pytest.fixture
 def credential_manager(auth_environment, fake_keyring):  # noqa: ARG001
     """Build the real resolver against the isolated credential locations."""
-    return CredentialManager()
+    return credentials.CredentialManager()

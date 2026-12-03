@@ -138,3 +138,6 @@ class CASJOBSDCONST:
     RESULT: ClassVar[str] = "Result"
     COLUMNS: ClassVar[str] = "Columns"
     DATA: ClassVar[str] = "Data"
+    #
+    EXECUTE: ClassVar[str] = "executeQuery"
+    POST: ClassVar[str] = "POST"

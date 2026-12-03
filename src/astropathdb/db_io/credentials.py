@@ -1,23 +1,30 @@
-"""Internal, source-local credential resolution and optional keyring persistence."""
+"""Internal credential resolution, SciScript session activation, and keyring persistence."""
 
 from __future__ import annotations
 
 import contextlib
 import json
 import os
+import warnings
 from dataclasses import dataclass
 from io import StringIO
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, get_args
 
 from dotenv.parser import parse_stream
+from SciServer import Authentication
+from SciServer.Config import isSciServerComputeEnvironment
 from sidus.io._utils import PathUtils
+from sidus.logging._log_constants import LOGDEFS
 
+from astropathdb.logging._log_constants import WARN
 from astropathdb.logging.exceptions import (
+    AstroPathAuthenticationError,
     AstroPathAuthenticationInputError,
     AstroPathCredentialDependencyError,
     AstroPathCredentialsError,
     AstroPathCredentialStorageError,
+    CasJobsLoginError,
 )
 from astropathdb.shared._constants import APDBREF
 
@@ -27,6 +34,21 @@ if TYPE_CHECKING:
 _FIELDS = ("username", "password", "token")
 
 CredentialStore = Literal["env", "keyring", "both"]
+
+
+def active_token() -> str | None:
+    """Get the token SciScript sends with requests, or ``None`` without a session.
+
+    SciScript's missing-token warnings are ignored because a missing session is
+    reported by the caller; an empty token counts as missing.
+
+    Returns:
+        The authentication token from ``Authentication.getToken``, or ``None``.
+    """
+    with warnings.catch_warnings():
+        warnings.filterwarnings(LOGDEFS.IGNORE, message=WARN.CASJOBS_ERROR)
+        token = Authentication.getToken()
+    return token or None
 
 
 @dataclass(frozen=True, repr=False)
@@ -92,6 +114,25 @@ class CredentialManager(PathUtils):
             msg = "text credentials require two lines"
             raise AstroPathAuthenticationInputError(msg)
         return {"username": lines[0].strip(), "password": lines[1].strip(), "token": None}
+
+    @staticmethod
+    def _activate(credentials: Credentials) -> str | None:
+        """Register the selected credentials with SciScript, returning its active token.
+
+        A reused token is returned without a request. Raw SciScript errors are
+        replaced because they can carry the password or response body.
+        """
+        if credentials.reuse_token:
+            return credentials.token
+        if not credentials.token and not (credentials.username and credentials.password):
+            raise AstroPathCredentialsError
+        try:
+            if credentials.token:
+                Authentication.setToken(credentials.token)
+                return credentials.token
+            return Authentication.login(credentials.username, credentials.password)
+        except Exception:  # noqa: BLE001 - SciScript raises untyped errors with secrets
+            raise AstroPathAuthenticationError from None
 
     @property
     def stores_keyring(self) -> bool:
@@ -206,3 +247,41 @@ class CredentialManager(PathUtils):
                 raise AstroPathCredentialStorageError from None
         if self._store in {"env", "both"}:
             os.environ["ASTROPATHDB_TOKEN"] = token
+
+    def login(
+        self,
+        username: str | None = None,
+        password: str | None = None,
+        *,
+        token: str | None = None,
+        credential_filename: str | Path | None = None,
+    ) -> str:
+        """Select, activate, and store one SciScript session, returning its token.
+
+        Compute reuses its managed session. Elsewhere, explicit inputs are resolved
+        without the existing session, which only a bare call may reuse; ``token``
+        registers an explicit token without a login request. The manager's ``store``
+        is checked before activation changes process state and written after it.
+
+        Raises:
+            CasJobsLoginError: No active token was obtained.
+        """
+        explicit = any(
+            value is not None for value in (username, password, credential_filename, token)
+        )
+        if isSciServerComputeEnvironment():
+            credentials = Credentials(token=active_token(), reuse_token=True)
+        else:
+            credentials = self.resolve(
+                username,
+                password,
+                token=token,
+                credential_filename=credential_filename,
+                existing_token=None if explicit else active_token(),
+            )
+        self.check_store(credentials)
+        active = self._activate(credentials)
+        if not active:
+            raise CasJobsLoginError
+        self.save(credentials, active)
+        return active

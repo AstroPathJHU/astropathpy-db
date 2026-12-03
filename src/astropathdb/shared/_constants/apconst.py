@@ -371,6 +371,15 @@ class APDBWSICONST:
             STAINCONFIG: 7,
             XLEVEL: 1,
         },
+        "wsi44": {
+            TISSUE: LUNG,
+            COHORT: 5,
+            MACHINE: BMSPOLARIS_1,
+            METHOD: AUTOMATED_METHOD,
+            PANEL: BMS_PD1_PDL1_AXIS_PANEL,
+            STAINCONFIG: 7,
+            XLEVEL: 1,
+        },
         "wsi51": {
             TISSUE: LUNG,
             COHORT: 23,
