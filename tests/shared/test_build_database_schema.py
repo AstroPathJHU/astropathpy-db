@@ -4,7 +4,6 @@
 
 import shutil
 from pathlib import Path
-from types import SimpleNamespace
 
 import pandas as pd
 import pytest
@@ -12,16 +11,52 @@ import pytest
 from astropathdb.shared._docs._build_database_schema import BuildDocsSchema
 
 DOCS_DEFS = Path(__file__).parents[2] / "docs" / "database_schema" / "defs"
-DATABASES = ("apmifwsi001_DR2", "apmifwsi002_DR3")
+PUBLIC_DATABASES = ("apmifwsi001_DR2", "apmifwsi002_DR3")
+PRIVATE_DATABASES = ("wsi01", "wsi02")
+DATABASES = (*PUBLIC_DATABASES, *PRIVATE_DATABASES)
 ASTROID_START = "The identifier of a sample in the public databases"
+SYNONYM_TABLE = "zoomc"
+
+
+class FakeSession:
+    """A database session whose synonym table only joins the tables once it is loaded."""
+
+    def __init__(self, database):
+        self.database = database
+        self.table_names = ["clinical"]
+        self._dbcolumns = pd.DataFrame(
+            [("clinical", "astroid", "varchar")],
+            columns=["TABLE_NAME", "COLUMN_NAME", "DATA_TYPE"],
+        )
+
+    def load_synonym_tables(self):
+        """Add the synonym table, as :meth:`.LoadDBSession.load_synonym_tables` does."""
+        if SYNONYM_TABLE in self.table_names:
+            return
+        self.table_names = [*self.table_names, SYNONYM_TABLE]
+        synonym_columns = pd.DataFrame(
+            [(SYNONYM_TABLE, "sampleid", "int")], columns=self._dbcolumns.columns
+        )
+        self._dbcolumns = pd.concat([self._dbcolumns, synonym_columns], ignore_index=True)
+
+
+class FakeAstroDB:
+    """An AstroDB that holds a fake session for each database it loads."""
+
+    def __init__(self):
+        self.public_dbs_metadata = {database: {} for database in PUBLIC_DATABASES}
+        self.wsi_dbs_metadata = {database: {} for database in PRIVATE_DATABASES}
+
+    def load_db_session(self, db):
+        """Store the session of ``db`` as an attribute, as AstroDB does."""
+        setattr(self, db, FakeSession(db))
 
 
 @pytest.fixture
 def builder(tmp_path):
-    """A builder for two databases that writes into a copy of the definitions."""
+    """A builder for the databases that writes into a copy of the definitions."""
     shutil.copytree(DOCS_DEFS, tmp_path / "defs")
-    astrodb = SimpleNamespace(public_dbs_metadata={database: {} for database in DATABASES})
-    schema_builder = BuildDocsSchema(tmp_path, astrodb=astrodb, dont_run=True)
+    schema_builder = BuildDocsSchema(tmp_path, astrodb=FakeAstroDB(), dont_run=True)
     schema_builder._get_schema_definition_files()
     return schema_builder
 
@@ -35,9 +70,9 @@ def table_csv(builder, database, table, columns):
     )
 
 
-def test_databases_are_the_public_databases(builder):
-    """The documented databases are the public ones of the astrodb."""
-    assert builder.databases is builder.astrodb.public_dbs_metadata
+def test_databases_are_the_public_then_the_private_databases(builder):
+    """The documented databases are the public ones of the astrodb, then the private ones."""
+    assert tuple(builder.databases) == DATABASES
 
 
 def test_database_names_keep_their_spelling(builder):
@@ -82,3 +117,40 @@ def test_terms_depend_on_the_table(builder):
     assert gridarea[0] == 'area, float, 8, "The area of the grid region."'
     assert samplestats[1].startswith('ncells, int, 4, "The number of good cells')
     assert hotspotcd8[0] == 'area, float, 8, "NA"'
+
+
+def test_clinical_tables_describe_only_astroid_and_sampleid(builder):
+    """The other columns of the clinical tables show ``NA``, though their name is a term."""
+    (builder.schema_path / "csv" / DATABASES[0]).mkdir(parents=True)
+    columns = [
+        ("astroid", "varchar"),
+        ("sampleid", "int"),
+        ("slideid", "varchar"),
+        ("treatment", "nvarchar"),
+    ]
+    for table in ("clinical", "extendedclinical"):
+        astroid, sampleid, slideid, treatment = table_csv(
+            builder, DATABASES[0], table, columns
+        ).splitlines()[1:]
+        assert astroid.startswith(f'astroid, varchar, 1024, "{ASTROID_START}')
+        assert sampleid.startswith('sampleid, int, 4, "The id used in the database')
+        assert slideid == 'slideid, varchar, 1024, "NA"'
+        assert treatment == 'treatment, nvarchar, 1024, "NA"'
+    samples_slideid = table_csv(builder, DATABASES[0], "samples", columns).splitlines()[3]
+    assert samples_slideid.startswith('slideid, varchar, 1024, "The slideid is')
+
+
+def test_build_documents_every_database_with_its_synonym_tables(tmp_path):
+    """The public databases come first, and each one has the tables of its synonyms."""
+    shutil.copytree(DOCS_DEFS, tmp_path / "defs")
+    BuildDocsSchema(tmp_path, astrodb=FakeAstroDB())
+    global_rst = (tmp_path / "database_schema.rst").read_text(encoding="utf-8")
+    tab_positions = [global_rst.index(f".. tab-item:: {database}\n") for database in DATABASES]
+    assert tab_positions == sorted(tab_positions)
+    zoomc_rst = (tmp_path / "rst" / "zoomc schema.rst").read_text(encoding="utf-8")
+    for database in DATABASES:
+        zoomc_csv = tmp_path / "csv" / database / "zoomc schema.csv"
+        first_column = zoomc_csv.read_text(encoding="utf-8").splitlines()[1]
+        assert first_column.startswith("sampleid, int, 4,")
+        assert f":file: ./../csv/{database}/zoomc schema.csv\n" in zoomc_rst
+        assert f"   :file: ./{database}_schema.csv\n" in global_rst

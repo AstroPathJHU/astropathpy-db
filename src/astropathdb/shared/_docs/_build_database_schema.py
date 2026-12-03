@@ -9,6 +9,15 @@ import yaml as yml
 from astropathdb.db_io.build_astrodb import AstroDB
 from astropathdb.logging.astropathdb_logging import astropathdb_logger
 
+CLINICAL_TABLES = ("clinical", "extendedclinical")
+"""The tables of free-form study columns, whose names can collide with unrelated terms."""
+
+DESCRIBED_CLINICAL_COLUMNS = ("astroid", "sampleid")
+"""The columns of the clinical tables that have a general meaning and so a description.
+
+Every other column of a clinical table shows ``NA``.
+"""
+
 
 @dataclass
 class DocsFileType:
@@ -308,8 +317,9 @@ class BuildDocsSchema(BuildDocsFileUtils):
     have definitions in a property named ``tables_w_no_defs``.
 
     will run for all databases in :attr:`~.BuildDocsSchema.databases`, which are
-    the public databases of the astrodb ``public_dbs_metadata`` property. The
-    connection of the astrodb is used to read the schemas.
+    the public databases of the astrodb ``public_dbs_metadata`` property followed
+    by the private databases of its ``wsi_dbs_metadata`` property. The connection
+    of the astrodb is used to read the schemas.
     """
 
     def __init__(
@@ -324,8 +334,11 @@ class BuildDocsSchema(BuildDocsFileUtils):
 
     @property
     def databases(self) -> dict[str, dict]:
-        """The databases to document, by their registered names, with their metadata."""
-        return self.astrodb.public_dbs_metadata
+        """The databases to document, by their registered names, with their metadata.
+
+        The public databases come first, then the private ones.
+        """
+        return {**self.astrodb.public_dbs_metadata, **self.astrodb.wsi_dbs_metadata}
 
     def build_schema(self) -> None:
         """Build all schema tables."""
@@ -433,6 +446,7 @@ class BuildDocsSchema(BuildDocsFileUtils):
             #
             self.astrodb.load_db_session(db)
             dbsession = getattr(self.astrodb, db)
+            dbsession.load_synonym_tables()
             #
             for table in sorted(dbsession.table_names):
                 if table in self.table_definitions.data:
@@ -510,7 +524,9 @@ class BuildDocsSchema(BuildDocsFileUtils):
             c_name = column[1]["COLUMN_NAME"]
             d_type = column[1]["DATA_TYPE"]
             d_len = self.data_types.data[d_type]["length"]
-            if c_name in self.terms.data:
+            if table_name in CLINICAL_TABLES and c_name not in DESCRIBED_CLINICAL_COLUMNS:
+                desc = "NA"
+            elif c_name in self.terms.data:
                 desc = self.terms.data[c_name]["description"]
                 if not isinstance(desc, str):
                     if table_name in desc:
