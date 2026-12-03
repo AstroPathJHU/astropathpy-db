@@ -63,8 +63,11 @@ clinical:
     short_description: >- 
         The clinical data for each sample in the project.
     long_description: >- 
-        The table is keyed by the ``astroid`` and has the ``sampleid`` of each 
-        sample. The other columns differ between the databases.
+        Note, not all clinical tables contain the sampleid, use the ``Samples``
+        table to pair the ``slideids`` to their ``sampleids``. The clinical table
+        of the public databases is keyed by the ``astroid`` and has the
+        ``sampleid`` of each sample. The other columns differ between the
+        databases.
 
 cohort:
     short_description: >- 
@@ -242,7 +245,8 @@ responders:
 
 samples:
     short_description: >- 
-        The samples table contains the ``sampleid``, ``slideid`` and ``astroid`` pairing.
+        The samples table contains the ``sampleid`` and ``slideid`` pairing, and the
+        ``astroid`` in the public databases.
     long_description: >- 
         This table may also contain project and cohort information depending 
         on the project. Slides are distingished throughout the database by the 

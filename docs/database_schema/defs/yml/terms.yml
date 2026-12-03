@@ -1487,8 +1487,9 @@ segmentationstatus:
 slideid:
   name: SlideID
   description: >- 
-    The slideid is a unique string used during preprocessing. In the public
-    databases it is an internal name and the ``astroid`` is the identifier to use.
+    The slideid is a unique string used during preprocessing. The released files
+    of a sample and the ``clinical`` table of the public databases are identified
+    by the ``astroid``.
 
 
 tannofrac:
