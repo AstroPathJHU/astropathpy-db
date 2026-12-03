@@ -43,10 +43,18 @@ from astropathdb.logging.exceptions import (
     CasJobsFuturesConnectionError,
     CasJobsLoginError,
     CasJobsRequestError,
+    DatabaseNotValidError,
     InvalidSQLFormatError,
 )
 from astropathdb.logging.exceptions._connection import CasJobsInvalidFormatError
-from astropathdb.shared._constants import APDBREF, CASJOBSDCONST, FCONST, SQLINCONST, SQLQCONST
+from astropathdb.shared._constants import (
+    APDBREF,
+    APDBWSICONST,
+    CASJOBSDCONST,
+    FCONST,
+    SQLINCONST,
+    SQLQCONST,
+)
 
 
 class CasJobsTask:
@@ -407,6 +415,33 @@ class CasJobsUrllib3Client(CasJobsTask):
         return self.execute_query_futures(sql, *args, **kwargs)
 
 
+def canonical_database_name(database: str) -> str:
+    """Resolve a database name to the spelling it is registered under.
+
+    The names are compared without regard to letter case, so ``'APMIFWSI001_dr2'`` is
+    ``'apmifwsi001_DR2'`` and ``'WSI01'`` is ``'wsi01'``. The registered spelling is the
+    name of the ``CasJobs`` context and of the ORM attribute of the database.
+
+    Args:
+        database: A public database (see :attr:`~.APDBWSICONST.PUBLIC_DATABASES`) or a
+            private ``wsiXX`` database (see :attr:`~.APDBWSICONST.WSI_DATABASES`).
+
+    Returns:
+        The registered name of the database.
+
+    Raises:
+        DatabaseNotValidError: ``database`` is in neither registry.
+    """
+    names = {
+        name.lower(): name
+        for name in (*APDBWSICONST.PUBLIC_DATABASES, *APDBWSICONST.WSI_DATABASES)
+    }
+    try:
+        return names[database.lower()]
+    except (AttributeError, KeyError) as err:
+        raise DatabaseNotValidError(database) from err
+
+
 class SciBase:
     """Base class for logging in to SciServer and querying the AstroPath databases.
 
@@ -415,7 +450,8 @@ class SciBase:
     :meth:`~.SciBase.sci_login`), then opens a :class:`~.CasJobsUrllib3Client`.
 
     Args:
-        database: The database to query by default.
+        database: The database to query by default, given in any letter case (see
+            :func:`~.canonical_database_name`). Defaults to a public database.
         username: The SciServer username.
         password: The SciServer password.
         credential_filename: The path to a .txt file with the SciServer username and
@@ -426,7 +462,7 @@ class SciBase:
 
     def __init__(
         self,
-        database: str = APDBREF.WSI01,
+        database: str = APDBREF.DEFAULT_DATABASE,
         username: str | None = None,
         password: str | None = None,
         credential_filename: str | pathlib.Path | None = None,
@@ -439,7 +475,7 @@ class SciBase:
         else:
             self._casjobs_urllib3_pool = db_connection
         #
-        self.__database = database
+        self.__database = canonical_database_name(database)
         self.__sql = APDBREF.SQL_QUERY
         self._sql_alchemy_contruct = None
 
@@ -462,8 +498,9 @@ class SciBase:
     def database(self) -> str:
         """The database queried when no ``db`` is given.
 
-        Setting it calls :meth:`~.SciBase._database_setter`, which subclasses
-        override.
+        Always the registered spelling of the name (see
+        :func:`~.canonical_database_name`). Setting it calls
+        :meth:`~.SciBase._database_setter`, which subclasses override.
         """
         return self.__database
 
@@ -478,9 +515,12 @@ class SciBase:
         call ``super()._database_setter(value)``.
 
         Args:
-            value: The new default database.
+            value: The new default database, given in any letter case.
+
+        Raises:
+            DatabaseNotValidError: ``value`` is not a registered database.
         """
-        self.__database = value
+        self.__database = canonical_database_name(value)
 
     def sci_login(
         self,

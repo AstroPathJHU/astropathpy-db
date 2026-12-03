@@ -86,7 +86,7 @@ class AstroSample(AstroDB):
             sampleid=sampleid,
         )
         #
-        for key in astrodb.wsi_dbs_metadata:
+        for key in (*astrodb.public_dbs_metadata, *astrodb.wsi_dbs_metadata):
             if hasattr(astrodb, key):
                 setattr(inst, key, getattr(astrodb, key))
         #
@@ -491,7 +491,7 @@ def load_astrosample(
     else:
         new_sdata = False
     #
-    database = APDBREF.WSI01 if database is None else database
+    database = APDBREF.DEFAULT_DATABASE if database is None else database
     astrodb = AstroDB(database=database) if astrodb is None else astrodb
     #
     astrosample = AstroSample.from_astrodb(sdata=sdata, astrodb=astrodb, sampleid=sampleid)

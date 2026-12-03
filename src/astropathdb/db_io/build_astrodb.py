@@ -13,9 +13,9 @@ from sidus.tools._colors import validate_dataframe_cmap
 from sqlalchemy.dialects import mssql
 from sqlalchemy.orm import declarative_base
 
-from astropathdb.db_io.dbconnect import SciBase
+from astropathdb.db_io.dbconnect import SciBase, canonical_database_name
 from astropathdb.db_io.sql import SQL
-from astropathdb.logging.exceptions import DatabaseNotValidError, InvalidPhenotypeFilterError
+from astropathdb.logging.exceptions import InvalidPhenotypeFilterError
 from astropathdb.shared._constants import APDBTCONST, APDBWSICONST, SQLTYPECONST
 from astropathdb.shared._docs import _docstring
 from astropathdb.shared._geoalchemy2_patch import select_dialect_admin, select_dialect_types
@@ -633,9 +633,9 @@ class WsiMirror(SciBase):
     def _database_setter(self, value: str) -> None:
         """Remove all table properties when switching to a new database."""
         super()._database_setter(value)
-        self.cellmeta.database = value
-        self.metadata.database = value
-        self.schema.database = value
+        self.cellmeta.database = self.database
+        self.metadata.database = self.database
+        self.schema.database = self.database
 
 
 @_docstring.interpd
@@ -704,6 +704,15 @@ class AstroDB(WsiMirror, SQL):
         slide.
     """
 
+    public_dbs_metadata: dict = APDBWSICONST.PUBLIC_DATABASES
+    """
+    A dictionary with primary keys denoting the available public databases.
+
+    The databases are named ``<dataset>_<release>``. The metadata of each one is the
+    metadata of the ``wsiXX`` database it was built from, with the same keys as
+    :attr:`~.AstroDB.wsi_dbs_metadata`.
+    """
+
     def __init__(self, *args, **kwargs) -> None:
         #
         super().__init__(*args, **kwargs)
@@ -737,8 +746,8 @@ class AstroDB(WsiMirror, SQL):
             **kwargs: Additional keyword arguments to pass to the database
                 connection.
         """
-        db = db.lower() if isinstance(db, str) else db
-        if not hasattr(self, f"{db}") or reload:
+        db = self.database if db is None else canonical_database_name(db)
+        if not hasattr(self, db) or reload:
             self._create_db_attr(db=db, **kwargs)
 
     def _create_db_attr(self, *args, db: str | None = None, **kwargs) -> None:
@@ -757,26 +766,12 @@ class AstroDB(WsiMirror, SQL):
             **kwargs: Additional keyword arguments to pass to the database
                 connection.
         """
-        if db is None:
-            db = self.database
-        #
-        db = db.lower() if isinstance(db, str) else db
-        self._check_valid_database(db)
+        db = self.database if db is None else canonical_database_name(db)
         #
         session = LoadDBSession(
             *args, db=db, db_connection=self._casjobs_urllib3_pool, **kwargs
         )
         setattr(self, db, session)
-
-    @staticmethod
-    def _check_valid_database(database: str) -> None:
-        """Check if the database *context* has been defined for the package.
-
-        Args:
-            database: the database to check
-        """
-        if database not in APDBWSICONST.WSI_DATABASES:
-            raise DatabaseNotValidError(database)
 
     def update_ptype_filter(self, ptype: Mapping[str, Any] = MappingProxyType({})) -> dict:
         """Updates the ``ptype_filter`` to allow for ``phenotype`` key.

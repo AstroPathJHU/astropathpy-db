@@ -1,6 +1,9 @@
 """tests for astrosample."""
 
+from spatialdata import SpatialData
+
 from astropathdb import AstroDB, load_astrosample
+from astropathdb.db_io.load_sample import AstroSample
 
 
 def test_astrosample_wsi01_init(astrodb_wsi01):
@@ -65,3 +68,24 @@ def test_astrosample_load_boundaries_later(astrodb_wsi01):
         cells_boundaries={"ptype": 2},
     )
     assert sdata["sampleid_1_cells_boundaries"].shape == (1032, 1)
+
+
+def test_load_astrosample_defaults_to_the_public_database(mocker):
+    """Without an astrodb or a database the default public database is connected."""
+    astrodb = mocker.patch("astropathdb.db_io.load_sample.AstroDB")
+    mocker.patch("astropathdb.db_io.load_sample.AstroSample")
+    load_astrosample(sampleid=19)
+    astrodb.assert_called_once_with(database="apmifwsi001_DR2")
+    astrodb.reset_mock()
+    load_astrosample(sampleid=19, database="WSI01")
+    astrodb.assert_called_once_with(database="WSI01")
+
+
+def test_astrosample_from_astrodb_keeps_the_loaded_orms(offline_astrodb):
+    """The ORM of every loaded database, public or private, is shared with the astrodb."""
+    astrodb, _ = offline_astrodb(database="apmifwsi001_dr2")
+    astrodb.load_db_session("WSI02")
+    sample = AstroSample.from_astrodb(sdata=SpatialData(), astrodb=astrodb, sampleid=19)
+    assert sample.database == "apmifwsi001_DR2"
+    for name in ("apmifwsi001_DR2", "wsi02"):
+        assert vars(sample)[name] is vars(astrodb)[name]

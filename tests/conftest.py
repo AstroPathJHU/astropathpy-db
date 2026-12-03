@@ -24,6 +24,7 @@ import logging
 import os
 import threading
 from pathlib import Path
+from types import SimpleNamespace
 from urllib.parse import urlparse
 
 import matplotlib.pyplot as plt
@@ -157,3 +158,22 @@ def astrodb_wsi01(casjobs_client):
 def astrodb_wsi02(casjobs_client):
     """An AstroDB connection to wsi02."""
     return AstroDB(database="wsi02", db_connection=casjobs_client)
+
+
+@pytest.fixture
+def offline_astrodb(mocker):
+    """Build AstroDB objects without a login or a query.
+
+    Calling it with the arguments of ``AstroDB`` returns the object and the mock that
+    stands in for ``LoadDBSession``. Each ORM it loads is a namespace whose ``db`` is the
+    name that the ORM was loaded for.
+    """
+
+    def build(*args, **kwargs):
+        session = mocker.patch(
+            "astropathdb.db_io.build_astrodb.LoadDBSession",
+            side_effect=lambda *_, db, **__: SimpleNamespace(db=db),
+        )
+        return AstroDB(*args, db_connection=mocker.Mock(), **kwargs), session
+
+    return build

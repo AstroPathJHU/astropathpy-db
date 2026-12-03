@@ -178,7 +178,7 @@ class APDCONST:
 
 @dataclass(frozen=True)
 class APDBWSICONST:
-    """The available wsi databases and some metadata about them."""
+    """The available databases and some metadata about them."""
 
     UNKNOWN = "unknown"
 
@@ -392,4 +392,19 @@ class APDBWSICONST:
     }
     """
     Metadata dictionary about the projects.
+    """
+
+    PUBLIC_DATABASES: ClassVar[dict[str, dict[str, Any]]] = {
+        "apmifwsi001_DR2": WSI_DATABASES["wsi01"],
+        "apmifwsi002_DR3": WSI_DATABASES["wsi02"],
+        "apmifwsi011_DR3": WSI_DATABASES["wsi11"],
+        "apmifwsi013_DR2": WSI_DATABASES["wsi13"],
+        "apmifwsi034_DR3": WSI_DATABASES["wsi34"],
+    }
+    """
+    Metadata dictionary about the public release databases.
+
+    The databases are named ``<dataset>_<release>``. Each one has the metadata of the
+    ``wsiXX`` database it was built from, which is the same dictionary as in
+    :attr:`~.APDBWSICONST.WSI_DATABASES`.
     """

@@ -7,7 +7,7 @@ in :mod:`~._connections`.
 from typing import ClassVar
 
 from astropathdb.logging.exceptions._base import AstroPathError, AstroPathTypeError
-from astropathdb.shared._constants import APDCONST
+from astropathdb.shared._constants import APDBWSICONST, APDCONST
 
 
 class AstroPathDatabaseError(AstroPathError):
@@ -33,12 +33,17 @@ class DatabaseNotValidError(AstroPathDatabaseError, LookupError):
     """The database is not initialized for access."""
 
     DATABASE_NOT_INITIALIZED: ClassVar[str] = (
-        "Database %r is not defined, cannot load db session. Check the Schema files in the "
-        "astropathdb documentation for information on what databases are available."
+        "Database %r is not defined, cannot load db session. The public databases are "
+        "named <dataset>_<release> (%s) and the private wsiXX databases are also accepted. "
+        "Check the Schema files in the astropathdb documentation for information on what "
+        "databases are available."
     )
 
     def __init__(self, database: str) -> None:
-        super().__init__(self.DATABASE_NOT_INITIALIZED % database, database=database)
+        public_databases = ", ".join(APDBWSICONST.PUBLIC_DATABASES)
+        super().__init__(
+            self.DATABASE_NOT_INITIALIZED % (database, public_databases), database=database
+        )
 
 
 class InvalidSQLFormatError(AstroPathDatabaseError, TypeError):
