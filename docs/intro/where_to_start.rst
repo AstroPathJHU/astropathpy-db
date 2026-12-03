@@ -6,14 +6,13 @@
 Where to Start?
 ======================================
 
-If you haven't requested access to the databases, head over to the 
+If you haven't got access to the databases yet, head over to the 
 |sciserver| website and create a new username and password. Detailed directions on
 creating an account can be found on the |sciserver| website in their
 `How to use SciServer <https://www.sciserver.org/support/how-to-use-sciserver/>`_ guide.
 This guide also contains a ton of additional information and resources for understanding the
-|sciserver|. Next, send that username and password to Benjamin Green (bgreen42@jhu.edu) to
-request access to our data group. Details on data groups can also be found in the
-`How to use SciServer <https://www.sciserver.org/support/how-to-use-sciserver/>`_ guide.
+|sciserver|. Next, sign in to the |astropath| website (https://www.astropath.org/) with that
+|sciserver| account and accept the data use agreement there.
 
 To start analyzing the |astropath| data, you can either create container on
 |sciserver| or install the package and login locally. Details on these two workflows can be

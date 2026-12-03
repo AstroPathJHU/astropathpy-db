@@ -655,8 +655,11 @@ class AstroDB(WsiMirror, SQL):
     is typicaly contained in a separate database *context*. The ORMs for
     each database *context* accessed (or loaded) are added as
     attributes to the class instance, with the same name as the *context*.
-    For example, for the 'wsi01' and 'wsi02' *contexts* the ORM can be
-    accessed with ``AstroDB.wsi01`` and ``AstroDB.wsi02``, respecitively.
+    For example, for the 'apmifwsi001_DR2' and 'apmifwsi002_DR3' *contexts* the ORM can be
+    accessed with ``AstroDB.apmifwsi001_DR2`` and ``AstroDB.apmifwsi002_DR3``, respecitively.
+    The public databases are named ``<dataset>_<release>``, and the team's private ``wsiXX``
+    databases (e.g. ``AstroDB.wsi01``) are also accepted. A database can be given in any
+    letter case, the *context* and the attribute are named by its registered spelling.
     Importantly, the only *context* attribute filled on class initialization
     is the one for the input :attr:`~.AstroDB.database` value. Other ORM
     attributes can be filled by changing the :attr:`~.AstroDB.database` to a
@@ -687,7 +690,7 @@ class AstroDB(WsiMirror, SQL):
 
     wsi_dbs_metadata: dict = APDBWSICONST.WSI_DATABASES
     """
-    A dictionary with primary keys denoting the available astropath databases.
+    A dictionary with primary keys denoting the available private astropath databases.
 
     Each database contains a subsequent mappping for related metadata.
 
@@ -723,7 +726,7 @@ class AstroDB(WsiMirror, SQL):
         self.load_db_session(db=self.database)
 
     def _database_setter(self, value: str) -> None:
-        """Switch to a new database, attribute set for ``wsiXX``."""
+        """Switch to a new database, attribute set for the database name."""
         super()._database_setter(value)
         self.load_db_session(db=self.database)
 

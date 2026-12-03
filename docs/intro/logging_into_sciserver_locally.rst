@@ -27,7 +27,7 @@ can be created through the class :class:`.AstroDB`. On initialization of an
 
 with the ``<>`` surrounding the optional argument (``database``) in each parameter set denoted above.
 
-- ``database``: the database to query from (default: ``'wsi01'``)
+- ``database``: the database to query from (default: ``'apmifwsi001_DR2'``)
 - ``username``: |sciserver| username (Default: ``None``)
 - ``password``: |sciserver| password (Default: ``None``)
 - ``credential_filename``: a full path to a text file with the username and password on the first two lines

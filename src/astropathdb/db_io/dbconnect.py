@@ -687,12 +687,12 @@ class SciBase:
 
                 from astropathdb import AstroDB
 
-                astrodb = AstroDB(database="wsi01")
-                samples = astrodb.query("SELECT sampleid, slideid FROM Samples")
+                astrodb = AstroDB(database="apmifwsi001_DR2")
+                samples = astrodb.query("SELECT sampleid, astroid FROM Samples")
                 df = astrodb.query(
                     [
-                        "SELECT sampleid, slideid FROM Samples WHERE sampleid < 10",
-                        "SELECT sampleid, slideid FROM Samples WHERE sampleid >= 10",
+                        "SELECT sampleid, astroid FROM Samples WHERE sampleid < 10",
+                        "SELECT sampleid, astroid FROM Samples WHERE sampleid >= 10",
                     ],
                     output_format="pandas_concat",
                 )

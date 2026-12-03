@@ -440,7 +440,7 @@ def load_astrosample(
             If not provided an instance will be created using the
             ``sciserver_creds.txt`` file.
         database: The database context that contains the sample. By default
-            we use the 'wsi01' database context. If providing an ``astrodb``
+            we use the 'apmifwsi001_DR2' database context. If providing an ``astrodb``
             this variable is not used, be sure the context of the ``astrodb``
             input specifies the appropriate database.
         image: Load image data into the object (Defaults to ``True``).
