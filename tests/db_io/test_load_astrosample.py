@@ -27,6 +27,34 @@ def test_astrosample_wsi01_init(astrodb_wsi01):
     assert sdata["sampleid_1_mIF"].shape == (1032, 6)
 
 
+def test_astrosample_public_image(astrodb_apmifwsi001_dr2, mocker):
+    """Test loading the image of a public database sample, whose zoomc is a synonym."""
+    add_scale = mocker.spy(SampleBaseImage, "_add_scale")
+    sdata = load_astrosample(sampleid=19, astrodb=astrodb_apmifwsi001_dr2, annotations=False)
+    image = sdata["sampleid_19_image"]
+    assert len(image.groups) == 11
+    assert image["scale0"]["image"].shape == (8, 38656, 38656)
+    assert add_scale.call_count == 10
+    for call in add_scale.call_args_list:
+        assert list(call.args[3]) == list(range(1, 9))
+
+
+def test_astrosample_public_cells(astrodb_apmifwsi011_dr3):
+    """Test loading the cells, positions and boundaries of a public database sample."""
+    sdata = load_astrosample(
+        sampleid=669,
+        astrodb=astrodb_apmifwsi011_dr3,
+        image=False,
+        annotations=False,
+        cells_table=True,
+        cells_positions=True,
+        cells_boundaries={"ptype": 2},
+    )
+    assert sdata["sampleid_669_cells_positions"].shape == (3738, 3)
+    assert sdata["sampleid_669_cells_boundaries"].shape == (115, 1)
+    assert sdata["sampleid_669_mIF"].shape == (3738, 6)
+
+
 def test_astrosample_wsi02_init(astrodb_wsi02):
     """Test astrosample init for wsi02 sample (has different markers)."""
     sdata = load_astrosample(

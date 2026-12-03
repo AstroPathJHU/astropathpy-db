@@ -160,6 +160,18 @@ def astrodb_wsi02(casjobs_client):
     return AstroDB(database="wsi02", db_connection=casjobs_client)
 
 
+@pytest.fixture(scope="session")
+def astrodb_apmifwsi001_dr2(casjobs_client):
+    """An AstroDB connection to the public database apmifwsi001_DR2."""
+    return AstroDB(database="apmifwsi001_DR2", db_connection=casjobs_client)
+
+
+@pytest.fixture(scope="session")
+def astrodb_apmifwsi011_dr3(casjobs_client):
+    """An AstroDB connection to the public database apmifwsi011_DR3."""
+    return AstroDB(database="apmifwsi011_DR3", db_connection=casjobs_client)
+
+
 @pytest.fixture
 def offline_astrodb(mocker):
     """Build AstroDB objects without a login or a query.

@@ -46,6 +46,61 @@ def test_astrodb_all_dbs(astrodb_wsi02):
         _ = testdb.schema.wsi_tables
 
 
+def test_astrodb_all_public_dbs(casjobs_client):
+    """Test astrodb init on all public dbs, whose information table has a datetime2 column."""
+    for db in AstroDB.public_dbs_metadata:
+        #
+        testdb = AstroDB(database=db, db_connection=casjobs_client)
+        assert testdb.database == db
+        _ = testdb.schema.wsi_tables
+        creationdate = getattr(testdb, db).releaseinfo.creationdate
+        assert isinstance(creationdate.type, mssql.DATETIME2)
+
+
+def test_astrodb_uses_the_default_database(casjobs_client):
+    """Without a database the default public database is connected and queried."""
+    db = AstroDB(db_connection=casjobs_client)
+    assert db.database == APDBREF.DEFAULT_DATABASE
+    samples = db.query(db.select("sampleid", table_name="samples").limit(3))
+    assert samples.shape == (3, 1)
+    assert db._casjobs_urllib3_pool is casjobs_client
+
+
+def test_astrodb_public_zoomc_is_a_synonym_with_an_orm_table(casjobs_client):
+    """The ORM table of zoomc, a synonym in the public databases, is defined on first use."""
+    db = AstroDB(database="apmifwsi001_DR2", db_connection=casjobs_client)
+    session = db.apmifwsi001_DR2
+    assert "zoomc" not in session.table_names
+    zoomc = session.zoomc
+    assert "zoomc" in session.table_names
+    assert set(zoomc.__table__.columns.keys()) == {
+        "sampleid",
+        "level",
+        "x",
+        "y",
+        "ztype",
+        "img",
+    }
+    assert isinstance(zoomc.ztype.type, mssql.TINYINT)
+    assert isinstance(zoomc.img.type, sqlalchemy.VARBINARY)
+    assert db.print_sql(db.select("ztype", table_name="zoomc"), as_string=True) == (
+        "SELECT zoomc.ztype \nFROM zoomc"
+    )
+    with pytest.raises(AttributeError, match="no attribute 'nothing'"):
+        _ = session.nothing
+
+
+def test_astrodb_public_metadata(astrodb_apmifwsi001_dr2):
+    """Public databases have the astroid of a sample and no extended clinical table."""
+    samples = astrodb_apmifwsi001_dr2.metadata.samples
+    assert "astroid" in samples.columns
+    assert samples["sampleid"].is_unique
+    #
+    message = "Invalid object name 'extendedclinical'"
+    with pytest.raises(CasJobsConnectionError, match=re.escape(message)):
+        _ = astrodb_apmifwsi001_dr2.metadata.extendedclinical
+
+
 def test_astrodb_load_db_session(astrodb_wsi02):
     """Test load db session method with all databases."""
     astrodb_wsi02.load_db_session("wsi01")
