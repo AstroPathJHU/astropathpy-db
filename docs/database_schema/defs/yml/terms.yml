@@ -22,6 +22,14 @@ annotationsource:
   description: >- 
     The source of the annotation (i.e. 'mask', 'qptiff', 'testing').
 
+astroid:
+  name: AstroID
+  description: >-
+    The identifier of a sample in the public databases, unique to each sample.
+    The released files of a sample are in the folder named by its AstroID. The
+    first part of an AstroID, up to the first underscore, is the patient ID,
+    which matches the specimens of the same patient.
+
 batchid:
   description: >- 
     The id for the batch of slides that was scanned and 
@@ -425,8 +433,11 @@ gtprim:
   
 
 area:
-  description: >-
-    The area of the grid region.
+  description:
+    gridarea: >-
+      The area of the grid region.
+    gridgeometry: >-
+      The area of the grid region.
 
 
 garea:
@@ -529,6 +540,11 @@ loadfile:
   name: loadfile
   description: >-
     The full path to a file to be loaded for the database.
+
+machine:
+  name: Machine
+  description: >-
+    The name of the microscope that the batch was scanned on.
 
 meannucleusdapi:
   name: MeanNucleusDAPI
@@ -1114,8 +1130,13 @@ my2:
 
 ncells:
   name: ncells
-  description: >-
-    Number of cells in an hpf.
+  description:
+    hpf: >-
+      Number of cells in an hpf.
+    hpfall: >-
+      Number of cells in an hpf.
+    samplestats: >-
+      The number of good cells: the cells with ``isprimary`` of 1 and ``isgood`` of 0.
 
 
 c1:
@@ -1466,7 +1487,8 @@ segmentationstatus:
 slideid:
   name: SlideID
   description: >- 
-    The slideid is a unique string used during preprocessing.
+    The slideid is a unique string used during preprocessing. In the public
+    databases it is an internal name and the ``astroid`` is the identifier to use.
 
 
 tannofrac:
@@ -1579,3 +1601,120 @@ ztype:
   description: >-
     The component layer for the current image, specified by the merge config 
     table
+
+
+creationdate:
+  name: creationDate
+  description: >-
+    The date and time when the database was created.
+
+dataset:
+  name: dataset
+  description: >-
+    The name of the dataset, which is the first part of the database name.
+
+release:
+  name: release
+  description: >-
+    The data release of the dataset, which is the second part of the database name.
+
+sourcedatabase:
+  name: sourceDatabase
+  description: >-
+    The database that the release was made from.
+
+astropathversion:
+  name: astropathVersion
+  description: >-
+    The version of the AstroPath pipeline that finished building the database.
+
+nsamples:
+  name: nSamples
+  description: >-
+    The number of samples in the release.
+
+status:
+  name: status
+  description: >-
+    The state of the database: ``building`` while it is being made and
+    ``complete`` once it has passed its checks.
+
+schemaname:
+  name: SchemaName
+  description: >-
+    The schema of the table.
+
+tablename:
+  name: TableName
+  description: >-
+    The name of the table.
+
+nrows:
+  name: nRows
+  description: >-
+    The number of rows in the table.
+
+isqa:
+  name: isqa
+  description: >-
+    Whether the sample was loaded in a quality assurance (QA) load (1) or in the
+    full load (0).
+
+nhpfs_all:
+  name: nhpfs_all
+  description: >-
+    The number of high powered fields (HPFs) imaged.
+
+nhpfs:
+  name: nhpfs
+  description: >-
+    The number of good HPFs: the HPFs with cells and good tissue in the field.
+
+ncells_all:
+  name: ncells_all
+  description: >-
+    The number of segmented cells in all HPFs.
+
+nimagepixels:
+  name: nimagepixels
+  description: >-
+    The number of pixels acquired: ``nhpfs_all`` times the width, the height and
+    the number of layers of an HPF.
+
+nunmixedpixels:
+  name: nunmixedpixels
+  description: >-
+    The number of unmixed pixels of good tissue: the area of the good tissue in
+    px^2 times the number of unmixed layers.
+
+imagedarea:
+  name: imagedarea
+  description: >-
+    The area of the imaged HPFs in mm^2, with the overlaps between the HPFs counted.
+
+goodtissuearea:
+  name: goodtissuearea
+  description: >-
+    The area of the good tissue annotation inside the primary areas of the HPFs,
+    in mm^2.
+
+tumorarea:
+  name: tumorarea
+  description: >-
+    The area of the tumor inside the good tissue, in mm^2.
+
+cd8count:
+  name: cd8count
+  description: >-
+    The number of CD8 cells in the HPF.
+
+cd8_d:
+  name: cd8_d
+  description: >-
+    The density of CD8 cells in the HPF: ``cd8count`` divided by ``primarea``.
+
+p:
+  name: p
+  description: >-
+    The percentile of the HPF in the ranking of its sample, as a fraction in steps
+    of 0.01. The densest HPFs have the lowest values.
