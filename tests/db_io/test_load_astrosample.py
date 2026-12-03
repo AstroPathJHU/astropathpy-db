@@ -1,8 +1,13 @@
 """tests for astrosample."""
 
+import cv2
+import numpy as np
+import pandas as pd
+import pytest
 from spatialdata import SpatialData
 
 from astropathdb import AstroDB, load_astrosample
+from astropathdb.db_io._sample_utils import SampleBaseImage
 from astropathdb.db_io.load_sample import AstroSample
 
 
@@ -89,3 +94,31 @@ def test_astrosample_from_astrodb_keeps_the_loaded_orms(offline_astrodb):
     assert sample.database == "apmifwsi001_DR2"
     for name in ("apmifwsi001_DR2", "wsi02"):
         assert vars(sample)[name] is vars(astrodb)[name]
+
+
+def hex_tile(ztype):
+    """A tile that the server stores as a hex string, with the value ten times its ztype."""
+    _, encoded = cv2.imencode(".png", np.full((4, 4), 10 * ztype, dtype=np.uint8))
+    return "0x" + encoded.tobytes().hex()
+
+
+@pytest.mark.parametrize("from_database", [True, False])
+@pytest.mark.parametrize("ztypes", [[3, 1, 2], [1, 2, 3], [2, 3, 1]])
+def test_image_layers_are_stacked_in_ztype_order(mocker, ztypes, from_database):
+    """The channels of an image are the ztype layers in ascending order, however sent."""
+    astrodb = mocker.Mock()
+    zoom_dims = pd.DataFrame({"max_x": [255], "max_y": [255]})
+    layers = pd.DataFrame({"ztype": ztypes})
+    tiles = pd.DataFrame(
+        [(0, 0, ztype, hex_tile(ztype)) for ztype in ztypes],
+        columns=["x", "y", "ztype", "img"],
+    )
+    astrodb.query.side_effect = lambda sql: tiles if "BETWEEN" in sql else [zoom_dims, layers]
+    image = SampleBaseImage(astrodb, 19)
+    tile_dims = None if from_database else [zoom_dims, layers]
+    #
+    tree = image.build_multiscale_datatree_image(tile_dims)
+    #
+    lowest_resolution = tree[f"scale{SampleBaseImage.DB_LEVELS}"]["image"]
+    assert lowest_resolution.shape[0] == len(ztypes)
+    assert lowest_resolution.values[:, 0, 0].tolist() == [10, 20, 30]

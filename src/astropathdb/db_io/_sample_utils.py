@@ -826,15 +826,18 @@ class SampleBaseImage:
             tile_dims: A list of two dataframes specifying the image dimensions
                 for the sample. The dataframe should have columns x,y,level for
                 distinct combinations. The second should have a single column
-                ``ztype`` for the distinct image z layers (Defaults to
+                ``ztype`` for the distinct image z layers, in any order (Defaults to
                 ``None`` and will be automatically grabbed from the database).
 
         Returns:
             A multiscale image in DataTree format where the image itself is a
-            Dask object which queries the regions when requested.
+            Dask object which queries the regions when requested. Its channels
+            are the ``ztype`` layers in ascending order.
         """
         if tile_dims is None:
             tile_dims = self._get_sample_img_dims()
+        # the server returns the distinct layers in no fixed order
+        z_layers = sorted(tile_dims[1][APDBTCONST.ZTYPE])
 
         #
         data_objects = {}
@@ -843,7 +846,7 @@ class SampleBaseImage:
             data_objects[f"scale{scale_key_num}"] = self._add_scale(
                 max(tile_dims[0].values[0]),
                 level,
-                tile_dims[1][APDBTCONST.ZTYPE],
+                z_layers,
             )
 
         return compute_coordinates(xr.DataTree.from_dict(data_objects))
