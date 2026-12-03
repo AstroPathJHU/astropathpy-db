@@ -4,11 +4,15 @@
 
 import re
 
+import pandas as pd
 import pytest
+import sqlalchemy
 import urllib3
 from SciServer import Authentication
+from sqlalchemy.dialects import mssql
 
 from astropathdb import AstroDB
+from astropathdb.db_io.build_astrodb import LoadDBSession
 from astropathdb.db_io.dbconnect import CasJobsUrllib3Client, canonical_database_name
 from astropathdb.logging import astropathdb_logger
 from astropathdb.logging.exceptions import (
@@ -225,3 +229,39 @@ def test_astrodb_init_raises_for_an_unknown_database(offline_astrodb):
     """An unknown database name raises when the connection is built."""
     with pytest.raises(DatabaseNotValidError):
         offline_astrodb(database="wsi99")
+
+
+def schema_query_result(*columns):
+    """The two result sets of the schema query for (table, column, data type) rows."""
+    return [
+        pd.DataFrame(
+            [(*column, None, None) for column in columns],
+            columns=["TABLE_NAME", "COLUMN_NAME", "DATA_TYPE", "MAX_LEN", "NUM_PREC"],
+        ),
+        pd.DataFrame(columns=["TABLE_NAME", "PRIMARYKEYCOLUMN"]),
+    ]
+
+
+def test_load_db_session_maps_datetime2(mocker):
+    """A ``datetime2`` column, as in the release information table, maps to DATETIME2."""
+    connection = mocker.Mock()
+    connection.execute_query.return_value = schema_query_result(
+        ("releaseinfo", "release", "varchar"),
+        ("releaseinfo", "creationdate", "datetime2"),
+    )
+    session = LoadDBSession(db="apmifwsi001_DR2", db_connection=connection)
+    assert isinstance(session.releaseinfo.creationdate.type, mssql.DATETIME2)
+    assert isinstance(session.releaseinfo.release.type, sqlalchemy.VARCHAR)
+
+
+def test_load_db_session_raises_for_an_unknown_data_type(mocker):
+    """A column type without an ORM type raises and names the column, table and type."""
+    connection = mocker.Mock()
+    connection.execute_query.return_value = schema_query_result(
+        ("releaseinfo", "creationdate", "datetimeoffset"),
+    )
+    message = (
+        "Unknown data type for column: creationdate in table: releaseinfo -- datetimeoffset"
+    )
+    with pytest.raises(ValueError, match=re.escape(message)):
+        LoadDBSession(db="apmifwsi001_DR2", db_connection=connection)

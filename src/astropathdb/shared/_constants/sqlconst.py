@@ -24,7 +24,7 @@ class SQLTYPECONST:
     #
     # data types specific for mssql
     #
-    MSSQL: ClassVar[list[str]] = ["bit", "real", "tinyint", "xml"]
+    MSSQL: ClassVar[list[str]] = ["bit", "datetime2", "real", "tinyint", "xml"]
     #
     GEOMETERY: ClassVar[str] = "geometry"
 

@@ -219,7 +219,7 @@ class LoadDBSession(SciBase):
                 )
             }
 
-        msg = f"Unknown data type for column: {column}in table: {self._table_name} -- {dtype}"
+        msg = f"Unknown data type for column: {column} in table: {self._table_name} -- {dtype}"
         raise ValueError(msg)
 
 
