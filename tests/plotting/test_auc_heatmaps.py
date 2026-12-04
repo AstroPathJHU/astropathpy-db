@@ -42,6 +42,19 @@ class TestHotspotAUCHeatmap:
         expected = ["$Other^{+}PD1^{low}$", "$Other^{+}PD1^{high}$"]
         assert [label.get_text() for label in ax.get_yticklabels()] == expected
 
+    def test_ylabels_name_quartiles_when_four_tiles(self):
+        """Four tiles read as quartiles Q1 to Q4."""
+        index = [f"CD3;PD1+;PD1:{tile}of4" for tile in range(1, 5)]
+        auc_data = pd.DataFrame(0.6, index=index, columns=[0.5])
+        _, ax = HotspotAUCHeatmap(auc_data, ntiles=4).show()
+        expected = [
+            "$CD3^{+}PD1^{Q1}$",
+            "$CD3^{+}PD1^{Q2}$",
+            "$CD3^{+}PD1^{Q3}$",
+            "$CD3^{+}PD1^{Q4}$",
+        ]
+        assert [label.get_text() for label in ax.get_yticklabels()] == expected
+
     @pytest.mark.parametrize(
         ("options", "expected"),
         [

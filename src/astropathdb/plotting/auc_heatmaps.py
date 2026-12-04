@@ -66,8 +66,9 @@ class HotspotAUCHeatmap:
         kwargs.setdefault("ylabel", "")
         kwargs.setdefault("axes_visible", False)
         #
-        self.__auc_data.index.rename(kwargs["ylabel"], inplace=True)
-        self.__auc_data.columns.rename(kwargs["xlabel"], inplace=True)
+        self.__auc_data = self.__auc_data.rename_axis(
+            index=kwargs["ylabel"], columns=kwargs["xlabel"]
+        )
         #
         return kwargs
 
@@ -135,6 +136,11 @@ class HotspotAUCHeatmap:
             x = x.replace(":1of3", "^{low}")
             x = x.replace(":2of3", "^{mid}")
             return x.replace(":3of3", "^{high}")
+        if ntiles == HotspotAUCHeatmap.N_QUARTILES:
+            x = x.replace(":1of4", "^{Q1}")
+            x = x.replace(":2of4", "^{Q2}")
+            x = x.replace(":3of4", "^{Q3}")
+            return x.replace(":4of4", "^{Q4}")
         return x
 
     def __format_ylabel_text(self, x: str, group_mapping: dict[str, str], ntiles: int) -> str:
