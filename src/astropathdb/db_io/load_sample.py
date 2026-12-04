@@ -420,7 +420,7 @@ def load_astrosample(
     followed by a unique element description. The package will
     use the specifier and element description for referencing the elements
     later. Examples of some common labels are provided in the
-    :func:`~sidus.tools.sdata_utils.helpers.lookup_element` method which can be
+    :func:`~sidus.utils.sdata_utils.lookup_element` method which can be
     used to lookup items in one of the elements for a sample (ex\\:
     :attr:`~spatialdata.SpatialData.images`,
     :attr:`~spatialdata.SpatialData.shapes`,

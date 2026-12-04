@@ -1,7 +1,7 @@
 """Errors while executing queries (not connection related).
 
 Errors here are typically syntax errors. Connection errors can be found
-in :mod:`~._connections`.
+in :mod:`~._connection`.
 """
 
 from typing import ClassVar

@@ -153,7 +153,7 @@ MISC
 
    * - :ref:`adding_tables_to_database_example` +
    * - :ref:`update_db_schema_example` +
-   * - :ref:`create_cells_parquet_example` +
+   * - :ref:`create_cell_parquet_files_example` +
 
 .. toctree::
    :hidden:
@@ -161,7 +161,7 @@ MISC
 
    misc/adding_tables_to_database
    misc/update_db_schema
-   misc/create_cells_parquet_example
+   misc/create_cell_parquet_files
 
 Experimental
 ^^^^^^^^^^^^^^^^
