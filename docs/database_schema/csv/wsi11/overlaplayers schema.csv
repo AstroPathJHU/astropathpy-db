@@ -1,5 +1,0 @@
-name, type, length, description
-sampleid, int, 4, "The id used in the database for this sample's data."
-oid, int, 4, "The overlap id defined by the ``overlaps`` table."
-hpfid, int, 4, "The id used in the database for this high powered field's (hpf) data."
-r, int, 4, "A rank assigned to a unique set."

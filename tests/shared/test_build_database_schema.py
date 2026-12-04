@@ -16,7 +16,7 @@ SCHEMA_PAGES = Path(__file__).parents[2] / "docs" / "database_schema" / "rst"
 PACKAGE = Path(__file__).parents[2] / "src" / "astropathdb"
 PUBLIC_DATABASES = ("apmifwsi001_DR2", "apmifwsi002_DR3")
 PRIVATE_DATABASES = ("wsi01", "wsi02")
-DATABASES = (*PUBLIC_DATABASES, *PRIVATE_DATABASES)
+DATABASES = PUBLIC_DATABASES  # the documented databases
 ASTROID_START = "The AstroID of the sample: a de-identified identifier"
 SYNONYM_TABLE = "zoomc"
 
@@ -73,8 +73,8 @@ def table_csv(builder, database, table, columns):
     )
 
 
-def test_databases_are_the_public_then_the_private_databases(builder):
-    """The documented databases are the public ones of the astrodb, then the private ones."""
+def test_databases_are_the_public_databases(builder):
+    """The documented databases are the public ones of the astrodb, in its order."""
     assert tuple(builder.databases) == DATABASES
 
 
@@ -143,8 +143,8 @@ def test_clinical_tables_describe_only_astroid_and_sampleid(builder):
     assert samples_slideid.startswith('slideid, varchar, 1024, "The slideid is')
 
 
-def test_build_documents_every_database_with_its_synonym_tables(tmp_path):
-    """The public databases come first, and each one has the tables of its synonyms."""
+def test_build_documents_the_public_databases_with_their_synonym_tables(tmp_path):
+    """Each public database has the tables of its synonyms, no private one is written."""
     shutil.copytree(DOCS_DEFS, tmp_path / "defs")
     BuildDocsSchema(tmp_path, astrodb=FakeAstroDB())
     global_rst = (tmp_path / "database_schema.rst").read_text(encoding="utf-8")
@@ -157,6 +157,10 @@ def test_build_documents_every_database_with_its_synonym_tables(tmp_path):
         assert first_column.startswith("sampleid, int, 4,")
         assert f":file: ./../csv/{database}/zoomc schema.csv\n" in zoomc_rst
         assert f"   :file: ./{database}_schema.csv\n" in global_rst
+    for database in PRIVATE_DATABASES:
+        assert f".. tab-item:: {database}\n" not in global_rst + zoomc_rst
+        assert not (tmp_path / "csv" / database).exists()
+        assert not (tmp_path / f"{database}_schema.csv").exists()
 
 
 def test_docstrings_link_existing_schema_pages():

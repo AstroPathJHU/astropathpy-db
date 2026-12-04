@@ -62,164 +62,11 @@ clinical data is stored).
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: wsi01
-
-      .. csv-table:: wsi01 Schema
-         :file: ./wsi01_schema.csv
-         :widths: 5, 70
-         :header-rows: 1
-         :class: longtable
-
-   .. tab-item:: wsi02
-
-      .. csv-table:: wsi02 Schema
-         :file: ./wsi02_schema.csv
-         :widths: 5, 70
-         :header-rows: 1
-         :class: longtable
-
-   .. tab-item:: wsi03
-
-      .. csv-table:: wsi03 Schema
-         :file: ./wsi03_schema.csv
-         :widths: 5, 70
-         :header-rows: 1
-         :class: longtable
-
-   .. tab-item:: wsi04
-
-      .. csv-table:: wsi04 Schema
-         :file: ./wsi04_schema.csv
-         :widths: 5, 70
-         :header-rows: 1
-         :class: longtable
-
-   .. tab-item:: wsi05
-
-      .. csv-table:: wsi05 Schema
-         :file: ./wsi05_schema.csv
-         :widths: 5, 70
-         :header-rows: 1
-         :class: longtable
-
-   .. tab-item:: wsi06
-
-      .. csv-table:: wsi06 Schema
-         :file: ./wsi06_schema.csv
-         :widths: 5, 70
-         :header-rows: 1
-         :class: longtable
-
-   .. tab-item:: wsi07
-
-      .. csv-table:: wsi07 Schema
-         :file: ./wsi07_schema.csv
-         :widths: 5, 70
-         :header-rows: 1
-         :class: longtable
-
-   .. tab-item:: wsi08
-
-      .. csv-table:: wsi08 Schema
-         :file: ./wsi08_schema.csv
-         :widths: 5, 70
-         :header-rows: 1
-         :class: longtable
-
-   .. tab-item:: wsi09
-
-      .. csv-table:: wsi09 Schema
-         :file: ./wsi09_schema.csv
-         :widths: 5, 70
-         :header-rows: 1
-         :class: longtable
-
-   .. tab-item:: wsi11
-
-      .. csv-table:: wsi11 Schema
-         :file: ./wsi11_schema.csv
-         :widths: 5, 70
-         :header-rows: 1
-         :class: longtable
-
-   .. tab-item:: wsi13
-
-      .. csv-table:: wsi13 Schema
-         :file: ./wsi13_schema.csv
-         :widths: 5, 70
-         :header-rows: 1
-         :class: longtable
-
-   .. tab-item:: wsi14
-
-      .. csv-table:: wsi14 Schema
-         :file: ./wsi14_schema.csv
-         :widths: 5, 70
-         :header-rows: 1
-         :class: longtable
-
-   .. tab-item:: wsi16
-
-      .. csv-table:: wsi16 Schema
-         :file: ./wsi16_schema.csv
-         :widths: 5, 70
-         :header-rows: 1
-         :class: longtable
-
-   .. tab-item:: wsi21
-
-      .. csv-table:: wsi21 Schema
-         :file: ./wsi21_schema.csv
-         :widths: 5, 70
-         :header-rows: 1
-         :class: longtable
-
-   .. tab-item:: wsi23
-
-      .. csv-table:: wsi23 Schema
-         :file: ./wsi23_schema.csv
-         :widths: 5, 70
-         :header-rows: 1
-         :class: longtable
-
-   .. tab-item:: wsi34
-
-      .. csv-table:: wsi34 Schema
-         :file: ./wsi34_schema.csv
-         :widths: 5, 70
-         :header-rows: 1
-         :class: longtable
-
-   .. tab-item:: wsi36
-
-      .. csv-table:: wsi36 Schema
-         :file: ./wsi36_schema.csv
-         :widths: 5, 70
-         :header-rows: 1
-         :class: longtable
-
-   .. tab-item:: wsi51
-
-      .. csv-table:: wsi51 Schema
-         :file: ./wsi51_schema.csv
-         :widths: 5, 70
-         :header-rows: 1
-         :class: longtable
-
-   .. tab-item:: ap10xtest
-
-      .. csv-table:: ap10xtest Schema
-         :file: ./ap10xtest_schema.csv
-         :widths: 5, 70
-         :header-rows: 1
-         :class: longtable
-
 .. toctree::
    :hidden:
 
    rst/affine schema
    rst/align schema
-   rst/annotationinfo schema
    rst/annotations schema
    rst/batch schema
    rst/boundarytype schema
@@ -240,7 +87,6 @@ clinical data is stored).
    rst/exposures schema
    rst/exprmarkers schema
    rst/exprphenotype schema
-   rst/extendedclinical schema
    rst/fieldgeometry schema
    rst/fieldoverlaps schema
    rst/gridarea schema
@@ -250,8 +96,6 @@ clinical data is stored).
    rst/hpf schema
    rst/hpfall schema
    rst/imstat schema
-   rst/loadfiles schema
-   rst/loadfilesp schema
    rst/mergeconfig schema
    rst/neighbors schema
    rst/neighborsdr schema
@@ -265,11 +109,7 @@ clinical data is stored).
    rst/rect schema
    rst/releaseinfo schema
    rst/releasetables schema
-   rst/responders schema
    rst/samples schema
    rst/samplestats schema
-   rst/slides schema
-   rst/xform schema
-   rst/xwarp schema
    rst/zindexlookup schema
    rst/zoomc schema

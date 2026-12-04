@@ -720,9 +720,9 @@ class WsiMirror(SciBase):
             - :ref:`clinical<clinical_schema>`
             - :ref:`cohort<cohort_schema>`
             - :ref:`constants<constants_schema>`
-            - :ref:`extendedclinical<extendedclinical_schema>`
+            - ``extendedclinical``
             - :ref:`samples<samples_schema>`
-            - :ref:`slides<slides_schema>`
+            - ``slides``
 
         The ``extendedclinical`` and ``slides`` tables exist only in the private
         databases. Reading them on a public database raises ``CasJobsConnectionError``.

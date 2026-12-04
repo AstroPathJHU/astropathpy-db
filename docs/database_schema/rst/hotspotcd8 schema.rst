@@ -27,34 +27,3 @@ Hotspotcd8 Table
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: wsi01
-
-      .. csv-table:: wsi01 Hotspotcd8 Schema
-         :file: ./../csv/wsi01/hotspotcd8 schema.csv
-         :widths: 10, 10, 5, 70
-         :header-rows: 1
-         :class: longtable
-
-   .. tab-item:: wsi03
-
-      .. csv-table:: wsi03 Hotspotcd8 Schema
-         :file: ./../csv/wsi03/hotspotcd8 schema.csv
-         :widths: 10, 10, 5, 70
-         :header-rows: 1
-         :class: longtable
-
-   .. tab-item:: wsi09
-
-      .. csv-table:: wsi09 Hotspotcd8 Schema
-         :file: ./../csv/wsi09/hotspotcd8 schema.csv
-         :widths: 10, 10, 5, 70
-         :header-rows: 1
-         :class: longtable
-
-   .. tab-item:: wsi13
-
-      .. csv-table:: wsi13 Hotspotcd8 Schema
-         :file: ./../csv/wsi13/hotspotcd8 schema.csv
-         :widths: 10, 10, 5, 70
-         :header-rows: 1
-         :class: longtable

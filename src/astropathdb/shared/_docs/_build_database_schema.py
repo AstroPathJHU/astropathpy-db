@@ -317,9 +317,8 @@ class BuildDocsSchema(BuildDocsFileUtils):
     have definitions in a property named ``tables_w_no_defs``.
 
     will run for all databases in :attr:`~.BuildDocsSchema.databases`, which are
-    the public databases of the astrodb ``public_dbs_metadata`` property followed
-    by the private databases of its ``wsi_dbs_metadata`` property. The connection
-    of the astrodb is used to read the schemas.
+    the public databases of the astrodb ``public_dbs_metadata`` property. The
+    connection of the astrodb is used to read the schemas.
     """
 
     def __init__(
@@ -334,11 +333,8 @@ class BuildDocsSchema(BuildDocsFileUtils):
 
     @property
     def databases(self) -> dict[str, dict]:
-        """The databases to document, by their registered names, with their metadata.
-
-        The public databases come first, then the private ones.
-        """
-        return {**self.astrodb.public_dbs_metadata, **self.astrodb.wsi_dbs_metadata}
+        """The public databases to document, by their registered names, with their metadata."""
+        return dict(self.astrodb.public_dbs_metadata)
 
     def build_schema(self) -> None:
         """Build all schema tables."""

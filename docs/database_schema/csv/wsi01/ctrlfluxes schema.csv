@@ -1,9 +1,0 @@
-name, type, length, description
-project, int, 4, "A numeric project identifier unique to each set of batches.  Patients can be in multiple projects but slides are typically  in a single project."
-cohort, int, 4, "A numeric cohort identifier. Patients can be in multiple  projects but not typically multiple cohorts. "
-ncore, int, 4, "A core id defined in the database"
-tma, int, 4, "A unique identifier for the control TMA."
-batchid, int, 4, "The id for the batch of slides that was scanned and  stained together. Each project has it's own set of  batch ids (typically starting at 1)."
-marker, int, 4, "The marker layer from the component tiff images that this row corresponds  to."
-m1, float, 8, "NA"
-m2, float, 8, "NA"
