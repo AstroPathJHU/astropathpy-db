@@ -1,0 +1,3 @@
+name, type, length, description
+project, int, 4, "A numeric project identifier unique to each set of batches.  Patients can be in multiple projects but slides are typically  in a single project."
+cohort, int, 4, "A numeric cohort identifier. Patients can be in multiple  projects but not typically multiple cohorts. "

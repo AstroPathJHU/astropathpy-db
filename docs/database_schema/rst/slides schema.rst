@@ -10,138 +10,146 @@ Slides Table
 
 .. tab-set::
 
-   .. tab-item:: WSI01
+   .. tab-item:: wsi01
 
-      .. csv-table:: WSI01 Slides Schema
+      .. csv-table:: wsi01 Slides Schema
          :file: ./../csv/wsi01/slides schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI02
+   .. tab-item:: wsi02
 
-      .. csv-table:: WSI02 Slides Schema
+      .. csv-table:: wsi02 Slides Schema
          :file: ./../csv/wsi02/slides schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI03
+   .. tab-item:: wsi03
 
-      .. csv-table:: WSI03 Slides Schema
+      .. csv-table:: wsi03 Slides Schema
          :file: ./../csv/wsi03/slides schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI04
+   .. tab-item:: wsi04
 
-      .. csv-table:: WSI04 Slides Schema
+      .. csv-table:: wsi04 Slides Schema
          :file: ./../csv/wsi04/slides schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI05
+   .. tab-item:: wsi05
 
-      .. csv-table:: WSI05 Slides Schema
+      .. csv-table:: wsi05 Slides Schema
          :file: ./../csv/wsi05/slides schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI06
+   .. tab-item:: wsi06
 
-      .. csv-table:: WSI06 Slides Schema
+      .. csv-table:: wsi06 Slides Schema
          :file: ./../csv/wsi06/slides schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI07
+   .. tab-item:: wsi07
 
-      .. csv-table:: WSI07 Slides Schema
+      .. csv-table:: wsi07 Slides Schema
          :file: ./../csv/wsi07/slides schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI08
+   .. tab-item:: wsi08
 
-      .. csv-table:: WSI08 Slides Schema
+      .. csv-table:: wsi08 Slides Schema
          :file: ./../csv/wsi08/slides schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI09
+   .. tab-item:: wsi09
 
-      .. csv-table:: WSI09 Slides Schema
+      .. csv-table:: wsi09 Slides Schema
          :file: ./../csv/wsi09/slides schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI11
+   .. tab-item:: wsi11
 
-      .. csv-table:: WSI11 Slides Schema
+      .. csv-table:: wsi11 Slides Schema
          :file: ./../csv/wsi11/slides schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI13
+   .. tab-item:: wsi13
 
-      .. csv-table:: WSI13 Slides Schema
+      .. csv-table:: wsi13 Slides Schema
          :file: ./../csv/wsi13/slides schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI14
+   .. tab-item:: wsi14
 
-      .. csv-table:: WSI14 Slides Schema
+      .. csv-table:: wsi14 Slides Schema
          :file: ./../csv/wsi14/slides schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI16
+   .. tab-item:: wsi16
 
-      .. csv-table:: WSI16 Slides Schema
+      .. csv-table:: wsi16 Slides Schema
          :file: ./../csv/wsi16/slides schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI21
+   .. tab-item:: wsi21
 
-      .. csv-table:: WSI21 Slides Schema
+      .. csv-table:: wsi21 Slides Schema
          :file: ./../csv/wsi21/slides schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI23
+   .. tab-item:: wsi23
 
-      .. csv-table:: WSI23 Slides Schema
+      .. csv-table:: wsi23 Slides Schema
          :file: ./../csv/wsi23/slides schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI34
+   .. tab-item:: wsi34
 
-      .. csv-table:: WSI34 Slides Schema
+      .. csv-table:: wsi34 Slides Schema
          :file: ./../csv/wsi34/slides schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI36
+   .. tab-item:: wsi36
 
-      .. csv-table:: WSI36 Slides Schema
+      .. csv-table:: wsi36 Slides Schema
          :file: ./../csv/wsi36/slides schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: wsi51
+
+      .. csv-table:: wsi51 Slides Schema
+         :file: ./../csv/wsi51/slides schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable

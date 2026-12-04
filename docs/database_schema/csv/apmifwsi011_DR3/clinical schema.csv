@@ -1,0 +1,9 @@
+name, type, length, description
+astroid, varchar, 1024, "The identifier of a sample in the public databases, unique to each sample. The released files of a sample are in the folder named by its AstroID. The first part of an AstroID, up to the first underscore, is the patient ID, which matches the specimens of the same patient."
+sampleid, int, 4, "The id used in the database for this sample's data."
+treatment, nvarchar, 1024, "NA"
+os (months), float, 8, "NA"
+death, nvarchar, 1024, "NA"
+pfs (months), float, 8, "NA"
+progression, nvarchar, 1024, "NA"
+pd-l1 tps, nvarchar, 1024, "NA"

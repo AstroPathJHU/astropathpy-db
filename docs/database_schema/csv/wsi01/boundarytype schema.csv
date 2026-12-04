@@ -1,0 +1,3 @@
+name, type, length, description
+bname, varchar, 1024, "The cell boundary layer name in text format."
+btype, smallint, 4, "A unique integer specifying the boundary type  (used in the cellgeom table to specify which boundary  a particular row specifies)."

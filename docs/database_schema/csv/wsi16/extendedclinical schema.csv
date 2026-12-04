@@ -1,5 +1,5 @@
 name, type, length, description
-sampleid, int, 4, "NA"
+sampleid, int, 4, "The id used in the database for this sample's data."
 slideid, varchar, 1024, "NA"
 samplename, varchar, 1024, "NA"
 isgood, int, 4, "NA"

@@ -41,6 +41,7 @@ Table Name, Description
 :ref:`Rect<rect_schema>`,\ |rect_short_description| 
 :ref:`Responders<responders_schema>`,\ |responders_short_description| 
 :ref:`Samples<samples_schema>`,\ |samples_short_description| 
+:ref:`Samplestats<samplestats_schema>`,\ |samplestats_short_description| 
 :ref:`Slides<slides_schema>`,\ |slides_short_description| 
 :ref:`Zindexlookup<zindexlookup_schema>`,\ |zindexlookup_short_description| 
 :ref:`Zoomc<zoomc_schema>`,\ |zoomc_short_description| 

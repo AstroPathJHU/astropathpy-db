@@ -10,145 +10,193 @@ Zoomc Table
 
 .. tab-set::
 
-   .. tab-item:: WSI01
+   .. tab-item:: apmifwsi001_DR2
 
-      .. csv-table:: WSI01 Zoomc Schema
+      .. csv-table:: apmifwsi001_DR2 Zoomc Schema
+         :file: ./../csv/apmifwsi001_DR2/zoomc schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: apmifwsi002_DR3
+
+      .. csv-table:: apmifwsi002_DR3 Zoomc Schema
+         :file: ./../csv/apmifwsi002_DR3/zoomc schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: apmifwsi011_DR3
+
+      .. csv-table:: apmifwsi011_DR3 Zoomc Schema
+         :file: ./../csv/apmifwsi011_DR3/zoomc schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: apmifwsi013_DR2
+
+      .. csv-table:: apmifwsi013_DR2 Zoomc Schema
+         :file: ./../csv/apmifwsi013_DR2/zoomc schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: apmifwsi034_DR3
+
+      .. csv-table:: apmifwsi034_DR3 Zoomc Schema
+         :file: ./../csv/apmifwsi034_DR3/zoomc schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: wsi01
+
+      .. csv-table:: wsi01 Zoomc Schema
          :file: ./../csv/wsi01/zoomc schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI02
+   .. tab-item:: wsi02
 
-      .. csv-table:: WSI02 Zoomc Schema
+      .. csv-table:: wsi02 Zoomc Schema
          :file: ./../csv/wsi02/zoomc schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI03
+   .. tab-item:: wsi03
 
-      .. csv-table:: WSI03 Zoomc Schema
+      .. csv-table:: wsi03 Zoomc Schema
          :file: ./../csv/wsi03/zoomc schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI04
+   .. tab-item:: wsi04
 
-      .. csv-table:: WSI04 Zoomc Schema
+      .. csv-table:: wsi04 Zoomc Schema
          :file: ./../csv/wsi04/zoomc schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI05
+   .. tab-item:: wsi05
 
-      .. csv-table:: WSI05 Zoomc Schema
+      .. csv-table:: wsi05 Zoomc Schema
          :file: ./../csv/wsi05/zoomc schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI06
+   .. tab-item:: wsi06
 
-      .. csv-table:: WSI06 Zoomc Schema
+      .. csv-table:: wsi06 Zoomc Schema
          :file: ./../csv/wsi06/zoomc schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI07
+   .. tab-item:: wsi07
 
-      .. csv-table:: WSI07 Zoomc Schema
+      .. csv-table:: wsi07 Zoomc Schema
          :file: ./../csv/wsi07/zoomc schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI08
+   .. tab-item:: wsi08
 
-      .. csv-table:: WSI08 Zoomc Schema
+      .. csv-table:: wsi08 Zoomc Schema
          :file: ./../csv/wsi08/zoomc schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI09
+   .. tab-item:: wsi09
 
-      .. csv-table:: WSI09 Zoomc Schema
+      .. csv-table:: wsi09 Zoomc Schema
          :file: ./../csv/wsi09/zoomc schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI11
+   .. tab-item:: wsi11
 
-      .. csv-table:: WSI11 Zoomc Schema
+      .. csv-table:: wsi11 Zoomc Schema
          :file: ./../csv/wsi11/zoomc schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI13
+   .. tab-item:: wsi13
 
-      .. csv-table:: WSI13 Zoomc Schema
+      .. csv-table:: wsi13 Zoomc Schema
          :file: ./../csv/wsi13/zoomc schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI14
+   .. tab-item:: wsi14
 
-      .. csv-table:: WSI14 Zoomc Schema
+      .. csv-table:: wsi14 Zoomc Schema
          :file: ./../csv/wsi14/zoomc schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI16
+   .. tab-item:: wsi16
 
-      .. csv-table:: WSI16 Zoomc Schema
+      .. csv-table:: wsi16 Zoomc Schema
          :file: ./../csv/wsi16/zoomc schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI21
+   .. tab-item:: wsi21
 
-      .. csv-table:: WSI21 Zoomc Schema
+      .. csv-table:: wsi21 Zoomc Schema
          :file: ./../csv/wsi21/zoomc schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI23
+   .. tab-item:: wsi23
 
-      .. csv-table:: WSI23 Zoomc Schema
+      .. csv-table:: wsi23 Zoomc Schema
          :file: ./../csv/wsi23/zoomc schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI34
+   .. tab-item:: wsi34
 
-      .. csv-table:: WSI34 Zoomc Schema
+      .. csv-table:: wsi34 Zoomc Schema
          :file: ./../csv/wsi34/zoomc schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI36
+   .. tab-item:: wsi36
 
-      .. csv-table:: WSI36 Zoomc Schema
+      .. csv-table:: wsi36 Zoomc Schema
          :file: ./../csv/wsi36/zoomc schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: AP10XTEST
+   .. tab-item:: wsi51
 
-      .. csv-table:: AP10XTEST Zoomc Schema
+      .. csv-table:: wsi51 Zoomc Schema
+         :file: ./../csv/wsi51/zoomc schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: ap10xtest
+
+      .. csv-table:: ap10xtest Zoomc Schema
          :file: ./../csv/ap10xtest/zoomc schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1

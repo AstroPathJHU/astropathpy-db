@@ -27,6 +27,7 @@ Table Name, Description
 :ref:`Gridarea<gridarea_schema>`,\ |gridarea_short_description| 
 :ref:`Griddefinition<griddefinition_schema>`,\ |griddefinition_short_description| 
 :ref:`Gridgeometry<gridgeometry_schema>`,\ |gridgeometry_short_description| 
+:ref:`Hotspotcd8<hotspotcd8_schema>`,\ |hotspotcd8_short_description| 
 :ref:`Hpf<hpf_schema>`,\ |hpf_short_description| 
 :ref:`Hpfall<hpfall_schema>`,\ |hpfall_short_description| 
 :ref:`Imstat<imstat_schema>`,\ |imstat_short_description| 
@@ -45,6 +46,7 @@ Table Name, Description
 :ref:`Rect<rect_schema>`,\ |rect_short_description| 
 :ref:`Responders<responders_schema>`,\ |responders_short_description| 
 :ref:`Samples<samples_schema>`,\ |samples_short_description| 
+:ref:`Samplestats<samplestats_schema>`,\ |samplestats_short_description| 
 :ref:`Slides<slides_schema>`,\ |slides_short_description| 
 :ref:`Xform<xform_schema>`,\ |xform_short_description| 
 :ref:`Xwarp<xwarp_schema>`,\ |xwarp_short_description| 

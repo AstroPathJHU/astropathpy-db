@@ -10,114 +10,170 @@ Gridgeometry Table
 
 .. tab-set::
 
-   .. tab-item:: WSI02
+   .. tab-item:: apmifwsi001_DR2
 
-      .. csv-table:: WSI02 Gridgeometry Schema
+      .. csv-table:: apmifwsi001_DR2 Gridgeometry Schema
+         :file: ./../csv/apmifwsi001_DR2/gridgeometry schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: apmifwsi002_DR3
+
+      .. csv-table:: apmifwsi002_DR3 Gridgeometry Schema
+         :file: ./../csv/apmifwsi002_DR3/gridgeometry schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: apmifwsi011_DR3
+
+      .. csv-table:: apmifwsi011_DR3 Gridgeometry Schema
+         :file: ./../csv/apmifwsi011_DR3/gridgeometry schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: apmifwsi013_DR2
+
+      .. csv-table:: apmifwsi013_DR2 Gridgeometry Schema
+         :file: ./../csv/apmifwsi013_DR2/gridgeometry schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: apmifwsi034_DR3
+
+      .. csv-table:: apmifwsi034_DR3 Gridgeometry Schema
+         :file: ./../csv/apmifwsi034_DR3/gridgeometry schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: wsi01
+
+      .. csv-table:: wsi01 Gridgeometry Schema
+         :file: ./../csv/wsi01/gridgeometry schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: wsi02
+
+      .. csv-table:: wsi02 Gridgeometry Schema
          :file: ./../csv/wsi02/gridgeometry schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI03
+   .. tab-item:: wsi03
 
-      .. csv-table:: WSI03 Gridgeometry Schema
+      .. csv-table:: wsi03 Gridgeometry Schema
          :file: ./../csv/wsi03/gridgeometry schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI05
+   .. tab-item:: wsi05
 
-      .. csv-table:: WSI05 Gridgeometry Schema
+      .. csv-table:: wsi05 Gridgeometry Schema
          :file: ./../csv/wsi05/gridgeometry schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI06
+   .. tab-item:: wsi06
 
-      .. csv-table:: WSI06 Gridgeometry Schema
+      .. csv-table:: wsi06 Gridgeometry Schema
          :file: ./../csv/wsi06/gridgeometry schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI07
+   .. tab-item:: wsi07
 
-      .. csv-table:: WSI07 Gridgeometry Schema
+      .. csv-table:: wsi07 Gridgeometry Schema
          :file: ./../csv/wsi07/gridgeometry schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI08
+   .. tab-item:: wsi08
 
-      .. csv-table:: WSI08 Gridgeometry Schema
+      .. csv-table:: wsi08 Gridgeometry Schema
          :file: ./../csv/wsi08/gridgeometry schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI11
+   .. tab-item:: wsi11
 
-      .. csv-table:: WSI11 Gridgeometry Schema
+      .. csv-table:: wsi11 Gridgeometry Schema
          :file: ./../csv/wsi11/gridgeometry schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI13
+   .. tab-item:: wsi13
 
-      .. csv-table:: WSI13 Gridgeometry Schema
+      .. csv-table:: wsi13 Gridgeometry Schema
          :file: ./../csv/wsi13/gridgeometry schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI14
+   .. tab-item:: wsi14
 
-      .. csv-table:: WSI14 Gridgeometry Schema
+      .. csv-table:: wsi14 Gridgeometry Schema
          :file: ./../csv/wsi14/gridgeometry schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI16
+   .. tab-item:: wsi16
 
-      .. csv-table:: WSI16 Gridgeometry Schema
+      .. csv-table:: wsi16 Gridgeometry Schema
          :file: ./../csv/wsi16/gridgeometry schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI21
+   .. tab-item:: wsi21
 
-      .. csv-table:: WSI21 Gridgeometry Schema
+      .. csv-table:: wsi21 Gridgeometry Schema
          :file: ./../csv/wsi21/gridgeometry schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI23
+   .. tab-item:: wsi23
 
-      .. csv-table:: WSI23 Gridgeometry Schema
+      .. csv-table:: wsi23 Gridgeometry Schema
          :file: ./../csv/wsi23/gridgeometry schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI34
+   .. tab-item:: wsi34
 
-      .. csv-table:: WSI34 Gridgeometry Schema
+      .. csv-table:: wsi34 Gridgeometry Schema
          :file: ./../csv/wsi34/gridgeometry schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI36
+   .. tab-item:: wsi36
 
-      .. csv-table:: WSI36 Gridgeometry Schema
+      .. csv-table:: wsi36 Gridgeometry Schema
          :file: ./../csv/wsi36/gridgeometry schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: wsi51
+
+      .. csv-table:: wsi51 Gridgeometry Schema
+         :file: ./../csv/wsi51/gridgeometry schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable

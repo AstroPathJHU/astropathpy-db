@@ -1,8 +1,0 @@
-name, type, length, description
-batchid, smallint, 4, "The id for the batch of slides that was scanned and  stained together. Each project has it's own set of  batch ids (typically starting at 1)."
-opal520, float, 8, "The batch shift value for the Opal X fluorophore."
-opal540, float, 8, "The batch shift value for the Opal X fluorophore."
-opal570, float, 8, "The batch shift value for the Opal X fluorophore."
-opal620, float, 8, "The batch shift value for the Opal X fluorophore."
-opal650, float, 8, "The batch shift value for the Opal X fluorophore."
-opal690, float, 8, "The batch shift value for the Opal X fluorophore."

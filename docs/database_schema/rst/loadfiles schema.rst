@@ -10,145 +10,153 @@ Loadfiles Table
 
 .. tab-set::
 
-   .. tab-item:: WSI01
+   .. tab-item:: wsi01
 
-      .. csv-table:: WSI01 Loadfiles Schema
+      .. csv-table:: wsi01 Loadfiles Schema
          :file: ./../csv/wsi01/loadfiles schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI02
+   .. tab-item:: wsi02
 
-      .. csv-table:: WSI02 Loadfiles Schema
+      .. csv-table:: wsi02 Loadfiles Schema
          :file: ./../csv/wsi02/loadfiles schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI03
+   .. tab-item:: wsi03
 
-      .. csv-table:: WSI03 Loadfiles Schema
+      .. csv-table:: wsi03 Loadfiles Schema
          :file: ./../csv/wsi03/loadfiles schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI04
+   .. tab-item:: wsi04
 
-      .. csv-table:: WSI04 Loadfiles Schema
+      .. csv-table:: wsi04 Loadfiles Schema
          :file: ./../csv/wsi04/loadfiles schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI05
+   .. tab-item:: wsi05
 
-      .. csv-table:: WSI05 Loadfiles Schema
+      .. csv-table:: wsi05 Loadfiles Schema
          :file: ./../csv/wsi05/loadfiles schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI06
+   .. tab-item:: wsi06
 
-      .. csv-table:: WSI06 Loadfiles Schema
+      .. csv-table:: wsi06 Loadfiles Schema
          :file: ./../csv/wsi06/loadfiles schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI07
+   .. tab-item:: wsi07
 
-      .. csv-table:: WSI07 Loadfiles Schema
+      .. csv-table:: wsi07 Loadfiles Schema
          :file: ./../csv/wsi07/loadfiles schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI08
+   .. tab-item:: wsi08
 
-      .. csv-table:: WSI08 Loadfiles Schema
+      .. csv-table:: wsi08 Loadfiles Schema
          :file: ./../csv/wsi08/loadfiles schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI09
+   .. tab-item:: wsi09
 
-      .. csv-table:: WSI09 Loadfiles Schema
+      .. csv-table:: wsi09 Loadfiles Schema
          :file: ./../csv/wsi09/loadfiles schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI11
+   .. tab-item:: wsi11
 
-      .. csv-table:: WSI11 Loadfiles Schema
+      .. csv-table:: wsi11 Loadfiles Schema
          :file: ./../csv/wsi11/loadfiles schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI13
+   .. tab-item:: wsi13
 
-      .. csv-table:: WSI13 Loadfiles Schema
+      .. csv-table:: wsi13 Loadfiles Schema
          :file: ./../csv/wsi13/loadfiles schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI14
+   .. tab-item:: wsi14
 
-      .. csv-table:: WSI14 Loadfiles Schema
+      .. csv-table:: wsi14 Loadfiles Schema
          :file: ./../csv/wsi14/loadfiles schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI16
+   .. tab-item:: wsi16
 
-      .. csv-table:: WSI16 Loadfiles Schema
+      .. csv-table:: wsi16 Loadfiles Schema
          :file: ./../csv/wsi16/loadfiles schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI21
+   .. tab-item:: wsi21
 
-      .. csv-table:: WSI21 Loadfiles Schema
+      .. csv-table:: wsi21 Loadfiles Schema
          :file: ./../csv/wsi21/loadfiles schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI23
+   .. tab-item:: wsi23
 
-      .. csv-table:: WSI23 Loadfiles Schema
+      .. csv-table:: wsi23 Loadfiles Schema
          :file: ./../csv/wsi23/loadfiles schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI34
+   .. tab-item:: wsi34
 
-      .. csv-table:: WSI34 Loadfiles Schema
+      .. csv-table:: wsi34 Loadfiles Schema
          :file: ./../csv/wsi34/loadfiles schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI36
+   .. tab-item:: wsi36
 
-      .. csv-table:: WSI36 Loadfiles Schema
+      .. csv-table:: wsi36 Loadfiles Schema
          :file: ./../csv/wsi36/loadfiles schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: AP10XTEST
+   .. tab-item:: wsi51
 
-      .. csv-table:: AP10XTEST Loadfiles Schema
+      .. csv-table:: wsi51 Loadfiles Schema
+         :file: ./../csv/wsi51/loadfiles schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: ap10xtest
+
+      .. csv-table:: ap10xtest Loadfiles Schema
          :file: ./../csv/ap10xtest/loadfiles schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1

@@ -22,145 +22,193 @@ clinical data is stored).
 
 .. tab-set::
 
-   .. tab-item:: WSI01
+   .. tab-item:: apmifwsi001_DR2
 
-      .. csv-table:: WSI01 Schema
+      .. csv-table:: apmifwsi001_DR2 Schema
+         :file: ./apmifwsi001_DR2_schema.csv
+         :widths: 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: apmifwsi002_DR3
+
+      .. csv-table:: apmifwsi002_DR3 Schema
+         :file: ./apmifwsi002_DR3_schema.csv
+         :widths: 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: apmifwsi011_DR3
+
+      .. csv-table:: apmifwsi011_DR3 Schema
+         :file: ./apmifwsi011_DR3_schema.csv
+         :widths: 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: apmifwsi013_DR2
+
+      .. csv-table:: apmifwsi013_DR2 Schema
+         :file: ./apmifwsi013_DR2_schema.csv
+         :widths: 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: apmifwsi034_DR3
+
+      .. csv-table:: apmifwsi034_DR3 Schema
+         :file: ./apmifwsi034_DR3_schema.csv
+         :widths: 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: wsi01
+
+      .. csv-table:: wsi01 Schema
          :file: ./wsi01_schema.csv
          :widths: 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI02
+   .. tab-item:: wsi02
 
-      .. csv-table:: WSI02 Schema
+      .. csv-table:: wsi02 Schema
          :file: ./wsi02_schema.csv
          :widths: 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI03
+   .. tab-item:: wsi03
 
-      .. csv-table:: WSI03 Schema
+      .. csv-table:: wsi03 Schema
          :file: ./wsi03_schema.csv
          :widths: 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI04
+   .. tab-item:: wsi04
 
-      .. csv-table:: WSI04 Schema
+      .. csv-table:: wsi04 Schema
          :file: ./wsi04_schema.csv
          :widths: 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI05
+   .. tab-item:: wsi05
 
-      .. csv-table:: WSI05 Schema
+      .. csv-table:: wsi05 Schema
          :file: ./wsi05_schema.csv
          :widths: 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI06
+   .. tab-item:: wsi06
 
-      .. csv-table:: WSI06 Schema
+      .. csv-table:: wsi06 Schema
          :file: ./wsi06_schema.csv
          :widths: 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI07
+   .. tab-item:: wsi07
 
-      .. csv-table:: WSI07 Schema
+      .. csv-table:: wsi07 Schema
          :file: ./wsi07_schema.csv
          :widths: 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI08
+   .. tab-item:: wsi08
 
-      .. csv-table:: WSI08 Schema
+      .. csv-table:: wsi08 Schema
          :file: ./wsi08_schema.csv
          :widths: 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI09
+   .. tab-item:: wsi09
 
-      .. csv-table:: WSI09 Schema
+      .. csv-table:: wsi09 Schema
          :file: ./wsi09_schema.csv
          :widths: 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI11
+   .. tab-item:: wsi11
 
-      .. csv-table:: WSI11 Schema
+      .. csv-table:: wsi11 Schema
          :file: ./wsi11_schema.csv
          :widths: 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI13
+   .. tab-item:: wsi13
 
-      .. csv-table:: WSI13 Schema
+      .. csv-table:: wsi13 Schema
          :file: ./wsi13_schema.csv
          :widths: 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI14
+   .. tab-item:: wsi14
 
-      .. csv-table:: WSI14 Schema
+      .. csv-table:: wsi14 Schema
          :file: ./wsi14_schema.csv
          :widths: 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI16
+   .. tab-item:: wsi16
 
-      .. csv-table:: WSI16 Schema
+      .. csv-table:: wsi16 Schema
          :file: ./wsi16_schema.csv
          :widths: 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI21
+   .. tab-item:: wsi21
 
-      .. csv-table:: WSI21 Schema
+      .. csv-table:: wsi21 Schema
          :file: ./wsi21_schema.csv
          :widths: 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI23
+   .. tab-item:: wsi23
 
-      .. csv-table:: WSI23 Schema
+      .. csv-table:: wsi23 Schema
          :file: ./wsi23_schema.csv
          :widths: 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI34
+   .. tab-item:: wsi34
 
-      .. csv-table:: WSI34 Schema
+      .. csv-table:: wsi34 Schema
          :file: ./wsi34_schema.csv
          :widths: 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI36
+   .. tab-item:: wsi36
 
-      .. csv-table:: WSI36 Schema
+      .. csv-table:: wsi36 Schema
          :file: ./wsi36_schema.csv
          :widths: 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: AP10XTEST
+   .. tab-item:: wsi51
 
-      .. csv-table:: AP10XTEST Schema
+      .. csv-table:: wsi51 Schema
+         :file: ./wsi51_schema.csv
+         :widths: 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: ap10xtest
+
+      .. csv-table:: ap10xtest Schema
          :file: ./ap10xtest_schema.csv
          :widths: 5, 70
          :header-rows: 1
@@ -175,7 +223,6 @@ clinical data is stored).
    rst/annotations schema
    rst/batch schema
    rst/boundarytype schema
-   rst/calibration schema
    rst/cell schema
    rst/cellall schema
    rst/cellgeom schema
@@ -199,6 +246,7 @@ clinical data is stored).
    rst/gridarea schema
    rst/griddefinition schema
    rst/gridgeometry schema
+   rst/hotspotcd8 schema
    rst/hpf schema
    rst/hpfall schema
    rst/imstat schema
@@ -215,8 +263,11 @@ clinical data is stored).
    rst/qptiff schema
    rst/randomcell schema
    rst/rect schema
+   rst/releaseinfo schema
+   rst/releasetables schema
    rst/responders schema
    rst/samples schema
+   rst/samplestats schema
    rst/slides schema
    rst/xform schema
    rst/xwarp schema

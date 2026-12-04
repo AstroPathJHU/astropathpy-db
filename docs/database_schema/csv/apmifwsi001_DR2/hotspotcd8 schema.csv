@@ -1,0 +1,11 @@
+name, type, length, description
+sampleid, int, 4, "The id used in the database for this sample's data."
+hpfid, int, 4, "The id used in the database for this high powered field's (hpf) data."
+area, float, 8, "NA"
+primarea, float, 8, "The primary area of an HPF in the 'good tissue' annotation."
+cd8count, int, 4, "The number of CD8 cells in the HPF."
+cd8_d, float, 8, "The density of CD8 cells in the HPF: ``cd8count`` divided by ``primarea``."
+cellcount, float, 8, "NA"
+cell_d, float, 8, "NA"
+r, int, 4, "A rank assigned to a unique set."
+p, float, 8, "The percentile of the HPF in the ranking of its sample, as a fraction in steps of 0.01. The densest HPFs have the lowest values."

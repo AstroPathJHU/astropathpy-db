@@ -11,138 +11,146 @@ Responders Table
 
 .. tab-set::
 
-   .. tab-item:: WSI01
+   .. tab-item:: wsi01
 
-      .. csv-table:: WSI01 Responders Schema
+      .. csv-table:: wsi01 Responders Schema
          :file: ./../csv/wsi01/responders schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI02
+   .. tab-item:: wsi02
 
-      .. csv-table:: WSI02 Responders Schema
+      .. csv-table:: wsi02 Responders Schema
          :file: ./../csv/wsi02/responders schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI03
+   .. tab-item:: wsi03
 
-      .. csv-table:: WSI03 Responders Schema
+      .. csv-table:: wsi03 Responders Schema
          :file: ./../csv/wsi03/responders schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI04
+   .. tab-item:: wsi04
 
-      .. csv-table:: WSI04 Responders Schema
+      .. csv-table:: wsi04 Responders Schema
          :file: ./../csv/wsi04/responders schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI05
+   .. tab-item:: wsi05
 
-      .. csv-table:: WSI05 Responders Schema
+      .. csv-table:: wsi05 Responders Schema
          :file: ./../csv/wsi05/responders schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI06
+   .. tab-item:: wsi06
 
-      .. csv-table:: WSI06 Responders Schema
+      .. csv-table:: wsi06 Responders Schema
          :file: ./../csv/wsi06/responders schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI07
+   .. tab-item:: wsi07
 
-      .. csv-table:: WSI07 Responders Schema
+      .. csv-table:: wsi07 Responders Schema
          :file: ./../csv/wsi07/responders schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI08
+   .. tab-item:: wsi08
 
-      .. csv-table:: WSI08 Responders Schema
+      .. csv-table:: wsi08 Responders Schema
          :file: ./../csv/wsi08/responders schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI09
+   .. tab-item:: wsi09
 
-      .. csv-table:: WSI09 Responders Schema
+      .. csv-table:: wsi09 Responders Schema
          :file: ./../csv/wsi09/responders schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI11
+   .. tab-item:: wsi11
 
-      .. csv-table:: WSI11 Responders Schema
+      .. csv-table:: wsi11 Responders Schema
          :file: ./../csv/wsi11/responders schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI13
+   .. tab-item:: wsi13
 
-      .. csv-table:: WSI13 Responders Schema
+      .. csv-table:: wsi13 Responders Schema
          :file: ./../csv/wsi13/responders schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI14
+   .. tab-item:: wsi14
 
-      .. csv-table:: WSI14 Responders Schema
+      .. csv-table:: wsi14 Responders Schema
          :file: ./../csv/wsi14/responders schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI16
+   .. tab-item:: wsi16
 
-      .. csv-table:: WSI16 Responders Schema
+      .. csv-table:: wsi16 Responders Schema
          :file: ./../csv/wsi16/responders schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI21
+   .. tab-item:: wsi21
 
-      .. csv-table:: WSI21 Responders Schema
+      .. csv-table:: wsi21 Responders Schema
          :file: ./../csv/wsi21/responders schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI23
+   .. tab-item:: wsi23
 
-      .. csv-table:: WSI23 Responders Schema
+      .. csv-table:: wsi23 Responders Schema
          :file: ./../csv/wsi23/responders schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI34
+   .. tab-item:: wsi34
 
-      .. csv-table:: WSI34 Responders Schema
+      .. csv-table:: wsi34 Responders Schema
          :file: ./../csv/wsi34/responders schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable
 
-   .. tab-item:: WSI36
+   .. tab-item:: wsi36
 
-      .. csv-table:: WSI36 Responders Schema
+      .. csv-table:: wsi36 Responders Schema
          :file: ./../csv/wsi36/responders schema.csv
+         :widths: 10, 10, 5, 70
+         :header-rows: 1
+         :class: longtable
+
+   .. tab-item:: wsi51
+
+      .. csv-table:: wsi51 Responders Schema
+         :file: ./../csv/wsi51/responders schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
          :class: longtable

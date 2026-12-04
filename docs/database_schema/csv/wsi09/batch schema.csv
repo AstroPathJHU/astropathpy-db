@@ -10,3 +10,4 @@ compartment, varchar, 1024, "The cell compartment from the inForm tables to use 
 abclone, varchar, 1024, "The antibody clone."
 ablot, varchar, 1024, "The lot number of antibody reagents."
 abdilution, varchar, 1024, "The dilution of the antibody used when staining."
+machine, varchar, 1024, "The name of the microscope that the batch was scanned on."

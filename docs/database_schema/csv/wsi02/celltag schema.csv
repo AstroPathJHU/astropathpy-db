@@ -8,7 +8,7 @@ ptype, tinyint, 1, "The numeric value indicating a particular phenotype  positiv
 cmembrane520, real, 4, "The calibrated intensity of the membrane for the Opal 520 fluorophore for this cell."
 cmembrane540, real, 4, "The calibrated intensity of the membrane for the Opal 540 fluorophore for this cell."
 cnucleus570, real, 4, "The calibrated intensity of the nucleus for the Opal 570 fluorophore for this cell."
-ccytomembrane620, real, 4, "The calibrated intensity of the cytoplasm and membrane for the Opal 620 fluorophore for this cell."
+ccytomembrane620, real, 4, "The calibrated intensity of the cytoplasm plus that of the membrane for the Opal 620 fluorophore for this cell."
 cmembrane650, real, 4, "The calibrated intensity of the membrane for the Opal 650 fluorophore for this cell."
 cmembrane690, real, 4, "The calibrated intensity of the membrane for the Opal 690 fluorophore for this cell."
 exprphenotype, int, 4, "The expression marker decimal value indicating what expression  markers this cell is positive for, use with the exprphenotype  table to determine which bit/value pairs correspond to which  opal expressions."

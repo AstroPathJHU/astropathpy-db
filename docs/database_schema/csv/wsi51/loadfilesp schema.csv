@@ -1,0 +1,7 @@
+name, type, length, description
+fileid, int, 4, "A unique numeric value provided to a file necessary for database loading."
+slideid, varchar, 1024, "The slideid is a unique string used during preprocessing. The released files of a sample and the ``clinical`` table of the public databases are identified by the ``astroid``."
+loadfile, varchar, 1024, "The full path to a file to be loaded for the database."
+targettable, varchar, 1024, "The target table in the database for an input file."
+nlines, int, 4, "The number of lines in an input file. "
+nload, int, 4, "The number of lines loaded from the input file."

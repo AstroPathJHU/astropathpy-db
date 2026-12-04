@@ -10,9 +10,9 @@ Xwarp Table
 
 .. tab-set::
 
-   .. tab-item:: WSI03
+   .. tab-item:: wsi03
 
-      .. csv-table:: WSI03 Xwarp Schema
+      .. csv-table:: wsi03 Xwarp Schema
          :file: ./../csv/wsi03/xwarp schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1

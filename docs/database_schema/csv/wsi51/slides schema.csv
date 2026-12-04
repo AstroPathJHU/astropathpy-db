@@ -1,0 +1,6 @@
+name, type, length, description
+project, int, 4, "A numeric project identifier unique to each set of batches.  Patients can be in multiple projects but slides are typically  in a single project."
+cohort, int, 4, "A numeric cohort identifier. Patients can be in multiple  projects but not typically multiple cohorts. "
+sampleid, int, 4, "The id used in the database for this sample's data."
+slideid, varchar, 1024, "The slideid is a unique string used during preprocessing. The released files of a sample and the ``clinical`` table of the public databases are identified by the ``astroid``."
+redcapid, varchar, 1024, "A unique patient ID specifier that is defined in the REDCap  clinical database for the project. These patient IDs should  be unique across projects."

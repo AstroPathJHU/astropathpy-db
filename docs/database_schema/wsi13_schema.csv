@@ -1,9 +1,10 @@
 Table Name, Description 
 :ref:`Affine<affine_schema>`,\ |affine_short_description| 
 :ref:`Align<align_schema>`,\ |align_short_description| 
+:ref:`Annotationinfo<annotationinfo_schema>`,\ |annotationinfo_short_description| 
 :ref:`Annotations<annotations_schema>`,\ |annotations_short_description| 
 :ref:`Batch<batch_schema>`,\ |batch_short_description| 
-:ref:`Calibration<calibration_schema>`,\ |calibration_short_description| 
+:ref:`Boundarytype<boundarytype_schema>`,\ |boundarytype_short_description| 
 :ref:`Cell<cell_schema>`,\ |cell_short_description| 
 :ref:`Cellall<cellall_schema>`,\ |cellall_short_description| 
 :ref:`Cellgeom<cellgeom_schema>`,\ |cellgeom_short_description| 
@@ -21,12 +22,12 @@ Table Name, Description
 :ref:`Exposures<exposures_schema>`,\ |exposures_short_description| 
 :ref:`Exprmarkers<exprmarkers_schema>`,\ |exprmarkers_short_description| 
 :ref:`Exprphenotype<exprphenotype_schema>`,\ |exprphenotype_short_description| 
-:ref:`Extendedclinical<extendedclinical_schema>`,\ |extendedclinical_short_description| 
 :ref:`Fieldgeometry<fieldgeometry_schema>`,\ |fieldgeometry_short_description| 
 :ref:`Fieldoverlaps<fieldoverlaps_schema>`,\ |fieldoverlaps_short_description| 
 :ref:`Gridarea<gridarea_schema>`,\ |gridarea_short_description| 
 :ref:`Griddefinition<griddefinition_schema>`,\ |griddefinition_short_description| 
 :ref:`Gridgeometry<gridgeometry_schema>`,\ |gridgeometry_short_description| 
+:ref:`Hotspotcd8<hotspotcd8_schema>`,\ |hotspotcd8_short_description| 
 :ref:`Hpf<hpf_schema>`,\ |hpf_short_description| 
 :ref:`Hpfall<hpfall_schema>`,\ |hpfall_short_description| 
 :ref:`Imstat<imstat_schema>`,\ |imstat_short_description| 
@@ -45,6 +46,7 @@ Table Name, Description
 :ref:`Rect<rect_schema>`,\ |rect_short_description| 
 :ref:`Responders<responders_schema>`,\ |responders_short_description| 
 :ref:`Samples<samples_schema>`,\ |samples_short_description| 
+:ref:`Samplestats<samplestats_schema>`,\ |samplestats_short_description| 
 :ref:`Slides<slides_schema>`,\ |slides_short_description| 
 :ref:`Zindexlookup<zindexlookup_schema>`,\ |zindexlookup_short_description| 
 :ref:`Zoomc<zoomc_schema>`,\ |zoomc_short_description| 

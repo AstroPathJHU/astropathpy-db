@@ -1,6 +1,6 @@
 name, type, length, description
 redcapid, int, 4, "A unique patient ID specifier that is defined in the REDCap  clinical database for the project. These patient IDs should  be unique across projects."
-slideid, varchar, 1024, "The slideid is a unique string used during preprocessing."
+slideid, varchar, 1024, "The slideid is a unique string used during preprocessing. The released files of a sample and the ``clinical`` table of the public databases are identified by the ``astroid``."
 sampleid, int, 4, "The id used in the database for this sample's data."
 slideid1, varchar, 1024, "NA"
 sampleid1, int, 4, "NA"

@@ -10,9 +10,9 @@ Xform Table
 
 .. tab-set::
 
-   .. tab-item:: WSI03
+   .. tab-item:: wsi03
 
-      .. csv-table:: WSI03 Xform Schema
+      .. csv-table:: wsi03 Xform Schema
          :file: ./../csv/wsi03/xform schema.csv
          :widths: 10, 10, 5, 70
          :header-rows: 1
