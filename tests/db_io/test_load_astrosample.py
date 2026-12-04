@@ -28,7 +28,7 @@ def test_astrosample_wsi01_init(astrodb_wsi01):
 
 
 def test_astrosample_public_image(astrodb_apmifwsi001_dr2, mocker):
-    """Test loading the image of a public database sample, whose zoomc is a synonym."""
+    """Test loading the image of a public database sample."""
     add_scale = mocker.spy(SampleBaseImage, "_add_scale")
     sdata = load_astrosample(sampleid=19, astrodb=astrodb_apmifwsi001_dr2, annotations=False)
     image = sdata["sampleid_19_image"]

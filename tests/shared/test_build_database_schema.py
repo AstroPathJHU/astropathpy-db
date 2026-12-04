@@ -18,29 +18,18 @@ PUBLIC_DATABASES = ("apmifwsi001_DR2", "apmifwsi002_DR3")
 PRIVATE_DATABASES = ("wsi01", "wsi02")
 DATABASES = (*PUBLIC_DATABASES, *PRIVATE_DATABASES)
 ASTROID_START = "The AstroID of the sample: a de-identified identifier"
-SYNONYM_TABLE = "zoomc"
 
 
 class FakeSession:
-    """A database session whose synonym table only joins the tables once it is loaded."""
+    """A database session with the tables of the information schema."""
 
     def __init__(self, database):
         self.database = database
-        self.table_names = ["clinical"]
+        self.table_names = ["clinical", "zoomc"]
         self._dbcolumns = pd.DataFrame(
-            [("clinical", "astroid", "varchar")],
+            [("clinical", "astroid", "varchar"), ("zoomc", "sampleid", "int")],
             columns=["TABLE_NAME", "COLUMN_NAME", "DATA_TYPE"],
         )
-
-    def load_synonym_tables(self):
-        """Add the synonym table, as :meth:`.LoadDBSession.load_synonym_tables` does."""
-        if SYNONYM_TABLE in self.table_names:
-            return
-        self.table_names = [*self.table_names, SYNONYM_TABLE]
-        synonym_columns = pd.DataFrame(
-            [(SYNONYM_TABLE, "sampleid", "int")], columns=self._dbcolumns.columns
-        )
-        self._dbcolumns = pd.concat([self._dbcolumns, synonym_columns], ignore_index=True)
 
 
 class FakeAstroDB:
@@ -143,8 +132,8 @@ def test_clinical_tables_describe_only_astroid_and_sampleid(builder):
     assert samples_slideid.startswith('slideid, varchar, 1024, "The slideid is')
 
 
-def test_build_documents_every_database_with_its_synonym_tables(tmp_path):
-    """The public databases come first, and each one has the tables of its synonyms."""
+def test_build_documents_every_database_with_its_zoomc_table(tmp_path):
+    """The public databases come first, and each one has the zoomc table."""
     shutil.copytree(DOCS_DEFS, tmp_path / "defs")
     BuildDocsSchema(tmp_path, astrodb=FakeAstroDB())
     global_rst = (tmp_path / "database_schema.rst").read_text(encoding="utf-8")

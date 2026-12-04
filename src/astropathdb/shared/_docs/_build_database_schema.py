@@ -446,7 +446,6 @@ class BuildDocsSchema(BuildDocsFileUtils):
             #
             self.astrodb.load_db_session(db)
             dbsession = getattr(self.astrodb, db)
-            dbsession.load_synonym_tables()
             #
             for table in sorted(dbsession.table_names):
                 if table in self.table_definitions.data:
