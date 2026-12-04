@@ -67,6 +67,7 @@ intersphinx_mapping = dict(
     dask=("https://docs.dask.org/en/stable", None),
     datashader=("https://datashader.org", None),
     geopandas=("https://geopandas.org/en/stable", None),
+    keyring=("https://keyring.readthedocs.io/en/stable", None),
     matplotlib=("https://matplotlib.org/stable", None),
     numpy=("https://numpy.org/doc/stable/", None),
     pandas=("http://pandas.pydata.org/pandas-docs/dev", None),

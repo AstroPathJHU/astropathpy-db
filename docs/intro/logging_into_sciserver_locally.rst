@@ -2,9 +2,9 @@
 
 .. _logging_into_sciserver_locally:
 
-=============================
+==============================
 Logging into SciServer Locally
-=============================
+==============================
 
 After :ref:`installing astropathdb <astropathdbpy_install>`, create an
 :class:`~.AstroDB` using an available credential source:
