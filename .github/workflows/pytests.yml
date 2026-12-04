@@ -22,7 +22,7 @@ jobs:
     - name: Checkout code
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - name: Setup env - Python ${{ matrix.python-version }}
-      uses: ./.github/actions/setup-astropathdb
+      uses: ./.github/actions/setup-repo
       with:
         python-version: ${{ matrix.python-version }}
         ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY_SIDUS }}
@@ -41,7 +41,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Setup env - Python ${{ matrix.python-version }}
-        uses: ./.github/actions/setup-astropathdb
+        uses: ./.github/actions/setup-repo
         with:
           python-version: ${{ matrix.python-version }}
           ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY_SIDUS }}

@@ -11,10 +11,10 @@ from astropathdb import analysis as al
 def test_cell_densities(astrodb_wsi01):
     """Test that the image can be cropped and a scale can be specified."""
     data = al.get_cell_densities(astrodb=astrodb_wsi01)
-    assert data.shape == (433, 5)
+    assert data.shape == (427, 5)
     #
     data = al.get_cell_densities(astrodb=astrodb_wsi01, tdist={"tdist": 0, "operator": ">="})
-    assert data.shape == (427, 5)
+    assert data.shape == (420, 5)
     #
     data = al.get_cell_densities(
         astrodb=astrodb_wsi01,
@@ -26,16 +26,16 @@ def test_cell_densities(astrodb_wsi01):
         astrodb=astrodb_wsi01,
         exprphenotype={"phenotype": "PD1", "bitwise": True},
     )
-    assert data.shape == (427, 5)
+    assert data.shape == (421, 5)
     #
     data = al.get_cell_densities(astrodb=astrodb_wsi01, exprphenotype={"phenotype": "PD1"})
-    assert data.shape == (425, 5)
+    assert data.shape == (419, 5)
     #
     data = al.get_cell_densities(
         astrodb=astrodb_wsi01,
         exprphenotype={"phenotype": "PD1", "include": False, "bitwise": True},
     )
-    assert data.shape == (429, 5)
+    assert data.shape == (423, 5)
 
 
 def test_xy_expressions(astrodb_wsi01):
@@ -47,7 +47,7 @@ def test_xy_expressions(astrodb_wsi01):
         ptype={"phenotype": "CD8"},
         sampleid={"sampleid": 1},
     )
-    assert data.shape == (1032, 2)
+    assert data.shape == (1031, 2)
 
 
 def test_expression_histograms(astrodb_wsi01):

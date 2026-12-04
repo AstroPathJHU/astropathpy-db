@@ -1,5 +1,5 @@
-name: 'Setup astropathdb for tests and format checks'
-description: 'Sets up astropathdb for the checks to keep things in sync, provisions ssh access to the private sidus dependency, and cleans up linux runners (only 15G of space on ubuntu-latest and the test runs need ~5-15G)'
+name: 'Setup repo for tests and format checks'
+description: 'Sets up repo for the checks to keep things in sync, provisions ssh access to the private sidus dependency, and cleans up linux runners (only 15G of space on ubuntu-latest and the test runs need ~5-15G)'
 
 inputs:
   python-version:

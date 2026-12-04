@@ -1,3 +1,5 @@
+# ruff: noqa: S106
+# Authentication integration uses inert placeholder credentials.
 # pylint: skip-file
 
 """tests for astrodb."""
@@ -14,7 +16,6 @@ import pandas as pd
 import pytest
 import sqlalchemy
 import urllib3
-from SciServer import Authentication
 from sidus.shared._constants import MIFDEFCONST
 from sqlalchemy.dialects import mssql
 
@@ -27,8 +28,6 @@ from astropathdb.db_io.dbconnect import (
 )
 from astropathdb.logging import astropathdb_logger
 from astropathdb.logging.exceptions import (
-    AstroPathCredentialsError,
-    AstroPathCredentialsFileNotFoundError,
     CasJobsConnectionError,
     CasJobsFuturesConnectionError,
     CasJobsRequestError,
@@ -151,26 +150,18 @@ def test_astrodb_casjobs_errors(astrodb_wsi02, mocker):
         astrodb_wsi02.query("select top 2 * from dbo.celltag")
 
 
-def test_astrodb_init_raises_when_credentials_are_missing_or_rejected(mocker):
-    """Init fails for a missing credentials file, rejected credentials, or no credentials."""
-    mocker.patch.object(Authentication.token, "value", None)
-    login = mocker.patch.object(
-        Authentication, "login", side_effect=Exception("Error when logging in")
-    )
-    # credential_filename that does not exist
-    path = "invalid_path.txt"
-    message = AstroPathCredentialsFileNotFoundError.CREDENTIALS_FILE_NOT_FOUND % path
-    with pytest.raises(AstroPathCredentialsFileNotFoundError, match=re.escape(message)):
-        AstroDB(credential_filename=path)
-    # username and password that SciServer rejects
-    with pytest.raises(Exception, match="Error when logging in"):
-        AstroDB(username="b", password="a")  # noqa: S106
-    login.assert_called_once_with("b", "a")
-    # nothing given and no earlier login; the mocked login never sets a token
-    login.side_effect = None
-    message = AstroPathCredentialsError.INVALID_CREDENTIALS_INPUT
-    with pytest.raises(AstroPathCredentialsError, match=re.escape(message)):
-        AstroDB()
+@pytest.mark.usefixtures("casjobs_session")
+def test_authentication_forwarding_when_constructing_and_reusing_astrodb(auth_session):
+    """AstroDB forwards credentials to login and child databases reuse its client."""
+    db = AstroDB(username="account", password="placeholder")
+    assert db.database == "apmifwsi001_DR2"
+    auth_session.login.assert_called_once_with("account", "placeholder")
+    db.load_db_session("wsi02")
+    assert db.wsi02 is not None
+    auth_session.login.assert_called_once()
+    reused = AstroDB(db_connection=db._casjobs_urllib3_pool, credential_filename="missing.txt")
+    assert reused.database == "apmifwsi001_DR2"
+    auth_session.login.assert_called_once()
 
 
 ALL_DATABASES = (*APDBWSICONST.PUBLIC_DATABASES, *APDBWSICONST.WSI_DATABASES)

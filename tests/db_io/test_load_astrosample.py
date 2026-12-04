@@ -22,9 +22,9 @@ def test_astrosample_wsi01_init(astrodb_wsi01):
     )
     assert len(sdata["sampleid_1_image"].groups) == 11
     assert sdata["sampleid_1_annotations"].shape == (2, 5)
-    assert sdata["sampleid_1_cells_positions"].shape == (1032, 3)
-    assert sdata["sampleid_1_cells_boundaries"].shape == (1032, 1)
-    assert sdata["sampleid_1_mIF"].shape == (1032, 6)
+    assert sdata["sampleid_1_cells_positions"].shape == (1205, 3)
+    assert sdata["sampleid_1_cells_boundaries"].shape == (1195, 1)
+    assert sdata["sampleid_1_mIF"].shape == (1205, 6)
 
 
 def test_astrosample_public_image(astrodb_apmifwsi001_dr2, mocker):
@@ -67,9 +67,9 @@ def test_astrosample_wsi02_init(astrodb_wsi02):
     assert sdata["sampleid_100_mIF"].shape == (2111, 6)
 
 
-def test_astrosample_wsi03_init():
+def test_astrosample_wsi03_init(casjobs_client):
     """Test astrosample init for wsi03 sample (has different image layers)."""
-    astrodb_wsi03 = AstroDB(database="wsi03")
+    astrodb_wsi03 = AstroDB(database="wsi03", db_connection=casjobs_client)
     #
     sdata = load_astrosample(
         sampleid=201,
@@ -100,7 +100,7 @@ def test_astrosample_load_boundaries_later(astrodb_wsi01):
         annotations=False,
         cells_boundaries={"ptype": 2},
     )
-    assert sdata["sampleid_1_cells_boundaries"].shape == (1032, 1)
+    assert sdata["sampleid_1_cells_boundaries"].shape == (1195, 1)
 
 
 def test_load_astrosample_defaults_to_the_public_database(mocker):

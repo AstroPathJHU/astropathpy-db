@@ -20,4 +20,7 @@ class WARN:
         "sampleid %s does not exist in %s, some methods may not workas expected."
     )
     #
-    CASJOBS_ERROR = ".*Authentication token is not defined.*"
+    CASJOBS_ERROR = (
+        r"^In Authentication\.getToken: "
+        r"(Authentication token is not defined:|Cannot find (token in )?system token file )"
+    )

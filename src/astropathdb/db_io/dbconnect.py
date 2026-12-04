@@ -12,7 +12,7 @@ use the ``SciScript-Python``.
 
 import contextlib
 import pathlib
-import warnings
+import ssl
 from collections.abc import Iterable, Sequence
 from concurrent import futures
 from http import HTTPStatus
@@ -20,24 +20,22 @@ from pathlib import Path
 from random import uniform
 from time import sleep, time
 
+import certifi
 import orjson
 import pandas as pd
+import truststore
 import urllib3
 from geopandas import GeoDataFrame
-from SciServer import Authentication, CasJobs
+from SciServer import CasJobs
 from SciServer.Config import CasJobsRESTUri, isSciServerComputeEnvironment
 from shapely import from_wkb, from_wkt
-from sidus.logging._log_constants import LOGDEFS
-from sidus.shared._constants import DCONST as SIDUSDCONST
 from sqlalchemy import MetaData, create_engine
 from sqlalchemy.dialects.mssql import dialect
 from sqlalchemy.sql.expression import ClauseElement
 
-from astropathdb.logging._log_constants import WARN
+from astropathdb.db_io.credentials import CredentialManager, active_token
 from astropathdb.logging.astropathdb_logging import astropathdb_logger
 from astropathdb.logging.exceptions import (
-    AstroPathCredentialsError,
-    AstroPathCredentialsFileNotFoundError,
     CasJobsConnectionError,
     CasJobsConnectionRefusedError,
     CasJobsFuturesConnectionError,
@@ -51,10 +49,10 @@ from astropathdb.shared._constants import (
     APDBREF,
     APDBWSICONST,
     CASJOBSDCONST,
-    FCONST,
     SQLINCONST,
     SQLQCONST,
 )
+from astropathdb.shared._docs import _docstring
 
 
 class CasJobsTask:
@@ -82,9 +80,7 @@ class CasJobsTask:
     def _token(self) -> str:
         """Gets the token and validates that it is not empty.
 
-        We ignore the token not defined warning because we want to
-        repass as an error if the token is not defined. Note that
-        we always require a token... for some reason ``CasJobs``
+        Note that we always require a token... for some reason ``CasJobs``
         will still pass the query and lets the server kick back
         an error in the ``executeQuery`` function.
 
@@ -94,10 +90,8 @@ class CasJobsTask:
         Raises:
             CasJobsLoginError: No SciServer login token is set.
         """
-        with warnings.catch_warnings():
-            warnings.filterwarnings(LOGDEFS.IGNORE, message=WARN.CASJOBS_ERROR)
-            token = Authentication.getToken()
-        if token is None or token == "":
+        token = active_token()
+        if token is None:
             raise CasJobsLoginError
         return token
 
@@ -147,8 +141,8 @@ class CasJobsTask:
         """Set the token and 'Accept' in :attr:`~.CasJobsTask._headers` for next requests.
 
         Args:
-            accept_format: The output format name. See
-                :meth:`~.SciBase.query` for the output formats.
+            accept_format: The output format name. See :meth:`~.SciBase.query` for the output
+                formats.
         """
         self._headers[CASJOBSDCONST.X_AUTH_TOKEN] = self._token
         self._headers[CASJOBSDCONST.ACCEPT] = self.__format_to_accept_header(accept_format)
@@ -202,6 +196,20 @@ class CasJobsTask:
         return responses
 
 
+def _tls_context() -> ssl.SSLContext:
+    """Build an SSL context trusting both the operating system store and ``certifi``.
+
+    Either store alone can lag a root certificate change, so requests verify against
+    the union of the two.
+    """
+    # The operating system store also covers roots an institution installs, such as an
+    # HTTPS-inspection CA. Check whether the Hopkins campus network inspects HTTPS; if it
+    # does not, the store only guards against certifi lagging a root change.
+    context = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    context.load_verify_locations(certifi.where())
+    return context
+
+
 class CasJobsUrllib3Client(CasJobsTask):
     """Execute queries against CasJobs RESTAPI using ``urllib3``.
 
@@ -218,11 +226,12 @@ class CasJobsUrllib3Client(CasJobsTask):
     http = urllib3.PoolManager(
         maxsize=30,
         block=True,
+        ssl_context=_tls_context(),
         retries=urllib3.Retry(
             total=15,
             backoff_factor=0.2,
             status_forcelist=[HTTPStatus.SERVICE_UNAVAILABLE],
-            allowed_methods=["POST"],
+            allowed_methods=[CASJOBSDCONST.POST],
             backoff_max=5,
             backoff_jitter=0.5,
         ),
@@ -232,6 +241,7 @@ class CasJobsUrllib3Client(CasJobsTask):
 
     Holds up to 30 connections and blocks when all are in use. 'Service Unavailable'
     (503) responses to POST requests are retried up to 15 times with jittered backoff.
+    Verifies TLS against the operating system's trust store and the ``certifi`` bundle.
     """
 
     def _validate_response(self, response: urllib3.BaseHTTPResponse) -> None:
@@ -275,8 +285,8 @@ class CasJobsUrllib3Client(CasJobsTask):
         Args:
             sql: The SQL query.
             context: The database context.
-            _format: The output format name. See
-                :meth:`~.SciBase.query` for the output formats.
+            _format: The output format name. See :meth:`~.SciBase.query` for the output
+                formats.
             _futures: Whether the request runs inside
                 :meth:`~.CasJobsUrllib3Client.execute_query_futures`. If ``True``,
                 reuses the headers already set and returns the first raw result set
@@ -301,9 +311,9 @@ class CasJobsUrllib3Client(CasJobsTask):
         else:
             sleep(uniform(0, 0.25))  # jitter to avoid collisions
         try:
-            tname = self.get_taskname("executeQuery")
+            tname = self.get_taskname(CASJOBSDCONST.EXECUTE)
             response = self.http.urlopen(
-                "POST",
+                CASJOBSDCONST.POST,
                 f"{CasJobsRESTUri}/contexts/{context}/query?TaskName={tname}",
                 body=self.format_data(sql, tname),
                 headers=self._headers,
@@ -445,22 +455,25 @@ def canonical_database_name(database: str) -> str:
         raise DatabaseNotValidError(database) from err
 
 
+@_docstring.interpd
 class SciBase:
-    """Base class for logging in to SciServer and querying the AstroPath databases.
+    """Authenticate to SciServer and query the AstroPath databases.
 
-    On initialization, logs in to SciServer with a ``username`` and ``password``, a
-    ``credential_filename``, or the default credentials file (see
-    :meth:`~.SciBase.sci_login`), then opens a :class:`~.CasJobsUrllib3Client`.
+    Opens a :class:`~.CasJobsUrllib3Client` using the process-wide identity selected
+    by :meth:`~.SciBase.sci_login`. Multiple instances share that identity. Supplying
+    an existing connection bypasses authentication.
 
     Args:
         database: The database to query by default, given in any letter case (see
             :func:`~.canonical_database_name`). Defaults to a public database.
-        username: The SciServer username.
-        password: The SciServer password.
-        credential_filename: The path to a .txt file with the SciServer username and
-            password on its first two lines.
-        db_connection: ``True`` to log in and open a new connection, or an existing
-            :class:`~.CasJobsUrllib3Client` to share its login and connection pool.
+        %{authentication_args}s
+        db_connection: ``True`` to authenticate and open a client, or an existing
+            :class:`~.CasJobsUrllib3Client` to reuse its connection pool.
+
+    Examples:
+        .. code-block:: python
+
+            db = SciBase(username="account", password=password)
     """
 
     def __init__(
@@ -526,70 +539,38 @@ class SciBase:
         """
         self.__database = canonical_database_name(value)
 
+    @_docstring.interpd
     def sci_login(
         self,
         username: str | None = None,
         password: str | None = None,
         *,
-        credential_filename: str | pathlib.Path | None = None,
+        credential_filename: str | Path | None = None,
     ) -> None:
-        """Log in to SciServer; call again to reset the login.
+        """Authenticate or reuse the process-wide SciServer session.
 
-        In a SciServer compute environment the existing login is used. Otherwise,
-        credentials are taken, in order, from ``username`` and ``password``, from
-        ``credential_filename``, or from ``scicreds/sciserver_creds.txt`` at the root
-        of a source checkout. If none are found, an earlier login is reused.
+        Automatic local discovery selects an environment token, the existing session,
+        a configured file, environment credentials, then ``scicreds/sciserver_creds.txt``
+        in a source checkout. Supply explicit credentials to reauthenticate after a
+        rejected query; a bare call may reuse the rejected session. Reused tokens
+        are not validated against the server. Compute uses its managed session only.
 
         Args:
-            username: The SciServer username.
-            password: The SciServer password.
-            credential_filename: The path to a .txt file with the SciServer username
-                and password on its first two lines.
+            %{authentication_args}s
 
         Raises:
-            AstroPathCredentialsFileNotFoundError: ``credential_filename`` is not a
-                file.
-            AstroPathCredentialsError: No credentials were found and no earlier login
-                exists.
+            AstroPathAuthenticationInputError: Inputs are invalid.
+            AstroPathCredentialsError: No complete credentials or token are available.
+            FileNotFoundError: A selected credential file does not exist.
+            AstroPathAuthenticationError: SciServer authentication failed.
+            CasJobsLoginError: No active token was obtained.
+
+        Examples:
+            .. code-block:: python
+
+                db.sci_login(username="account", password=password)
         """
-        if isSciServerComputeEnvironment():
-            return
-        #
-        # if username & password was provided use it to login.
-        #
-        if username is not None and password is not None:
-            Authentication.login(username, password)
-            return
-        #
-        # if credential_filename was provided use that.
-        #
-        if credential_filename is not None:
-            if isinstance(credential_filename, str):
-                credential_filename = pathlib.Path(credential_filename)
-            if not credential_filename.is_file():
-                raise AstroPathCredentialsFileNotFoundError(credential_filename)
-        else:  # or look in the default location for the file.
-            here = pathlib.Path(__file__).parent
-            credential_filename = here / APDBREF.CREDS_FILEPATH
-        #
-        # if creds file exists use it otherwise pass an error.
-        #
-        if credential_filename.is_file():
-            with Path.open(credential_filename, FCONST.READ_ONLY, encoding=FCONST.UTF_8) as f:
-                username = f.readline()
-                password = f.readline()
-            #
-            Authentication.login(
-                username.replace(FCONST.NEWLINE_CHAR, SIDUSDCONST.EMPTY_STRING).strip(),
-                password.replace(FCONST.NEWLINE_CHAR, SIDUSDCONST.EMPTY_STRING).strip(),
-            )
-        #
-        # finally check if we have already authenticated otherwise
-        # raise an error, could use _getToken() but this makes it
-        # easier to test.
-        #
-        if Authentication.token.value in (None, ""):
-            raise AstroPathCredentialsError
+        CredentialManager().login(username, password, credential_filename=credential_filename)
 
     @staticmethod
     def __sql_compile(sql: ClauseElement) -> str:
@@ -599,10 +580,7 @@ class SciBase:
             sql: The SQLAlchemy construct.
         """
         return str(
-            sql.compile(
-                dialect=dialect(),
-                compile_kwargs={SQLINCONST.LITERAL_BINDS: True},
-            )
+            sql.compile(dialect=dialect(), compile_kwargs={SQLINCONST.LITERAL_BINDS: True})
         )
 
     def __handle_sql(

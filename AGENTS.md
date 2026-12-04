@@ -35,7 +35,8 @@ It returns query results and lazily loaded images as `SpatialData` for analysis 
 
 ### Issue tracker
 
-Issues live as markdown files under `.agents/issues/<feature>/` in this repo. See
+Issues live as GitHub issues in the tracker repo `beng1290/astropathpy-db`, not in
+this repo; every `gh issue` command names it with `-R`. See
 `.agents/docs/issue-tracker.md`. When a spec or issue is named in a task, update the relevant spec or tickets before completing it.
 
 ### Triage labels
@@ -45,7 +46,7 @@ The five canonical roles with their default names: `needs-triage`, `needs-info`,
 
 ### Domain docs
 
-Single-context: `.agents/CONTEXT.md` plus `.agents/docs/adr/`. See
+Single-context: `.agents/GLOSSARY.md` plus `.agents/docs/adr/`. See
 `.agents/docs/domain.md`.
 
-Issues and specs are only created upon request. Review the referenced markdown files before editing or creating.
+Issues and specs are only created upon request. Review the referenced docs and issues before editing or creating.
