@@ -14,11 +14,11 @@ from sidus.tools._colors import validate_dataframe_cmap
 from sqlalchemy.dialects import mssql
 from sqlalchemy.orm import declarative_base
 
-from astropathdb.db_io.dbconnect import SciBase, canonical_database_name
-from astropathdb.db_io.sql import SQL
+from astropathdb.db_io.dbconnect import SciBase
+from astropathdb.db_io.sql import SQL, canonical_database_name
 from astropathdb.logging.astropathdb_logging import astropathdb_logger
 from astropathdb.logging.exceptions import InvalidPhenotypeFilterError
-from astropathdb.shared._constants import APDBTCONST, APDBWSICONST, SQLTYPECONST
+from astropathdb.shared._constants import APDBREF, APDBTCONST, APDBWSICONST, SQLTYPECONST
 from astropathdb.shared._docs import _docstring
 from astropathdb.shared._geoalchemy2_patch import select_dialect_admin, select_dialect_types
 
@@ -663,13 +663,19 @@ class WsiSchema(SciBase):
 class WsiMirror(SciBase):
     """Class to mirrors tables utility tables from the database and allow caching.
 
+    The :attr:`~.SciBase.database` is always the registered spelling of its name (see
+    :func:`~.canonical_database_name`).
+
     Args:
         %{SciBase:args}s
         **kwargs: Keyword arguments for :class:`.SciBase`.
+
+    Raises:
+        DatabaseNotValidError: ``database`` is not a registered database.
     """
 
-    def __init__(self, *args, **kwargs) -> None:
-        super().__init__(*args, **kwargs)
+    def __init__(self, database: str = APDBREF.DEFAULT_DATABASE, *args, **kwargs) -> None:
+        super().__init__(canonical_database_name(database), *args, **kwargs)
         self.__cellmeta = CellMeta(
             database=self.database, db_connection=self._casjobs_urllib3_pool
         )
@@ -749,7 +755,7 @@ class WsiMirror(SciBase):
 
     def _database_setter(self, value: str) -> None:
         """Remove all table properties when switching to a new database."""
-        super()._database_setter(value)
+        super()._database_setter(canonical_database_name(value))
         self.cellmeta.database = self.database
         self.metadata.database = self.database
         self.schema.database = self.database
