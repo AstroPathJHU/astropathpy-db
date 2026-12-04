@@ -22,6 +22,7 @@ import astropathdb
 from sidus.shared._docs import _docstring as sdocs
 
 _original_resolve_annotation = _astroid_utils._resolve_annotation
+PKG_PREFIX = f"{astropathdb.__name__}."
 
 
 def _resolve_annotation(annotation: astroid.nodes.NodeNG) -> str:
@@ -121,11 +122,10 @@ def sphinx_elements_to_skip(app, what, name, obj, skip, options):  # noqa: ARG00
     ):
         docs_logger(f"Skipping module {name}", "info", what, name, obj)
         return True
-    if (
-        what in sdocs.INHERITED_ELEMENTS_TO_SKIP
-        and obj.inherited
-        and ("._" in name or name.endswith("with_traceback"))
-    ) or any(what == a and name.endswith(b) for a, b in sdocs.NAMES_TO_SKIP):
+    if obj.inherited and (
+        not obj.obj["inherited_from"]["full_name"].startswith(PKG_PREFIX)
+        or (what in sdocs.INHERITED_ELEMENTS_TO_SKIP and obj.name.startswith("_"))
+    ):
         return True
     return skip
 
