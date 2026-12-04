@@ -2,6 +2,7 @@
 
 import numpy as np
 import pandas as pd
+import pytest
 from anndata import AnnData
 
 from astropathdb import analysis as al
@@ -79,3 +80,21 @@ def test_expression_histogram_from_sdata_uses_the_table_name():
     hist = al.get_expression_histogram(sdata=sdata, table_name="sampleid_19_mIF")
     assert list(hist.columns) == ["midpoints", "density", "counts"]
     assert hist["counts"].sum() == 200
+
+
+def test_expression_histogram_from_sdata_validates_the_opal():
+    """A suffix of a column resolves as for a database, and an unknown opal raises."""
+    expression = np.random.default_rng(0).uniform(0.1, 5, size=(200, 2))
+    table = AnnData(X=expression, var=pd.DataFrame(index=["cmembrane520", "cmembrane540"]))
+    sdata = {"sampleid_19_mIF": table}
+    #
+    full_name = al.get_expression_histogram(
+        sdata=sdata, table_name="sampleid_19_mIF", opal="cmembrane540"
+    )
+    suffix = al.get_expression_histogram(sdata=sdata, table_name="sampleid_19_mIF", opal="540")
+    pd.testing.assert_frame_equal(suffix, full_name)
+    default = al.get_expression_histogram(sdata=sdata, table_name="sampleid_19_mIF")
+    assert not default.equals(suffix)
+    #
+    with pytest.raises(ValueError, match=r"opal input .* is not valid"):
+        al.get_expression_histogram(sdata=sdata, table_name="sampleid_19_mIF", opal="nothing")
