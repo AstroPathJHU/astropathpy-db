@@ -8,6 +8,7 @@ import re
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+from types import SimpleNamespace
 
 import pandas as pd
 import pytest
@@ -19,7 +20,11 @@ from sqlalchemy.dialects import mssql
 
 from astropathdb import AstroDB
 from astropathdb.db_io.build_astrodb import LoadDBSession
-from astropathdb.db_io.dbconnect import CasJobsUrllib3Client, canonical_database_name
+from astropathdb.db_io.dbconnect import (
+    CasJobsUrllib3Client,
+    SciBase,
+    canonical_database_name,
+)
 from astropathdb.logging import astropathdb_logger
 from astropathdb.logging.exceptions import (
     AstroPathCredentialsError,
@@ -290,6 +295,24 @@ def test_astrodb_init_raises_for_an_unknown_database(offline_astrodb):
     """An unknown database name raises when the connection is built."""
     with pytest.raises(DatabaseNotValidError):
         offline_astrodb(database="wsi99")
+
+
+def test_astrodb_takes_the_database_positionally_and_logs_in_once(mocker):
+    """Without ``db_connection``, the one login and its pool serve the ORM of the database."""
+    login = mocker.patch.object(SciBase, "sci_login")
+    pool = mocker.patch("astropathdb.db_io.dbconnect.CasJobsUrllib3Client").return_value
+    session = mocker.patch(
+        "astropathdb.db_io.build_astrodb.LoadDBSession",
+        side_effect=lambda *_, db, **__: SimpleNamespace(db=db),
+    )
+    db = AstroDB("WSI01")
+    assert db.database == "wsi01"
+    login.assert_called_once_with(None, None, credential_filename=None)
+    session.assert_called_once()
+    assert session.call_args.args == ()
+    assert session.call_args.kwargs == {"db": "wsi01", "db_connection": pool}
+    assert db.wsi01.db == "wsi01"
+    assert db._casjobs_urllib3_pool is pool
 
 
 def schema_query_result(*columns):

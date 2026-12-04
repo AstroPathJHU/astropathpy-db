@@ -837,9 +837,6 @@ class AstroDB(WsiMirror, SQL):
         #
         super().__init__(*args, **kwargs)
         #
-        if "db_connection" not in kwargs:
-            self._create_db_attr(*args, **kwargs)
-        #
         self.load_db_session(db=self.database)
 
     def _database_setter(self, value: str) -> None:
@@ -870,27 +867,15 @@ class AstroDB(WsiMirror, SQL):
         if not hasattr(self, db) or reload:
             self._create_db_attr(db=db, **kwargs)
 
-    def _create_db_attr(self, *args, db: str | None = None, **kwargs) -> None:
-        """Private method for an ORM mapping of ``db``, accepting positional args.
-
-        The ORM attribute will be named by the ``db`` specified.
-
-        Only generates the ORM attribute if it did not previously
-        exist. Will default to the active :attr:`~.AstroDB.database`
-        if no ``db`` is provided.
+    def _create_db_attr(self, db: str, **kwargs) -> None:
+        """Private method for an ORM mapping of ``db``, stored as a named attribute.
 
         Args:
-            *args: Positional arguments to pass to the database connection.
-            db: The database to load a new session for (Defaults to the
-                :attr:`~.AstroDB.database` attribute value).
+            db: The registered name of the database to load a new session for.
             **kwargs: Additional keyword arguments to pass to the database
                 connection.
         """
-        db = self.database if db is None else canonical_database_name(db)
-        #
-        session = LoadDBSession(
-            *args, db=db, db_connection=self._casjobs_urllib3_pool, **kwargs
-        )
+        session = LoadDBSession(db=db, db_connection=self._casjobs_urllib3_pool, **kwargs)
         setattr(self, db, session)
 
     def update_ptype_filter(self, ptype: Mapping[str, Any] = MappingProxyType({})) -> dict:
