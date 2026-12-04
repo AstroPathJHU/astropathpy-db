@@ -1,6 +1,5 @@
 """Connection-related exceptions."""
 
-import pathlib
 from typing import Any, ClassVar
 
 from astropathdb.logging.exceptions._base import AstroPathError
@@ -92,17 +91,6 @@ class CasJobsConnectionRefusedError(AstroPathConnectionError, ConnectionRefusedE
         super().__init__(self.STALE_ERROR % (status_code, datas))
 
 
-class AstroPathCredentialsFileNotFoundError(AstroPathConnectionError, FileNotFoundError):
-    """Credential file input could not be identified."""
-
-    CREDENTIALS_FILE_NOT_FOUND: ClassVar[str] = (
-        "[credential_filename] passed but file does not exist: %s"
-    )
-
-    def __init__(self, file_name: str | pathlib.Path) -> None:
-        super().__init__(self.CREDENTIALS_FILE_NOT_FOUND % str(file_name))
-
-
 class AstroPathCredentialsError(AstroPathConnectionError):
     """Credentials were invalid."""
 
@@ -113,3 +101,44 @@ class AstroPathCredentialsError(AstroPathConnectionError):
 
     def __init__(self) -> None:
         super().__init__(self.INVALID_CREDENTIALS_INPUT)
+
+
+class AstroPathAuthenticationInputError(AstroPathConnectionError, ValueError):
+    """Authentication inputs do not identify one usable source."""
+
+    INPUT_ERROR: ClassVar[str] = "Authentication input is invalid: %s"
+
+    def __init__(self, reason: str) -> None:
+        super().__init__(self.INPUT_ERROR, reason)
+
+
+class AstroPathAuthenticationError(AstroPathConnectionError):
+    """SciServer authentication failed without exposing the upstream response."""
+
+    AUTHENTICATION_ERROR: ClassVar[str] = (
+        "SciServer authentication failed. Check the selected credentials or token."
+    )
+
+    def __init__(self) -> None:
+        super().__init__(self.AUTHENTICATION_ERROR)
+
+
+class AstroPathCredentialDependencyError(AstroPathConnectionError):
+    """A credential feature requires an unavailable dependency or backend."""
+
+    DEPENDENCY_ERROR: ClassVar[str] = "Credential dependency unavailable: %s"
+
+    def __init__(self, reason: str) -> None:
+        super().__init__(self.DEPENDENCY_ERROR, reason)
+
+
+class AstroPathCredentialStorageError(AstroPathConnectionError):
+    """An authorized keyring write failed after authentication."""
+
+    STORAGE_ERROR: ClassVar[str] = (
+        "Could not save credentials to keyring; the session is authenticated. "
+        "The token was not exported to the environment."
+    )
+
+    def __init__(self) -> None:
+        super().__init__(self.STORAGE_ERROR)

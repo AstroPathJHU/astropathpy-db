@@ -146,11 +146,10 @@ class ExpressionHistogram(AnalysisBase):
         opal_cols: list[str] | None = None,
         **kwargs,
     ) -> None:
-        super().__init__(*args, **kwargs)
+        super().__init__(*args, table_name=table_name, **kwargs)
         self._opal = opal
         self._epsilon = epsilon
         self._step_size = step_size
-        self._table_name = table_name
         self._opal_cols = opal_cols
 
     def build_and_run_query(self) -> None:
@@ -218,7 +217,9 @@ class ExpressionHistogram(AnalysisBase):
         """Build the histogram from spatialdata object."""
         filtered_adata = self._filter_sdata(self.sdata[self._table_name])
         #
-        self._opal = self._validate_opal_input(self._opal, filtered_adata.var.index.tolist())
+        self._opal = self._validate_opal_input(
+            self._opal, self._table_name, filtered_adata.var.index.tolist()
+        )
         ind = filtered_adata.var.index.get_loc(self._opal)
         hist_input = np.log(filtered_adata.X[:, ind] + self._epsilon)
         #

@@ -86,7 +86,7 @@ class AstroSample(AstroDB):
             sampleid=sampleid,
         )
         #
-        for key in astrodb.wsi_dbs_metadata:
+        for key in (*astrodb.public_dbs_metadata, *astrodb.wsi_dbs_metadata):
             if hasattr(astrodb, key):
                 setattr(inst, key, getattr(astrodb, key))
         #
@@ -420,7 +420,7 @@ def load_astrosample(
     followed by a unique element description. The package will
     use the specifier and element description for referencing the elements
     later. Examples of some common labels are provided in the
-    :func:`~sidus.tools.sdata_utils.helpers.lookup_element` method which can be
+    :func:`~sidus.utils.sdata_utils.lookup_element` method which can be
     used to lookup items in one of the elements for a sample (ex\\:
     :attr:`~spatialdata.SpatialData.images`,
     :attr:`~spatialdata.SpatialData.shapes`,
@@ -440,7 +440,7 @@ def load_astrosample(
             If not provided an instance will be created using the
             ``sciserver_creds.txt`` file.
         database: The database context that contains the sample. By default
-            we use the 'wsi01' database context. If providing an ``astrodb``
+            we use the 'apmifwsi001_DR2' database context. If providing an ``astrodb``
             this variable is not used, be sure the context of the ``astrodb``
             input specifies the appropriate database.
         image: Load image data into the object (Defaults to ``True``).
@@ -491,7 +491,7 @@ def load_astrosample(
     else:
         new_sdata = False
     #
-    database = APDBREF.WSI01 if database is None else database
+    database = APDBREF.DEFAULT_DATABASE if database is None else database
     astrodb = AstroDB(database=database) if astrodb is None else astrodb
     #
     astrosample = AstroSample.from_astrodb(sdata=sdata, astrodb=astrodb, sampleid=sampleid)

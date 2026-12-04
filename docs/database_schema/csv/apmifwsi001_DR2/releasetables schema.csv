@@ -1,0 +1,4 @@
+name, type, length, description
+schemaname, nvarchar, 1024, "The schema of the table."
+tablename, nvarchar, 1024, "The name of the table."
+nrows, bigint, 8, "The number of rows in the table."

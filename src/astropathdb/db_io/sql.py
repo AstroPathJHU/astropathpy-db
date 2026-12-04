@@ -18,7 +18,7 @@ from sqlalchemy.sql.selectable import Select
 
 from astropathdb.shared._docs import _docstring
 
-from .dbconnect import SciBase
+from .dbconnect import SciBase, canonical_database_name
 
 AP_FILTER_SPEC = "_filter"
 
@@ -261,7 +261,8 @@ class SQL(SciBase):
         ``obj.select('sampleid', 'cellid', table_name = 'celltag')``. This
         may become simpler for longer queries than the fully qualified
         version\\:
-        ``obj.select(obj.wsi01.celltag.sampleid, obj.wsi01.celltag.cellid)``.
+        ``obj.select(obj.apmifwsi001_DR2.celltag.sampleid,
+        obj.apmifwsi001_DR2.celltag.cellid)``.
 
         Warning:
             If the attribute for the ``context`` does not exist
@@ -271,13 +272,14 @@ class SQL(SciBase):
             *columns: Positional arguments are interpretted list of columns to
                 be selected in the database (e.g. ``'sampleid', 'ptype'``) or a
                 declarative base object for a table (e.g.
-                ``obj.wsi01.celltag.sampleid, obj.wsi01.celltag.cellid``).
+                ``obj.apmifwsi001_DR2.celltag.sampleid,
+                obj.apmifwsi001_DR2.celltag.cellid``).
             table_name: The table name to query as either the mapping object
-                (e.g. ``table_name=obj.wsi01.celltag``) or as text
+                (e.g. ``table_name=obj.apmifwsi001_DR2.celltag``) or as text
                 (e.g. ``table_name='celltag'``).
             context: The database context to query as either the mapping object
-                (e.g. ``context=obj.wsi01``) or as text
-                (e.g. ``context='wsi01'``) (defaults to
+                (e.g. ``context=obj.apmifwsi001_DR2``) or as text
+                (e.g. ``context='apmifwsi001_DR2'``) (defaults to
                 :attr:`~.SciBase.database` attribute of the object).
 
         .. seealso::
@@ -312,8 +314,8 @@ class SQL(SciBase):
 
         Args:
             context: The database context to query as either the mapping object
-                (e.g. ``context=obj.wsi01``) or as text
-                (e.g. ``context='wsi01'``) (defaults to
+                (e.g. ``context=obj.apmifwsi001_DR2``) or as text
+                (e.g. ``context='apmifwsi001_DR2'``) (defaults to
                 :attr:`~.SciBase.database` attribute of the object).
 
         Returns:
@@ -327,7 +329,7 @@ class SQL(SciBase):
         if context is None:
             return getattr(self, self.database)
         if isinstance(context, str):
-            return getattr(self, context)
+            return getattr(self, canonical_database_name(context))
         return context
 
     def get_table(
@@ -343,12 +345,12 @@ class SQL(SciBase):
 
         Args:
             table_name: The table name to query as either the mapping object
-                (e.g. ``table_name=obj.wsi01.celltag``) or as text
+                (e.g. ``table_name=obj.apmifwsi001_DR2.celltag``) or as text
                 (e.g. ``table_name='celltag'``). If a string is passed the
                 ORM object is looked up in the class.
             context: The database context to query as either the mapping object
-                (e.g. ``context=obj.wsi01``) or as text
-                (e.g. ``context='wsi01'``). If a string is passed the
+                (e.g. ``context=obj.apmifwsi001_DR2``) or as text
+                (e.g. ``context='apmifwsi001_DR2'``). If a string is passed the
                 ORM object is looked up in the class. (defaults to
                 :attr:`~.SciBase.database` attribute of the object).
 
@@ -495,11 +497,11 @@ class SQL(SciBase):
         Args:
             *columns: Positional arguments are interpretted list of columns to
                 be selected in the database (e.g. ('sampleid', 'ptype')) or a
-                declarative base object for a table (e.g. obj.wsi01.celltag).
+                declarative base object for a table (e.g. obj.apmifwsi001_DR2.celltag).
                 The latter would return all columns in the provided table.
                 By default the "sampleid" column is always added.
             table_name: The table name to query as either the mapping object
-                (e.g. ``table_name=obj.wsi01.celltag``) or as text
+                (e.g. ``table_name=obj.apmifwsi001_DR2.celltag``) or as text
                 (e.g. ``table_name='celltag'``).
             where: Provide a custom 'where' clause to filter the table. This
                 is passed to :meth:`~sqlalchemy.sql.expression.Select.where`

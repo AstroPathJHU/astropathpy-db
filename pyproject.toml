@@ -17,16 +17,22 @@ requires-python = ">=3.12, <3.14"
 license = {file = "LICENSE"}
 readme = "README.md"
 dependencies = [
-    "geoalchemy2>=0.18",
+    "certifi >= 2023.7.22",
+    "esda >= 2.10.0",
+    "geoalchemy2 >= 0.18.0",
+    "libpysal >= 4.12.0",
+    "python-dotenv >= 0.21.0",
     "SciServer @ git+https://github.com/sciserver/SciScript-Python.git/#egg=pkg&subdirectory=py3",
-    "segment.anything",
+    "segment.anything >= 1.0",
     "sidus @ git+https://github.com/AstroPathJHU/sidus.git@dev",
-    "sqlalchemy>=2.0.31",
-    "torchvision",
-    "urllib3>=2",
+    "sqlalchemy >= 2.0.31",
+    "torchvision >= 0.21.0",
+    "truststore >= 0.9.1",
+    "urllib3 >= 2.0.2",
 ]
 
 [project.optional-dependencies]
+keyring = ["keyring >= 22.4.0"]
 jupyter = [
     "ipykernel >= 6.29.0",
     "ipython >= 8.6.0",
@@ -62,12 +68,14 @@ test = [
     "pylint >= 4.0.6",
     "pylint-pydantic >= 0.4.0",
     "pylint-pytest >= 1.1.8",
-    "pytest >= 8.2.0",
+    "pytest >= 8.2.0, < 9.2.0",
     "pytest-cov >= 6.0.0",
     "pytest-datafiles >= 3.0.0",
     "pytest-mock >= 3.14.0",
-    "pytest-recording >= 0.13.0",
+    "pytest-recording >= 0.11.0",
     "ruff >= 0.15.8",
+    "trustme >= 0.8.0",
+    "vcrpy >= 8.3.0",
 ]
 
 dev = [
@@ -96,6 +104,11 @@ allow-direct-references = true
 filterwarnings = [
     "error",
     'ignore:Call to deprecated class Scaler.', # ome_zarr
+    "ignore:The 'future.infer_string' option is deprecated", # geopandas, anndata on pandas >= 3.1
+    "ignore: The 'lsuffix' and 'rsuffix' keywords in DataFrame.join are deprecated", # geopandas, anndata on pandas >= 3.1
+    "ignore: The 'mode.chained_assignment' option is deprecated. It has had no effect since pandas 3.0",
+    "ignore:The inplace keyword in DataFrame.set_index is deprecated::scanpy", # scanpy dendrogram on pandas >= 3.1
+    "ignore:DataTree.ds is deprecated:FutureWarning:spatialdata", # spatialdata <= 0.9.0 on xarray >= 2026.12
 ]
 log_cli = true
 log_cli_level = "INFO"

@@ -10,7 +10,7 @@ from sidus.shared._constants import DCONST
 class APDBREF:
     """defaults for database things."""
 
-    WSI01: ClassVar[str] = "wsi01"
+    DEFAULT_DATABASE: ClassVar[str] = "apmifwsi001_DR2"
     SQL_QUERY: ClassVar[str] = DCONST.EMPTY_STRING
 
     CREDS_FILEPATH: ClassVar[str] = "../../../scicreds/sciserver_creds.txt"

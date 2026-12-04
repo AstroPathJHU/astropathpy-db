@@ -1,0 +1,5 @@
+name, type, length, description
+sampleid, int, 4, "The id used in the database for this sample's data."
+c1, bigint, 8, "The cellid for cell 1 in the pair."
+c2, bigint, 8, "The cellid for cell 2 in the pair."
+dist, float, 8, "The distance between the two cell centers."

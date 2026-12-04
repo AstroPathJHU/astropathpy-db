@@ -7,13 +7,15 @@ Every CasJobs request in a session is recorded to, or replayed from, one cassett
 already be in the cassette, so the suite runs without SciServer credentials. Refresh the
 cassette against the live database with::
 
-    uv run pytest --record-mode=rewrite --username <user> --password <password>
+    uv run pytest --record-mode=rewrite
 
 Run against the live database without touching the cassette with::
 
-    uv run pytest --disable-recording --username <user> --password <password>
+    uv run pytest --disable-recording
 
-Credentials may also be given as ``SCISERVER_USERNAME`` / ``SCISERVER_PASSWORD``.
+Both resolve credentials through ``CredentialManager``, which reads the ``ASTROPATHDB_*``
+variables and the local ``scicreds`` file. Passing ``--username`` / ``--password``, or
+setting ``SCISERVER_USERNAME`` / ``SCISERVER_PASSWORD``, overrides that search.
 """
 
 import matplotlib as mpl
@@ -24,6 +26,7 @@ import logging
 import os
 import threading
 from pathlib import Path
+from types import SimpleNamespace
 from urllib.parse import urlparse
 
 import matplotlib.pyplot as plt
@@ -34,6 +37,7 @@ from urllib3.response import HTTPResponse
 from vcr.stubs import VCRHTTPResponse
 
 from astropathdb import AstroDB
+from astropathdb.db_io.credentials import CredentialManager
 from astropathdb.db_io.dbconnect import CasJobsUrllib3Client
 
 CASSETTE = Path(__file__).parent / "cassettes" / "casjobs.yaml"
@@ -84,18 +88,20 @@ def password(request):
     return request.config.getoption("--password")
 
 
-@pytest.fixture(scope="session", autouse=True)
+@pytest.fixture(scope="session")
 def casjobs_session(username, password, record_mode, disable_recording):
     """Log in to SciServer, then record or replay every CasJobs request of the session.
 
-    As an autouse session fixture this runs before every other session fixture. The
-    login happens before the cassette opens and the login host is ignored, so credentials
-    never enter the cassette. Without credentials a placeholder token lets requests be
-    built and served from the cassette. Requests are matched on their body because every
-    query posts to the same URL, and each distinct request is stored once.
+    Only database fixture consumers request this session. Recording and live runs resolve
+    credentials through ``CredentialManager``, which searches its own sources when none are
+    given on the command line. The login happens before the cassette opens and the login
+    host is ignored, so credentials never enter the cassette. Replay needs none: a
+    placeholder token lets requests be built and served from the cassette. Requests are
+    matched on their body because every query posts to the same URL, and each distinct
+    request is stored once.
     """
-    if username and password:
-        Authentication.login(username, password)
+    if disable_recording or record_mode != "none":
+        CredentialManager().login(username or None, password or None)
     else:
         Authentication.setToken("offline")
     #
@@ -127,11 +133,15 @@ def casjobs_session(username, password, record_mode, disable_recording):
             return urlopen(*args, **kwargs)
 
     CasJobsUrllib3Client.http.urlopen = locked_urlopen
+    #
+    # The cassette stays open for the whole session, so vcr keeps urllib3 patched after the
+    # first database test; localhost is ignored to leave the TLS trust tests' server alone.
     recorder = vcr.VCR(
         record_mode=record_mode,
         match_on=["method", "uri", "body"],
         filter_headers=["X-Auth-Token"],
         ignore_hosts=[urlparse(Config.AuthenticationURL).hostname],
+        ignore_localhost=True,
         decode_compressed_response=True,
     )
     CASSETTE.parent.mkdir(exist_ok=True)
@@ -142,7 +152,7 @@ def casjobs_session(username, password, record_mode, disable_recording):
 
 
 @pytest.fixture(scope="session")
-def casjobs_client():
+def casjobs_client(casjobs_session):  # noqa: ARG001 - request cassette lifetime
     """The CasJobs client shared by every database connection in the session."""
     return CasJobsUrllib3Client()
 
@@ -157,3 +167,34 @@ def astrodb_wsi01(casjobs_client):
 def astrodb_wsi02(casjobs_client):
     """An AstroDB connection to wsi02."""
     return AstroDB(database="wsi02", db_connection=casjobs_client)
+
+
+@pytest.fixture(scope="session")
+def astrodb_apmifwsi001_dr2(casjobs_client):
+    """An AstroDB connection to the public database apmifwsi001_DR2."""
+    return AstroDB(database="apmifwsi001_DR2", db_connection=casjobs_client)
+
+
+@pytest.fixture(scope="session")
+def astrodb_apmifwsi011_dr3(casjobs_client):
+    """An AstroDB connection to the public database apmifwsi011_DR3."""
+    return AstroDB(database="apmifwsi011_DR3", db_connection=casjobs_client)
+
+
+@pytest.fixture
+def offline_astrodb(mocker):
+    """Build AstroDB objects without a login or a query.
+
+    Calling it with the arguments of ``AstroDB`` returns the object and the mock that
+    stands in for ``LoadDBSession``. Each ORM it loads is a namespace whose ``db`` is the
+    name that the ORM was loaded for.
+    """
+
+    def build(*args, **kwargs):
+        session = mocker.patch(
+            "astropathdb.db_io.build_astrodb.LoadDBSession",
+            side_effect=lambda *_, db, **__: SimpleNamespace(db=db),
+        )
+        return AstroDB(*args, db_connection=mocker.Mock(), **kwargs), session
+
+    return build

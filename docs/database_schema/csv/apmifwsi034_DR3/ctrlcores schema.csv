@@ -1,0 +1,9 @@
+name, type, length, description
+ncore, int, 4, "A core id defined in the database"
+project, int, 4, "A numeric project identifier unique to each set of batches.  Patients can be in multiple projects but slides are typically  in a single project."
+cohort, int, 4, "A numeric cohort identifier. Patients can be in multiple  projects but not typically multiple cohorts. "
+tma, int, 4, "A unique identifier for the control TMA."
+cx, int, 4, "The x grid coordinate for the control TMA."
+cy, int, 4, "The y grid coordinate for the control TMA."
+core, varchar, 1024, "The core id from the image name for the control TMA."
+tissue, varchar, 1024, "The tissue type for the control TMA core."

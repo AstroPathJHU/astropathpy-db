@@ -63,8 +63,11 @@ clinical:
     short_description: >- 
         The clinical data for each sample in the project.
     long_description: >- 
-        Note, not all clinical tables contain the sampleid, use the ``Samples`` 
-        table to pair the ``slideids`` to their ``sampleids``.
+        Note, not all clinical tables contain the sampleid, use the ``Samples``
+        table to pair the ``slideids`` to their ``sampleids``. The clinical table
+        of the public databases is keyed by the ``astroid`` and has the
+        ``sampleid`` of each sample. The other columns differ between the
+        databases.
 
 cohort:
     short_description: >- 
@@ -130,6 +133,15 @@ griddefinition:
 gridgeometry:
     short_description: >- 
         The tissue annotations in a specified ``zoomC`` grid.
+
+hotspotcd8:
+    short_description: >- 
+        The high powered fields (HPFs) of each sample ranked by the density of CD8 cells.
+    long_description: >- 
+        The HPF with the most CD8 cells per area has the rank 1. Only HPFs with at 
+        least 25% of their area in the good tissue annotation and with some tumor 
+        are ranked. Rows with an ``hpfid`` of 0 fill the percentiles (``p``) at 
+        which a sample has no HPF.
 
 hpf:
     short_description: >- 
@@ -205,7 +217,7 @@ qptiff:
 
 randomcell:
     short_description: >- 
-        A random field of cells for each sample across the ``wsi`` databases.
+        A random field of cells for each sample.
     long_description: >- 
         Because we know the cells & area of the random field we can use 
         this random field to approximate areas of interest. We can also 
@@ -216,6 +228,15 @@ rect:
     short_description: >- 
         NA
 
+releaseinfo:
+    short_description: >- 
+        A table with one row about the release that the database holds: its dataset, 
+        release, source database, AstroPath version, number of samples and status.
+
+releasetables:
+    short_description: >- 
+        The number of rows of every table of the database.
+
 responders:
     short_description: >- 
         A table of the ``sampleids`` and their response to therapy status.
@@ -224,12 +245,18 @@ responders:
 
 samples:
     short_description: >- 
-        The samples table contains the ``sampleid`` and ``slideid`` pairing.
+        The samples table contains the ``sampleid`` and ``slideid`` pairing, and the
+        ``astroid`` in the public databases.
     long_description: >- 
         This table may also contain project and cohort information depending 
         on the project. Slides are distingished throughout the database by the 
         sampleid and SlideID during preprocessing.
         
+samplestats:
+    short_description: >- 
+        The dataset statistics of each sample: the numbers of fields and cells, the 
+        pixels acquired and unmixed, and the tissue areas in mm^2.
+
 slides:
     short_description: >- 
         A table that includes the ``sampleid``, ``slideid`` and ``redcap`` translation.

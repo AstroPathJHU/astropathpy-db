@@ -1,0 +1,157 @@
+# On a dev → main PR, pins the sidus requirement to @main, runs the suite on the pinned lock,
+# and commits the pin to dev; after the merge, flips dev back to sidus @dev.
+# Loop guard: the pin commit re-triggers this workflow, and prepare stops when pyproject
+# already pins sidus @main.
+# Needs the secret SSH_PRIVATE_KEY_ASTROPATHPYDB, the private half of a write-access deploy key
+# on this repository. Each push offers only that key, never the sidus key in ssh-agent.
+name: Pin sidus to main
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, closed]
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    if: >-
+      github.event.action != 'closed'
+      && github.head_ref == 'dev'
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    outputs:
+      needed: ${{ steps.check.outputs.needed }}
+    steps:
+    - name: Checkout PR head
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        ref: ${{ github.event.pull_request.head.sha }}
+    - name: Check whether sidus is already pinned to main
+      id: check
+      run: |
+        if grep -qF '"sidus @ git+https://github.com/AstroPathJHU/sidus.git@main",' pyproject.toml; then
+          echo "sidus is already pinned to main."
+          echo "needed=false" >> "$GITHUB_OUTPUT"
+        else
+          echo "needed=true" >> "$GITHUB_OUTPUT"
+        fi
+    - name: Setup env - Python 3.12
+      if: steps.check.outputs.needed == 'true'
+      uses: ./.github/actions/setup-astropathdb
+      with:
+        python-version: "3.12"
+        ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY_SIDUS }}
+    - name: Pin sidus to main
+      if: steps.check.outputs.needed == 'true'
+      uses: ./.github/actions/pin-sidus
+      with:
+        ref: main
+    - name: Upload pinned files
+      if: steps.check.outputs.needed == 'true'
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: sidus-main-pin
+        path: |
+          pyproject.toml
+          uv.lock
+        if-no-files-found: error
+
+  test:
+    needs: prepare
+    if: needs.prepare.outputs.needed == 'true'
+    runs-on: ${{ matrix.os }}
+    env:
+      MPLBACKEND: Agg
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: ["3.12", "3.13"]
+    steps:
+    - name: Checkout PR head
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        ref: ${{ github.event.pull_request.head.sha }}
+    - name: Overlay pinned files
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: sidus-main-pin
+    - name: Setup env - Python ${{ matrix.python-version }}
+      uses: ./.github/actions/setup-astropathdb
+      with:
+        python-version: ${{ matrix.python-version }}
+        ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY_SIDUS }}
+    - name: Install dependencies
+      run: uv sync --locked --no-default-groups --group test
+    - name: run pytest
+      run: uv run --locked pytest
+
+  commit:
+    needs: [prepare, test]
+    if: needs.prepare.outputs.needed == 'true'
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout dev
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        ref: dev
+        ssh-key: ${{ secrets.SSH_PRIVATE_KEY_ASTROPATHPYDB }}
+    - name: Check that dev is still the PR head
+      id: head
+      env:
+        PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      run: |
+        if [[ "$(git rev-parse HEAD)" != "$PR_HEAD_SHA" ]]; then
+          echo "::notice::dev moved past $PR_HEAD_SHA; the run for the newer push pins sidus instead."
+          echo "current=false" >> "$GITHUB_OUTPUT"
+        else
+          echo "current=true" >> "$GITHUB_OUTPUT"
+        fi
+    - name: Overlay pinned files
+      if: steps.head.outputs.current == 'true'
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: sidus-main-pin
+    - name: Commit and push the pin
+      if: steps.head.outputs.current == 'true'
+      run: |
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git add pyproject.toml uv.lock
+        git commit -m "pin sidus to main for release"
+
+        ssh_command="$(git config --get core.sshCommand)"
+        GIT_SSH_COMMAND="$ssh_command -o IdentitiesOnly=yes" git push origin HEAD:dev
+
+  flip-back:
+    if: >-
+      github.event.action == 'closed'
+      && github.event.pull_request.merged
+      && github.head_ref == 'dev'
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout dev
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        ref: dev
+        ssh-key: ${{ secrets.SSH_PRIVATE_KEY_ASTROPATHPYDB }}
+    - name: Setup env - Python 3.12
+      uses: ./.github/actions/setup-astropathdb
+      with:
+        python-version: "3.12"
+        ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY_SIDUS }}
+    - name: Pin sidus to dev
+      uses: ./.github/actions/pin-sidus
+      with:
+        ref: dev
+    - name: Commit and push the flip back
+      run: |
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git add pyproject.toml uv.lock
+        git commit -m "track sidus dev again"
+
+        ssh_command="$(git config --get core.sshCommand)"
+        GIT_SSH_COMMAND="$ssh_command -o IdentitiesOnly=yes" git push origin HEAD:dev

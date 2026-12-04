@@ -13,9 +13,9 @@ from sidus.tools._colors import validate_dataframe_cmap
 from sqlalchemy.dialects import mssql
 from sqlalchemy.orm import declarative_base
 
-from astropathdb.db_io.dbconnect import SciBase
+from astropathdb.db_io.dbconnect import SciBase, canonical_database_name
 from astropathdb.db_io.sql import SQL
-from astropathdb.logging.exceptions import DatabaseNotValidError, InvalidPhenotypeFilterError
+from astropathdb.logging.exceptions import InvalidPhenotypeFilterError
 from astropathdb.shared._constants import APDBTCONST, APDBWSICONST, SQLTYPECONST
 from astropathdb.shared._docs import _docstring
 from astropathdb.shared._geoalchemy2_patch import select_dialect_admin, select_dialect_types
@@ -219,7 +219,7 @@ class LoadDBSession(SciBase):
                 )
             }
 
-        msg = f"Unknown data type for column: {column}in table: {self._table_name} -- {dtype}"
+        msg = f"Unknown data type for column: {column} in table: {self._table_name} -- {dtype}"
         raise ValueError(msg)
 
 
@@ -287,7 +287,9 @@ class CellMeta(WsiMirrorBase):
         can be changed by passing either 'default' or a mapping of
         ``{layer: hex color}`` to the property. If input ``mixing_matrix``
         is set to 'default', it will use the mixing matrix for the
-        foundational AstroPath paper published in *Science, 2021*. If a
+        foundational AstroPath paper published in *Science, 2021* for the
+        number of image layers in the mergeconfig table, and raise a
+        ``ValueError`` if there is none. If a
         mapping for a matrix is supplied the ``mixing_matrix``, that mapping
         will be applied to the :ref:`mergeconfig<mergeconfig_schema>` table
         stored in the :attr:`~.WsiMirror.cellmeta` property and used for
@@ -313,7 +315,14 @@ class CellMeta(WsiMirrorBase):
             return
         #
         if isinstance(value, str) and value == "default":
-            value = MIFDEFCONST.MIXING_MATRIX
+            n_layers = self.mergeconfig[APDBTCONST.LAYER].nunique()
+            if n_layers not in MIFDEFCONST.MIXING_MATRIX:
+                msg = (
+                    f"No default mixing matrix for {n_layers} image layers, only for "
+                    f"{sorted(MIFDEFCONST.MIXING_MATRIX)}"
+                )
+                raise ValueError(msg)
+            value = MIFDEFCONST.MIXING_MATRIX[n_layers]
         #
         self.mergeconfig[APDBTCONST.COLOR] = self.mergeconfig[APDBTCONST.LAYER].map(value)
         #
@@ -600,9 +609,12 @@ class WsiMirror(SciBase):
             - :ref:`clinical<clinical_schema>`
             - :ref:`cohort<cohort_schema>`
             - :ref:`constants<constants_schema>`
-            - :ref:`extendedclinical<extendedclinical_schema>`
+            - ``extendedclinical``
             - :ref:`samples<samples_schema>`
-            - :ref:`slides<slides_schema>`
+            - ``slides``
+
+        The ``extendedclinical`` and ``slides`` tables exist only in the private
+        databases. Reading them on a public database raises ``CasJobsConnectionError``.
         """
         return self.__metadata
 
@@ -633,9 +645,9 @@ class WsiMirror(SciBase):
     def _database_setter(self, value: str) -> None:
         """Remove all table properties when switching to a new database."""
         super()._database_setter(value)
-        self.cellmeta.database = value
-        self.metadata.database = value
-        self.schema.database = value
+        self.cellmeta.database = self.database
+        self.metadata.database = self.database
+        self.schema.database = self.database
 
 
 @_docstring.interpd
@@ -655,8 +667,11 @@ class AstroDB(WsiMirror, SQL):
     is typicaly contained in a separate database *context*. The ORMs for
     each database *context* accessed (or loaded) are added as
     attributes to the class instance, with the same name as the *context*.
-    For example, for the 'wsi01' and 'wsi02' *contexts* the ORM can be
-    accessed with ``AstroDB.wsi01`` and ``AstroDB.wsi02``, respecitively.
+    For example, for the 'apmifwsi001_DR2' and 'apmifwsi002_DR3' *contexts* the ORM can be
+    accessed with ``AstroDB.apmifwsi001_DR2`` and ``AstroDB.apmifwsi002_DR3``, respecitively.
+    The public databases are named ``<dataset>_<release>``, and the team's private ``wsiXX``
+    databases (e.g. ``AstroDB.wsi01``) are also accepted. A database can be given in any
+    letter case, the *context* and the attribute are named by its registered spelling.
     Importantly, the only *context* attribute filled on class initialization
     is the one for the input :attr:`~.AstroDB.database` value. Other ORM
     attributes can be filled by changing the :attr:`~.AstroDB.database` to a
@@ -687,7 +702,7 @@ class AstroDB(WsiMirror, SQL):
 
     wsi_dbs_metadata: dict = APDBWSICONST.WSI_DATABASES
     """
-    A dictionary with primary keys denoting the available astropath databases.
+    A dictionary with primary keys denoting the available private astropath databases.
 
     Each database contains a subsequent mappping for related metadata.
 
@@ -704,17 +719,23 @@ class AstroDB(WsiMirror, SQL):
         slide.
     """
 
+    public_dbs_metadata: dict = APDBWSICONST.PUBLIC_DATABASES
+    """
+    A dictionary with primary keys denoting the available public databases.
+
+    The databases are named ``<dataset>_<release>``. The metadata of each one is the
+    metadata of the ``wsiXX`` database it was built from, with the same keys as
+    :attr:`~.AstroDB.wsi_dbs_metadata`.
+    """
+
     def __init__(self, *args, **kwargs) -> None:
         #
         super().__init__(*args, **kwargs)
         #
-        if "db_connection" not in kwargs:
-            self._create_db_attr(*args, **kwargs)
-        #
         self.load_db_session(db=self.database)
 
     def _database_setter(self, value: str) -> None:
-        """Switch to a new database, attribute set for ``wsiXX``."""
+        """Switch to a new database, attribute set for the database name."""
         super()._database_setter(value)
         self.load_db_session(db=self.database)
 
@@ -737,46 +758,20 @@ class AstroDB(WsiMirror, SQL):
             **kwargs: Additional keyword arguments to pass to the database
                 connection.
         """
-        db = db.lower() if isinstance(db, str) else db
-        if not hasattr(self, f"{db}") or reload:
+        db = self.database if db is None else canonical_database_name(db)
+        if not hasattr(self, db) or reload:
             self._create_db_attr(db=db, **kwargs)
 
-    def _create_db_attr(self, *args, db: str | None = None, **kwargs) -> None:
-        """Private method for an ORM mapping of ``db``, accepting positional args.
-
-        The ORM attribute will be named by the ``db`` specified.
-
-        Only generates the ORM attribute if it did not previously
-        exist. Will default to the active :attr:`~.AstroDB.database`
-        if no ``db`` is provided.
+    def _create_db_attr(self, db: str, **kwargs) -> None:
+        """Private method for an ORM mapping of ``db``, stored as a named attribute.
 
         Args:
-            *args: Positional arguments to pass to the database connection.
-            db: The database to load a new session for (Defaults to the
-                :attr:`~.AstroDB.database` attribute value).
+            db: The registered name of the database to load a new session for.
             **kwargs: Additional keyword arguments to pass to the database
                 connection.
         """
-        if db is None:
-            db = self.database
-        #
-        db = db.lower() if isinstance(db, str) else db
-        self._check_valid_database(db)
-        #
-        session = LoadDBSession(
-            *args, db=db, db_connection=self._casjobs_urllib3_pool, **kwargs
-        )
+        session = LoadDBSession(db=db, db_connection=self._casjobs_urllib3_pool, **kwargs)
         setattr(self, db, session)
-
-    @staticmethod
-    def _check_valid_database(database: str) -> None:
-        """Check if the database *context* has been defined for the package.
-
-        Args:
-            database: the database to check
-        """
-        if database not in APDBWSICONST.WSI_DATABASES:
-            raise DatabaseNotValidError(database)
 
     def update_ptype_filter(self, ptype: Mapping[str, Any] = MappingProxyType({})) -> dict:
         """Updates the ``ptype_filter`` to allow for ``phenotype`` key.

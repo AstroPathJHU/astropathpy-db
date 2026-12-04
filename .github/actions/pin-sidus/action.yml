@@ -1,0 +1,31 @@
+name: 'Pin sidus to a branch'
+description: 'Rewrites the sidus requirement in pyproject.toml to a sidus branch and relocks sidus. Needs uv and read access to sidus, as setup-astropathdb provides.'
+
+inputs:
+  ref:
+    description: 'The sidus branch to pin: main or dev'
+    required: true
+
+runs:
+  using: 'composite'
+  steps:
+  - name: Rewrite the sidus requirement
+    shell: bash
+    env:
+      SIDUS_REF: ${{ inputs.ref }}
+    run: |
+      if [[ "$SIDUS_REF" != "main" && "$SIDUS_REF" != "dev" ]]; then
+        echo "::error::ref must be main or dev, got '$SIDUS_REF'."
+        exit 1
+      fi
+
+      sed -i "s|^\( *\"sidus @ git+https://github\.com/AstroPathJHU/sidus\.git@\)[^\"]*\",\$|\1${SIDUS_REF}\",|" pyproject.toml
+
+      if [[ "$(git diff --numstat -- pyproject.toml)" != $'1\t1\tpyproject.toml' ]]; then
+        echo "::error::Pinning sidus to @$SIDUS_REF must change exactly one line of pyproject.toml."
+        git diff -- pyproject.toml
+        exit 1
+      fi
+  - name: Relock sidus
+    shell: bash
+    run: uv lock --upgrade-package sidus

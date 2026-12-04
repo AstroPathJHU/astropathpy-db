@@ -7,8 +7,9 @@ Introduction
 ======================================
 
 The |astropath| databases are Microsoft SQL databases, each project is typically contained in a 
-separate database `context`, specified in SQL by a unqiue prefix. The format is typically: `wsiXX`,
-where `XX` indicates some number representing the unique project identifiers (e.g. 'wsi01', 'wsi02').
+separate database `context`, specified in SQL by a unqiue prefix. The format is typically:
+`<dataset>_<release>`, where `<dataset>` indicates the unique project identifier and `<release>`
+the data release (e.g. 'apmifwsi001_DR2', 'apmifwsi002_DR3').
 
 The |sciserver| is used to host the |astropath| databases and allow public access. The |sciserver| is
 "a collaborative environment for server-side analysis with extremely large datasets". Through 
@@ -29,7 +30,7 @@ install our package, and provide links to other helpful resources.
       :link: where_to_start
       :link-type: doc
 
-      Request access to the datasets
+      Get access to the datasets
       & figure out what to do next
 
    .. grid-item-card:: :octicon:`codespaces;2em;sd-text-primary` Code Environments

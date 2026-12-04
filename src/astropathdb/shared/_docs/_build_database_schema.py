@@ -6,8 +6,17 @@ from dataclasses import dataclass
 
 import yaml as yml
 
-from astropathdb.db_io.build_astrodb import AstroDB, LoadDBSession
+from astropathdb.db_io.build_astrodb import AstroDB
 from astropathdb.logging.astropathdb_logging import astropathdb_logger
+
+CLINICAL_TABLES = ("clinical", "extendedclinical")
+"""The tables of free-form study columns, whose names can collide with unrelated terms."""
+
+DESCRIBED_CLINICAL_COLUMNS = ("astroid", "sampleid")
+"""The columns of the clinical tables that have a general meaning and so a description.
+
+Every other column of a clinical table shows ``NA``.
+"""
 
 
 @dataclass
@@ -274,7 +283,6 @@ class BuildDocsFileUtils(BuildDocsSphinxUtils):
         #
         for value in self.database_template.values():
             template = template.replace(value, database)
-            database = database.upper()
         #
         self.append_file(file_parts[1], f"\n\n{template}", prepend_path=file_parts[0])
 
@@ -308,8 +316,9 @@ class BuildDocsSchema(BuildDocsFileUtils):
     in the terms.yml and will save tables that do not
     have definitions in a property named ``tables_w_no_defs``.
 
-    will run for all databases in the astrodb ``wsi_metadata``
-    property.
+    will run for all databases in :attr:`~.BuildDocsSchema.databases`, which are
+    the public databases of the astrodb ``public_dbs_metadata`` property. The
+    connection of the astrodb is used to read the schemas.
     """
 
     def __init__(
@@ -321,6 +330,11 @@ class BuildDocsSchema(BuildDocsFileUtils):
         self.tables_w_no_defs = []
         if not dont_run:
             self.build_schema()
+
+    @property
+    def databases(self) -> dict[str, dict]:
+        """The public databases to document, by their registered names, with their metadata."""
+        return dict(self.astrodb.public_dbs_metadata)
 
     def build_schema(self) -> None:
         """Build all schema tables."""
@@ -375,7 +389,6 @@ class BuildDocsSchema(BuildDocsFileUtils):
         #
         for value in self.database_template.values():
             template = template.replace(value, database)
-            database = database.upper()
         #
         self.append_file(
             self.global_schema["filename"].replace(".csv", ".rst"), f"\n\n{template}"
@@ -403,7 +416,7 @@ class BuildDocsSchema(BuildDocsFileUtils):
             self.schema_template_global.data,
         )
         #
-        for database in self.astrodb.wsi_dbs_metadata:
+        for database in self.databases:
             self._database_level_summary_tables(
                 database, self.schema_template_global_table.data
             )
@@ -416,8 +429,8 @@ class BuildDocsSchema(BuildDocsFileUtils):
         f = self._prepare_docs_filepath("", prepend_path=self.csv.pathname)
         if pathlib.Path.exists(f):
             shutil.rmtree(f)
-        for database in self.astrodb.wsi_dbs_metadata:
-            pathlib.Path.mkdir(f"{f}/{database}", parents=True, exist_ok=True)
+        for database in self.databases:
+            (f / database).mkdir(parents=True, exist_ok=True)
         #
 
     def loop_through_tables(self) -> None:
@@ -425,9 +438,10 @@ class BuildDocsSchema(BuildDocsFileUtils):
 
         Updates the files themselves, the schema.csv file, the rst files, and the csv files.
         """
-        for db in self.astrodb.wsi_dbs_metadata:
+        for db in self.databases:
             #
-            dbsession = LoadDBSession(db=db)
+            self.astrodb.load_db_session(db)
+            dbsession = getattr(self.astrodb, db)
             #
             for table in sorted(dbsession.table_names):
                 if table in self.table_definitions.data:
@@ -505,7 +519,7 @@ class BuildDocsSchema(BuildDocsFileUtils):
             c_name = column[1]["COLUMN_NAME"]
             d_type = column[1]["DATA_TYPE"]
             d_len = self.data_types.data[d_type]["length"]
-            if table_name in ("clinical", "extendedclinical"):
+            if table_name in CLINICAL_TABLES and c_name not in DESCRIBED_CLINICAL_COLUMNS:
                 desc = "NA"
             elif c_name in self.terms.data:
                 desc = self.terms.data[c_name]["description"]

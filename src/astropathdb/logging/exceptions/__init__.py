@@ -6,8 +6,11 @@ from astropathdb.logging.exceptions._base import (
     AstroPathValueError,
 )
 from astropathdb.logging.exceptions._connection import (
+    AstroPathAuthenticationError,
+    AstroPathAuthenticationInputError,
+    AstroPathCredentialDependencyError,
     AstroPathCredentialsError,
-    AstroPathCredentialsFileNotFoundError,
+    AstroPathCredentialStorageError,
     CasJobsConnectionError,
     CasJobsConnectionRefusedError,
     CasJobsFuturesConnectionError,
@@ -25,8 +28,11 @@ from astropathdb.logging.exceptions._database import (
 )
 
 __all__ = (
+    "AstroPathAuthenticationError",
+    "AstroPathAuthenticationInputError",
+    "AstroPathCredentialDependencyError",
+    "AstroPathCredentialStorageError",
     "AstroPathCredentialsError",
-    "AstroPathCredentialsFileNotFoundError",
     "AstroPathDatabaseError",
     "AstroPathError",
     "AstroPathTypeError",
