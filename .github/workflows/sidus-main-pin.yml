@@ -78,7 +78,7 @@ jobs:
       with:
         name: sidus-main-pin
     - name: Setup env - Python ${{ matrix.python-version }}
-      uses: ./.github/actions/setup-sidus
+      uses: ./.github/actions/setup-repo
       with:
         python-version: ${{ matrix.python-version }}
         ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY_SIDUS }}
@@ -138,7 +138,7 @@ jobs:
         ref: dev
         ssh-key: ${{ secrets.SSH_PRIVATE_KEY_ASTROPATHPYDB }}
     - name: Setup env - Python 3.12
-      uses: ./.github/actions/setup-sidus
+      uses: ./.github/actions/setup-repo
       with:
         python-version: "3.12"
         ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY_SIDUS }}
