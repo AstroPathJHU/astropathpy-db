@@ -10,6 +10,7 @@ import pytest
 import sqlalchemy
 import urllib3
 from SciServer import Authentication
+from sidus.shared._constants import MIFDEFCONST
 from sqlalchemy.dialects import mssql
 
 from astropathdb import AstroDB
@@ -459,3 +460,68 @@ def test_load_synonym_tables_can_be_retried_after_a_failed_query(mocker):
     connection.execute_query.side_effect = answer
     assert session.zoomc.__tablename__ == "zoomc"
     assert list(session.table_names) == ["samples", "zoomc"]
+
+
+def mixing_matrix_cellmeta(offline_astrodb, n_layers):
+    """Get the cellmeta of an offline database whose merge config has ``n_layers`` layers."""
+    targets = ["DNA", "PDL1", "CD8", "FoxP3", "Sox10/S100", "PD1", "CD163", "NA"]
+    mergeconfig = pd.DataFrame(
+        {
+            "batchid": [batchid for batchid in (3, 5) for _ in range(n_layers)],
+            "layer": list(range(1, n_layers + 1)) * 2,
+            "target": (targets * 2)[:n_layers] + (targets * 2)[:n_layers],
+            "imageqa": ["Tumor" if layer == 5 else "NA" for layer in range(1, n_layers + 1)]
+            * 2,
+            "opal": ["AF" if layer == 8 else str(layer) for layer in range(1, n_layers + 1)]
+            * 2,
+            "color": "#000000",
+        }
+    )
+    phenotype = pd.DataFrame(
+        {
+            "phenotype": ["Other", "CD8", "FoxP3", "Tumor", "CD163", "FoxP3CD8"],
+            "color": [
+                "#888888FF",
+                "#EE4035FF",
+                "#F4E76FFF",
+                "#F37736FF",
+                "#B361B4FF",
+                "#F193D2FF",
+            ],
+        }
+    )
+    db, _ = offline_astrodb()
+    db.cellmeta.mergeconfig = mergeconfig
+    db.cellmeta.phenotype = phenotype
+    return db.cellmeta
+
+
+def test_mixing_matrix_default_uses_the_matrix_of_the_number_of_layers(offline_astrodb):
+    """The default mixing matrix is the one sidus has for the layers of the merge config."""
+    cellmeta = mixing_matrix_cellmeta(offline_astrodb, 8)
+    cellmeta.mixing_matrix = "default"
+    expected = MIFDEFCONST.MIXING_MATRIX[8]
+    assert (
+        cellmeta.mergeconfig["color"].tolist()
+        == [expected[layer] for layer in range(1, 9)] * 2
+    )
+    #
+    # DNA is layer 1, CD8 layer 3, FoxP3 layer 4, the tumor target layer 5 and CD163 layer 7;
+    # the FoxP3CD8 phenotype has no layer and keeps its color.
+    phenotype_colors = cellmeta.phenotype.set_index("phenotype")["color"].to_dict()
+    assert phenotype_colors == {
+        "Other": expected[1] + "FF",
+        "CD8": expected[3] + "FF",
+        "FoxP3": expected[4] + "FF",
+        "Tumor": expected[5] + "FF",
+        "CD163": expected[7] + "FF",
+        "FoxP3CD8": "#F193D2FF",
+    }
+
+
+def test_mixing_matrix_default_raises_without_a_matrix_for_the_layers(offline_astrodb):
+    """A merge config with a number of layers that sidus has no matrix for raises."""
+    cellmeta = mixing_matrix_cellmeta(offline_astrodb, 6)
+    with pytest.raises(ValueError, match="No default mixing matrix for 6 image layers"):
+        cellmeta.mixing_matrix = "default"
+    assert (cellmeta.mergeconfig["color"] == "#000000").all()

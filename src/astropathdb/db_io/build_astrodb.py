@@ -392,7 +392,9 @@ class CellMeta(WsiMirrorBase):
         can be changed by passing either 'default' or a mapping of
         ``{layer: hex color}`` to the property. If input ``mixing_matrix``
         is set to 'default', it will use the mixing matrix for the
-        foundational AstroPath paper published in *Science, 2021*. If a
+        foundational AstroPath paper published in *Science, 2021* for the
+        number of image layers in the mergeconfig table, and raise a
+        ``ValueError`` if there is none. If a
         mapping for a matrix is supplied the ``mixing_matrix``, that mapping
         will be applied to the :ref:`mergeconfig<mergeconfig_schema>` table
         stored in the :attr:`~.WsiMirror.cellmeta` property and used for
@@ -418,7 +420,14 @@ class CellMeta(WsiMirrorBase):
             return
         #
         if isinstance(value, str) and value == "default":
-            value = MIFDEFCONST.MIXING_MATRIX
+            n_layers = self.mergeconfig[APDBTCONST.LAYER].nunique()
+            if n_layers not in MIFDEFCONST.MIXING_MATRIX:
+                msg = (
+                    f"No default mixing matrix for {n_layers} image layers, only for "
+                    f"{sorted(MIFDEFCONST.MIXING_MATRIX)}"
+                )
+                raise ValueError(msg)
+            value = MIFDEFCONST.MIXING_MATRIX[n_layers]
         #
         self.mergeconfig[APDBTCONST.COLOR] = self.mergeconfig[APDBTCONST.LAYER].map(value)
         #
