@@ -415,6 +415,13 @@ class CasJobsUrllib3Client(CasJobsTask):
         return self.execute_query_futures(sql, *args, **kwargs)
 
 
+# the registered database names by lower case name, for ``canonical_database_name``
+_DATABASES_BY_LOWER_NAME = {
+    name.lower(): name
+    for name in (*APDBWSICONST.PUBLIC_DATABASES, *APDBWSICONST.WSI_DATABASES)
+}
+
+
 def canonical_database_name(database: str) -> str:
     """Resolve a database name to the spelling it is registered under.
 
@@ -432,12 +439,8 @@ def canonical_database_name(database: str) -> str:
     Raises:
         DatabaseNotValidError: ``database`` is in neither registry.
     """
-    names = {
-        name.lower(): name
-        for name in (*APDBWSICONST.PUBLIC_DATABASES, *APDBWSICONST.WSI_DATABASES)
-    }
     try:
-        return names[database.lower()]
+        return _DATABASES_BY_LOWER_NAME[database.lower()]
     except (AttributeError, KeyError) as err:
         raise DatabaseNotValidError(database) from err
 
@@ -469,13 +472,14 @@ class SciBase:
         *,
         db_connection: bool | CasJobsUrllib3Client = True,
     ) -> None:
+        self.__database = canonical_database_name(database)
+        #
         if db_connection in [None, True]:
             self.sci_login(username, password, credential_filename=credential_filename)
             self._casjobs_urllib3_pool = CasJobsUrllib3Client()
         else:
             self._casjobs_urllib3_pool = db_connection
         #
-        self.__database = canonical_database_name(database)
         self.__sql = APDBREF.SQL_QUERY
         self._sql_alchemy_contruct = None
 

@@ -216,6 +216,36 @@ def test_canonical_database_name_raises_for_unknown_names(database):
     assert all(name in str(error.value) for name in APDBWSICONST.PUBLIC_DATABASES)
 
 
+def test_canonical_database_name_does_not_rebuild_its_lookup(mocker):
+    """The registries are read once, not on each call."""
+
+    class CountingRegistry(dict):
+        iterations = 0
+
+        def __iter__(self):
+            type(self).iterations += 1
+            return super().__iter__()
+
+    for registry in ("PUBLIC_DATABASES", "WSI_DATABASES"):
+        mocker.patch.object(APDBWSICONST, registry, CountingRegistry({"x": {}}))
+    assert canonical_database_name("APMIFWSI001_dr2") == "apmifwsi001_DR2"
+    assert canonical_database_name("WSI01") == "wsi01"
+    assert CountingRegistry.iterations == 0
+
+
+@pytest.mark.parametrize("db_connection", [True, None])
+def test_astrodb_raises_for_an_unknown_database_before_it_logs_in(mocker, db_connection):
+    """A wrong name raises its own error, not a credentials error or a login."""
+    login = mocker.patch.object(SciBase, "sci_login", side_effect=RuntimeError("login"))
+    pool = mocker.patch("astropathdb.db_io.dbconnect.CasJobsUrllib3Client")
+    with pytest.raises(DatabaseNotValidError):
+        SciBase("wsi99", db_connection=db_connection)
+    with pytest.raises(DatabaseNotValidError):
+        AstroDB(database="wsi99", db_connection=db_connection)
+    login.assert_not_called()
+    pool.assert_not_called()
+
+
 def test_astrodb_defaults_to_the_public_database(offline_astrodb):
     """Without a database the default public database is used for the context and the ORM."""
     assert APDBREF.DEFAULT_DATABASE == "apmifwsi001_DR2"
