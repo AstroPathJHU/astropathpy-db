@@ -58,7 +58,6 @@ extensions = [
     "sphinxcontrib.plantuml",
     "_extens.force_interpd",
 ]
-autosummary_generate = False  # sphinx.ext.autosummary
 templates_path = ["_templates"]
 exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
 #
@@ -127,17 +126,21 @@ html_theme_options = {
     ],
 }
 #
+autosummary_generate = False  # sphinx.ext.autosummary
+#
 # -- Options for autosectionlabel --------------------------------------------
 #
 autosectionlabel_prefix_document = True
 autosectionlabel_maxdepth = 1
 #
-# -- Options for autodoc -----------------------------------------------------
+# -- Options for the start ---------------------------------------------------
 #
 napoleon_use_admonition_for_examples = True
 napoleon_preprocess_types = True
+#
 autodoc_typehints = "description"
 autodoc_typehints_description_target = "all"
+#
 python_use_unqualified_type_names = True
 add_module_names = False
 #
