@@ -31,6 +31,19 @@ version = release.split("+")[0]
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
 #
 nitpicky = True
+classes_to_ignore = [
+    # the segment_anything package publishes no intersphinx inventory
+    "segment_anything.SamPredictor",
+    "segment_anything.predictor.Sam",
+    # the SQLAlchemy inventory lists these as sqlalchemy.schema.Column and as the functions
+    # sqlalchemy.orm.aliased and sqlalchemy.sql.expression.text, not as sqlalchemy.<name>
+    "sqlalchemy.Column",
+    "sqlalchemy.orm.aliased",
+    "sqlalchemy.text",
+    # the urllib3 inventory lists it as urllib3.response.BaseHTTPResponse
+    "urllib3.BaseHTTPResponse",
+]
+nitpick_ignore = [("py:class", name) for name in classes_to_ignore]
 
 extensions = [
     "sphinx.ext.napoleon",
@@ -51,6 +64,7 @@ exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
 #
 intersphinx_mapping = dict(
     anndata=("https://anndata.readthedocs.io/en/stable", None),
+    dask=("https://docs.dask.org/en/stable", None),
     datashader=("https://datashader.org", None),
     geopandas=("https://geopandas.org/en/stable", None),
     matplotlib=("https://matplotlib.org/stable", None),
@@ -67,6 +81,7 @@ intersphinx_mapping = dict(
         "https://spatialdata.scverse.org/projects/io/en/stable",
         None,
     ),
+    torch=("https://docs.pytorch.org/docs/stable", None),
     xarray=("https://docs.xarray.dev/en/stable", None),
 )
 #
