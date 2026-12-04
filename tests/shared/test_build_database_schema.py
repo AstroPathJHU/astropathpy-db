@@ -17,7 +17,7 @@ PACKAGE = Path(__file__).parents[2] / "src" / "astropathdb"
 PUBLIC_DATABASES = ("apmifwsi001_DR2", "apmifwsi002_DR3")
 PRIVATE_DATABASES = ("wsi01", "wsi02")
 DATABASES = (*PUBLIC_DATABASES, *PRIVATE_DATABASES)
-ASTROID_START = "The identifier of a sample in the public databases"
+ASTROID_START = "The AstroID of the sample: a de-identified identifier"
 SYNONYM_TABLE = "zoomc"
 
 

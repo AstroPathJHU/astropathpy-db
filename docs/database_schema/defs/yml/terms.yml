@@ -25,10 +25,14 @@ annotationsource:
 astroid:
   name: AstroID
   description: >-
-    The identifier of a sample in the public databases, unique to each sample.
-    The released files of a sample are in the folder named by its AstroID. The
-    first part of an AstroID, up to the first underscore, is the patient ID,
-    which matches the specimens of the same patient.
+    The AstroID of the sample: a de-identified identifier whose six parts trace
+    the tissue section back to its patient, for example
+    ``P14_D01_C01_S01_B01_L01``: the patient (P), the diagnosis (D), the clinical
+    event such as a biopsy or surgery (C), the specimen (S), the block (B) and
+    the level, the section cut from the block (L) (Will et al., J Immunother
+    Cancer 2025, doi:10.1136/jitc-2025-012235). Samples whose AstroIDs start with
+    the same parts come from the same patient, diagnosis and so on. The released
+    files of a sample are in the folder named by its AstroID.
 
 batchid:
   description: >- 
