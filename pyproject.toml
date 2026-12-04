@@ -17,22 +17,22 @@ requires-python = ">=3.12, <3.14"
 license = {file = "LICENSE"}
 readme = "README.md"
 dependencies = [
-    "certifi>=2023.7.22",
-    "esda>=2.10.0",
-    "geoalchemy2>=0.18",
-    "libpysal>=4.15.1",
-    "python-dotenv",
+    "certifi >= 2023.7.22",
+    "esda >= 2.10.0",
+    "geoalchemy2 >= 0.18.0",
+    "libpysal >= 4.12.0",
+    "python-dotenv >= 0.21.0",
     "SciServer @ git+https://github.com/sciserver/SciScript-Python.git/#egg=pkg&subdirectory=py3",
-    "segment.anything",
+    "segment.anything >= 1.0",
     "sidus @ git+https://github.com/AstroPathJHU/sidus.git@dev",
-    "sqlalchemy>=2.0.31",
-    "torchvision",
-    "truststore>=0.10",
-    "urllib3>=2",
+    "sqlalchemy >= 2.0.31",
+    "torchvision >= 0.21.0",
+    "truststore >= 0.9.1",
+    "urllib3 >= 2.0.2",
 ]
 
 [project.optional-dependencies]
-keyring = ["keyring"]
+keyring = ["keyring >= 22.4.0"]
 jupyter = [
     "ipykernel >= 6.29.0",
     "ipython >= 8.6.0",
@@ -72,9 +72,10 @@ test = [
     "pytest-cov >= 6.0.0",
     "pytest-datafiles >= 3.0.0",
     "pytest-mock >= 3.14.0",
-    "pytest-recording >= 0.13.0",
+    "pytest-recording >= 0.11.0",
     "ruff >= 0.15.8",
-    "trustme >= 1.2",
+    "trustme >= 0.8.0",
+    "vcrpy >= 8.3.0",
 ]
 
 dev = [

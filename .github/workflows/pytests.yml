@@ -45,6 +45,8 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY_SIDUS }}
+      # lowest-direct only floors astropathdb's own direct requirements; the git-pinned
+      # sidus and SciServer, and everything they pull in, still resolve to latest.
       - name: Install minimal dependencies
         run: |
           uv lock --resolution lowest-direct
