@@ -4729,8 +4729,8 @@ wheels = [
 
 [[package]]
 name = "sidus"
-version = "0.1.dev868+gbf7d48c0b"
-source = { git = "https://github.com/AstroPathJHU/sidus.git?rev=dev#bf7d48c0b8cee454b4ae0417dceab499db6be827" }
+version = "0.1.dev874+g18cca38b4"
+source = { git = "https://github.com/AstroPathJHU/sidus.git?rev=dev#18cca38b472a5b97b7b315d4348c9d6368f8eca9" }
 dependencies = [
     { name = "awkward" },
     { name = "bokeh" },
