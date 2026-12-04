@@ -110,11 +110,7 @@ class LoadDBSession(SciBase):
         setattr(
             self,
             table_name,
-            type(
-                self._table_name.capitalize(),
-                (declarative_base(),),
-                class_attrs,
-            ),
+            type(self._table_name.capitalize(), (declarative_base(),), class_attrs),
         )
 
     #
