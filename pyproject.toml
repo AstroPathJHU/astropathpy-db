@@ -43,15 +43,15 @@ sciserver = [
 
 docs = [
     "ipykernel >= 6.29.0",
-    "myst-nb >= 1.4.0",
+    "ipython >= 8.6.0",
     "nbsphinx >= 0.9.5",
     "pandoc >= 2.4",
     "py2puml >= 0.9.1",
     "pydata-sphinx-theme >= 0.16.0",
     "sphinx >= 7.4.7",
+    "sphinxcontrib-plantuml >= 0.30",
     "sphinx-autoapi >= 3.8.0",
     "sphinx-autodoc-typehints >= 2.3.0",
-    "sphinx-copybutton >= 0.5.2",
     "sphinx-design >= 0.6.1",
 ]
 

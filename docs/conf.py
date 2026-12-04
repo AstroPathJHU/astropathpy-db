@@ -34,17 +34,17 @@ nitpicky = True
 
 extensions = [
     "sphinx.ext.napoleon",
-    "myst_nb",
+    "nbsphinx",
     "autoapi.extension",
     "sphinx.ext.intersphinx",
     "sphinx.ext.autodoc",
     "sphinx_design",
     "sphinx.ext.autosectionlabel",
     "sphinx.ext.extlinks",
-    "sphinx_copybutton",
+    "sphinx.ext.todo",
+    "sphinxcontrib.plantuml",
     "_extens.force_interpd",
 ]
-source_suffix = {".rst": "restructuredtext", ".ipynb": "myst-nb", ".myst": "myst-nb"}
 templates_path = ["_templates"]
 exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
 #
@@ -111,12 +111,6 @@ html_theme_options = {
 }
 #
 autosummary_generate = False  # sphinx.ext.autosummary
-#
-myst_enable_extensions = ["colon_fence", "deflist"]
-nb_execution_mode = "off"
-suppress_warnings = ["mystnb.unknown_mime_type", "mystnb.exec"]
-#
-# -- Options for autosectionlabel --------------------------------------------
 #
 # -- Options for autosectionlabel --------------------------------------------
 #
