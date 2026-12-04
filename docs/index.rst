@@ -70,8 +70,9 @@ perform unique analyses.
 -------------------------------------------------------------------------------
 
 To get started, head over to the :ref:`introduction`. Specifically, if using |astropath|
-datasets you will need to create a |sciserver| account and request access according to the
-directions in the :ref:`where_to_start` section of the documentation. If using a local
+datasets you will need to create a |sciserver| account, sign in with it on the |astropath|
+website and accept the data use agreement according to the directions in the
+:ref:`where_to_start` section of the documentation. If using a local
 dataset you can skip to the :ref:`installation instructions<astropathdbpy_install>`
 and then head to the :ref:`examples_and_tutorials` or checkout the full :ref:`API<api>`.
 

@@ -35,7 +35,7 @@ change over time.
 |sciserver_compute| with |astropath| Dataset & *astropathdb* Access
 ============================================================================
 
-* Create a |sciserver| account and request access as described in :ref:`where_to_start`
+* Create a |sciserver| account, sign in with it on the |astropath| website and accept the data use agreement as described in :ref:`where_to_start`
 * navigate to |sciserver_compute|
 * Click on *Create Container*.
 * Give the container a unique name and leave the *Domain* alone
