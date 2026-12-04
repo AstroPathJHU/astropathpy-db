@@ -1,5 +1,6 @@
 """Builds the AstroDB."""
 
+import threading
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
@@ -15,6 +16,7 @@ from sqlalchemy.orm import declarative_base
 
 from astropathdb.db_io.dbconnect import SciBase, canonical_database_name
 from astropathdb.db_io.sql import SQL
+from astropathdb.logging.astropathdb_logging import astropathdb_logger
 from astropathdb.logging.exceptions import InvalidPhenotypeFilterError
 from astropathdb.shared._constants import APDBTCONST, APDBWSICONST, SQLTYPECONST
 from astropathdb.shared._docs import _docstring
@@ -58,13 +60,9 @@ class LoadDBSession(SciBase):
     ``geoalchemy2`` package. Since SQL Server is not case senstive for
     tables and columns, we convert all to lower case.
 
-    The tables and views come from the information schema, which does not list
-    synonyms. A table that is a synonym in the database (``zoomc`` in the public
-    databases) gets its ORM on first use: the first lookup of an attribute that the
-    session does not have sends one query for the columns of the synonyms and defines
-    their tables (see :meth:`~.LoadDBSession.load_synonym_tables`). A database whose
-    tables are all in the information schema never sends that query unless a table that
-    it doesn't have is asked for.
+    The information schema lists no synonyms. The ORM of a synonym (``zoomc`` in the
+    public databases) is defined on the first lookup of a missing attribute (see
+    :meth:`~.LoadDBSession.load_synonym_tables`).
 
     Args:
         %{SciBase:args}s
@@ -91,15 +89,16 @@ class LoadDBSession(SciBase):
         """the current column to work on"""
         self._primary_key = None
         """the primary key of the current table."""
+        self._synonym_lock = threading.RLock()
+        """lets one thread at a time load the synonym tables"""
         self._synonyms_loaded = False
-        """whether :meth:`~.LoadDBSession.load_synonym_tables` has run"""
+        """whether the synonym tables are loaded"""
 
     def __getattr__(self, name: str) -> Any:
         """Load the synonym tables on the first lookup of a missing public name.
 
         Python calls this only when the normal lookup fails. A name with a leading
-        underscore never loads anything, so copying and pickling send no query, and
-        neither does a lookup before ``__init__`` has finished.
+        underscore, or a lookup before ``__init__`` has finished, loads nothing.
 
         Args:
             name: The attribute that was not found.
@@ -108,25 +107,40 @@ class LoadDBSession(SciBase):
             The table ORM called ``name``, once the synonym tables are loaded.
 
         Raises:
-            AttributeError: ``name`` is not a table, even with the synonyms loaded.
+            AttributeError: ``name`` is not a table, or the synonym tables failed to load.
         """
-        if name.startswith("_") or self.__dict__.get("_synonyms_loaded", True):
-            msg = f"{type(self).__name__!r} object has no attribute {name!r}"
+        msg = f"{type(self).__name__!r} object has no attribute {name!r}"
+        if name.startswith("_") or "_synonyms_loaded" not in self.__dict__:
             raise AttributeError(msg, name=name, obj=self)
-        self.load_synonym_tables()
-        return getattr(self, name)
+        if not self._synonyms_loaded:
+            try:
+                self.load_synonym_tables()
+            except Exception as err:
+                astropathdb_logger.warning("The synonym tables could not be loaded: %r", err)
+                raise AttributeError(msg, name=name, obj=self) from err
+            if name in self.__dict__:
+                return self.__dict__[name]
+        msg += (
+            ". A table that is a synonym in the database (such as 'zoomc' in the public "
+            "databases) is missing when the target of the synonym cannot be read."
+        )
+        raise AttributeError(msg, name=name, obj=self)
 
     def _define_all_tables(self) -> None:
         """Loop for the tables in the schema."""
         #
         for table_name in self.table_names:
-            self._define_generic_table(table_name)
+            if (table := self._define_generic_table(table_name)) is not None:
+                setattr(self, table_name, table)
 
-    def _define_generic_table(self, table_name: str) -> None:
-        """Defines a single generic table model for sql as an attribute of the class.
+    def _define_generic_table(self, table_name: str) -> type | None:
+        """Defines a single generic table model for sql.
 
         Args:
             table_name: the table name to create a model for.
+
+        Returns:
+            The model, or ``None`` for a table without columns.
         """
         self._table_name = table_name
         self._table_columns = self.__get_table_columns()
@@ -134,40 +148,21 @@ class LoadDBSession(SciBase):
         # don't make an object for a table without any columns
         #
         if len(self._table_columns.index) == 0:
-            return
+            return None
         #
         self._primary_key = self.__get_primary_key()
         class_attrs = self.__define_generic_table_columns()
         #
-        setattr(
-            self,
-            table_name,
-            type(
-                self._table_name.capitalize(),
-                (declarative_base(),),
-                class_attrs,
-            ),
-        )
+        return type(self._table_name.capitalize(), (declarative_base(),), class_attrs)
 
     def load_synonym_tables(self) -> None:
         """Define an ORM table for each synonym of the ``dbo`` schema, once.
 
-        The information schema lists tables and views but not synonyms, so the schema
-        query does not see them; in the public databases ``zoomc`` is a synonym. One
-        separate query describes the columns of the synonyms, and each synonym is then
-        added to the session as a table: its columns join the listing of the session's
-        columns, its name joins :attr:`~.LoadDBSession.table_names`, and its ORM is an
-        attribute. The length and precision are given as the information schema gives
-        them for a table. A synonym has no primary key, so its first column is used.
-
-        A table that is not in the session is looked up here by ``__getattr__``, so a
-        database without synonyms never sends this query unless a missing table is asked
-        for. Calling it again does nothing.
+        One query describes the columns of the synonyms, which the information schema
+        lacks. Each synonym joins the columns and :attr:`~.LoadDBSession.table_names` of
+        the session and becomes an attribute, with its first column as primary key, but
+        only if every synonym could be defined. Calling it again does nothing.
         """
-        if self._synonyms_loaded:
-            return
-        self._synonyms_loaded = True
-        columns, table_names = self._dbcolumns, self.table_names
         sql = """
             SELECT LOWER(s.name) COLLATE DATABASE_DEFAULT AS {table_name},
                 LOWER(r.name) COLLATE DATABASE_DEFAULT AS {column_name},
@@ -192,35 +187,40 @@ class LoadDBSession(SciBase):
             WHERE s.schema_id = SCHEMA_ID('dbo')
                 AND r.name IS NOT NULL
             """
-        try:
-            synonym_columns = self.query(
-                sql.format(
-                    table_name=SchemaColumnNames.table_name,
-                    column_name=SchemaColumnNames.column_name,
-                    data_type=SchemaColumnNames.data_type,
-                    max_len=SchemaColumnNames.max_len,
-                    num_prec=SchemaColumnNames.num_prec,
-                )
-            )
-            if synonym_columns.empty:
+        with self._synonym_lock:
+            if self._synonyms_loaded:
                 return
-            # the same column types keep an all-null length or precision from changing
-            # the type of the combined column
-            self._dbcolumns = pd.concat(
-                [columns, synonym_columns.astype(columns.dtypes.to_dict())],
-                ignore_index=True,
-            )
-            self.table_names = self._dbcolumns[SchemaColumnNames.table_name].unique()
-            for table_name in synonym_columns[SchemaColumnNames.table_name].unique():
-                self._define_generic_table(table_name)
-        except Exception:
-            self._synonyms_loaded = False
-            self._dbcolumns, self.table_names = columns, table_names
-            raise
-        finally:
-            self._table_name = None
-            self._table_columns = None
-            self._primary_key = None
+            columns, table_names = self._dbcolumns, self.table_names
+            tables = {}
+            try:
+                synonym_columns = self.query(
+                    sql.format(
+                        table_name=SchemaColumnNames.table_name,
+                        column_name=SchemaColumnNames.column_name,
+                        data_type=SchemaColumnNames.data_type,
+                        max_len=SchemaColumnNames.max_len,
+                        num_prec=SchemaColumnNames.num_prec,
+                    )
+                )
+                if not synonym_columns.empty:
+                    # the same dtypes keep an all-null column from changing the type
+                    self._dbcolumns = pd.concat(
+                        [columns, synonym_columns.astype(columns.dtypes.to_dict())],
+                        ignore_index=True,
+                    )
+                    self.table_names = self._dbcolumns[SchemaColumnNames.table_name].unique()
+                    for name in synonym_columns[SchemaColumnNames.table_name].unique():
+                        tables[name] = self._define_generic_table(name)
+            except Exception:
+                self._dbcolumns, self.table_names = columns, table_names
+                raise
+            finally:
+                self._table_name = None
+                self._table_columns = None
+                self._primary_key = None
+            for name, table in tables.items():
+                setattr(self, name, table)
+            self._synonyms_loaded = True
 
     #
     def __get_columns_and_primary_keys(self) -> pd.DataFrame:

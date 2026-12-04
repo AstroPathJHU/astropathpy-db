@@ -3,7 +3,11 @@
 """tests for astrodb."""
 
 import copy
+import logging
 import re
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
 
 import pandas as pd
 import pytest
@@ -454,12 +458,113 @@ def test_load_synonym_tables_can_be_retried_after_a_failed_query(mocker):
     answer = connection.execute_query.side_effect
     connection.execute_query.side_effect = CasJobsConnectionError(500, {})
     with pytest.raises(CasJobsConnectionError):
-        _ = session.zoomc
+        session.load_synonym_tables()
     assert list(session.table_names) == ["samples"]
     #
     connection.execute_query.side_effect = answer
     assert session.zoomc.__tablename__ == "zoomc"
     assert list(session.table_names) == ["samples", "zoomc"]
+
+
+def test_failing_synonym_query_is_an_attribute_error_that_hasattr_and_getattr_absorb(
+    mocker, caplog
+):
+    """A failing query, as for a lookup of a typo, logs a warning and is no exception."""
+    connection = synonym_connection(mocker, synonyms=SYNONYM_COLUMNS)
+    session = LoadDBSession(db="apmifwsi001_DR2", db_connection=connection)
+    answer = connection.execute_query.side_effect
+    failure = CasJobsConnectionError(500, {})
+    connection.execute_query.side_effect = failure
+    caplog.set_level(logging.WARNING, logger=astropathdb_logger.name)
+    #
+    assert not hasattr(session, "zoomc")
+    assert getattr(session, "zoomc", None) is None
+    assert len(synonym_queries(connection)) == 2
+    assert [record.levelname for record in caplog.records] == ["WARNING"] * 2
+    assert "synonym tables could not be loaded" in caplog.text
+    assert "CasJobsConnectionError" in caplog.text
+    with pytest.raises(AttributeError, match="no attribute 'zoomc'") as error:
+        _ = session.zoomc
+    assert error.value.__cause__ is failure
+    assert (error.value.name, error.value.obj) == ("zoomc", session)
+    # a direct call raises what went wrong
+    with pytest.raises(CasJobsConnectionError):
+        session.load_synonym_tables()
+    assert list(session.table_names) == ["samples"]
+    #
+    connection.execute_query.side_effect = answer
+    assert hasattr(session, "zoomc")
+    assert len(synonym_queries(connection)) == 5
+
+
+def test_concurrent_lookups_of_a_synonym_table_all_get_it_from_one_query(mocker):
+    """Threads that look up the table while the query runs wait for it."""
+    connection = synonym_connection(mocker, synonyms=SYNONYM_COLUMNS)
+    session = LoadDBSession(db="apmifwsi001_DR2", db_connection=connection)
+    answer = connection.execute_query.side_effect
+    query_started, release_query = threading.Event(), threading.Event()
+
+    def slow_answer(sql, **kwargs):
+        if "sys.synonyms" in sql:
+            query_started.set()
+            assert release_query.wait(timeout=10)
+        return answer(sql, **kwargs)
+
+    connection.execute_query.side_effect = slow_answer
+    n_threads = 4
+    at_lookup = threading.Barrier(n_threads)
+
+    def lookup():
+        at_lookup.wait(timeout=10)
+        return session.zoomc
+
+    with ThreadPoolExecutor(max_workers=n_threads) as pool:
+        futures = [pool.submit(lookup) for _ in range(n_threads)]
+        assert query_started.wait(timeout=10)
+        time.sleep(0.2)  # the other threads reach their lookup while the query runs
+        release_query.set()
+        tables = [future.result(timeout=10) for future in futures]
+    assert all(table is tables[0] for table in tables)
+    assert tables[0].__tablename__ == "zoomc"
+    assert len(synonym_queries(connection)) == 1
+
+
+def test_load_synonym_tables_adds_nothing_when_one_synonym_fails(mocker, caplog):
+    """The synonym defined before the failing one is not added to the session either."""
+    synonyms = [*SYNONYM_COLUMNS, ("other", "created", "datetimeoffset", None, None)]
+    connection = synonym_connection(mocker, synonyms=synonyms)
+    session = LoadDBSession(db="apmifwsi001_DR2", db_connection=connection)
+    schema_columns = session._dbcolumns
+    #
+    with pytest.raises(ValueError, match="column: created in table: other"):
+        session.load_synonym_tables()
+    assert "zoomc" not in vars(session)
+    assert "other" not in vars(session)
+    assert session._dbcolumns is schema_columns
+    assert list(session.table_names) == ["samples"]
+    assert not session._synonyms_loaded
+    assert (session._table_name, session._table_columns, session._primary_key) == (None,) * 3
+    #
+    caplog.set_level(logging.WARNING, logger=astropathdb_logger.name)
+    assert not hasattr(session, "zoomc")
+    assert "datetimeoffset" in caplog.text
+    assert len(synonym_queries(connection)) == 2
+
+
+def test_missing_table_error_says_a_synonym_with_an_unreadable_target_is_missing(mocker):
+    """After a successful load, the error for a missing table points at the synonyms."""
+    connection = synonym_connection(mocker, synonyms=SYNONYM_COLUMNS)
+    session = LoadDBSession(db="apmifwsi001_DR2", db_connection=connection)
+    session.load_synonym_tables()
+    message = (
+        "'LoadDBSession' object has no attribute 'zoomd'. A table that is a synonym in the "
+        "database (such as 'zoomc' in the public databases) is missing when the target of "
+        "the synonym cannot be read."
+    )
+    with pytest.raises(AttributeError) as error:
+        _ = session.zoomd
+    assert str(error.value) == message
+    assert len(synonym_queries(connection)) == 1
 
 
 def mixing_matrix_cellmeta(offline_astrodb, n_layers):
