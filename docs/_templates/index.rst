@@ -4,11 +4,11 @@ API HOME
 =============
 
 This page contains auto-generated API reference documentation for *astropathdb*.
-The package has a few user-facing namespaces for general use the :class:`.AstroDB` and
-provide high level access to the database for a
-cohort or sample respectively. The :mod:`.analysis` and :mod:`.tools` provide methods
-for processing and editing the data respectively. Finally, the :mod:`.plotting` provides
-methods for plotting different parts of the and outputs from
+The package has a few user-facing entry points for general use. :class:`.AstroDB` provides
+high-level access to the databases for a cohort, and
+:func:`~.load_sample.load_astrosample` loads the data of a sample. The :mod:`.analysis` and
+:mod:`.tools` modules provide methods for processing and editing the data, respectively.
+Finally, the :mod:`.plotting` module provides methods for plotting the data and the outputs of
 :mod:`.analysis` and :mod:`.tools`.
 
 .. toctree::
@@ -20,9 +20,9 @@ Modules
 -----------------------
 
 .. toctree::
-   :caption: Modules 
+   :caption: Modules
    :hidden:
-   
+
    /_generated/astropathdb/db_io/index
    /_generated/astropathdb/analysis/index
    /_generated/astropathdb/tools/index
@@ -40,7 +40,7 @@ Extended Documentation
 
 .. toctree::
    :hidden:
-   :caption: Extended Documentation 
+   :caption: Extended Documentation
 
    /_generated/astropathdb/experimental/index
    /_generated/astropathdb/logging/index

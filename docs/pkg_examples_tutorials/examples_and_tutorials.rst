@@ -4,14 +4,14 @@
 Examples and Tutorials
 =======================
 
-Here we provided an introduction to some of the base functionality. 
-Full descriptions of the functions, classes, and methods can be
-found in the :ref:`api` section of the documentation.
+These examples and tutorials introduce the core functionality of *astropathdb*. Full
+descriptions of the functions, classes, and methods are in the :ref:`api` section of the
+documentation.
 
 .. note::
-   
-   - '*': Beside the names indicates tutorials that have not been started
-   - '+': Indicates tutorials that are in progress
+
+   - '*': Marks tutorials that have not been started.
+   - '+': Marks tutorials that are in progress.
 
 Connect to *AstroPath* & Load Sample Data
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -19,29 +19,29 @@ Connect to *AstroPath* & Load Sample Data
 .. grid:: 1 3 3 3
    :gutter: 3
 
-   .. grid-item-card:: 
+   .. grid-item-card::
       :img-top: connecting_to_astropath/imgs/astrodb_connection.png
       :link: connecting_to_astropath/connecting_with_astrodb
       :link-type: doc
       :text-align: center
 
       Connecting to *AstroPath* with :class:`.AstroDB`
-   
-   .. grid-item-card:: 
+
+   .. grid-item-card::
       :img-top: connecting_to_astropath/imgs/loading_astropath_sample_data.png
       :link: connecting_to_astropath/loading_astropath_sample_data
       :link-type: doc
       :text-align: center
 
-      Loading ``AstroPath`` Sample Data
-      
+      Loading *AstroPath* Sample Data
+
 .. toctree::
    :hidden:
    :caption: Connect to *AstroPath* & Load Sample Data
-   
+
    connecting_to_astropath/connecting_with_astrodb
    connecting_to_astropath/loading_astropath_sample_data
-   
+
 
 Basic Query Tutorials
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -49,7 +49,7 @@ Basic Query Tutorials
 .. grid:: 1 2 2 3
    :gutter: 3
 
-   .. grid-item-card:: 
+   .. grid-item-card::
       :img-top: basic_raw_queries/imgs/raw_sql_queries.png
       :link: basic_raw_queries/query_with_raw_sql
       :link-type: doc
@@ -57,7 +57,7 @@ Basic Query Tutorials
 
       Query the database with raw ``SQL``
 
-   .. grid-item-card:: 
+   .. grid-item-card::
       :img-top: basic_orm_queries/imgs/orm_sql_queries.png
       :link: basic_orm_queries/query_with_sqlalchemy
       :link-type: doc
@@ -68,7 +68,7 @@ Basic Query Tutorials
 .. toctree::
    :hidden:
    :caption: Basic Query Tutorials
-   
+
    basic_raw_queries/query_with_raw_sql
    basic_orm_queries/query_with_sqlalchemy
    basic_raw_queries/query_region_densities_with_raw_sql
@@ -120,6 +120,7 @@ Spatial Clustering
    * - :ref:`quantized_grid_example` +
    * - :ref:`morans_i_example` +
    * - :ref:`scan_statistics_example` *
+   * - :ref:`donut_analysis_example` +
 
 .. toctree::
    :hidden:
@@ -129,6 +130,7 @@ Spatial Clustering
    spatial_clustering/quantized_grid
    spatial_clustering/morans_i
    spatial_clustering/scan_statistics
+   spatial_clustering/donut_analysis
 
 Data Clustering Approaches
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -151,28 +153,10 @@ MISC
 .. list-table::
    :width: 50
 
-   * - :ref:`adding_tables_to_database_example` +
    * - :ref:`update_db_schema_example` +
-   * - :ref:`create_cell_parquet_files_example` +
 
 .. toctree::
    :hidden:
    :caption: MISC
 
-   misc/adding_tables_to_database
    misc/update_db_schema
-   misc/create_cell_parquet_files
-
-Experimental
-^^^^^^^^^^^^^^^^
-
-.. list-table::
-   :width: 50
-
-   * - :ref:`donut_analysis_example` +
-
-.. toctree::
-   :hidden:
-   :caption: Experimental
-
-   experimental/donut_analysis
