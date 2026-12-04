@@ -1,5 +1,9 @@
 """tests for expression histograms."""
 
+import numpy as np
+import pandas as pd
+from anndata import AnnData
+
 from astropathdb import analysis as al
 
 
@@ -64,3 +68,14 @@ def test_distance_histograms(astrodb_wsi01):
     hist = al.get_distance_histogram(astrodb=astrodb_wsi01, ptype={"phenotype": "CD8"})
     assert hist.shape == (160, 3)
     #
+
+
+def test_expression_histogram_from_sdata_uses_the_table_name():
+    """The table name given with a spatialdata object selects the table to histogram."""
+    expression = np.random.default_rng(0).uniform(0.1, 5, size=(200, 1))
+    table = AnnData(X=expression, var=pd.DataFrame(index=["cmembrane520"]))
+    sdata = {"sampleid_19_mIF": table}
+    #
+    hist = al.get_expression_histogram(sdata=sdata, table_name="sampleid_19_mIF")
+    assert list(hist.columns) == ["midpoints", "density", "counts"]
+    assert hist["counts"].sum() == 200

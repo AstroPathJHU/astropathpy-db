@@ -146,11 +146,10 @@ class ExpressionHistogram(AnalysisBase):
         opal_cols: list[str] | None = None,
         **kwargs,
     ) -> None:
-        super().__init__(*args, **kwargs)
+        super().__init__(*args, table_name=table_name, **kwargs)
         self._opal = opal
         self._epsilon = epsilon
         self._step_size = step_size
-        self._table_name = table_name
         self._opal_cols = opal_cols
 
     def build_and_run_query(self) -> None:
