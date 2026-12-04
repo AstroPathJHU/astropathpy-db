@@ -18,7 +18,9 @@ license = {file = "LICENSE"}
 readme = "README.md"
 dependencies = [
     "certifi>=2023.7.22",
+    "esda>=2.10.0",
     "geoalchemy2>=0.18",
+    "libpysal>=4.15.1",
     "python-dotenv",
     "SciServer @ git+https://github.com/sciserver/SciScript-Python.git/#egg=pkg&subdirectory=py3",
     "segment.anything",
@@ -65,7 +67,7 @@ test = [
     "pre-commit >= 4.0.0",
     "pylint >= 4.0.6",
     "pylint-pydantic >= 0.4.0",
-    "pylint-pytest >= 1.1.8, < 9.2.0",
+    "pylint-pytest >= 1.1.8",
     "pytest >= 8.2.0, < 9.2.0",
     "pytest-cov >= 6.0.0",
     "pytest-datafiles >= 3.0.0",
