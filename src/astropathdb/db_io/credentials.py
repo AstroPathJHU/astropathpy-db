@@ -143,6 +143,7 @@ class CredentialManager(PathUtils):
         """Select an available backend once, so a later save uses the checked backend."""
         if self._backend is None:
             try:
+                # pylint: disable=import-outside-toplevel
                 import keyring  # noqa: PLC0415 - optional dependency, loaded on demand
             except ImportError:
                 keyring = None

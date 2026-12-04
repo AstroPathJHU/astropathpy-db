@@ -56,7 +56,7 @@ class TestCasJobsAuthentication:
         )
         with pytest.raises(error, match="401") as caught:
             CasJobsUrllib3Client().execute_query_single("select 1")
-        assert type(caught.value) is error
+        assert caught.type is error
         assert request.call_args.kwargs["headers"]["X-Auth-Token"] == "registered"
 
     def test_login_error_when_query_has_no_session(self, auth_session, mocker):

@@ -41,25 +41,19 @@ class HotspotAUCHeatmap:
         #
         fig_kwargs = self.__fig_defaults(fig_kwargs)
         axes_kwargs = self.__axes_defaults(axes_kwargs)
+        self.plot_context = PlotContext(ax=ax, fig_kwargs=fig_kwargs, axes_kwargs=axes_kwargs)
         #
         self.__parse_ylabels(group_mapping, ntiles)
         self.__add_zeros_and_sort_columns(add_zeros=add_zeros, aspercent=aspercent)
         self.__colorbar_defaults(colorbar_kwargs, metric)
         self.__heatmap_defaults(heatmap_kwargs)
-        axes_kwargs = dict(axes_kwargs)
-        axes_kwargs.setdefault("axes_visible", False)
-        self.plot_context = PlotContext(ax=ax, fig_kwargs=fig_kwargs, axes_kwargs=axes_kwargs)
 
     def __fig_defaults(self, kwargs: Mapping[str, Any]) -> dict:
         #
         kwargs = dict(kwargs)
         #
-        fig_kwargs = dict(kwargs["fig_kwargs"]) if "fig_kwargs" in kwargs else {}
-        #
-        fig_kwargs.setdefault("figsize", (3, 4))
-        fig_kwargs.setdefault("facecolor", "white")
-        #
-        kwargs["fig_kwargs"] = fig_kwargs
+        kwargs.setdefault("figsize", (3, 4))
+        kwargs.setdefault("facecolor", "white")
         #
         return kwargs
 
@@ -70,6 +64,7 @@ class HotspotAUCHeatmap:
         kwargs.setdefault("title", self.__expression_marker.upper())
         kwargs.setdefault("xlabel", "% of HPFs")
         kwargs.setdefault("ylabel", "")
+        kwargs.setdefault("axes_visible", False)
         #
         self.__auc_data.index.rename(kwargs["ylabel"], inplace=True)
         self.__auc_data.columns.rename(kwargs["xlabel"], inplace=True)
@@ -84,7 +79,7 @@ class HotspotAUCHeatmap:
         colorbar_kwargs.setdefault("loc", "top")
         colorbar_kwargs.setdefault("rotation", 0)
         colorbar_kwargs.setdefault("labelpad", -8)
-        if self.plot_context.axes_style.fontsize:
+        if self.plot_context.axes_style.fontsize_style.fontsize:
             colorbar_kwargs.setdefault("fontname", "arial")
             colorbar_kwargs.setdefault(
                 "fontsize", self.plot_context.axes_style.fontsize_style.small
@@ -161,8 +156,8 @@ class HotspotAUCHeatmap:
         if add_zeros:
             self.__auc_data[0] = np.nan
         if aspercent:
-            self.__auc_data.rename(lambda x: int(x * 100), axis="columns", inplace=True)
-        self.__auc_data.sort_index(axis=1, inplace=True)
+            self.__auc_data = self.__auc_data.rename(lambda x: round(x * 100), axis="columns")
+        self.__auc_data = self.__auc_data.sort_index(axis=1)
 
     def show(self) -> tuple[Figure, Axes]:
         """Show the heatmap on the axes provided."""
@@ -174,7 +169,7 @@ class HotspotAUCHeatmap:
         cbar.ax.yaxis.label.set_position(self.__colorbar_kwargs["position"])
         self.plot_context.ax.set(**self.plot_context.axes_style.kwargs)
         self.plot_context.handle_fontsizes()
-        if self.plot_context.axes_style.fontsize is not None:
+        if self.plot_context.axes_style.fontsize_style.fontsize is not None:
             # pylint: disable=protected-access
             self.plot_context.axes_style.fontsize_style._handle_tick_fontsize(  # noqa: SLF001
                 ax=cbar.ax, tick_id="y"

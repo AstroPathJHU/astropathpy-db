@@ -141,7 +141,7 @@ class TestCredentialResolution:
         self, credential_manager, filename
     ):
         """Explicit and configured paths use native sidus home and relative normalization."""
-        Path(filename).expanduser().write_text("account\nsecret")
+        Path(filename).expanduser().write_text("account\nsecret", encoding="utf-8")
         assert credential_manager.resolve(credential_filename=filename).username == "account"
         os.environ["ASTROPATHDB_CREDENTIALS_FILE"] = filename
         assert credential_manager.resolve().username == "account"
