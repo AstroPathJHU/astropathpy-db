@@ -17,6 +17,7 @@ requires-python = ">=3.12, <3.14"
 license = {file = "LICENSE"}
 readme = "README.md"
 dependencies = [
+    "certifi>=2023.7.22",
     "geoalchemy2>=0.18",
     "python-dotenv",
     "SciServer @ git+https://github.com/sciserver/SciScript-Python.git/#egg=pkg&subdirectory=py3",
@@ -24,6 +25,7 @@ dependencies = [
     "sidus @ git+https://github.com/AstroPathJHU/sidus.git@dev",
     "sqlalchemy>=2.0.31",
     "torchvision",
+    "truststore>=0.10",
     "urllib3>=2",
 ]
 
@@ -70,6 +72,7 @@ test = [
     "pytest-mock >= 3.14.0",
     "pytest-recording >= 0.13.0",
     "ruff >= 0.15.8",
+    "trustme >= 1.2",
 ]
 
 dev = [

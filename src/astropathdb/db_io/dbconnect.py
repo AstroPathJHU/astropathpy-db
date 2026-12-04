@@ -12,6 +12,7 @@ use the ``SciScript-Python``.
 
 import contextlib
 import pathlib
+import ssl
 from collections.abc import Iterable, Sequence
 from concurrent import futures
 from http import HTTPStatus
@@ -19,8 +20,10 @@ from pathlib import Path
 from random import uniform
 from time import sleep, time
 
+import certifi
 import orjson
 import pandas as pd
+import truststore
 import urllib3
 from geopandas import GeoDataFrame
 from SciServer import CasJobs
@@ -186,6 +189,20 @@ class CasJobsTask:
         return responses
 
 
+def _tls_context() -> ssl.SSLContext:
+    """Build an SSL context trusting both the operating system store and ``certifi``.
+
+    Either store alone can lag a root certificate change, so requests verify against
+    the union of the two.
+    """
+    # The operating system store also covers roots an institution installs, such as an
+    # HTTPS-inspection CA. Check whether the Hopkins campus network inspects HTTPS; if it
+    # does not, the store only guards against certifi lagging a root change.
+    context = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    context.load_verify_locations(certifi.where())
+    return context
+
+
 class CasJobsUrllib3Client(CasJobsTask):
     """Execute queries against CasJobs RESTAPI using ``urllib3``.
 
@@ -202,6 +219,7 @@ class CasJobsUrllib3Client(CasJobsTask):
     http = urllib3.PoolManager(
         maxsize=30,
         block=True,
+        ssl_context=_tls_context(),
         retries=urllib3.Retry(
             total=15,
             backoff_factor=0.2,
@@ -216,6 +234,7 @@ class CasJobsUrllib3Client(CasJobsTask):
 
     Holds up to 30 connections and blocks when all are in use. 'Service Unavailable'
     (503) responses to POST requests are retried up to 15 times with jittered backoff.
+    Verifies TLS against the operating system's trust store and the ``certifi`` bundle.
     """
 
     def _validate_response(self, response: urllib3.BaseHTTPResponse) -> None:

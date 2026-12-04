@@ -7,13 +7,15 @@ Every CasJobs request in a session is recorded to, or replayed from, one cassett
 already be in the cassette, so the suite runs without SciServer credentials. Refresh the
 cassette against the live database with::
 
-    uv run pytest --record-mode=rewrite --username <user> --password <password>
+    uv run pytest --record-mode=rewrite
 
 Run against the live database without touching the cassette with::
 
-    uv run pytest --disable-recording --username <user> --password <password>
+    uv run pytest --disable-recording
 
-Credentials may also be given as ``SCISERVER_USERNAME`` / ``SCISERVER_PASSWORD``.
+Both resolve credentials through ``CredentialManager``, which reads the ``ASTROPATHDB_*``
+variables and the local ``scicreds`` file. Passing ``--username`` / ``--password``, or
+setting ``SCISERVER_USERNAME`` / ``SCISERVER_PASSWORD``, overrides that search.
 """
 
 import matplotlib as mpl
@@ -34,6 +36,7 @@ from urllib3.response import HTTPResponse
 from vcr.stubs import VCRHTTPResponse
 
 from astropathdb import AstroDB
+from astropathdb.db_io.credentials import CredentialManager
 from astropathdb.db_io.dbconnect import CasJobsUrllib3Client
 
 CASSETTE = Path(__file__).parent / "cassettes" / "casjobs.yaml"
@@ -88,14 +91,16 @@ def password(request):
 def casjobs_session(username, password, record_mode, disable_recording):
     """Log in to SciServer, then record or replay every CasJobs request of the session.
 
-    Only database fixture consumers request this session. The
-    login happens before the cassette opens and the login host is ignored, so credentials
-    never enter the cassette. Without credentials a placeholder token lets requests be
-    built and served from the cassette. Requests are matched on their body because every
-    query posts to the same URL, and each distinct request is stored once.
+    Only database fixture consumers request this session. Recording and live runs resolve
+    credentials through ``CredentialManager``, which searches its own sources when none are
+    given on the command line. The login happens before the cassette opens and the login
+    host is ignored, so credentials never enter the cassette. Replay needs none: a
+    placeholder token lets requests be built and served from the cassette. Requests are
+    matched on their body because every query posts to the same URL, and each distinct
+    request is stored once.
     """
-    if (disable_recording or record_mode != "none") and username and password:
-        Authentication.login(username, password)
+    if disable_recording or record_mode != "none":
+        CredentialManager().login(username or None, password or None)
     else:
         Authentication.setToken("offline")
     #
@@ -127,11 +132,15 @@ def casjobs_session(username, password, record_mode, disable_recording):
             return urlopen(*args, **kwargs)
 
     CasJobsUrllib3Client.http.urlopen = locked_urlopen
+    #
+    # The cassette stays open for the whole session, so vcr keeps urllib3 patched after the
+    # first database test; localhost is ignored to leave the TLS trust tests' server alone.
     recorder = vcr.VCR(
         record_mode=record_mode,
         match_on=["method", "uri", "body"],
         filter_headers=["X-Auth-Token"],
         ignore_hosts=[urlparse(Config.AuthenticationURL).hostname],
+        ignore_localhost=True,
         decode_compressed_response=True,
     )
     CASSETTE.parent.mkdir(exist_ok=True)

@@ -1,16 +1,39 @@
 # ruff: noqa: S105
 # Authentication tests use inert sentinel credentials only.
-"""SciBase login forwarding and CasJobs transport behavior."""
+"""CasJobs TLS trust, SciBase login forwarding, and CasJobs transport behavior."""
+
+import ssl
+from http import HTTPStatus
 
 import pytest
+import urllib3
 from urllib3.response import HTTPResponse
 
-from astropathdb.db_io.dbconnect import CasJobsUrllib3Client, SciBase
+from astropathdb.db_io.dbconnect import CasJobsUrllib3Client, SciBase, _tls_context
 from astropathdb.logging.exceptions import (
     CasJobsConnectionError,
     CasJobsConnectionRefusedError,
     CasJobsLoginError,
 )
+
+
+class TestTlsContext:
+    """Requests verify against the operating system trust store and the certifi bundle."""
+
+    def test_trusts_root_when_published_to_a_trust_source(self, trusted_root):
+        """A root reachable through either trust source verifies the local server."""
+        pool = urllib3.PoolManager(ssl_context=_tls_context())
+        response = pool.request("GET", trusted_root.url, retries=False)
+        assert response.status == HTTPStatus.NOT_IMPLEMENTED
+        pool.clear()
+
+    def test_rejects_root_when_published_to_neither_trust_source(self, tls_server):
+        """An unpublished root fails verification instead of being trusted."""
+        pool = urllib3.PoolManager(ssl_context=_tls_context())
+        with pytest.raises(urllib3.exceptions.SSLError) as caught:
+            pool.request("GET", tls_server.url, retries=False)
+        assert isinstance(caught.value.args[0], ssl.SSLCertVerificationError)
+        pool.clear()
 
 
 class TestCasJobsAuthentication:
