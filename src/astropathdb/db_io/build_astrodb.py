@@ -13,11 +13,12 @@ from sidus.shared._constants import MIFDEFCONST
 from sidus.tools._colors import validate_dataframe_cmap
 from sqlalchemy.dialects import mssql
 from sqlalchemy.orm import declarative_base
+from sqlalchemy.orm.decl_api import DeclarativeBase
 
 from astropathdb.db_io.dbconnect import SciBase
-from astropathdb.db_io.sql import SQL, canonical_database_name
+from astropathdb.db_io.sql import SQL
 from astropathdb.logging.astropathdb_logging import astropathdb_logger
-from astropathdb.logging.exceptions import InvalidPhenotypeFilterError
+from astropathdb.logging.exceptions import DatabaseNotValidError, InvalidPhenotypeFilterError
 from astropathdb.shared._constants import APDBREF, APDBTCONST, APDBWSICONST, SQLTYPECONST
 from astropathdb.shared._docs import _docstring
 from astropathdb.shared._geoalchemy2_patch import select_dialect_admin, select_dialect_types
@@ -663,19 +664,13 @@ class WsiSchema(SciBase):
 class WsiMirror(SciBase):
     """Class to mirrors tables utility tables from the database and allow caching.
 
-    The :attr:`~.SciBase.database` is always the registered spelling of its name (see
-    :func:`~.canonical_database_name`).
-
     Args:
         %{SciBase:args}s
         **kwargs: Keyword arguments for :class:`.SciBase`.
-
-    Raises:
-        DatabaseNotValidError: ``database`` is not a registered database.
     """
 
-    def __init__(self, database: str = APDBREF.DEFAULT_DATABASE, *args, **kwargs) -> None:
-        super().__init__(canonical_database_name(database), *args, **kwargs)
+    def __init__(self, *args, **kwargs) -> None:
+        super().__init__(*args, **kwargs)
         self.__cellmeta = CellMeta(
             database=self.database, db_connection=self._casjobs_urllib3_pool
         )
@@ -755,10 +750,40 @@ class WsiMirror(SciBase):
 
     def _database_setter(self, value: str) -> None:
         """Remove all table properties when switching to a new database."""
-        super()._database_setter(canonical_database_name(value))
+        super()._database_setter(value)
         self.cellmeta.database = self.database
         self.metadata.database = self.database
         self.schema.database = self.database
+
+
+# the registered database names by lower case name, for ``canonical_database_name``
+_DATABASES_BY_LOWER_NAME = {
+    name.lower(): name
+    for name in (*APDBWSICONST.PUBLIC_DATABASES, *APDBWSICONST.WSI_DATABASES)
+}
+
+
+def canonical_database_name(database: str) -> str:
+    """Resolve a database name to the spelling it is registered under.
+
+    The names are compared without regard to letter case, so ``'APMIFWSI001_dr2'`` is
+    ``'apmifwsi001_DR2'`` and ``'WSI01'`` is ``'wsi01'``. The registered spelling is the
+    name of the ``CasJobs`` context and of the ORM attribute of the database.
+
+    Args:
+        database: A public database (see :attr:`~.APDBWSICONST.PUBLIC_DATABASES`) or a
+            private ``wsiXX`` database (see :attr:`~.APDBWSICONST.WSI_DATABASES`).
+
+    Returns:
+        The registered name of the database.
+
+    Raises:
+        DatabaseNotValidError: ``database`` is in neither registry.
+    """
+    try:
+        return _DATABASES_BY_LOWER_NAME[database.lower()]
+    except (AttributeError, KeyError) as err:
+        raise DatabaseNotValidError(database) from err
 
 
 @_docstring.interpd
@@ -804,6 +829,10 @@ class AstroDB(WsiMirror, SQL):
         %{WsiMirror:args}s
         **kwargs: Keyword arguments for :class:`.SciBase`.
 
+    Raises:
+        DatabaseNotValidError: ``database`` is not a registered database (see
+            :func:`~.canonical_database_name`).
+
     .. seealso::
 
         :ref:`connecting_with_astrodb_example`,
@@ -839,16 +868,26 @@ class AstroDB(WsiMirror, SQL):
     :attr:`~.AstroDB.wsi_dbs_metadata`.
     """
 
-    def __init__(self, *args, **kwargs) -> None:
+    def __init__(self, database: str = APDBREF.DEFAULT_DATABASE, *args, **kwargs) -> None:
         #
-        super().__init__(*args, **kwargs)
+        # the name is checked before the login and before any session is built
+        #
+        super().__init__(canonical_database_name(database), *args, **kwargs)
         #
         self.load_db_session(db=self.database)
 
     def _database_setter(self, value: str) -> None:
         """Switch to a new database, attribute set for the database name."""
-        super()._database_setter(value)
+        super()._database_setter(canonical_database_name(value))
         self.load_db_session(db=self.database)
+
+    def _get_context(
+        self, context: str | DeclarativeBase | None = None
+    ) -> str | DeclarativeBase | None:
+        """Get the database context, with a name given as text in any letter case."""
+        if isinstance(context, str):
+            context = canonical_database_name(context)
+        return super()._get_context(context)
 
     def load_db_session(
         self, db: str | None = None, *, reload: bool = False, **kwargs

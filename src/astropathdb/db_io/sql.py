@@ -16,42 +16,11 @@ from sqlalchemy.orm.decl_api import DeclarativeBase
 from sqlalchemy.sql.expression import Select as ExpressionSelect
 from sqlalchemy.sql.selectable import Select
 
-from astropathdb.logging.exceptions import DatabaseNotValidError
-from astropathdb.shared._constants import APDBWSICONST
 from astropathdb.shared._docs import _docstring
 
 from .dbconnect import SciBase
 
 AP_FILTER_SPEC = "_filter"
-
-# the registered database names by lower case name, for ``canonical_database_name``
-_DATABASES_BY_LOWER_NAME = {
-    name.lower(): name
-    for name in (*APDBWSICONST.PUBLIC_DATABASES, *APDBWSICONST.WSI_DATABASES)
-}
-
-
-def canonical_database_name(database: str) -> str:
-    """Resolve a database name to the spelling it is registered under.
-
-    The names are compared without regard to letter case, so ``'APMIFWSI001_dr2'`` is
-    ``'apmifwsi001_DR2'`` and ``'WSI01'`` is ``'wsi01'``. The registered spelling is the
-    name of the ``CasJobs`` context and of the ORM attribute of the database.
-
-    Args:
-        database: A public database (see :attr:`~.APDBWSICONST.PUBLIC_DATABASES`) or a
-            private ``wsiXX`` database (see :attr:`~.APDBWSICONST.WSI_DATABASES`).
-
-    Returns:
-        The registered name of the database.
-
-    Raises:
-        DatabaseNotValidError: ``database`` is in neither registry.
-    """
-    try:
-        return _DATABASES_BY_LOWER_NAME[database.lower()]
-    except (AttributeError, KeyError) as err:
-        raise DatabaseNotValidError(database) from err
 
 
 def _parse_dynamic_filter_as_bitwise(
@@ -360,7 +329,7 @@ class SQL(SciBase):
         if context is None:
             return getattr(self, self.database)
         if isinstance(context, str):
-            return getattr(self, canonical_database_name(context))
+            return getattr(self, context)
         return context
 
     def get_table(

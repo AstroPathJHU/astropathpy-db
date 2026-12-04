@@ -20,9 +20,8 @@ from sidus.shared._constants import MIFDEFCONST
 from sqlalchemy.dialects import mssql
 
 from astropathdb import AstroDB
-from astropathdb.db_io.build_astrodb import LoadDBSession
+from astropathdb.db_io.build_astrodb import LoadDBSession, canonical_database_name
 from astropathdb.db_io.dbconnect import CasJobsUrllib3Client, SciBase
-from astropathdb.db_io.sql import canonical_database_name
 from astropathdb.logging import astropathdb_logger
 from astropathdb.logging.exceptions import (
     CasJobsConnectionError,
