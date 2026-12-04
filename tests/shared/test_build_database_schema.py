@@ -113,13 +113,13 @@ def test_terms_depend_on_the_table(builder):
     """A term described for some tables leaves the other tables undescribed."""
     (builder.schema_path / "csv" / DATABASES[0]).mkdir(parents=True)
     columns = [("area", "float"), ("ncells", "int")]
-    gridarea, samplestats, hotspotcd8 = (
+    gridarea, samplestats, undescribed = (
         table_csv(builder, DATABASES[0], table, columns).splitlines()[1:]
-        for table in ("gridarea", "samplestats", "hotspotcd8")
+        for table in ("gridarea", "samplestats", "undescribedtable")
     )
     assert gridarea[0] == 'area, float, 8, "The area of the grid region."'
     assert samplestats[1].startswith('ncells, int, 4, "The number of good cells')
-    assert hotspotcd8[0] == 'area, float, 8, "NA"'
+    assert undescribed[0] == 'area, float, 8, "NA"'
 
 
 def test_clinical_tables_describe_only_astroid_and_sampleid(builder):
