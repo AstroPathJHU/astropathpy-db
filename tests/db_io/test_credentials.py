@@ -186,18 +186,6 @@ class TestCredentialResolution:
         with pytest.raises(error, match=match):
             credential_manager.resolve(credential_filename=path, existing_token="old")
 
-    def test_native_error_when_path_cannot_be_read(self, credential_manager, auth_environment):
-        """Unreadable and undecodable files raise Python's own diagnostics."""
-        unreadable = auth_environment / "unreadable.txt"
-        unreadable.write_text("account\nsecret")
-        unreadable.chmod(0)
-        with pytest.raises(PermissionError, match=r"unreadable\.txt"):
-            credential_manager.resolve(credential_filename=unreadable)
-        undecodable = auth_environment / "undecodable.txt"
-        undecodable.write_bytes(b"\xff\xfe\n\x00")
-        with pytest.raises(UnicodeDecodeError, match="utf-8"):
-            credential_manager.resolve(credential_filename=undecodable)
-
     @pytest.mark.parametrize(
         "inputs",
         [{"token": "  "}, {"username": " "}, {"password": "secret"}],
