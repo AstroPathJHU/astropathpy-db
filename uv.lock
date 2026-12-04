@@ -398,7 +398,7 @@ requires-dist = [
     { name = "python-dotenv", specifier = ">=0.21.0" },
     { name = "sciserver", git = "https://github.com/sciserver/SciScript-Python.git/?subdirectory=py3" },
     { name = "segment-anything", specifier = ">=1.0" },
-    { name = "sidus", git = "https://github.com/AstroPathJHU/sidus.git?rev=main" },
+    { name = "sidus", git = "https://github.com/AstroPathJHU/sidus.git?rev=dev" },
     { name = "sqlalchemy", specifier = ">=2.0.31" },
     { name = "torchvision", specifier = ">=0.21.0" },
     { name = "truststore", specifier = ">=0.9.1" },
@@ -4729,8 +4729,8 @@ wheels = [
 
 [[package]]
 name = "sidus"
-version = "0.1.dev878+g48eb520f2"
-source = { git = "https://github.com/AstroPathJHU/sidus.git?rev=main#48eb520f2cac022cef5b21642155ecb96bfd84fb" }
+version = "0.1.dev877+g3d3ebb0ca"
+source = { git = "https://github.com/AstroPathJHU/sidus.git?rev=dev#3d3ebb0caf0cca14dae04865d6b92e663fca1969" }
 dependencies = [
     { name = "anndata" },
     { name = "awkward" },
