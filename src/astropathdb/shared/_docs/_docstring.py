@@ -1,17 +1,17 @@
-"""
-Create docstrings for inherited classes kwargs
+"""Create docstrings for inherited classes kwargs.
 
 Logic is from matplotlib\\:
 https://github.com/matplotlib/matplotlib/blob/main/lib/matplotlib/_docstring.py
 """
 
+from textwrap import indent
+from typing import ClassVar
+
 from sidus.shared._docs._docstring import _KwdocLoader, _KwdocSubstitution
 
 
 class _SciBaseKwdocLoader(_KwdocLoader):
-    _base_class_ids = [
-        "astropathdb.db_io.dbconnect.SciBase",
-    ]
+    _base_class_ids: ClassVar[str] = ["astropathdb.db_io.dbconnect.SciBase"]
 
 
 FILTER_ARGS_NOTE = """
@@ -49,6 +49,17 @@ Allowed filters:
 """
 
 
-interpd = _KwdocSubstitution(default_loader=_SciBaseKwdocLoader())
+interpd = _KwdocSubstitution(default_loader=_SciBaseKwdocLoader)
 interpd.params["filter_args_note"] = FILTER_ARGS_NOTE
 interpd.params["allowed_filters_note"] = ALLOWED_FILTERS_NOTE
+
+AUTHENTICATION_ARGS = """
+username: The SciServer account. With ``password``, it takes priority over every other
+    source. Alone, it ranks below ``credential_filename``, and a missing password may
+    be completed from this account's keyring.
+password: The selected account's password, preserved exactly when supplied directly.
+credential_filename: A local .env, JSON, or two-line text credential file, used unless
+    ``username`` and ``password`` are both given. Relative paths use the current
+    directory; home-directory paths may start with ``~``.
+"""
+interpd.params["authentication_args"] = indent(AUTHENTICATION_ARGS.strip(), "    ").lstrip()

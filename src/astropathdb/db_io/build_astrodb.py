@@ -1,32 +1,24 @@
-"""
-Builds the AstroDB
-"""
+"""Builds the AstroDB."""
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
-from typing import Union, Optional, Any, Iterable
+from typing import Any
 
 import geoalchemy2
-from pandas import DataFrame
-from sidus.shared._constants import MIFDEFCONST
-from sidus.tools._colors import _hexcolor_df_to_cmap
+import pandas as pd
 import sqlalchemy
-from sqlalchemy.orm import declarative_base
+from sidus.shared._constants import MIFDEFCONST
+from sidus.tools._colors import validate_dataframe_cmap
 from sqlalchemy.dialects import mssql
+from sqlalchemy.orm import declarative_base
 
-from .dbconnect import SciBase
-from ..logging.exceptions import (
-    DatabaseNotValidError,
-    InvalidPhenotypeFilterError,
-)
-from ..shared._geoalchemy2_patch import (
-    select_dialect_admin,
-    select_dialect_types,
-)
-from ..shared._constants import SQLTYPECONST, APDBTCONST, APDBWSICONST
-from ..shared._docs import _docstring
-from .sql import SQL
+from astropathdb.db_io.dbconnect import SciBase, canonical_database_name
+from astropathdb.db_io.sql import SQL
+from astropathdb.logging.exceptions import InvalidPhenotypeFilterError
+from astropathdb.shared._constants import APDBTCONST, APDBWSICONST, SQLTYPECONST
+from astropathdb.shared._docs import _docstring
+from astropathdb.shared._geoalchemy2_patch import select_dialect_admin, select_dialect_types
 
 geoalchemy2.admin.select_dialect = select_dialect_admin
 geoalchemy2.types.select_dialect = select_dialect_types
@@ -34,9 +26,9 @@ geoalchemy2.types.select_dialect = select_dialect_types
 
 @dataclass
 class SchemaColumnNames:
-    """
-    This class defines the output table names from the information
-    schema used when building the sqlalchemy database mappings.
+    """This class defines the output table names from the information schema.
+
+    It is used when building the sqlalchemy database mappings.
 
     Args:
         column_name: the string the ``column_name`` from the
@@ -59,20 +51,20 @@ class SchemaColumnNames:
 
 @_docstring.interpd
 class LoadDBSession(SciBase):
-    """
-    This class creates a database model for sqlalchemy by looping through
-    all possible tables and defining the datatype of each column. ``Geometry``
-    datatypes are defined using a fork of the ``geoalchemy2`` package. Since
-    SQL Server is not case senstive for tables and columns, we convert all to
-    lower case.
+    """This class creates a database model for sqlalchemy.
+
+    Created by looping through all possible tables and defining the datatype
+    of each column. ``Geometry`` datatypes are defined using a fork of the
+    ``geoalchemy2`` package. Since SQL Server is not case senstive for
+    tables and columns, we convert all to lower case.
 
     Args:
-        %(SciBase:args)s
+        %{SciBase:args}s
         db: database to map
         **kwargs: Keyword arguments for :class:`.SciBase`.
     """
 
-    def __init__(self, *args, db, **kwargs):
+    def __init__(self, *args, db: str, **kwargs) -> None:
         #
         kwargs["database"] = db
         super().__init__(*args, **kwargs)
@@ -82,9 +74,7 @@ class LoadDBSession(SciBase):
         """dataframe of columns and table names in the database"""
         self._primary_keys = datas[1]
         """dataframe of the primary keys for all tables in the database"""
-        self.table_names = self._dbcolumns[
-            SchemaColumnNames.table_name
-        ].unique()
+        self.table_names = self._dbcolumns[SchemaColumnNames.table_name].unique()
         """table names for the current database"""
         self._define_all_tables()
         self._table_name = None
@@ -94,18 +84,14 @@ class LoadDBSession(SciBase):
         self._primary_key = None
         """the primary key of the current table."""
 
-    def _define_all_tables(self):
-        """
-        Loop for the tables in the schema.
-        """
+    def _define_all_tables(self) -> None:
+        """Loop for the tables in the schema."""
         #
         for table_name in self.table_names:
             self._define_generic_table(table_name)
 
-    def _define_generic_table(self, table_name):
-        """
-        Defines a single generic table model for sql as an
-        attribute of the class.
+    def _define_generic_table(self, table_name: str) -> None:
+        """Defines a single generic table model for sql as an attribute of the class.
 
         Args:
             table_name: the table name to create a model for.
@@ -132,35 +118,45 @@ class LoadDBSession(SciBase):
         )
 
     #
-    def __get_columns_and_primary_keys(self):
-        """
-        get the primary keys for all tables in the database
+    def __get_columns_and_primary_keys(self) -> pd.DataFrame:
+        """Get the primary keys for all tables in the database.
+
         https://stackoverflow.com/questions/3930338/sql-server-get-
-        table-primary-key-using-sql-query
+        table-primary-key-using-sql-query.
         """
-        return self.query(f"""
-            SELECT LOWER(TABLE_NAME) as {SchemaColumnNames.table_name},
-                LOWER(COLUMN_NAME) as {SchemaColumnNames.column_name},
-                DATA_TYPE as {SchemaColumnNames.data_type},
-                CHARACTER_MAXIMUM_LENGTH as {SchemaColumnNames.max_len},
-                NUMERIC_PRECISION as {SchemaColumnNames.num_prec}
+        sql = """
+            SELECT LOWER(TABLE_NAME) as {table_name},
+                LOWER(COLUMN_NAME) as {column_name},
+                DATA_TYPE as {data_type},
+                CHARACTER_MAXIMUM_LENGTH as {max_len},
+                NUMERIC_PRECISION as {num_prec}
             FROM INFORMATION_SCHEMA.COLUMNS
             WHERE TABLE_SCHEMA = 'dbo';
-            SELECT LOWER(KU.table_name) as {SchemaColumnNames.table_name},
-                LOWER(column_name) as {SchemaColumnNames.primary_key}
+            SELECT LOWER(KU.table_name) as {table_name},
+                LOWER(column_name) as {primary_key}
             FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS AS TC
                 INNER JOIN INFORMATION_SCHEMA.KEY_COLUMN_USAGE AS KU
                     ON TC.CONSTRAINT_TYPE = 'PRIMARY KEY'
                     AND TC.CONSTRAINT_NAME = KU.CONSTRAINT_NAME
                     AND TC.CONSTRAINT_SCHEMA = 'dbo'
             ORDER BY KU.TABLE_NAME,KU.ORDINAL_POSITION;
-            """)
+            """
+        return self.query(
+            sql.format(
+                table_name=SchemaColumnNames.table_name,
+                column_name=SchemaColumnNames.column_name,
+                data_type=SchemaColumnNames.data_type,
+                max_len=SchemaColumnNames.max_len,
+                num_prec=SchemaColumnNames.num_prec,
+                primary_key=SchemaColumnNames.primary_key,
+            )
+        )
 
     #
-    def __get_primary_key(self):
-        """
-        get the primary key of a table (defined by `self._table_name`). If no
-        keys are present we use the first column, if multiple keys are
+    def __get_primary_key(self) -> str:
+        """Get the primary key of a table (defined by `self._table_name`).
+
+        If no keys are present we use the first column, if multiple keys are
         present we use the first one.
         """
         keys = self._primary_keys.loc[
@@ -172,26 +168,20 @@ class LoadDBSession(SciBase):
         return keys[SchemaColumnNames.primary_key].iloc[0]
 
     #
-    def __get_table_columns(self):
-        """
-        subset the table columns for a `self._table_name`.
-        """
+    def __get_table_columns(self) -> pd.DataFrame:
+        """Subset the table columns for a `self._table_name`."""
         return self._dbcolumns[
             self._dbcolumns[SchemaColumnNames.table_name] == self._table_name
         ]
 
-    def __define_generic_table_columns(self):
-        """
-        define all columns for the `self._table_name`.
-        """
+    def __define_generic_table_columns(self) -> dict[str, sqlalchemy.Column]:
+        """Define all columns for the `self._table_name`."""
         #
         class_attrs = {"__tablename__": self._table_name}
         #
         for column in self._table_columns[SchemaColumnNames.column_name]:
             #
-            column_data = self._table_columns.loc[
-                self._table_columns["COLUMN_NAME"] == column
-            ]
+            column_data = self._table_columns.loc[self._table_columns["COLUMN_NAME"] == column]
             #
             class_attrs.update(self.__define_generic_column(column_data))
             #
@@ -200,11 +190,10 @@ class LoadDBSession(SciBase):
         #
 
     #
-    def __define_generic_column(self, column_data, is_key=False):
-        """
-        define a generic sql column, returns an error if data type
-        was not found.
-        """
+    def __define_generic_column(
+        self, column_data: pd.DataFrame, *, is_key: bool = False
+    ) -> dict[str, sqlalchemy.Column]:
+        """Define a generic sql column, returns an error if data type was not found."""
         #
         dtype = column_data[SchemaColumnNames.data_type].values[0]
         column = column_data[SchemaColumnNames.column_name].values[0]
@@ -220,11 +209,7 @@ class LoadDBSession(SciBase):
             }
         #
         if dtype == SQLTYPECONST.GEOMETERY:
-            return {
-                f"{column}": sqlalchemy.Column(
-                    geoalchemy2.Geometry(), primary_key=is_key
-                )
-            }
+            return {f"{column}": sqlalchemy.Column(geoalchemy2.Geometry(), primary_key=is_key)}
         #
         if dtype in SQLTYPECONST.MSSQL:
             return {
@@ -234,58 +219,52 @@ class LoadDBSession(SciBase):
                 )
             }
 
-        raise ValueError(
-            f"Unknown data type for column: {column}"
-            f"in table: {self._table_name} -- {dtype}"
-        )
+        msg = f"Unknown data type for column: {column} in table: {self._table_name} -- {dtype}"
+        raise ValueError(msg)
 
 
 @_docstring.interpd
 class WsiMirrorBase(SciBase):
-    """
-    Base class to mirror the database tables as properties.
+    """Base class to mirror the database tables as properties.
 
     This is used to build the :class:`.CellMeta`, :class:`.MetaDat`, and the
     :class:`.WsiSchema`. These are in turn added as properties of the same
     name to :class:`.AstroDB`.
 
     Args:
-        %(SciBase:args)s
+        %{SciBase:args}s
         **kwargs: Keyword arguments for :class:`.SciBase`.
     """
 
     mirror_name = None
     mirrored_tables = None
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, **kwargs) -> None:
         super().__init__(*args, **kwargs)
         self.__slots__ = self.mirrored_tables
         for attribute in self.__slots__:
             setattr(self, attribute, None)
 
-    def _database_setter(self, value):
+    def _database_setter(self, value: str) -> None:
         super()._database_setter(value)
         for attribute in self.__slots__:
             setattr(self, attribute, None)
 
-    def __getattribute__(self, name):
+    def __getattribute__(self, name: str) -> Any:
         #
-        if (
-            object.__getattribute__(self, name) is None
-            and name in self.mirrored_tables
-        ):
+        if object.__getattribute__(self, name) is None and name in self.mirrored_tables:
             setattr(self, name, self._get_sql_table(name))
         return object.__getattribute__(self, name)
 
 
 @_docstring.interpd
 class CellMeta(WsiMirrorBase):
-    """
-    Mirrors the database tables with cell type metadata information,
-    allowing reference to them as class properties.
+    """Mirrors the database tables with cell type metadata information.
+
+    This allows for easy access to the database tables as class properties.
 
     Args:
-        %(SciBase:args)s
+        %{SciBase:args}s
         **kwargs: Keyword arguments for :class:`.SciBase`.
     """
 
@@ -300,16 +279,17 @@ class CellMeta(WsiMirrorBase):
     )
 
     @property
-    def mixing_matrix(self):
-        """
-        A ``layerx3`` matrix for converting images to rgb.
+    def mixing_matrix(self) -> pd.DataFrame:
+        """A ``layerx3`` matrix for converting images to rgb.
 
         By default the mixing matrix in the
         ref:`mergeconfig<mergeconfig_schema>` table will be used. The matrix
         can be changed by passing either 'default' or a mapping of
         ``{layer: hex color}`` to the property. If input ``mixing_matrix``
         is set to 'default', it will use the mixing matrix for the
-        foundational AstroPath paper published in *Science, 2021*. If a
+        foundational AstroPath paper published in *Science, 2021* for the
+        number of image layers in the mergeconfig table, and raise a
+        ``ValueError`` if there is none. If a
         mapping for a matrix is supplied the ``mixing_matrix``, that mapping
         will be applied to the :ref:`mergeconfig<mergeconfig_schema>` table
         stored in the :attr:`~.WsiMirror.cellmeta` property and used for
@@ -320,57 +300,52 @@ class CellMeta(WsiMirrorBase):
             if the :attr:`~.SciBase.database` is updated.
         """
         hexcolors_df = self.mergeconfig[
-            self.mergeconfig[APDBTCONST.BATCHID]
-            == self.mergeconfig[APDBTCONST.BATCHID].min()
+            self.mergeconfig[APDBTCONST.BATCHID] == self.mergeconfig[APDBTCONST.BATCHID].min()
         ]
         #
-        return _hexcolor_df_to_cmap(hexcolors_df)
+        return validate_dataframe_cmap(data_df=hexcolors_df, column_name=APDBTCONST.LAYER)
 
     @mixing_matrix.setter
-    def mixing_matrix(self, value: Union[str, Mapping[str, Any]]):
+    def mixing_matrix(self, value: str | Mapping[str, Any]) -> None:
         #
         if value is None:
-            setattr(self, "mergeconfig", None)
+            merge = "mergeconfig"
+            setattr(self, merge, None)
             self.set_ptype_colors()
             return
         #
         if isinstance(value, str) and value == "default":
-            value = MIFDEFCONST.MIXING_MATRIX
+            n_layers = self.mergeconfig[APDBTCONST.LAYER].nunique()
+            if n_layers not in MIFDEFCONST.MIXING_MATRIX:
+                msg = (
+                    f"No default mixing matrix for {n_layers} image layers, only for "
+                    f"{sorted(MIFDEFCONST.MIXING_MATRIX)}"
+                )
+                raise ValueError(msg)
+            value = MIFDEFCONST.MIXING_MATRIX[n_layers]
         #
-        self.mergeconfig[APDBTCONST.COLOR] = self.mergeconfig[
-            APDBTCONST.LAYER
-        ].map(value)
+        self.mergeconfig[APDBTCONST.COLOR] = self.mergeconfig[APDBTCONST.LAYER].map(value)
         #
         self.set_ptype_colors()
 
-    def set_ptype_colors(self):
-        """
-        Set the ptype colors to the mixing matrix colors
-        """
+    def set_ptype_colors(self) -> None:
+        """Set the ptype colors to the mixing matrix colors."""
         filtered_config = self._filtered_mergeconfig
         filtered_config["phenotype"] = filtered_config["target"]
-        filtered_config.loc[
-            filtered_config["imageqa"] == "Tumor", "phenotype"
-        ] = "Tumor"
-        filtered_config.loc[
-            filtered_config["phenotype"] == "DNA", "phenotype"
-        ] = "Other"
-        cmap = self.phenotype["phenotype"].map(
-            filtered_config.set_index("phenotype")["color"]
-        )
+        filtered_config.loc[filtered_config["imageqa"] == "Tumor", "phenotype"] = "Tumor"
+        filtered_config.loc[filtered_config["phenotype"] == "DNA", "phenotype"] = "Other"
+        cmap = self.phenotype["phenotype"].map(filtered_config.set_index("phenotype")["color"])
         self.phenotype["color"] = cmap.fillna(self.phenotype["color"].str[:-2])
         self.phenotype["color"] = self.phenotype["color"] + "FF"
 
     @property
     def expression_columns(self) -> list:
-        """
-        Get the target expression column names from mergeconfig for celltag.
-        """
+        """Get the target expression column names from mergeconfig for celltag."""
         filtered_mergeconfig = self._filtered_mergeconfig
         is_numeric = filtered_mergeconfig["opal"].str.isdecimal()
         filtered_mergeconfig = filtered_mergeconfig[is_numeric]
 
-        def merge_and_clean(compartment, opal):
+        def merge_and_clean(compartment: str, opal: str) -> str:
             merged = f"c{compartment}{opal}"
             cleaned = "".join(e for e in merged if e.isalnum())
             return cleaned.lower()
@@ -381,14 +356,12 @@ class CellMeta(WsiMirrorBase):
 
     @property
     def expression_targets(self) -> list:
-        """
-        Get the target expression column names from mergeconfig for celltag.
-        """
+        """Get the target expression column names from mergeconfig for celltag."""
         filtered_mergeconfig = self._filtered_mergeconfig
         is_numeric = filtered_mergeconfig["opal"].str.isdecimal()
         filtered_mergeconfig = filtered_mergeconfig[is_numeric]
 
-        def merge_and_clean(target, image_qa):
+        def merge_and_clean(target: str, image_qa: str) -> str:
             if image_qa == "Tumor":
                 return image_qa
             return target
@@ -398,7 +371,7 @@ class CellMeta(WsiMirrorBase):
         ).tolist()
 
     @property
-    def _filtered_mergeconfig(self) -> DataFrame:
+    def _filtered_mergeconfig(self) -> pd.DataFrame:
         return self.mergeconfig[
             (
                 self.mergeconfig[APDBTCONST.BATCHID]
@@ -408,9 +381,8 @@ class CellMeta(WsiMirrorBase):
             # & (self.mergeconfig["opal"] != "DAPI")
         ].copy()
 
-    def get_phenotype(self, ptype: Union[int, Iterable]) -> Union[str, list]:
-        """
-        Select the phenotype string from ptype.
+    def get_phenotype(self, ptype: int | Sequence[int]) -> str | list:
+        """Select the phenotype string from ptype.
 
         Args:
             ptype: A ptype or list of ptypes.
@@ -425,19 +397,12 @@ class CellMeta(WsiMirrorBase):
                 )
             )
         if isinstance(ptype, int):
-            return (
-                self.phenotype.set_index(APDBTCONST.PTYPE).loc[ptype].phenotype
-            )
+            return self.phenotype.set_index(APDBTCONST.PTYPE).loc[ptype].phenotype
         ptype = list(ptype)
-        return (
-            self.phenotype.set_index(APDBTCONST.PTYPE)
-            .loc[ptype]
-            .phenotype.tolist()
-        )
+        return self.phenotype.set_index(APDBTCONST.PTYPE).loc[ptype].phenotype.tolist()
 
-    def get_ptype(self, phenotype: Union[str, Iterable]) -> Union[int, list]:
-        """
-        Select the ptype number from phenotype input.
+    def get_ptype(self, phenotype: str | Sequence[str]) -> int | list[int]:
+        """Select the ptype number from phenotype input.
 
         Args:
             phenotype: A phenotype or list of phenotypes
@@ -453,22 +418,11 @@ class CellMeta(WsiMirrorBase):
             )
         if not isinstance(phenotype, str) and isinstance(phenotype, Iterable):
             phenotype = list(phenotype)
-        ptypes = (
-            self.phenotype.set_index(APDBTCONST.PHENOTYPE)
-            .loc[phenotype]
-            .ptype.tolist()
-        )
-        return (
-            [int(ptype) for ptype in ptypes]
-            if isinstance(ptypes, list)
-            else int(ptypes)
-        )
+        ptypes = self.phenotype.set_index(APDBTCONST.PHENOTYPE).loc[phenotype].ptype.tolist()
+        return [int(ptype) for ptype in ptypes] if isinstance(ptypes, list) else int(ptypes)
 
-    def get_exprphenotype(
-        self, phenotype: Union[str, Iterable]
-    ) -> Union[int, list]:
-        """
-        Select the ptype number from phenotype input.
+    def get_exprphenotype(self, phenotype: str | Sequence[str]) -> int | list[str]:
+        """Select the ptype number from phenotype input.
 
         Args:
             phenotype: A phenotype or list of phenotypes
@@ -484,22 +438,17 @@ class CellMeta(WsiMirrorBase):
             )
         if not isinstance(phenotype, str) and isinstance(phenotype, Iterable):
             phenotype = list(phenotype)
-        return (
-            self.exprmarkers.set_index(APDBTCONST.TARGET)
-            .loc[phenotype]
-            .val.sum()
-        )
+        return self.exprmarkers.set_index(APDBTCONST.TARGET).loc[phenotype].val.sum()
 
 
 @_docstring.interpd
 class MetaDat(WsiMirrorBase):
-    """
-    Mirrors the database tables with metadata information.
+    """Mirrors the database tables with metadata information.
 
     This allows some tables to be referenced as class properties.
 
     Args:
-        %(SciBase:args)s
+        %{SciBase:args}s
         **kwargs: Keyword arguments for :class:`.SciBase`.
     """
 
@@ -516,12 +465,12 @@ class MetaDat(WsiMirrorBase):
 
 @_docstring.interpd
 class WsiSchema(SciBase):
-    """
-    References general upkeeping things about the databases, allowing
-    reference to them as class properties.
+    """References general upkeeping things about the databases.
+
+    This allows reference to them as class properties.
 
     Args:
-        %(SciBase:args)s
+        %{SciBase:args}s
         **kwargs: Keyword arguments for :class:`.SciBase`.
     """
 
@@ -532,31 +481,26 @@ class WsiSchema(SciBase):
         "wsi_functions",
     )
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, **kwargs) -> None:
         super().__init__(*args, **kwargs)
         self.__slots__ = self.mirrored_tables
         for attribute in self.__slots__:
             setattr(self, attribute, None)
 
-    def _database_setter(self, value):
+    def _database_setter(self, value: pd.DataFrame) -> None:
         super()._database_setter(value)
         for attribute in self.__slots__:
             setattr(self, attribute, None)
 
-    def __getattribute__(self, name):
+    def __getattribute__(self, name: str) -> pd.DataFrame:
         #
-        if (
-            object.__getattribute__(self, name) is None
-            and name in self.mirrored_tables
-        ):
+        if object.__getattribute__(self, name) is None and name in self.mirrored_tables:
             method_name = name.replace("wsi", "list")
             setattr(self, name, getattr(self, f"_{method_name}")())
         return object.__getattribute__(self, name)
 
-    def _list_tables(self):
-        """
-        list all tables in the current database and return as a dataframe
-        """
+    def _list_tables(self) -> pd.DataFrame:
+        """List all tables in the current database and return as a dataframe."""
         sql = """
             SELECT *
             FROM INFORMATION_SCHEMA.TABLES
@@ -565,11 +509,8 @@ class WsiSchema(SciBase):
         #
         return self.query(sql)
 
-    def _list_procedures(self):
-        """
-        Lists the stored procedures in the current database and return as a
-        dataframe
-        """
+    def _list_procedures(self) -> pd.DataFrame:
+        """Lists the stored procedures in the current database and return as a dataframe."""
         sql = """
             SELECT SPECIFIC_NAME, ROUTINE_NAME
             FROM INFORMATION_SCHEMA.ROUTINES
@@ -578,11 +519,8 @@ class WsiSchema(SciBase):
         #
         return self.query(sql)
 
-    def _list_functions(self):
-        """
-        Lists the stored functions in the current database and return as a
-        dataframe
-        """
+    def _list_functions(self) -> pd.DataFrame:
+        """Lists the stored functions in the current database and return as a dataframe."""
         sql = """
             SELECT SPECIFIC_NAME, ROUTINE_NAME
             FROM INFORMATION_SCHEMA.ROUTINES
@@ -591,15 +529,13 @@ class WsiSchema(SciBase):
         #
         return self.query(sql)
 
-    def get_params(self, procedure):
-        """
-        Gets the input parameters for a stored procedure or
-        function from the data base.
+    def get_params(self, procedure: str) -> pd.DataFrame:
+        """Gets the input parameters for a stored procedure or function from the data base.
 
         Args:
             procedure: the procedure to get the parameters for
         """
-        sql = f"""
+        sql = """
             SELECT
             'Parameter_name' = name,
             'Type' = type_name(user_type_id),
@@ -615,20 +551,19 @@ class WsiSchema(SciBase):
             FROM sys.parameters WHERE object_id = object_id('{procedure}')
             """
         #
-        return self.query(sql)
+        return self.query(sql.format(procedure=procedure))
 
 
 @_docstring.interpd
 class WsiMirror(SciBase):
-    """
-    Class to mirrors tables utility tables from the database and allow caching.
+    """Class to mirrors tables utility tables from the database and allow caching.
 
     Args:
-        %(SciBase:args)s
+        %{SciBase:args}s
         **kwargs: Keyword arguments for :class:`.SciBase`.
     """
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, **kwargs) -> None:
         super().__init__(*args, **kwargs)
         self.__cellmeta = CellMeta(
             database=self.database, db_connection=self._casjobs_urllib3_pool
@@ -642,8 +577,7 @@ class WsiMirror(SciBase):
 
     @property
     def cellmeta(self) -> CellMeta:
-        """
-        A collection of properties that mirrors data related to cohort cells.
+        """A collection of properties that mirrors data related to cohort cells.
 
         Has the following table attributes:
             - :ref:`batch<batch_schema>`
@@ -663,34 +597,35 @@ class WsiMirror(SciBase):
         return self.__cellmeta
 
     @cellmeta.setter
-    def cellmeta(self, value):
+    def cellmeta(self, value: CellMeta) -> None:
         if isinstance(value, CellMeta):
             self.__cellmeta = value
 
     @property
     def metadata(self) -> MetaDat:
-        """
-        A collection of properties that mirrors data related to cohort metadata.
+        """A collection of properties that mirrors data related to cohort metadata.
 
         Has the following table attributes:
             - :ref:`clinical<clinical_schema>`
             - :ref:`cohort<cohort_schema>`
             - :ref:`constants<constants_schema>`
-            - :ref:`extendedclinical<extendedclinical_schema>`
+            - ``extendedclinical``
             - :ref:`samples<samples_schema>`
-            - :ref:`slides<slides_schema>`
+            - ``slides``
+
+        The ``extendedclinical`` and ``slides`` tables exist only in the private
+        databases. Reading them on a public database raises ``CasJobsConnectionError``.
         """
         return self.__metadata
 
     @metadata.setter
-    def metadata(self, value):
+    def metadata(self, value: MetaDat) -> None:
         if isinstance(value, MetaDat):
             self.__metadata = value
 
     @property
     def schema(self) -> WsiSchema:
-        """
-        A collection of properties that mirrors data related to cohort schema.
+        """A collection of properties that mirrors data related to cohort schema.
 
         Has the following table attributes:
             - `wsi_tables`
@@ -703,24 +638,21 @@ class WsiMirror(SciBase):
         return self.__schema
 
     @schema.setter
-    def schema(self, value):
+    def schema(self, value: WsiSchema) -> None:
         if isinstance(value, WsiSchema):
             self.__schema = value
 
-    def _database_setter(self, value) -> None:
-        """
-        remove all table properties when switching to a new database
-        """
+    def _database_setter(self, value: str) -> None:
+        """Remove all table properties when switching to a new database."""
         super()._database_setter(value)
-        self.cellmeta.database = value
-        self.metadata.database = value
-        self.schema.database = value
+        self.cellmeta.database = self.database
+        self.metadata.database = self.database
+        self.schema.database = self.database
 
 
 @_docstring.interpd
 class AstroDB(WsiMirror, SQL):
-    """
-    This is the base class for connecting to the AstroPath databases.
+    """This is the base class for connecting to the AstroPath databases.
 
     The class builds unique connections to the database in a few ways.
     First, we use the ``credentials`` arguments defined in :class:`.AstroDB`
@@ -735,8 +667,11 @@ class AstroDB(WsiMirror, SQL):
     is typicaly contained in a separate database *context*. The ORMs for
     each database *context* accessed (or loaded) are added as
     attributes to the class instance, with the same name as the *context*.
-    For example, for the 'wsi01' and 'wsi02' *contexts* the ORM can be
-    accessed with ``AstroDB.wsi01`` and ``AstroDB.wsi02``, respecitively.
+    For example, for the 'apmifwsi001_DR2' and 'apmifwsi002_DR3' *contexts* the ORM can be
+    accessed with ``AstroDB.apmifwsi001_DR2`` and ``AstroDB.apmifwsi002_DR3``, respecitively.
+    The public databases are named ``<dataset>_<release>``, and the team's private ``wsiXX``
+    databases (e.g. ``AstroDB.wsi01``) are also accepted. A database can be given in any
+    letter case, the *context* and the attribute are named by its registered spelling.
     Importantly, the only *context* attribute filled on class initialization
     is the one for the input :attr:`~.AstroDB.database` value. Other ORM
     attributes can be filled by changing the :attr:`~.AstroDB.database` to a
@@ -755,7 +690,7 @@ class AstroDB(WsiMirror, SQL):
     properties.
 
     Args:
-        %(WsiMirror:args)s
+        %{WsiMirror:args}s
         **kwargs: Keyword arguments for :class:`.SciBase`.
 
     .. seealso::
@@ -767,7 +702,7 @@ class AstroDB(WsiMirror, SQL):
 
     wsi_dbs_metadata: dict = APDBWSICONST.WSI_DATABASES
     """
-    A dictionary with primary keys denoting the available astropath databases.
+    A dictionary with primary keys denoting the available private astropath databases.
 
     Each database contains a subsequent mappping for related metadata.
 
@@ -784,27 +719,30 @@ class AstroDB(WsiMirror, SQL):
         slide.
     """
 
-    def __init__(self, *args, **kwargs):
+    public_dbs_metadata: dict = APDBWSICONST.PUBLIC_DATABASES
+    """
+    A dictionary with primary keys denoting the available public databases.
+
+    The databases are named ``<dataset>_<release>``. The metadata of each one is the
+    metadata of the ``wsiXX`` database it was built from, with the same keys as
+    :attr:`~.AstroDB.wsi_dbs_metadata`.
+    """
+
+    def __init__(self, *args, **kwargs) -> None:
         #
         super().__init__(*args, **kwargs)
         #
-        if "db_connection" not in kwargs:
-            self._create_db_attr(*args, **kwargs)
-        #
         self.load_db_session(db=self.database)
 
-    def _database_setter(self, value):
-        """
-        Switch to a new database, attribute set for ``wsiXX``
-        """
+    def _database_setter(self, value: str) -> None:
+        """Switch to a new database, attribute set for the database name."""
         super()._database_setter(value)
         self.load_db_session(db=self.database)
 
     def load_db_session(
-        self, db: Optional[str] = None, reload: Optional[bool] = False, **kwargs
+        self, db: str | None = None, *, reload: bool = False, **kwargs
     ) -> None:
-        """
-        Create an ORM mapping of ``db`` and store as a named attribute.
+        """Create an ORM mapping of ``db`` and store as a named attribute.
 
         The ORM attribute will be named by the ``db`` specified.
 
@@ -817,54 +755,26 @@ class AstroDB(WsiMirror, SQL):
                 :attr:`~.AstroDB.database` attribute value).
             reload: Reload the ORM, useful if the database changes
                 during analysis.
+            **kwargs: Additional keyword arguments to pass to the database
+                connection.
         """
-        if not hasattr(self, f"{db}") or reload:
+        db = self.database if db is None else canonical_database_name(db)
+        if not hasattr(self, db) or reload:
             self._create_db_attr(db=db, **kwargs)
 
-    def _create_db_attr(self, *args, db: Optional[str] = None, **kwargs):
-        """
-        Private method for an ORM mapping of ``db``, accepting positional args.
-
-        The ORM attribute will be named by the ``db`` specified.
-
-        Only generates the ORM attribute if it did not previously
-        exist. Will default to the active :attr:`~.AstroDB.database`
-        if no ``db`` is provided.
+    def _create_db_attr(self, db: str, **kwargs) -> None:
+        """Private method for an ORM mapping of ``db``, stored as a named attribute.
 
         Args:
-            db: The database to load a new session for (Defaults to the
-                :attr:`~.AstroDB.database` attribute value).
+            db: The registered name of the database to load a new session for.
+            **kwargs: Additional keyword arguments to pass to the database
+                connection.
         """
-        if db is None:
-            db = self.database
-        #
-        self._check_valid_database(db)
-        #
-        setattr(
-            self,
-            db,
-            LoadDBSession(
-                *args, db=db, db_connection=self._casjobs_urllib3_pool, **kwargs
-            ),
-        )
+        session = LoadDBSession(db=db, db_connection=self._casjobs_urllib3_pool, **kwargs)
+        setattr(self, db, session)
 
-    @staticmethod
-    def _check_valid_database(database: str) -> None:
-        """
-        Check if the database *context* has been defined for the package.
-
-        Args:
-            database: the database to check
-        """
-        #
-        if database not in APDBWSICONST.WSI_DATABASES:
-            raise DatabaseNotValidError(database)
-
-    def update_ptype_filter(
-        self, ptype: Mapping[str, Any] = MappingProxyType({})
-    ) -> dict:
-        """
-        Updates the ``ptype_filter`` to allow for ``phenotype`` key.
+    def update_ptype_filter(self, ptype: Mapping[str, Any] = MappingProxyType({})) -> dict:
+        """Updates the ``ptype_filter`` to allow for ``phenotype`` key.
 
         Args:
             ptype: A mapping for a filter generated by
@@ -886,19 +796,14 @@ class AstroDB(WsiMirror, SQL):
         """
         if isinstance(ptype, (MappingProxyType, dict)):
             ptype = dict(ptype)
-        elif isinstance(ptype, str) or (
-            isinstance(ptype, list) and isinstance(ptype[0], str)
-        ):
+        elif isinstance(ptype, str) or (isinstance(ptype, list) and isinstance(ptype[0], str)):
             ptype = {"phenotype": ptype}
         else:
             ptype = {"val": ptype}
         #
         if "phenotype" in ptype:
             if "val" in ptype or "ptype" in ptype:
-                raise InvalidPhenotypeFilterError(
-                    ptype_filter=ptype,
-                    database=self.database,
-                )
+                raise InvalidPhenotypeFilterError(ptype, database=self.database)
             #
             ptype["val"] = self.cellmeta.get_ptype(ptype["phenotype"])
             #
@@ -911,8 +816,7 @@ class AstroDB(WsiMirror, SQL):
     def update_exprphenotype_filter(
         self, exprphenotype: Mapping[str, Any] = MappingProxyType({})
     ) -> dict:
-        """
-        Updates the ``ptype_filter`` to allow for ``phenotype`` key.
+        """Updates the ``ptype_filter`` to allow for ``phenotype`` key.
 
         Args:
             exprphenotype: A mapping for a filter generated by
@@ -936,8 +840,7 @@ class AstroDB(WsiMirror, SQL):
         if isinstance(exprphenotype, (MappingProxyType, dict)):
             exprphenotype = dict(exprphenotype)
         elif isinstance(exprphenotype, str) or (
-            isinstance(exprphenotype, list)
-            and isinstance(exprphenotype[0], str)
+            isinstance(exprphenotype, list) and isinstance(exprphenotype[0], str)
         ):
             exprphenotype = {"phenotype": exprphenotype}
         else:
@@ -945,10 +848,7 @@ class AstroDB(WsiMirror, SQL):
         #
         if "phenotype" in exprphenotype:
             if "val" in exprphenotype or "ptype" in exprphenotype:
-                raise InvalidPhenotypeFilterError(
-                    ptype_filter=exprphenotype,
-                    database=self.database,
-                )
+                raise InvalidPhenotypeFilterError(exprphenotype, database=self.database)
             #
             exprphenotype["val"] = int(
                 self.cellmeta.get_exprphenotype(exprphenotype["phenotype"])
@@ -960,9 +860,8 @@ class AstroDB(WsiMirror, SQL):
         #
         return exprphenotype
 
-    def update_filter_dict(self, **filters):
-        """
-        Group update on some defaults on specific filters.
+    def update_filter_dict(self, **filters) -> Any:
+        """Group update on some defaults on specific filters.
 
         .. seealso::
             :meth:`~.AstroDB.update_exprphenotype_filter` and
@@ -977,7 +876,5 @@ class AstroDB(WsiMirror, SQL):
             )
         for filter_key, filter_values in filters.items():
             if "dist" in filter_key:
-                filters[filter_key] = self._default_between(
-                    filter_key, filter_values
-                )
+                filters[filter_key] = self._default_between(filter_key, filter_values)
         return filters

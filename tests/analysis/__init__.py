@@ -1,1 +1,1 @@
-"""analysis tests"""
+"""analysis tests."""

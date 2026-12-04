@@ -4,18 +4,17 @@
 # -- Path setup --------------------------------------------------------------
 
 import pathlib
-import os
 import sys
 from datetime import datetime
 from importlib.metadata import metadata
+from zoneinfo import ZoneInfo
 
 pkg_name = "astropathdb"
 github_url = "https://github.com/AstroPathJHU/astropathpy-db"
-#
 sys.path.insert(
-    0, os.path.abspath(f"../src/{pkg_name}")
+    0, str(pathlib.Path(f"../src/{pkg_name}").resolve())
 )  # Source code dir relative to this file
-sys.path.insert(0, os.path.abspath("."))  # For extensions
+sys.path.insert(0, str(pathlib.Path().resolve()))  # For extensions
 #
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
@@ -23,7 +22,8 @@ sys.path.insert(0, os.path.abspath("."))  # For extensions
 info = metadata(pkg_name)
 project = info["name"]
 author = info["author"]
-copyright = f"{datetime.now():%Y}, {author}"
+tz = ZoneInfo("America/New_York")
+copyright = f"{datetime.now(tz=tz):%Y}, {author}"
 release = info["version"]
 version = release.split("+")[0]
 #
@@ -31,27 +31,42 @@ version = release.split("+")[0]
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
 #
 nitpicky = True
+classes_to_ignore = [
+    # the segment_anything package publishes no intersphinx inventory
+    "segment_anything.SamPredictor",
+    "segment_anything.predictor.Sam",
+    # the SQLAlchemy inventory lists these as sqlalchemy.schema.Column and as the functions
+    # sqlalchemy.orm.aliased and sqlalchemy.sql.expression.text, not as sqlalchemy.<name>
+    "sqlalchemy.Column",
+    "sqlalchemy.orm.aliased",
+    "sqlalchemy.text",
+    # the urllib3 inventory lists it as urllib3.response.BaseHTTPResponse
+    "urllib3.BaseHTTPResponse",
+]
+nitpick_ignore = [("py:class", name) for name in classes_to_ignore]
+
 extensions = [
     "sphinx.ext.napoleon",
     "nbsphinx",
     "autoapi.extension",
     "sphinx.ext.intersphinx",
     "sphinx.ext.autodoc",
-    "_extens.force_interpd",
     "sphinx_design",
     "sphinx.ext.autosectionlabel",
     "sphinx.ext.extlinks",
     "sphinx.ext.todo",
-    # "sphinxcontrib.plantuml",
+    "sphinxcontrib.plantuml",
+    "_extens.force_interpd",
 ]
-autosummary_generate = False  # sphinx.ext.autosummary
 templates_path = ["_templates"]
 exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
 #
 intersphinx_mapping = dict(
     anndata=("https://anndata.readthedocs.io/en/stable", None),
+    dask=("https://docs.dask.org/en/stable", None),
     datashader=("https://datashader.org", None),
     geopandas=("https://geopandas.org/en/stable", None),
+    keyring=("https://keyring.readthedocs.io/en/stable", None),
     matplotlib=("https://matplotlib.org/stable", None),
     numpy=("https://numpy.org/doc/stable/", None),
     pandas=("http://pandas.pydata.org/pandas-docs/dev", None),
@@ -66,6 +81,7 @@ intersphinx_mapping = dict(
         "https://spatialdata.scverse.org/projects/io/en/stable",
         None,
     ),
+    torch=("https://docs.pytorch.org/docs/stable", None),
     xarray=("https://docs.xarray.dev/en/stable", None),
 )
 #
@@ -85,7 +101,7 @@ html_last_updated_fmt = ""
 html_theme_options = {
     "header_links_before_dropdown": 4,
     "navigation_with_keys": False,
-    "navigation_depth": 6,
+    "navigation_depth": 5,
     "footer_start": ["copyright"],
     "footer_end": ["version", "last-updated"],
     "icon_links": [
@@ -110,33 +126,40 @@ html_theme_options = {
     ],
 }
 #
+autosummary_generate = False  # sphinx.ext.autosummary
+#
 # -- Options for autosectionlabel --------------------------------------------
 #
 autosectionlabel_prefix_document = True
+autosectionlabel_maxdepth = 1
 #
-# -- Options for autodoc -----------------------------------------------------
+# -- Options for the start ---------------------------------------------------
+#
+napoleon_use_admonition_for_examples = True
+napoleon_preprocess_types = True
+#
+autodoc_typehints = "description"
+autodoc_typehints_description_target = "all"
 #
 python_use_unqualified_type_names = True
-napoleon_preprocess_types = True
-autodoc_typehints = "description"
-autodoc_preserve_defaults = False
+add_module_names = False
 #
 # -- Options for autoapi -----------------------------------------------------
 #
-autoapi_root = str("_generated")
+autoapi_root = "_generated"
 autoapi_dirs = [pathlib.Path(f"../src/{pkg_name}")]
-autoapi_own_page_level = "attribute"
+autoapi_own_page_level = "function"
 autoapi_keep_files = False
 autoapi_options = [
     "members",
     "inherited-members",
     "show-inheritance",
-    "show-module-summary",
     "private-members",
+    "undoc-members",
 ]
 autoapi_generate_api_docs = True
 autoapi_add_toctree_entry = True
-autoapi_template_dir = pathlib.Path(os.path.abspath("./_templates"))
+autoapi_template_dir = pathlib.Path("./_templates").resolve()
 #
 # -- Options for plantuml -----------------------------------------------------
 #

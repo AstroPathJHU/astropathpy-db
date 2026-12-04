@@ -1,7 +1,0 @@
-name, type, length, description
-sampleid, int, 4, "The id used in the database for this sample's data."
-c1, bigint, 8, "The cellid for cell 1 in the pair."
-c2, bigint, 8, "The cellid for cell 2 in the pair."
-ptype1, tinyint, 1, "The lineage phenotype for cell 1 in the pair (use the  phenotype table for the translation)."
-pexp1, tinyint, 1, "The expression marker decimal value indicating what expression  markers cell 1 is positive for. (use with the exprphenotype  table to determine which bit/value pairs correspond to which  opal expressions)."
-dist, float, 8, "The distance between the two cell centers."

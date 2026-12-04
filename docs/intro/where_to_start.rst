@@ -6,14 +6,13 @@
 Where to Start?
 ======================================
 
-If you haven't requested access to the databases, head over to the 
+If you haven't got access to the databases yet, head over to the 
 |sciserver| website and create a new username and password. Detailed directions on
 creating an account can be found on the |sciserver| website in their
 `How to use SciServer <https://www.sciserver.org/support/how-to-use-sciserver/>`_ guide.
 This guide also contains a ton of additional information and resources for understanding the
-|sciserver|. Next, send that username and password to Benjamin Green (bgreen42@jhu.edu) to
-request access to our data group. Details on data groups can also be found in the
-`How to use SciServer <https://www.sciserver.org/support/how-to-use-sciserver/>`_ guide.
+|sciserver|. Next, sign in to the |astropath| website (https://www.astropath.org/) with that
+|sciserver| account and accept the data use agreement there.
 
 To start analyzing the |astropath| data, you can either create container on
 |sciserver| or install the package and login locally. Details on these two workflows can be
@@ -23,9 +22,9 @@ sections and head to the :ref:`installation instructions<astropathdbpy_install>`
 
 .. note::
     
-   We recommend using |conda| to create a virtual environment when working locally.
+   We recommend using |uv| to create the project environment when working locally.
    The :ref:`sidus:setting_up_a_local_environment_doc` section of the |sidus|
-   documentation contains a brief introduction to virtual environments. 
+   documentation contains a brief introduction to |uv| environments.
 
 Next, the :ref:`Schema<database_schema_doc>` details each table and their respective columns and is 
 a great place for new users to familarize themselves with the |astropath| database schema. In

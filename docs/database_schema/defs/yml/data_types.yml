@@ -81,3 +81,11 @@ date:
 datetime:
   type: datetime
   length: 8
+
+nvarchar:
+  type: nvarchar
+  length: 1024
+
+datetime2:
+  type: datetime2
+  length: 8

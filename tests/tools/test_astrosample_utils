@@ -1,24 +1,19 @@
-"""tests for astrosample utils"""
+"""tests for astrosample utils."""
+
+from sidus import tools as tl
 
 from astropathdb import load_astrosample
-from sidus import tools as tl
 
 
 def test_crop_astro_image(astrodb_wsi01):
-    """
-    Test that the image can be cropped and a scale can be specified
-    """
+    """Test that the image can be cropped and a scale can be specified."""
     astrosample = load_astrosample(
         sampleid=66,
         astrodb=astrodb_wsi01,
         cells_positions=False,
         cells_table=False,
     )
-    assert astrosample["sampleid_66_image"]["scale0"].image.shape == (
-        8,
-        37888,
-        65280,
-    )
+    assert astrosample["sampleid_66_image"]["scale0"].image.shape == (8, 37888, 65280)
     #
     img = tl.crop_xarray_image(
         astrosample,

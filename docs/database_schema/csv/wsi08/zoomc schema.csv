@@ -1,7 +1,0 @@
-name, type, length, description
-sampleid, int, 4, "The id used in the database for this sample's data."
-ztype, tinyint, 1, "The component layer for the current image, specified by the merge config  table"
-level, tinyint, 1, "The resolution level for the image (1-9 with 9 being the highest  resolution of .5 px/um2)"
-x, int, 4, "The x grid coordinate for an image tile"
-y, int, 4, "The y grid coordinate for an image tile"
-img, varbinary, -1, "An image in bytes.  "

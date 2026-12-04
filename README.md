@@ -1,10 +1,9 @@
 # <p align="center"><img src='./docs/_figs/astropathdb_logo.svg' alt="astropathdb" /></p>
 
-[![Format and Lint](https://github.com/AstroPathJHU/astropathpy-db/actions/workflows/format-and-lint.yml/badge.svg)](https://github.com/AstroPathJHU/astropathpy-db/actions/workflows/format-and-lint.yml)
-[![Tests](https://github.com/AstroPathJHU/astropathpy-db/actions/workflows/pytests.yml/badge.svg)](https://github.com/AstroPathJHU/astropathpy-db/actions/workflows/pytests.yml)
-[![Sphinx Deployment](https://github.com/AstroPathJHU/astropathpy-db/actions/workflows/sphinx-deployment.yml/badge.svg)](https://github.com/AstroPathJHU/astropathpy-db/actions/workflows/sphinx-deployment.yml)
+[![Format and Lint](https://github.com/AstroPathJHU/astropathpy-db/actions/workflows/format-and-lint.yml/badge.svg?branch=main&event=push)](https://github.com/AstroPathJHU/astropathpy-db/actions/workflows/format-and-lint.yml)
+[![Tests](https://github.com/AstroPathJHU/astropathpy-db/actions/workflows/pytests.yml/badge.svg?branch=main&event=push)](https://github.com/AstroPathJHU/astropathpy-db/actions/workflows/pytests.yml)
+[![Sphinx Deployment](https://github.com/AstroPathJHU/astropathpy-db/actions/workflows/sphinx-deployment.yml/badge.svg?branch=main&event=push)](https://github.com/AstroPathJHU/astropathpy-db/actions/workflows/sphinx-deployment.yml)
 
-[![python](https://img.shields.io/badge/Python-3.11-3776AB.svg?style=flat&logo=python&logoColor=ffdd54)](https://www.python.org)
 [![python](https://img.shields.io/badge/Python-3.12-3776AB.svg?style=flat&logo=python&logoColor=ffdd54)](https://www.python.org)
 [![python](https://img.shields.io/badge/Python-3.13-3776AB.svg?style=flat&logo=python&logoColor=ffdd54)](https://www.python.org)
 # 
@@ -19,7 +18,7 @@ The full documentation for the package can be found [here](https://laughing-adve
 
 ## Getting Started
 
-If using [AstroPath](https://www.astropath.org/) datasets you'll need to create a [SciServer](https://sciserver.org/) account and request access
+If using [AstroPath](https://www.astropath.org/) datasets you'll need to create a [SciServer](https://sciserver.org/) account, sign in with it on the [AstroPath](https://www.astropath.org/) website and accept the data use agreement
 according to the directions in the [Where to Start](https://laughing-adventure-mzoz3p7.pages.github.io/intro/where_to_start.html) section of the documentation. If using a local dataset you can skip to the installation instructions below and then head to the [Examples and Tutorials](https://laughing-adventure-mzoz3p7.pages.github.io/pkg_examples_tutorials/examples_and_tutorials.html) or checkout the [API](https://laughing-adventure-mzoz3p7.pages.github.io/_generated/astropathdb/index.html).
 
 [SciServer Compute](https://apps.sciserver.org/compute/) is a compute environment offered by the [SciServer](https://sciserver.org/) for public use. For convenience, we have also included a brief introduction describing how to use [SciServer Compute](https://apps.sciserver.org/compute/) to access our datasets, in the [Getting Started with SciServer Compute](https://laughing-adventure-mzoz3p7.pages.github.io/intro/getting_started_with_sciserver_compute.html#getting-started-with-sciserver-compute) section of the documentation. 
@@ -33,14 +32,33 @@ For local installation, clone the repository with: <br>
 ```
 git clone https://github.com/AstroPathJHU/astropathpy-db.git
 ```
-Then navigate to the repository in a command prompt and use the following command to install:
+Then navigate to the repository in a command prompt and use uv to create the
+project environment and install the locked dependencies:
 ```
-pip install .
+uv sync --no-default-groups
 ```
+
+Run commands in the project environment with `uv run`, for example
+`uv run python` or `uv run pytest tests`.
 
 Additional builds can be found on the on the [installation page](https://laughing-adventure-mzoz3p7.pages.github.io/intro/astropathdbpy_install.html) of the documentation.
 
 To install the package on the [SciServer](https://sciserver.org/) please refer to the end of the [Getting Started with SciServer Compute](https://laughing-adventure-mzoz3p7.pages.github.io/intro/creating_containers.html) section of the documentation.
+
+## Testing
+The tests replay recorded CasJobs traffic from `tests/cassettes/casjobs.yaml`, so they run
+without SciServer credentials:
+```
+uv run pytest
+```
+
+When a query is added or changed, re-record the cassette against the live database with
+your SciServer credentials and commit the result:
+```
+uv run pytest --record-mode=rewrite --username <user> --password <password>
+```
+Credentials may also be given as the `SCISERVER_USERNAME` and `SCISERVER_PASSWORD`
+environment variables.
 
 ## Contributing
 See the [Contributing Page](https://laughing-adventure-mzoz3p7.pages.github.io/intro/contributing.html) for details on how to contribute.

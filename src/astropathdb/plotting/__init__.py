@@ -1,6 +1,4 @@
-"""
-classes for graphing and visualizing things
-"""
+"""classes for graphing and visualizing things."""
 
 from .auc_heatmaps import HotspotAUCHeatmap
 

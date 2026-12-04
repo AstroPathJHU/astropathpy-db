@@ -1,32 +1,26 @@
-"""
-Methods to load AstroPath sample data into the ``spatialdata`` framework.
-"""
+"""Methods to load AstroPath sample data into the ``spatialdata`` framework."""
 
-from collections.abc import Mapping, Iterable
-from typing import Union, Optional, Any
+from collections.abc import Mapping, Sequence
 from types import MappingProxyType
+from typing import Any, Self
 
-
-from pandas import concat
-from sidus.io import add_table_from_dataframe
-from sidus.tools.sdata_utils import sidus_element_label
-from sidus.shared._constants import (
-    SIDUSCONST,
-    MODALITYCONST,
-    SpatialDataCONST as SDCONST,
-)
+import geopandas as gpd
+import pandas as pd
+from sidus.shared._constants import MODALITYCONST, SIDUSCONST, SpatialDataCONST
+from sidus.utils._tables import add_table_from_dataframe
+from sidus.utils.sdata_utils import sidus_element_label
 from spatialdata import SpatialData
-from spatialdata.models import ShapesModel, PointsModel
+from spatialdata.models import PointsModel, ShapesModel
 
-from .build_astrodb import AstroDB
-from ._sample_utils import (
-    SamplesToLoad,
+from astropathdb.db_io._sample_utils import (
     BasicSampleQueries,
-    StructuredQuery,
     SampleBaseImage,
+    SamplesToLoad,
+    StructuredQuery,
 )
-from ..shared._constants import APDBREF
-from ..shared._docs import _docstring
+from astropathdb.db_io.build_astrodb import AstroDB
+from astropathdb.shared._constants import APDBREF
+from astropathdb.shared._docs import _docstring
 
 CELL_ELEMENTS = [
     SIDUSCONST.CELLS_BOUNDARIES,
@@ -43,7 +37,7 @@ class AstroSample(AstroDB):
     :class:`~spatialdata.SpatialData` to seemlessly adopt the framework.
 
     Args:
-        %(AstroDB:args)s
+        %{AstroDB:args}s
         sdata: A :class:`~spatialdata.SpatialData` object to load the
             data into.
         sampleid: A single or list of sampleids to load the data from.
@@ -59,40 +53,40 @@ class AstroSample(AstroDB):
         self,
         *args,
         sdata: SpatialData,
-        sampleid: Union[str, int, list[str, int]],
+        sampleid: str | int | list[str | int],
         **kwargs,
-    ):
+    ) -> None:
         super().__init__(*args, **kwargs)
-        self.__sdata = sdata
-        self.__elements = {}
+        self.__sdata: SpatialData = sdata
+        self.__elements: dict[str, SamplesToLoad] = {}
         #
         self._sampleids = sampleid
-        self.parsed_init = {}
+        self.parsed_init: dict[str, pd.DataFrame | gpd.GeoDataFrame | None] = {}
 
     @classmethod
     def from_astrodb(
         cls,
         sdata: SpatialData,
         astrodb: AstroDB,
-        sampleid: Union[str, int, list[str, int]],
-    ):
-        """
-        Build an instance from a predefined :class:`.AstroDB`.
+        sampleid: str | int | list[str | int],
+    ) -> Self:
+        """Build an instance from a predefined :class:`.AstroDB`.
 
         Args:
             sdata: A :class:`~spatialdata.SpatialData` object to load the
                 data into.
+            astrodb: A :class:`.AstroDB` object to use as the source of the data.
+            sampleid: A single or list of sampleids to load the data from.
         """
-
         # pylint: disable=protected-access
         inst = cls(
             database=astrodb.database,
-            db_connection=astrodb._casjobs_urllib3_pool,
+            db_connection=astrodb._casjobs_urllib3_pool,  # noqa: SLF001
             sdata=sdata,
             sampleid=sampleid,
         )
         #
-        for key in astrodb.wsi_dbs_metadata.keys():
+        for key in (*astrodb.public_dbs_metadata, *astrodb.wsi_dbs_metadata):
             if hasattr(astrodb, key):
                 setattr(inst, key, getattr(astrodb, key))
         #
@@ -102,10 +96,8 @@ class AstroSample(AstroDB):
         #
         return inst
 
-    def samples(self, element) -> list[str]:
-        """
-        List of sampleids for the element to load.
-        """
+    def samples(self, element: str) -> list[str]:
+        """List of sampleids for the element to load."""
         if element == "cells":
             return list(
                 {
@@ -117,25 +109,18 @@ class AstroSample(AstroDB):
             )
         return self.__elements[element].sampleids
 
-    def should_load(self, element) -> bool:
-        """
-        Whether or not to load the element
-        """
+    def should_load(self, element: str) -> bool:
+        """Whether or not to load the element."""
         if element == "cells":
-            return any(
-                self.__elements[elem].has_samples for elem in CELL_ELEMENTS
-            )
+            return any(self.__elements[elem].has_samples for elem in CELL_ELEMENTS)
         return self.__elements[element].has_samples
 
-    def results_key(self, element) -> list[str]:
-        """
-        Results keys for the element
-        """
+    def results_key(self, element: str) -> list[str]:
+        """Results keys for the element."""
         return self.__elements[element].results_key
 
     def structured_query(self, element: str) -> StructuredQuery:
-        """
-        Returns a structured query for the element.
+        """Returns a structured query for the element.
 
         Args:
             element (str): The element to query.
@@ -150,7 +135,7 @@ class AstroSample(AstroDB):
             sampleid=self.samples(element),
         )
 
-    def _parse_element_inputs(self, **kwargs):
+    def _parse_element_inputs(self, **kwargs) -> None:
         for element_id, _input_kwargs in kwargs.items():
             self.__elements[element_id] = SamplesToLoad(
                 self.__sdata,
@@ -159,7 +144,7 @@ class AstroSample(AstroDB):
                 _input_kwargs,
             )
 
-    def _query_init_elements(self):
+    def _query_init_elements(self) -> list[StructuredQuery]:
         # get the initialize queries for elements requested
         queries = []
         #
@@ -170,18 +155,15 @@ class AstroSample(AstroDB):
             samples = self.samples("cells")
             queries += BasicSampleQueries(self, samples).cell_range_query
         if self.should_load(SIDUSCONST.ANNOTATIONS):
-            queries += [
-                self.structured_query(SIDUSCONST.ANNOTATIONS).query_string
-            ]
+            queries += [self.structured_query(SIDUSCONST.ANNOTATIONS).query_string]
         #
         query_results = self.query(queries)
         if not isinstance(query_results, list):
             return [query_results]
         return query_results
 
-    def _parse_init_queries(self, query_results):
-        """
-        Parse the queries for the elements requested.
+    def _parse_init_queries(self, query_results: list[StructuredQuery]) -> None:
+        """Parse the queries for the elements requested.
 
         Returns:
             A dictionary with the parsed results for each element.
@@ -193,15 +175,14 @@ class AstroSample(AstroDB):
                 self.parsed_init["ztypes"] = query_result
             elif self.results_key(SIDUSCONST.IMAGES)[1] in query_result.columns:
                 self.parsed_init["zoom_dims"] = query_result
-            elif (
-                self.results_key(SIDUSCONST.CELLS_BOUNDARIES)[0]
-                in query_result.columns
-            ):
+            elif self.results_key(SIDUSCONST.CELLS_BOUNDARIES)[0] in query_result.columns:
                 self.parsed_init["cell_bounds"] = query_result
             else:
                 self.parsed_init[SIDUSCONST.ANNOTATIONS] = query_result
 
-    def _load_cells(self, sample, element):
+    def _load_cells(
+        self, sample: str, element: str
+    ) -> tuple[list[pd.DataFrame], StructuredQuery]:
         #
         query_struct = self.structured_query(element)
         query = query_struct.query_by_cell_ranges(
@@ -212,56 +193,50 @@ class AstroSample(AstroDB):
         #
         return self.query(query), query_struct
 
-    def _add_cells_shapes(self, sample, element_id):
+    def _add_cells_shapes(self, sample: str, element_id: str) -> None:
         #
         query_result, query_struct = self._load_cells(sample, element_id)
-        geoms = concat(query_result)
+        geoms = pd.concat(query_result)
         geoms["cellid"] = geoms["cellid"].astype(str).astype(object)
         geoms = geoms.set_index("cellid").sort_index()
         if element_id == SIDUSCONST.CELLS_POSITIONS:
             geoms["radius"] = 5
         geoms = self.convert_to_geom(geoms, query_struct.keys["geometry_id"])
-        _lbl = sidus_element_label(sample, element_id, True)
+        _lbl = sidus_element_label(sample, element_id, sample_label=True)
         self.__sdata[_lbl] = ShapesModel.parse(
-            geoms, transformations=SDCONST.DEF_SHAPE_TRANSFORMATIONS
+            geoms, transformations=SpatialDataCONST.DEF_SHAPE_TRANSFORMATIONS
         )
 
-    def _load_cells_boundaries(self, sample, *_):
-        """
-        Load the cell boundaries into the shapes element.
+    def _load_cells_boundaries(self, sample: str, *_) -> None:
+        """Load the cell boundaries into the shapes element.
 
         Args:
             sample: The sample to load the cell boundaries for.
         """
         self._add_cells_shapes(sample, SIDUSCONST.CELLS_BOUNDARIES)
 
-    def _load_cells_positions(self, sample, *_):
-        """
-        Load the cell boundaries into the shapes element.
+    def _load_cells_positions(self, sample: str, *_) -> None:
+        """Load the cell boundaries into the shapes element.
 
         Args:
             sample: The sample to load the cell boundaries for.
         """
         self._add_cells_shapes(sample, SIDUSCONST.CELLS_POSITIONS)
 
-    def _load_cell_points(self, sample, cells, pos_cols):
+    def _load_cell_points(self, sample: str, cells: pd.DataFrame, pos_cols: list[str]) -> None:
         cols_to_drop = [col for col in cells.columns if col not in pos_cols]
         positions = cells.drop(columns=cols_to_drop)
         positions = positions.rename(
-            columns=dict(zip(pos_cols, ["x", "y", "cellid"]))
+            columns=dict(zip(pos_cols, ["x", "y", "cellid"], strict=True))
         )
-        points_label = sidus_element_label(
-            sample, SIDUSCONST.CELLS_POINTS, True
-        )
+        points_label = sidus_element_label(sample, SIDUSCONST.CELLS_POINTS, sample_label=True)
         self.__sdata[points_label] = PointsModel.parse(
             positions,
-            transformations=SDCONST.DEF_SHAPE_TRANSFORMATIONS,
+            transformations=SpatialDataCONST.DEF_SHAPE_TRANSFORMATIONS,
         )
 
-    def _astropath_keys(self):
-        """
-        Returns a dictionary of keys used in the Astropath database.
-        """
+    def _astropath_keys(self) -> dict[str, dict[str, str]]:
+        """Returns a dictionary of keys used in the Astropath database."""
         return {
             "db_expr_cols": self.cellmeta.expression_columns,
             "targets": self.cellmeta.expression_targets,
@@ -269,27 +244,27 @@ class AstroSample(AstroDB):
                 zip(
                     self.cellmeta.exprmarkers["target"],
                     self.cellmeta.exprmarkers["val"],
+                    strict=True,
                 )
             ),
             "ptype_values": dict(
                 zip(
                     self.cellmeta.phenotype["phenotype"],
                     self.cellmeta.phenotype["ptype"],
+                    strict=True,
                 )
             ),
         }
 
-    def _load_cells_table(self, sample, *_):
+    def _load_cells_table(self, sample: str, *_) -> None:
         #
         query_result, query_struct = self._load_cells(sample, "cells_table")
         #
-        cells = concat(query_result)
+        cells = pd.concat(query_result)
         cells["cellid"] = cells["cellid"].astype(str).astype(object)
         cells = cells.sort_values("cellid").reset_index(drop=True)
-        # cells = cells.set_index("cellid", drop=False).sort_index()
-        # cells["cellid"] = cells["cellid"].astype(numpy.int64)
         #
-        pos_cols = list(query_struct.keys["coordinate_ids"]) + ["cellid"]
+        pos_cols = [*list(query_struct.keys["coordinate_ids"]), "cellid"]
         self._load_cell_points(sample, cells, pos_cols)
         #
         for region in [
@@ -297,7 +272,7 @@ class AstroSample(AstroDB):
             SIDUSCONST.CELLS_POSITIONS,
             SIDUSCONST.CELLS_POINTS,
         ]:
-            _label = sidus_element_label(sample, region, True)
+            _label = sidus_element_label(sample, region, sample_label=True)
             if _label in self.__sdata or region == SIDUSCONST.CELLS_POINTS:
                 cells["region"] = _label
                 break
@@ -309,52 +284,50 @@ class AstroSample(AstroDB):
         add_table_from_dataframe(
             self.__sdata,
             cells=cells,
-            label=sidus_element_label(sample, MODALITYCONST.MIF_DATATYPE, True),
-            datatype_key=MODALITYCONST.MIF_DATATYPE,
-            modality_key="astropath_mIF",
+            label=sidus_element_label(sample, MODALITYCONST.MIF_DATATYPE, sample_label=True),
+            datatype=MODALITYCONST.MIF_DATATYPE,
+            modality="astropath_mIF",
             merged_key=MODALITYCONST.MIF_MERGED_KEY,
             uns=self._astropath_keys(),
             **query_struct.keys,
         )
         cells_label = sidus_element_label(
-            sample, MODALITYCONST.MIF_DATATYPE, True
+            sample, MODALITYCONST.MIF_DATATYPE, sample_label=True
         )
-        self.__sdata[cells_label].var["targets"] = self._astropath_keys()[
-            "targets"
-        ]
+        self.__sdata[cells_label].var["targets"] = self._astropath_keys()["targets"]
 
-    def _load_annotations(self, sample, geom_key):
+    def _load_annotations(self, sample: str, geom_key: str) -> None:
         #
         annos_sample = (
             self.parsed_init[SIDUSCONST.ANNOTATIONS]
             .loc[self.parsed_init[SIDUSCONST.ANNOTATIONS]["sampleid"] == sample]
             .reset_index(drop=True)
         )
-        _lbl = sidus_element_label(str(sample), SIDUSCONST.ANNOTATIONS, True)
+        _lbl = sidus_element_label(str(sample), SIDUSCONST.ANNOTATIONS, sample_label=True)
         shape = self.convert_to_geom(annos_sample, geometry_id=geom_key)
         self.__sdata.shapes[_lbl] = ShapesModel.parse(
             shape,
-            transformations=SDCONST.DEF_SHAPE_TRANSFORMATIONS,
+            transformations=SpatialDataCONST.DEF_SHAPE_TRANSFORMATIONS,
         )
 
-    def _load_image(self, sample, *_):
+    def _load_image(self, sample: str, *_) -> None:
         #
-        _lbl = sidus_element_label(sample, SIDUSCONST.IMAGES, True)
+        _lbl = sidus_element_label(sample, SIDUSCONST.IMAGES, sample_label=True)
         #
         zoom_dim = self.parsed_init["zoom_dims"].loc[
             self.parsed_init["zoom_dims"]["sampleid"] == sample,
             ["max_x", "max_y"],
         ]
         #
-        self.__sdata[_lbl] = SampleBaseImage(
-            self, sample
-        ).build_multiscale_datatree_image(
-            [zoom_dim, self.parsed_init["ztypes"]]
+        self.__sdata[_lbl] = SampleBaseImage(self, sample).build_multiscale_datatree_image(
+            [
+                zoom_dim,
+                self.parsed_init["ztypes"],
+            ]
         )
 
-    def load_element(self, element):
-        """
-        Load the element into the :class:`~spatialdata.SpatialData` object.
+    def load_element(self, element: str) -> None:
+        """Load the element into the :class:`~spatialdata.SpatialData` object.
 
         Args:
             element: The element to load.
@@ -364,18 +337,23 @@ class AstroSample(AstroDB):
             return
         #
         if element == SIDUSCONST.ANNOTATIONS:
-            geom_key = self.structured_query(SIDUSCONST.ANNOTATIONS).keys[
-                "geometry_id"
-            ]
+            geom_key = self.structured_query(SIDUSCONST.ANNOTATIONS).keys["geometry_id"]
         else:
             geom_key = None
         #
         for sample in self.samples(element):
             getattr(self, f"_load_{element}")(sample, geom_key)
 
-    def load_astrosample(self, **kwargs):
-        """
-        Load sample data into the :class:`~spatialdata.SpatialData` framework.
+    def load_astrosample(
+        self,
+        *,
+        image: bool,
+        annotations: bool,
+        cells_table: bool,
+        cells_positions: bool,
+        cells_boundaries: bool,
+    ) -> None:
+        """Load sample data into the :class:`~spatialdata.SpatialData` framework.
 
         Args:
             image: Load image data into the object (Defaults to ``True``).
@@ -407,7 +385,13 @@ class AstroSample(AstroDB):
             implementation.
         """
         #
-        self._parse_element_inputs(**kwargs)
+        self._parse_element_inputs(
+            image=image,
+            annotations=annotations,
+            cells_table=cells_table,
+            cells_positions=cells_positions,
+            cells_boundaries=cells_boundaries,
+        )
         self._parse_init_queries(self._query_init_elements())
         #
         for element in self.__elements:
@@ -415,18 +399,19 @@ class AstroSample(AstroDB):
 
 
 # pylint: disable=inconsistent-return-statements
-@_docstring.interpd
+@_docstring.interpd  # noqa: RET503
 def load_astrosample(
-    sampleid: Union[int, str, Iterable[str, int]],
-    sdata: Optional[SpatialData] = None,
-    astrodb: Optional[AstroDB] = None,
-    database: Optional[str] = None,
-    image: Optional[bool] = True,
-    annotations: Union[bool, Mapping[str, Any]] = True,
-    cells_positions: Union[bool, Mapping[str, Any]] = MappingProxyType({}),
-    cells_boundaries: Union[bool, Mapping[str, Any]] = MappingProxyType({}),
-    cells_table: Union[bool, Mapping[str, Any]] = MappingProxyType({}),
-):
+    sampleid: int | str | Sequence[int | str],
+    sdata: SpatialData | None = None,
+    astrodb: AstroDB | None = None,
+    database: str | None = None,
+    *,
+    image: bool = True,
+    annotations: bool | Mapping[str, Any] = True,
+    cells_positions: bool | Mapping[str, Any] = MappingProxyType({}),
+    cells_boundaries: bool | Mapping[str, Any] = MappingProxyType({}),
+    cells_table: bool | Mapping[str, Any] = MappingProxyType({}),
+) -> SpatialData | None:
     """
     Load sample data into the :class:`~spatialdata.SpatialData` framework.
 
@@ -435,7 +420,7 @@ def load_astrosample(
     followed by a unique element description. The package will
     use the specifier and element description for referencing the elements
     later. Examples of some common labels are provided in the
-    :func:`~sidus.tools.sdata_utils.helpers.lookup_element` method which can be
+    :func:`~sidus.utils.sdata_utils.lookup_element` method which can be
     used to lookup items in one of the elements for a sample (ex\\:
     :attr:`~spatialdata.SpatialData.images`,
     :attr:`~spatialdata.SpatialData.shapes`,
@@ -455,7 +440,7 @@ def load_astrosample(
             If not provided an instance will be created using the
             ``sciserver_creds.txt`` file.
         database: The database context that contains the sample. By default
-            we use the 'wsi01' database context. If providing an ``astrodb``
+            we use the 'apmifwsi001_DR2' database context. If providing an ``astrodb``
             this variable is not used, be sure the context of the ``astrodb``
             input specifies the appropriate database.
         image: Load image data into the object (Defaults to ``True``).
@@ -496,9 +481,9 @@ def load_astrosample(
         by passing a column name and values to include. For example, to
         only include ``tdist`` between 0 and 500 pass {'tdist':[0,500]}.
 
-    %(allowed_filters_note)s
+    %{allowed_filters_note}s
 
-    %(filter_args_note)s
+    %{filter_args_note}s
     """
     if sdata is None:
         sdata = SpatialData()
@@ -506,12 +491,10 @@ def load_astrosample(
     else:
         new_sdata = False
     #
-    database = APDBREF.WSI01 if database is None else database
+    database = APDBREF.DEFAULT_DATABASE if database is None else database
     astrodb = AstroDB(database=database) if astrodb is None else astrodb
     #
-    astrosample = AstroSample.from_astrodb(
-        sdata=sdata, astrodb=astrodb, sampleid=sampleid
-    )
+    astrosample = AstroSample.from_astrodb(sdata=sdata, astrodb=astrodb, sampleid=sampleid)
     astrosample.load_astrosample(
         image=image,
         annotations=annotations,

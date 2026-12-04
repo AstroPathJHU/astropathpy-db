@@ -1,23 +1,22 @@
-"""Compute various metrics for cells"""
+"""Compute various metrics for cells."""
 
-from typing import Optional
-
-import numpy
+import numpy as np
+import pandas as pd
 from pandas import DataFrame
 from sqlalchemy import text
 from sqlalchemy.orm import aliased
 
-from .analysis_utils import AnalysisBase
+from astropathdb.analysis.analysis_utils import AnalysisBase
 
 
 class CellCounts(AnalysisBase):
-    """Class for methods to parse expression histogram inputs"""
+    """Class for methods to parse expression histogram inputs."""
 
-    def build_and_run_query(self):
-        """build and run the query"""
+    def build_and_run_query(self) -> None:
+        """Build and run the query."""
         self.output_data = self.astrodb.query(self._build_cell_counts_query())
 
-    def _build_all_cell_counts_query(self):
+    def _build_all_cell_counts_query(self) -> aliased:
         #
         columns = ["sampleid", "count(*) as totalcells"]
         #
@@ -29,15 +28,13 @@ class CellCounts(AnalysisBase):
 
         return aliased(query.group_by(text("sampleid")).subquery(), name="t1")
 
-    def _build_phenotypes_query(self):
+    def _build_phenotypes_query(self) -> aliased:
         return aliased(
-            self.astrodb.select(
-                "ptype", "phenotype", table_name="phenotype"
-            ).subquery(),
+            self.astrodb.select("ptype", "phenotype", table_name="phenotype").subquery(),
             name="p",
         )
 
-    def _build_cell_counts_query(self):
+    def _build_cell_counts_query(self) -> aliased:
 
         columns = [
             "sampleid",
@@ -62,35 +59,28 @@ class CellCounts(AnalysisBase):
 
 
 class CellDensities(AnalysisBase):
-    """Class for methods to parse expression histogram inputs"""
+    """Class for methods to parse expression histogram inputs."""
 
-    def build_and_run_query(self):
-        """build and run the query"""
+    def build_and_run_query(self) -> None:
+        """Build and run the query."""
         self.output_data = self.astrodb.query(self._build_cell_density_query())
 
-    def _build_area_query(self):
+    def _build_area_query(self) -> aliased:
         #
         nur = 8000.0000 / (1.004 * 1.344)
         columns = ["sampleid", f"count (*)/{nur} as area"]
-        filts = {}
         #
-        for key, val in self._data_filters.items():
-            if "dist" in key:
-                filts[key] = val
-        query = self.astrodb.load_query_init(
-            *columns, table_name="randomcell", **filts
-        )
+        filts = {k: v for k, v in self._data_filters.items() if "dist" in k}
+        query = self.astrodb.load_query_init(*columns, table_name="randomcell", **filts)
         return aliased(query.group_by(text("sampleid")).subquery(), name="a")
 
-    def _build_phenotypes_query(self):
+    def _build_phenotypes_query(self) -> aliased:
         return aliased(
-            self.astrodb.select(
-                "ptype", "phenotype", table_name="phenotype"
-            ).subquery(),
+            self.astrodb.select("ptype", "phenotype", table_name="phenotype").subquery(),
             name="p",
         )
 
-    def _build_cell_density_query(self):
+    def _build_cell_density_query(self) -> aliased:
 
         columns = [
             "sampleid",
@@ -115,11 +105,11 @@ class CellDensities(AnalysisBase):
 
 
 class XYExpressions(AnalysisBase):
-    """Class for methods to parse expression histogram inputs"""
+    """Class for methods to parse expression histogram inputs."""
 
     def __init__(
-        self, *args, xopal="cmembrane520", yopal="cmembrane540", **kwargs
-    ):
+        self, *args, xopal: str = "cmembrane520", yopal: str = "cmembrane540", **kwargs
+    ) -> None:
         super().__init__(*args, **kwargs)
         self._xopal = self._validate_opal_input(
             xopal, self.astrodb.cellmeta.expression_columns
@@ -128,55 +118,50 @@ class XYExpressions(AnalysisBase):
             yopal, self.astrodb.cellmeta.expression_columns
         )
 
-    def build_and_run_query(self):
-        """build and run the query"""
+    def build_and_run_query(self) -> None:
+        """Build and run the query."""
         self.output_data = self.astrodb.query(self._build_xy_query())
 
-    def _build_xy_query(self):
+    def _build_xy_query(self) -> aliased:
         #
         columns = f"""
             {self._xopal} as x, {self._yopal} as y
         """
         #
-        query = self.astrodb.load_query_init(
+        return self.astrodb.load_query_init(
             columns, table_name="celltag", **self._data_filters
         )
-        #
-        return query
 
 
 class ExpressionHistogram(AnalysisBase):
-    """Class for methods to parse expression histogram inputs"""
+    """Class for methods to parse expression histogram inputs."""
 
     def __init__(
         self,
         *args,
-        opal: Optional[str] = "cmembrane520",
-        epsilon: Optional[float] = 0,
-        step_size: Optional[float] = 0.05,
-        table_name: Optional[str] = "celltag",
-        opal_cols: Optional[list[str]] = None,
+        opal: str = "cmembrane520",
+        epsilon: float = 0,
+        step_size: float = 0.05,
+        table_name: str = "celltag",
+        opal_cols: list[str] | None = None,
         **kwargs,
-    ):
-        super().__init__(*args, **kwargs)
+    ) -> None:
+        super().__init__(*args, table_name=table_name, **kwargs)
         self._opal = opal
         self._epsilon = epsilon
         self._step_size = step_size
-        self._table_name = table_name
         self._opal_cols = opal_cols
 
-    def build_and_run_query(self):
-        """build and run the query"""
-        self._opal = self._validate_opal_input(
-            self._opal, self._table_name, self._opal_cols
-        )
+    def build_and_run_query(self) -> None:
+        """Build and run the query."""
+        self._opal = self._validate_opal_input(self._opal, self._table_name, self._opal_cols)
         queries = []
         queries.append(self._build_flux_query())
         queries.append(self._histogram_query())
         self.output_data = self.astrodb.query("\n".join(queries))
 
-    def _build_flux_query(self):
-        """build histogram query"""
+    def _build_flux_query(self) -> str:
+        """Build histogram query."""
         columns = f"""
             count (*) as c, floor(
                 log({self._opal} + {self._epsilon}) / {self._step_size}
@@ -201,16 +186,14 @@ class ExpressionHistogram(AnalysisBase):
             insert into #flux
         """
         #
-        sql = self.astrodb.print_sql(
-            query.where(where).group_by(groupby), as_string=True
-        )
+        sql = self.astrodb.print_sql(query.where(where).group_by(groupby), as_string=True)
         #
         return f"{flux_table}\n{sql}"
 
-    def _histogram_query(self):
-        return f"""
+    def _histogram_query(self) -> str:
+        sql = """
             DECLARE @min int, @max int, @st int
-            DECLARE @ss float = cast({self._step_size} as float)
+            DECLARE @ss float = cast(%s as float)
             SELECT @Min=-5 ,@Max=5, @st=1/@ss
             declare @t table(
                 id int IDENTITY(1,1),
@@ -228,37 +211,34 @@ class ExpressionHistogram(AnalysisBase):
                 ) t on round(t.mids,2) = round(f.flux,2)
             order by 1
         """
+        return sql % self._step_size
 
-    def build_from_sdata(self):
-        """build the histogram from spatialdata object"""
+    def build_from_sdata(self) -> None:
+        """Build the histogram from spatialdata object."""
         filtered_adata = self._filter_sdata(self.sdata[self._table_name])
         #
         self._opal = self._validate_opal_input(
-            self._opal, filtered_adata.var.index.tolist()
+            self._opal, self._table_name, filtered_adata.var.index.tolist()
         )
         ind = filtered_adata.var.index.get_loc(self._opal)
-        hist_input = numpy.log(filtered_adata.X[:, ind] + self._epsilon)
+        hist_input = np.log(filtered_adata.X[:, ind] + self._epsilon)
         #
         hist_data = self.__get_hist(hist_input)
         self.output_data = DataFrame(
-            numpy.stack(hist_data, axis=1),
+            np.stack(hist_data, axis=1),
             columns=["midpoints", "density", "counts"],
         )
 
-    def __get_hist(self, d):
-        limits = numpy.squeeze(numpy.array([-5, 5]))
-        bins = numpy.floor(
-            (limits[1] - limits[0] + 1) / self._step_size
-        ).astype("int32")
-        counts, edges = numpy.histogram(
-            d, bins=bins, range=limits, density=False
-        )
+    def __get_hist(self, d: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        limits = np.squeeze(np.array([-5, 5]))
+        bins = np.floor((limits[1] - limits[0] + 1) / self._step_size).astype("int32")
+        counts, edges = np.histogram(d, bins=bins, range=limits, density=False)
         ediff = abs(edges[1] - edges[0]) / 2
         new_edges = edges[0:-1] - ediff
         return new_edges, counts / counts.sum(), counts
 
-    def compute_metric(self):
-        """compute the histogram"""
+    def compute_metric(self) -> None:
+        """Compute the histogram."""
         if self.astrodb is not None:
             self.build_and_run_query()
         else:
@@ -266,16 +246,16 @@ class ExpressionHistogram(AnalysisBase):
 
 
 class DistanceHistogram(AnalysisBase):
-    """Class for methods to parse expression histogram inputs"""
+    """Class for methods to parse expression histogram inputs."""
 
     def __init__(
         self,
         *args,
-        distance_column: Optional[str] = "tdist",
-        step_size: Optional[float] = 25,
-        distance: Optional[list[int, int]] = None,
+        distance_column: str = "tdist",
+        step_size: float = 25,
+        distance: list[int, int] | None = None,
         **kwargs,
-    ):
+    ) -> None:
         super().__init__(*args, **kwargs)
         self._distance_column = distance_column
         if distance is None:
@@ -284,15 +264,15 @@ class DistanceHistogram(AnalysisBase):
         self._distance_high = distance[1]
         self._step_size = step_size
 
-    def build_and_run_query(self):
-        """build and run the query"""
+    def build_and_run_query(self) -> None:
+        """Build and run the query."""
         queries = []
         queries.append(self._build_distance_query())
         queries.append(self._build_area_query())
         queries.append(self._aggregate_query())
         self.output_data = self.astrodb.query("\n".join(queries))
 
-    def _where_and_group_by_clauses(self):
+    def _where_and_group_by_clauses(self) -> tuple[text, text]:
         where = text(f"""
             {self._distance_column} between {self._distance_low}
             and {self._distance_high}
@@ -305,8 +285,8 @@ class DistanceHistogram(AnalysisBase):
             """)
         return where, groupby
 
-    def _build_distance_query(self):
-        """build histogram query"""
+    def _build_distance_query(self) -> str:
+        """Build histogram query."""
         columns = f"""
             count (*) as c,
             floor(
@@ -328,14 +308,12 @@ class DistanceHistogram(AnalysisBase):
             insert into @dist
         """
         #
-        sql = self.astrodb.print_sql(
-            query.where(where).group_by(groupby), as_string=True
-        )
+        sql = self.astrodb.print_sql(query.where(where).group_by(groupby), as_string=True)
         #
         return f"{flux_table}\n{sql}"
 
-    def _build_area_query(self):
-        """build histogram query"""
+    def _build_area_query(self) -> str:
+        """Build histogram query."""
         nur = 8000.0000 / (1.004 * 1.344)
         #
         columns = f"""
@@ -362,14 +340,12 @@ class DistanceHistogram(AnalysisBase):
             insert into @areas
         """
         #
-        sql = self.astrodb.print_sql(
-            query.where(where).group_by(groupby), as_string=True
-        )
+        sql = self.astrodb.print_sql(query.where(where).group_by(groupby), as_string=True)
         #
         return f"{flux_table}\n{sql}"
 
     @staticmethod
-    def _aggregate_query():
+    def _aggregate_query() -> str:
         return """
             declare @hist table(
                 dist float,
@@ -387,51 +363,36 @@ class DistanceHistogram(AnalysisBase):
         """
 
 
-def get_cell_counts(*args, **kwargs):
-    """
-    get the intensity histograms of the expression profile added
-
-    """
+def get_cell_counts(*args, **kwargs) -> pd.DataFrame:
+    """Get the intensity histograms of the expression profile added."""
     histobj = CellCounts(*args, **kwargs)
     histobj.build_and_run_query()
     return histobj.output_data
 
 
-def get_cell_densities(*args, **kwargs):
-    """
-    get the intensity histograms of the expression profile added
-
-    """
+def get_cell_densities(*args, **kwargs) -> pd.DataFrame:
+    """Get the intensity histograms of the expression profile added."""
     histobj = CellDensities(*args, **kwargs)
     histobj.build_and_run_query()
     return histobj.output_data
 
 
-def get_xy_expression(*args, **kwargs):
-    """
-    get the intensity histograms of the expression profile added
-
-    """
+def get_xy_expression(*args, **kwargs) -> pd.DataFrame:
+    """Get the intensity histograms of the expression profile added."""
     histobj = XYExpressions(*args, **kwargs)
     histobj.build_and_run_query()
     return histobj.output_data
 
 
-def get_expression_histogram(*args, **kwargs):
-    """
-    get the intensity histograms of the expression profile added
-
-    """
+def get_expression_histogram(*args, **kwargs) -> pd.DataFrame:
+    """Get the intensity histograms of the expression profile added."""
     histobj = ExpressionHistogram(*args, **kwargs)
     histobj.compute_metric()
     return histobj.output_data
 
 
-def get_distance_histogram(*args, **kwargs):
-    """
-    get the intensity histograms of the expression profile added
-
-    """
+def get_distance_histogram(*args, **kwargs) -> pd.DataFrame:
+    """Get the intensity histograms of the expression profile added."""
     histobj = DistanceHistogram(*args, **kwargs)
     histobj.build_and_run_query()
     return histobj.output_data

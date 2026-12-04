@@ -1,5 +1,0 @@
-name, type, length, description
-name, varchar, 1024, "The name of the constant (ex: fwidth, fheight, flayers)."
-value, float, 8, "The value for the indicated image/sample constant. "
-units, varchar, 1024, "The units for the indicated constant (typically: NULL, pixels, microns).  "
-description, varchar, 1024, "A description of the indicated values."

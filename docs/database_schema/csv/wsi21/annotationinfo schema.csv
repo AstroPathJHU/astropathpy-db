@@ -1,9 +1,0 @@
-name, type, length, description
-sampleid, int, 4, "The id used in the database for this sample's data."
-originalname, varchar, 1024, "The original layer name from the annotations file."
-dbname, varchar, 1024, "The name used in the database to specify this annotation layer. This was added to handle spelling/formatting errors in the original names."
-annotationsource, varchar, 1024, "The source of the annotation (i.e. 'mask', 'qptiff', 'testing')."
-xposition, float, 8, "NA"
-yposition, float, 8, "NA"
-xmlfile, varchar, 1024, "NA"
-xmlsha, varchar, 1024, "A hash string for the annotation file."

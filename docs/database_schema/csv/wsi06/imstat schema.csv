@@ -1,9 +1,0 @@
-name, type, length, description
-sampleid, int, 4, "The id used in the database for this sample's data."
-hpfid, int, 4, "The id used in the database for this high powered field's (hpf) data."
-mean, float, 8, "NA"
-min, float, 8, "NA"
-max, float, 8, "NA"
-std, float, 8, "NA"
-cx, int, 4, "The hpf center x position."
-cy, int, 4, "The hpf center y position."

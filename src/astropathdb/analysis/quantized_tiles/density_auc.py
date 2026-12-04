@@ -1,30 +1,31 @@
-"""
-basic class for graphing and visualizing things
-"""
-
-from typing import Optional, Union
+"""basic class for graphing and visualizing things."""
 
 import numpy as np
-import pandas
+import pandas as pd
 from scipy.stats import mannwhitneyu, ranksums
 
 
 class HotSpotAUC:
-    """
-    class for computing the AUC Heatmap
+    """class for computing the AUC Heatmap.
 
     Args:
+        hotspot_data: A DataFrame containing the hotspot data.
+        groups_df: A DataFrame containing the group information.
+        negative_correlations: A list of negative correlations to consider.
+        expression_marker: The expression marker to use.
+        metric: The metric to use.
+        group_filters: A list of group filters to apply.
     """
 
     def __init__(
         self,
-        hotspot_data: pandas.DataFrame,
-        groups_df: pandas.DataFrame,
-        negative_correlations: Optional[Union[str, list]] = "axis_defaults",
-        expression_marker: Optional[str] = "pd1",
-        metric: Optional[str] = "AUC",
-        group_filters: Optional[str] = "axis_defaults",
-    ):
+        hotspot_data: pd.DataFrame,
+        groups_df: pd.DataFrame,
+        negative_correlations: str | list[str] = "axis_defaults",
+        expression_marker: str = "pd1",
+        metric: str = "AUC",
+        group_filters: str | list[str] = "axis_defaults",
+    ) -> None:
         #
         hotspot_data = hotspot_data.copy()
         self.__handle_default_negative_correlations(negative_correlations)
@@ -35,42 +36,39 @@ class HotSpotAUC:
         self.auc_data = self.__compute_hotspot_auc(hotspot_data)
 
     @staticmethod
-    def __handle_default_mappings(variable, default_mapping):
+    def __handle_default_mappings(
+        variable: str | list[str], default_mapping: list[str]
+    ) -> list[str]:
         #
-        if isinstance(variable, str):
-            if variable == "axis_defaults":
-                return default_mapping
+        if isinstance(variable, str) and variable == "axis_defaults":
+            return default_mapping
         return variable if isinstance(variable, list) else [variable]
 
-    def __handle_default_negative_correlations(self, negative_correlations):
+    def __handle_default_negative_correlations(
+        self, negative_correlations: str | list[str]
+    ) -> None:
         self.__negative_correlations = self.__handle_default_mappings(
             negative_correlations,
             ["Tumor;all", "CD163;all", "CD163;PDL1-", "Tumor;PDL1-"],
         )
 
     def __handle_default_group_filters(
-        self, group_filters, expression_marker
+        self, group_filters: str | list[str], expression_marker: str
     ) -> None:
-        if (
-            isinstance(expression_marker, str)
-            and expression_marker.lower() == "pd1"
-        ):
+        if isinstance(expression_marker, str) and expression_marker.lower() == "pd1":
             self.__group_filters = self.__handle_default_mappings(
                 group_filters, ["quantile", "CD163", "Tumor"]
             )
-        elif (
-            isinstance(expression_marker, str)
-            and expression_marker.lower() == "pdl1"
-        ):
+        elif isinstance(expression_marker, str) and expression_marker.lower() == "pdl1":
             self.__group_filters = self.__handle_default_mappings(
                 group_filters, ["quantile", "Other"]
             )
         else:
-            self.__group_filters = self.__handle_default_mappings(
-                group_filters, []
-            )
+            self.__group_filters = self.__handle_default_mappings(group_filters, [])
 
-    def __parse_columns(self, hotspot_data, expression_marker):
+    def __parse_columns(
+        self, hotspot_data: pd.DataFrame, expression_marker: str
+    ) -> pd.DataFrame:
         #
         columns = [
             "phenotype",
@@ -87,35 +85,30 @@ class HotSpotAUC:
                 expression_marker[1].upper(): specifier[1],
             }
             #
-            hotspot_data[
-                [f"mytype_{specifier[0]}", f"mytype_{specifier[1]}"]
-            ] = hotspot_data["mytype"].str.split("-TO-", expand=True)
+            hotspot_data[[f"mytype_{specifier[0]}", f"mytype_{specifier[1]}"]] = hotspot_data[
+                "mytype"
+            ].str.split("-TO-", expand=True)
             #
-            hotspot_data[[f"{column}_{specifier[0]}" for column in columns]] = (
-                hotspot_data[f"mytype_{specifier[0]}"].str.split(
-                    ";", expand=True
-                )
-            )
-            hotspot_data[[f"{column}_{specifier[1]}" for column in columns]] = (
-                hotspot_data[f"mytype_{specifier[1]}"].str.split(
-                    ";", expand=True
-                )
-            )
+            hotspot_data[[f"{column}_{specifier[0]}" for column in columns]] = hotspot_data[
+                f"mytype_{specifier[0]}"
+            ].str.split(";", expand=True)
+            hotspot_data[[f"{column}_{specifier[1]}" for column in columns]] = hotspot_data[
+                f"mytype_{specifier[1]}"
+            ].str.split(";", expand=True)
             #
             self.__x = "distance"
             #
         else:
             self.__comparison_type = {expression_marker.upper(): "all"}
-            hotspot_data[
-                ["phenotype_all", "expression_all", "quantile_all"]
-            ] = hotspot_data["mytype"].str.split(";", expand=True)
+            hotspot_data[["phenotype_all", "expression_all", "quantile_all"]] = hotspot_data[
+                "mytype"
+            ].str.split(";", expand=True)
             self.__x = "mrank"
         #
         return hotspot_data
 
-    def __filter_hotspot_data(self, hotspot_data):
-        """
-        Filter hotspot output data on the expression marker and group_filters.
+    def __filter_hotspot_data(self, hotspot_data: pd.DataFrame) -> pd.DataFrame:
+        """Filter hotspot output data on the expression marker and group_filters.
 
         Valid group filters are:
             - quantile: Remove the data without a tertile
@@ -132,7 +125,10 @@ class HotSpotAUC:
         for expression, key in self.__comparison_type.items():
             filtered_hotspot_data = filtered_hotspot_data[
                 filtered_hotspot_data[f"expression_{key}"].isin(
-                    (f"{expression}+", f"{expression}-")
+                    (
+                        f"{expression}+",
+                        f"{expression}-",
+                    )
                 )
             ]
         #
@@ -141,38 +137,44 @@ class HotSpotAUC:
         filters = []
         #
         if "quantile" in self.__group_filters:
-            for expression, key in self.__comparison_type.items():
-                filters.append(
-                    ~(
-                        (
-                            filtered_hotspot_data[
-                                f"expression_{key}"
-                            ].str.contains(r".*\+", regex=True)
+            filters = [
+                ~(
+                    (
+                        filtered_hotspot_data[f"expression_{key}"].str.contains(
+                            r".*\+", regex=True
                         )
-                        & (filtered_hotspot_data[f"quantile_{key}"].isnull())
                     )
+                    & (filtered_hotspot_data[f"quantile_{key}"].isnull())
                 )
+                for key in self.__comparison_type.values()
+            ]
             self.__group_filters.remove("quantile")
         #
         if "binary" in self.__group_filters:
-            for expression, key in self.__comparison_type.items():
-                filters.append(
+            filters.extend(
+                [
                     filtered_hotspot_data[f"quantile_{key}"].isnull()
-                )
+                    for key in self.__comparison_type.values()
+                ]
+            )
             self.__group_filters.remove("binary")
         #
         if self.__group_filters is not None and len(self.__group_filters) > 0:
-            for expression, key in self.__comparison_type.items():
-                filters.append(
-                    ~filtered_hotspot_data[f"phenotype_{key}"].isin(
-                        self.__group_filters
-                    )
-                )
+            filters.extend(
+                [
+                    ~filtered_hotspot_data[f"phenotype_{key}"].isin(self.__group_filters)
+                    for key in self.__comparison_type.values()
+                ]
+            )
         #
         filters = np.logical_and.reduce(filters)
         return filtered_hotspot_data.loc[filters]
 
-    def __compute_auc(self, filtered_hotspot_data):  # , 'all;PDL1-')
+    def __compute_auc(self, filtered_hotspot_data: pd.DataFrame) -> pd.DataFrame:
+        """Estimate AUC of filtered hotspot data.
+
+        may need to add 'all;PDL1-' to the group filters.
+        """
         # add grouping variable
         hdata_with_groups = (
             filtered_hotspot_data.set_index("sampleid")
@@ -190,16 +192,13 @@ class HotSpotAUC:
             estimate_auc, include_groups=False
         )
         # format and sort
-        auc_data_formatted = auc_data.apply(pandas.Series).reset_index()
-        return auc_data_formatted
+        return auc_data.apply(pd.Series).reset_index()
 
-    def __pivot_auc_data(self, auc_data_formatted):
+    def __pivot_auc_data(self, auc_data_formatted: pd.DataFrame) -> pd.DataFrame:
         #
-        return auc_data_formatted.pivot(
-            index="mytype", columns=self.__x, values=self.__metric
-        )
+        return auc_data_formatted.pivot(index="mytype", columns=self.__x, values=self.__metric)
 
-    def __sort_auc_pivot_data(self, auc_pivot_data):
+    def __sort_auc_pivot_data(self, auc_pivot_data: pd.DataFrame) -> pd.DataFrame:
         if "quantile" not in self.__group_filters:
             return auc_pivot_data
         sorting_frame = (
@@ -215,7 +214,7 @@ class HotSpotAUC:
         )
         return auc_pivot_data.iloc[sorted_ind]
 
-    def __compute_hotspot_auc(self, hotspot_data):
+    def __compute_hotspot_auc(self, hotspot_data: pd.DataFrame) -> pd.DataFrame:
         #
         filtered_hotspot_data = self.__filter_hotspot_data(hotspot_data)
         #
@@ -226,10 +225,8 @@ class HotSpotAUC:
         return self.__sort_auc_pivot_data(auc_pivot_data)
 
 
-def estimate_auc(this_group, ranksum=False):
-    """
-    estimate AUC of data groups
-    """
+def estimate_auc(this_group: pd.DataFrame, *, ranksum: bool = False) -> dict:
+    """Estimate AUC of data groups."""
     #
     alternative = this_group.loc[:, "alternative"].iloc[0]
     #
@@ -250,22 +247,18 @@ def estimate_auc(this_group, ranksum=False):
     if alternative == "less":
         auc = 1 - auc
     #
-    output = {"p": p, "u": u, "auc": auc, "n1": n1, "n2": n2}
-    #
-    return output
+    return {"p": p, "u": u, "auc": auc, "n1": n1, "n2": n2}
 
 
 def estimate_density_table_auc(
-    hotspot_data: pandas.DataFrame,
-    groups_df: pandas.DataFrame,
-    negative_correlations: Optional[Union[str, list]] = "axis_defaults",
-    expression_marker: Optional[str] = "pd1",
-    metric: Optional[str] = "AUC",
-    group_filters: Optional[str] = "axis_defaults",
-):
-    """
-    Estimate the AUC for parameters in a density table.
-    """
+    hotspot_data: pd.DataFrame,
+    groups_df: pd.DataFrame,
+    negative_correlations: str | list[str] = "axis_defaults",
+    expression_marker: str = "pd1",
+    metric: str = "AUC",
+    group_filters: str | list[str] = "axis_defaults",
+) -> pd.DataFrame:
+    """Estimate the AUC for parameters in a density table."""
     auc_class = HotSpotAUC(
         hotspot_data=hotspot_data,
         groups_df=groups_df,

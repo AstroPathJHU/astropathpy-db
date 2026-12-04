@@ -11,14 +11,14 @@
 
 =========================================================
 
-.. image:: https://img.shields.io/badge/Python-3.10-3776AB?style=plastic&logo=python&logoColor=ffdd54
+.. image:: https://img.shields.io/badge/Python-3.12-3776AB?style=plastic&logo=python&logoColor=ffdd54
    :target: https://www.python.org
-   :alt: Python 3.10
+   :alt: Python 3.12
 
 
-.. image:: https://img.shields.io/badge/Python-3.11-3776AB?style=plastic&logo=python&logoColor=ffdd54
+.. image:: https://img.shields.io/badge/Python-3.13-3776AB?style=plastic&logo=python&logoColor=ffdd54
    :target: https://www.python.org
-   :alt: Python 3.11
+   :alt: Python 3.13
 
 -------------------------------------------------------------------------------
 
@@ -70,8 +70,9 @@ perform unique analyses.
 -------------------------------------------------------------------------------
 
 To get started, head over to the :ref:`introduction`. Specifically, if using |astropath|
-datasets you will need to create a |sciserver| account and request access according to the
-directions in the :ref:`where_to_start` section of the documentation. If using a local
+datasets you will need to create a |sciserver| account, sign in with it on the |astropath|
+website and accept the data use agreement according to the directions in the
+:ref:`where_to_start` section of the documentation. If using a local
 dataset you can skip to the :ref:`installation instructions<astropathdbpy_install>`
 and then head to the :ref:`examples_and_tutorials` or checkout the full :ref:`API<api>`.
 

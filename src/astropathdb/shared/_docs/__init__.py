@@ -1,1 +1,1 @@
-"""tools for building docs"""
+"""tools for building docs."""

@@ -1,0 +1,4 @@
+name, type, length, description
+ptype, tinyint, 1, "The numeric value indicating a particular phenotype  positivity for a cell."
+phenotype, varchar, 1024, "The name of the phenotype in text format."
+color, varchar, 1024, "Hex color value, used in visualizations and the AstroPath interactive  viewer.   "

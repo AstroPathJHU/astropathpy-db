@@ -1,20 +1,22 @@
-"""build automatic annotations"""
+"""build automatic annotations."""
 
 import cv2
+import geopandas as gpd
 import numpy as np
 import torch
-from segment_anything import sam_model_registry
-from segment_anything import SamPredictor
-
-# import matplotlib.pyplot as plt
+from segment_anything import SamPredictor, sam_model_registry
+from segment_anything.predictor import Sam
 
 
-def get_signal_pixels(im_region, n_pixels, input_box):
-    """
-    gets n_pixels from an image region, im_region, and
-    uses the coordinates of the bounding box, input_box
-    to reference to the coordinates to the original image.
-    Also returns a vector of 1s indicating signal points.
+def get_signal_pixels(
+    im_region: np.ndarray, n_pixels: int, input_box: list[int]
+) -> tuple[np.ndarray, np.ndarray]:
+    """Gets n_pixels from an image region, im_region.
+
+    The image region is processed to find the most significant pixels.
+    and uses the coordinates of the bounding box, input_box to reference
+    to the coordinates to the original image. Also returns a vector of 1s
+    indicating signal points.
 
     Args:
         im_region: an image region
@@ -29,17 +31,12 @@ def get_signal_pixels(im_region, n_pixels, input_box):
     g2 = gaussian.reshape(-1)
     value = int(np.floor(-0.2 * len(g2)))
     inds = np.argpartition(g2, value)[value:]
-    ind = np.random.choice(inds, n_pixels)
+    rng = np.random.default_rng()
+    ind = rng.choice(inds, n_pixels)
     rows, columns, *_ = np.unravel_index(ind, (h, w))
     #
-    # fig, ax = plt.subplots(1,1,figsize=(16,16))
-    # plt.imshow(Gaussian, cmap = 'gray')
-    # plt.scatter(columns, rows, color = 'blue')
-    #
     input_points = np.transpose(
-        np.array(
-            [columns + np.array(input_box[0]), rows + np.array(input_box[1])]
-        ),
+        np.array([columns + np.array(input_box[0]), rows + np.array(input_box[1])]),
         (1, 0),
     )
     input_labels = np.ones(len(columns))
@@ -47,12 +44,13 @@ def get_signal_pixels(im_region, n_pixels, input_box):
     return (input_points, input_labels)
 
 
-def empty_input_vector(num, device="cuda"):
-    """
-    create an empty input vector for sam
+def empty_input_vector(
+    num: int, device: str = "cuda"
+) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    """Create an empty input vector for sam.
 
     Args:
-        n: the size of the input vector
+        num: the size of the input vector
         device: the device to run on
     """
     input_boxes = torch.empty(size=(num, 4), device=device)
@@ -62,17 +60,18 @@ def empty_input_vector(num, device="cuda"):
     return input_boxes, input_labels_t, input_points_t
 
 
-def define_sam_batchinputs(img, gdf_bb, device="cuda"):
-    """
-    define the sam model batch inputs for an image ImgFull provided
-    a geoseries contain envelope (bounding box) regions of the image
+def define_sam_batchinputs(
+    img: np.ndarray, gdf_bb: gpd.GeoDataFrame, device: str = "cuda"
+) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    """Define the sam model batch inputs for an image ImgFull.
+
+    provided a geoseries contain envelope (bounding box) regions of the image.
 
     # https://github.com/facebookresearch/segment-anything/blob/main/notebooks/predictor_example.ipynb
     """
     input_vector = empty_input_vector(len(gdf_bb), device=device)
-    cnt = 0
     #
-    for g in gdf_bb.geometry:
+    for cnt, g in enumerate(gdf_bb.geometry):
         xx, yy = g.exterior.coords.xy
         x = xx.tolist()
         y = yy.tolist()
@@ -83,19 +82,16 @@ def define_sam_batchinputs(img, gdf_bb, device="cuda"):
         input_points, input_labels = get_signal_pixels(im_region, 5, input_box)
         input_vector[2][cnt] = torch.tensor(input_points)
         input_vector[1][cnt] = torch.tensor(input_labels)
-        cnt += 1
 
     return input_vector[0], input_vector[1], input_vector[2]
 
 
 def get_sam_model(
-    sam_checkpoint="//bk06/D$/ben_bki06/sam_vit_h_4b8939.pth",
-    model_type="vit_h",
-    device="cuda",
-):
-    """
-    get the same model to use for the prediction
-    """
+    sam_checkpoint: str = "//bk06/D$/ben_bki06/sam_vit_h_4b8939.pth",
+    model_type: str = "vit_h",
+    device: str = "cuda",
+) -> tuple[Sam, SamPredictor]:
+    """Get the same model to use for the prediction."""
     #
     sam = sam_model_registry[model_type](checkpoint=sam_checkpoint)
     sam.to(device=device)
@@ -104,34 +100,26 @@ def get_sam_model(
     return sam, predictor
 
 
-def set_sam_image(predictor, img):
-    """
-    set the image to predict on
-    """
+def set_sam_image(predictor: SamPredictor, img: np.ndarray) -> SamPredictor:
+    """Set the image to predict on."""
     img = (img * 256).astype("uint8")
     predictor.set_image(img)
     return predictor
 
 
 def run_sam_predictor(
-    predictor, img, input_boxes, input_points_t, input_labels_t
-):
-    """
-    run the sam predictor on the image with the inputs
-    """
+    predictor: SamPredictor,
+    img: np.ndarray,
+    input_boxes: torch.Tensor,
+    input_points_t: torch.Tensor,
+    input_labels_t: torch.Tensor,
+) -> torch.Tensor:
+    """Run the sam predictor on the image with the inputs."""
     #
-    transformed_boxes = predictor.transform.apply_boxes_torch(
-        input_boxes, img.shape[:2]
-    )
-    point_coords = predictor.transform.apply_coords_torch(
-        input_points_t, img.shape[:2]
-    )
-    coords_torch = torch.as_tensor(
-        point_coords, dtype=torch.float, device=predictor.device
-    )
-    labels_torch = torch.as_tensor(
-        input_labels_t, dtype=torch.int, device=predictor.device
-    )
+    transformed_boxes = predictor.transform.apply_boxes_torch(input_boxes, img.shape[:2])
+    point_coords = predictor.transform.apply_coords_torch(input_points_t, img.shape[:2])
+    coords_torch = torch.as_tensor(point_coords, dtype=torch.float, device=predictor.device)
+    labels_torch = torch.as_tensor(input_labels_t, dtype=torch.int, device=predictor.device)
     coords_torch, labels_torch = coords_torch[None, :, :], labels_torch[None, :]
     masks, _, _ = predictor.predict_torch(
         point_coords=point_coords,
@@ -144,10 +132,13 @@ def run_sam_predictor(
 
 
 def get_sam_masks(
-    prediction_image, gdf_bb, signal_image=None, sam=None, predictor=None
-):
-    """
-    run sam over an image to get predicted masks on bounding box regions
+    prediction_image: np.ndarray,
+    gdf_bb: gpd.GeoDataFrame,
+    signal_image: np.ndarray = None,
+    sam: Sam = None,
+    predictor: SamPredictor = None,
+) -> torch.Tensor:
+    """Run sam over an image to get predicted masks on bounding box regions.
 
     Args:
         prediction_image: the image to predict masks on
@@ -164,62 +155,10 @@ def get_sam_masks(
     if signal_image is None:
         signal_image = prediction_image[:, :, 0]
     #
-    input_boxes, input_labels_t, input_points_t = define_sam_batchinputs(
-        signal_image, gdf_bb
-    )
+    input_boxes, input_labels_t, input_points_t = define_sam_batchinputs(signal_image, gdf_bb)
     #
     predictor = set_sam_image(predictor, prediction_image)
     #
-    masks = run_sam_predictor(
+    return run_sam_predictor(
         predictor, prediction_image, input_boxes, input_points_t, input_labels_t
     )
-    #
-    return masks
-
-
-#
-# def auto_mask_figure(s, im, tanno, ganno, gdf_e, gdf_bb, masks):
-#    """
-#    show the output comparison figure
-#    """
-#    #
-#    fig, ax = plt.subplots(2, 2, figsize=(16, 16))
-#    #
-#    s.im = im
-#    s.show_image(ax[0, 0], main=True, title=f"sampleid: {s.sampleid}")
-#    #
-#    s.show_annos(tanno, ax[0, 1])
-#    s.show_annos(
-#        ganno,
-#        ax[0, 1],
-#        edgecolor="blue",
-#        title=f"sampleid: {s.sampleid} - Hand Annotations",
-#    )
-#    #
-#    s.show_geoms(gdf_e, ax[1, 0])
-#    s.show_geoms(
-#        gdf_bb,
-#        ax[1, 0],
-#        title=f"sampleid: {s.sampleid} - Autodetect Tissue & BB",
-#    )
-#    #
-#    s.show_geoms(masks, ax[1, 1], title=f"sampleid: {s.sampleid} -
-#       SAM prediction")
-#    #
-#    return fig, ax
-# """
-#
-# def sam_mask_to_geom(self, masks):
-#    """
-#    convert the sam output mask to a geometry
-#    """
-#    #
-#    g_table = geopandas.GeoDataFrame(columns=["geometry"],
-#    geometry="geometry")
-#    for mask in masks:
-#        output = self.size_filter(mask.cpu().numpy()[0], 500)
-#        b = self.mask_to_geom(output)
-#        g_table = pandas.concat([g_table, b])
-#    #
-#    g_table.index = range(0, len(g_table))
-#    return g_table

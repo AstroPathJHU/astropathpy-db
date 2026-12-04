@@ -1,0 +1,4 @@
+name, type, length, description
+zoom, int, 4, "The resolution level for the image (1-9 with 9 being the highest  resolution of .5 px/um2)"
+pixsize, smallint, 4, "The size of the image layer in pixels."
+zsize, int, 4, "The size of the image layer in real world units."

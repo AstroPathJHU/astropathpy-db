@@ -1,0 +1,12 @@
+name, type, length, description
+astroid, varchar, 1024, "The AstroID of the sample: a de-identified identifier whose six parts trace the tissue section back to its patient, for example ``P14_D01_C01_S01_B01_L01``: the patient (P), the diagnosis (D), the clinical event such as a biopsy or surgery (C), the specimen (S), the block (B) and the level, the section cut from the block (L) (Will et al., J Immunother Cancer 2025, doi:10.1136/jitc-2025-012235). Samples whose AstroIDs start with the same parts come from the same patient, diagnosis and so on. The released files of a sample are in the folder named by its AstroID."
+sampleid, int, 4, "The id used in the database for this sample's data."
+ageatcollection, int, 4, "NA"
+sex, nvarchar, 1024, "NA"
+anatomicsite, nvarchar, 1024, "NA"
+treatment, nvarchar, 1024, "NA"
+response, nvarchar, 1024, "NA"
+os_days, int, 4, "NA"
+os status, int, 4, "NA"
+pfs_days, int, 4, "NA"
+pfs status, int, 4, "NA"
