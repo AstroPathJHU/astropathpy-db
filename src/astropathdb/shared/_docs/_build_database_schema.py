@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 import yaml as yml
 
-from astropathdb.db_io.build_astrodb import AstroDB
+from astropathdb.db_io.build_astrodb import AstroDB, SchemaColumnNames
 from astropathdb.logging.astropathdb_logging import astropathdb_logger
 
 CLINICAL_TABLES = ("clinical", "extendedclinical")
@@ -17,6 +17,8 @@ DESCRIBED_CLINICAL_COLUMNS = ("astroid", "sampleid")
 
 Every other column of a clinical table shows ``NA``.
 """
+
+SNAPSHOT_HEADER = "# Written by BuildDocsSchema(astrodb=AstroDB()), which refreshes it.\n"
 
 
 @dataclass
@@ -110,6 +112,7 @@ class BuildDocsFileUtils(BuildDocsSphinxUtils):
         self.terms = DocsYAMLFileType("terms")
         self.data_types = DocsYAMLFileType("data_types")
         self.table_definitions = DocsYAMLFileType("table_definitions")
+        self.database_columns = DocsYAMLFileType("database_columns")
         #
         self.schema_template = DocsTemplateRSTFileType(
             "schema_template", defs="short_description"
@@ -301,28 +304,35 @@ class BuildDocsFileUtils(BuildDocsSphinxUtils):
 
 
 class BuildDocsSchema(BuildDocsFileUtils):
-    """build the documentation schema files.
+    """Build the schema pages of the documentation from a snapshot of the database columns.
 
-    To build the schema, pass an astrodb object and
-    a ``schema_path`` to this class. Update the
-    yml files in the docs/database_schema/defs/yml
-    folder to add new columns (terms), data types
-    or table definitions.
+    The snapshot, ``defs/yml/database_columns.yml`` under ``schema_path``, holds the data type
+    of each column of each table of :attr:`~.BuildDocsSchema.databases`. The Sphinx build
+    writes the pages from it into ``schema_path``, where git ignores them. The other yml
+    files of that folder define the columns (terms), the data types and the tables.
 
-    ``schema_path`` should be the path to the
-    docs/database_schema folder.
+    An ``astrodb`` refreshes the snapshot from the databases of its ``public_dbs_metadata``
+    before the pages are built. Refresh it from a clone of the repository when a database is
+    added to :attr:`~.APDBWSICONST.PUBLIC_DATABASES`::
 
-    will print out columns that don't have definitions
-    in the terms.yml and will save tables that do not
-    have definitions in a property named ``tables_w_no_defs``.
+        from astropathdb import AstroDB
+        from astropathdb.shared._docs._build_database_schema import BuildDocsSchema
 
-    will run for all databases in :attr:`~.BuildDocsSchema.databases`, which are
-    the public databases of the astrodb ``public_dbs_metadata`` property. The
-    connection of the astrodb is used to read the schemas.
+        BuildDocsSchema(astrodb=AstroDB())
+
+    A column without a definition in the terms is logged, and a table without a definition
+    is kept in ``tables_w_no_defs``.
+
+    Args:
+        *args: The ``schema_path``, the docs/database_schema folder, which defaults to the
+            one of the repository.
+        astrodb: A connection whose public databases are written to the snapshot.
+        dont_run: Skip the build.
+        **kwargs: Keyword arguments for :class:`~.BuildDocsFileUtils`.
     """
 
     def __init__(
-        self, *args, astrodb: AstroDB = None, dont_run: bool = False, **kwargs
+        self, *args, astrodb: AstroDB | None = None, dont_run: bool = False, **kwargs
     ) -> None:
         super().__init__(*args, **kwargs)
         self.astrodb = astrodb
@@ -333,15 +343,43 @@ class BuildDocsSchema(BuildDocsFileUtils):
 
     @property
     def databases(self) -> dict[str, dict]:
-        """The public databases to document, by their registered names, with their metadata."""
-        return dict(self.astrodb.public_dbs_metadata)
+        """The databases of the snapshot, by their registered names, with their tables."""
+        return self.database_columns.data
 
     def build_schema(self) -> None:
-        """Build all schema tables."""
+        """Build all schema tables, from the databases of the astrodb when there is one."""
+        if self.astrodb is not None:
+            self._write_database_columns()
         self._get_schema_definition_files()
         self._create_new_global_schema_files()
         self.loop_through_tables()
         self.add_global_toc_tree()
+
+    def _write_database_columns(self) -> None:
+        """Write the snapshot of the columns of the public databases of the astrodb."""
+        database_columns = {}
+        for db in self.astrodb.public_dbs_metadata:
+            self.astrodb.load_db_session(db)
+            dbsession = getattr(self.astrodb, db)
+            # pylint: disable=protected-access
+            columns = dbsession._dbcolumns  # noqa: SLF001
+            database_columns[dbsession.database] = {
+                table: dict(
+                    zip(
+                        table_columns[SchemaColumnNames.column_name],
+                        table_columns[SchemaColumnNames.data_type],
+                        strict=True,
+                    )
+                )
+                for table, table_columns in columns.groupby(SchemaColumnNames.table_name)
+            }
+        #
+        self.create_file(
+            self.database_columns.filename,
+            SNAPSHOT_HEADER + yml.safe_dump(database_columns, sort_keys=False),
+            ext=self.database_columns.sphinx_ext,
+            prepend_path=self.database_columns.pathname,
+        )
 
     def _read_files_definitions_file(self, file_type: DocsFileType) -> dict:
         """Read the files provided by the input file type.
@@ -366,6 +404,7 @@ class BuildDocsSchema(BuildDocsFileUtils):
         self.terms.data = self._read_files_definitions_file(self.terms)
         self.table_definitions.data = self._read_files_definitions_file(self.table_definitions)
         self.data_types.data = self._read_files_definitions_file(self.data_types)
+        self.database_columns.data = self._read_files_definitions_file(self.database_columns)
         self.schema_template.data = self._read_files_definitions_file(self.schema_template)
         self.schema_template_long.data = self._read_files_definitions_file(
             self.schema_template_long
@@ -438,23 +477,16 @@ class BuildDocsSchema(BuildDocsFileUtils):
 
         Updates the files themselves, the schema.csv file, the rst files, and the csv files.
         """
-        for db in self.databases:
-            #
-            self.astrodb.load_db_session(db)
-            dbsession = getattr(self.astrodb, db)
-            #
-            for table in sorted(dbsession.table_names):
+        for database, tables in self.databases.items():
+            for table in sorted(tables):
                 if table in self.table_definitions.data:
                     table_data = self.table_definitions.data[table]
-                    # pylint: disable=protected-access
-                    table_data["columns"] = dbsession._dbcolumns.loc[  # noqa: SLF001
-                        dbsession._dbcolumns["TABLE_NAME"] == table  # noqa: SLF001
-                    ]
-                    self.handle_schema_desc_file(table, table_data, dbsession.database)
-                    self.append_global_schema_file(table, dbsession.database)
-                    self.create_table_schema_file(table, table_data, dbsession.database)
+                    table_data["columns"] = tables[table]
+                    self.handle_schema_desc_file(table, table_data, database)
+                    self.append_global_schema_file(table, database)
+                    self.create_table_schema_file(table, table_data, database)
                 else:
-                    self.tables_w_no_defs.append([dbsession.database, table])
+                    self.tables_w_no_defs.append([database, table])
 
     def handle_schema_desc_file(
         self, table_name: str, table_data: dict, database: str
@@ -515,9 +547,7 @@ class BuildDocsSchema(BuildDocsFileUtils):
         """
         file_data = "name, type, length, description\n"
         #
-        for column in table_data["columns"].iterrows():
-            c_name = column[1]["COLUMN_NAME"]
-            d_type = column[1]["DATA_TYPE"]
+        for c_name, d_type in table_data["columns"].items():
             d_len = self.data_types.data[d_type]["length"]
             if table_name in CLINICAL_TABLES and c_name not in DESCRIBED_CLINICAL_COLUMNS:
                 desc = "NA"

@@ -57,6 +57,7 @@ extensions = [
     "sphinx.ext.todo",
     "sphinxcontrib.plantuml",
     "_extens.force_interpd",
+    "_extens.database_schema",
 ]
 templates_path = ["_templates"]
 exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]

@@ -15,9 +15,11 @@ It returns query results and lazily loaded images as `SpatialData` for analysis 
   One pytest session shares one connection: a dropped connection or a server refusing
   requests fails every later database test in that run. Rerun the narrowest failing node
   before treating the failure as a code defect.
-- Raw SQL is T-SQL. Before writing a query,
-  read the target database's table and column schema in
-  `docs/database_schema/<database>_schema.csv`.
+- Raw SQL is T-SQL. Before writing a query, read the target database's tables and columns
+  in `docs/database_schema/defs/yml/database_columns.yml`.
+- That file is the snapshot the docs build renders the schema pages from. After adding a
+  database to `APDBWSICONST.PUBLIC_DATABASES`, refresh it with credentials as the
+  `BuildDocsSchema` docstring documents. Without credentials, report the refresh as not done.
 
 ## Credentials
 
