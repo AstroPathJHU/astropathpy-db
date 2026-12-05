@@ -147,8 +147,7 @@ class BasicSampleQueries:
         """
         #
         return [
-            self.astrodb
-            .select(
+            self.astrodb.select(
                 APDBTCONST.SAMPLEID,
                 "max(cellid) as max_cellid",
                 "min(cellid) as min_cellid",
@@ -170,8 +169,7 @@ class BasicSampleQueries:
         """
         #
         return [
-            self.astrodb
-            .select(
+            self.astrodb.select(
                 APDBTCONST.SAMPLEID,
                 f"max({APDBTCONST.X}) as max_x",
                 f"max({APDBTCONST.Y}) as max_y",

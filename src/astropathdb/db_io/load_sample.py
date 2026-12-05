@@ -97,12 +97,14 @@ class AstroSample(AstroDB):
     def samples(self, element: str) -> list[str]:
         """List of sampleids for the element to load."""
         if element == "cells":
-            return list({
-                v
-                for k in CELL_ELEMENTS
-                if k in self.__elements
-                for v in self.__elements[k].sampleids
-            })
+            return list(
+                {
+                    v
+                    for k in CELL_ELEMENTS
+                    if k in self.__elements
+                    for v in self.__elements[k].sampleids
+                }
+            )
         return self.__elements[element].sampleids
 
     def should_load(self, element: str) -> bool:
@@ -289,8 +291,7 @@ class AstroSample(AstroDB):
     def _load_annotations(self, sample: str, geom_key: str) -> None:
         #
         annos_sample = (
-            self
-            .parsed_init[SIDUSCONST.ANNOTATIONS]
+            self.parsed_init[SIDUSCONST.ANNOTATIONS]
             .loc[self.parsed_init[SIDUSCONST.ANNOTATIONS]["sampleid"] == sample]
             .reset_index(drop=True)
         )
@@ -309,10 +310,12 @@ class AstroSample(AstroDB):
             self.parsed_init["zoom_dims"]["sampleid"] == sample, ["max_x", "max_y"]
         ]
         #
-        self.__sdata[_lbl] = SampleBaseImage(self, sample).build_multiscale_datatree_image([
-            zoom_dim,
-            self.parsed_init["ztypes"],
-        ])
+        self.__sdata[_lbl] = SampleBaseImage(self, sample).build_multiscale_datatree_image(
+            [
+                zoom_dim,
+                self.parsed_init["ztypes"],
+            ]
+        )
 
     def load_element(self, element: str) -> None:
         """Load the element into the :class:`~spatialdata.SpatialData` object.
