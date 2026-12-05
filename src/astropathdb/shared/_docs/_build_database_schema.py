@@ -107,7 +107,8 @@ class BuildDocsFileUtils(BuildDocsSphinxUtils):
         if schema_path is None:
             here = pathlib.Path(__file__).parent
             schema_path = here / "../../../../docs/database_schema"
-        self.schema_path = schema_path
+        self.schema_path = pathlib.Path(schema_path)
+        self.output_path = self.schema_path / "_generated"
         #
         self.terms = DocsYAMLFileType("terms")
         self.data_types = DocsYAMLFileType("data_types")
@@ -131,12 +132,7 @@ class BuildDocsFileUtils(BuildDocsSphinxUtils):
         self.rst = DocsFileType(pathname="rst", sphinx_ext=" schema.rst")
         self.csv = DocsFileType(pathname="csv", sphinx_ext=" schema.csv")
         #
-        self.table_vars = {
-            "name": "name",
-            "type": "type",
-            "length": "length",
-            "description": "description",
-        }
+        self.table_vars = ["name", "type", "length", "description"]
         #
         self.defs_pathname = "defs"
         self.sphinx_input_ext = ".txt"
@@ -151,16 +147,14 @@ class BuildDocsFileUtils(BuildDocsSphinxUtils):
     def _prepare_docs_filepath(
         self, filename: str, ext: str | None = None, prepend_path: str | None = None
     ) -> pathlib.Path:
-        """Add file name externsions to a filename.
+        """Get the path of a file of the output folder.
 
         Args:
             filename: the filename
             ext: optional value to use as the file extension when writing the
                 file
             prepend_path: optional value to use to prepend the path between
-                the database_schema folder and the file
-            fullpath: optional value for the full path to add to the start of
-                the filename
+                the output folder and the file
         """
         #
         filename = (
@@ -168,9 +162,7 @@ class BuildDocsFileUtils(BuildDocsSphinxUtils):
         )
         if prepend_path is not None:
             filename = pathlib.Path.joinpath(pathlib.Path(prepend_path), filename)
-        if self.schema_path is not None:
-            return pathlib.Path.joinpath(pathlib.Path(self.schema_path), filename)
-        return filename
+        return self.output_path / filename
 
     def create_file(
         self,
@@ -187,7 +179,7 @@ class BuildDocsFileUtils(BuildDocsSphinxUtils):
             ext: optional value to use as the file extension when writing the
                 file
             prepend_path: optional value to use to prepend the path between
-                the database_schema folder and the file
+                the output folder and the file
 
         """
         #
@@ -212,7 +204,7 @@ class BuildDocsFileUtils(BuildDocsSphinxUtils):
             ext: optional value to use as the file extension when writing the
                 file
             prepend_path: optional value to use to prepend the path between
-                the database_schema folder and the file
+                the output folder and the file
         """
         filename = self._prepare_docs_filepath(filename, ext, prepend_path)
         #
@@ -226,8 +218,7 @@ class BuildDocsFileUtils(BuildDocsSphinxUtils):
 
         Args:
             table_name: the current term to handle
-            table_data: the values for the current term from the
-                table_defintions.yml
+            table_data: the values for the current term from the table_defintions.yml
             desc_type: which description file to append to (short or long)
         """
         data = self.format_sphinx_replace(f"{table_name}_{desc_type}", table_data[desc_type])
@@ -300,16 +291,16 @@ class BuildDocsFileUtils(BuildDocsSphinxUtils):
             new_line += self.format_sphinx_insert(f"{term}_{key}") + ","
         #
         return new_line.rstrip(new_line[-1])
-        #
 
 
 class BuildDocsSchema(BuildDocsFileUtils):
     """Build the schema pages of the documentation from a snapshot of the database columns.
 
     The snapshot, ``defs/yml/database_columns.yml`` under ``schema_path``, holds the data type
-    of each column of each table of :attr:`~.BuildDocsSchema.databases`. The Sphinx build
-    writes the pages from it into ``schema_path``, where git ignores them. The other yml
-    files of that folder define the columns (terms), the data types and the tables.
+    of each column of each table of :attr:`~.BuildDocsSchema.databases`. The other yml files
+    of that folder define the columns (terms), the data types and the tables. The Sphinx
+    build writes the pages from them into ``_generated`` under ``schema_path``, a folder
+    that git ignores and each build replaces.
 
     An ``astrodb`` refreshes the snapshot from the databases of its ``public_dbs_metadata``
     before the pages are built. Refresh it from a clone of the repository when a database is
@@ -355,6 +346,11 @@ class BuildDocsSchema(BuildDocsFileUtils):
         self.loop_through_tables()
         self.add_global_toc_tree()
 
+    def _definition_filepath(self, file_type: DocsFileType) -> pathlib.Path:
+        """Get the path of a definition file, which the schema path holds."""
+        filename = pathlib.Path(file_type.filename).with_suffix(file_type.sphinx_ext)
+        return self.schema_path / file_type.pathname / filename
+
     def _write_database_columns(self) -> None:
         """Write the snapshot of the columns of the public databases of the astrodb."""
         database_columns = {}
@@ -374,11 +370,9 @@ class BuildDocsSchema(BuildDocsFileUtils):
                 for table, table_columns in columns.groupby(SchemaColumnNames.table_name)
             }
         #
-        self.create_file(
-            self.database_columns.filename,
-            SNAPSHOT_HEADER + yml.safe_dump(database_columns, sort_keys=False),
-            ext=self.database_columns.sphinx_ext,
-            prepend_path=self.database_columns.pathname,
+        definition = SNAPSHOT_HEADER + yml.safe_dump(database_columns, sort_keys=False)
+        self._definition_filepath(self.database_columns).write_text(
+            definition, encoding="utf-8"
         )
 
     def _read_files_definitions_file(self, file_type: DocsFileType) -> dict:
@@ -387,9 +381,7 @@ class BuildDocsSchema(BuildDocsFileUtils):
         Args:
             file_type: a file type defined by BuildDocs
         """
-        filename = self._prepare_docs_filepath(
-            file_type.filename, prepend_path=file_type.pathname, ext=file_type.sphinx_ext
-        )
+        filename = self._definition_filepath(file_type)
         #
         with pathlib.Path.open(filename, "r", encoding="utf-8") as stream:
             if file_type.sphinx_ext == DocsYAMLFileType.sphinx_ext:
@@ -421,10 +413,8 @@ class BuildDocsSchema(BuildDocsFileUtils):
 
     def _database_level_summary_tables(self, database: str, template: str) -> None:
         """Create summary tables for a specific database."""
-        self.create_file(
-            self.global_schema["filename"].replace("database", f"{database}"),
-            self.global_schema["header"],
-        )
+        db_template = self.global_schema["filename"].replace("database", f"{database}")
+        self.create_file(db_template, self.global_schema["header"])
         #
         for value in self.database_template.values():
             template = template.replace(value, database)
@@ -434,12 +424,19 @@ class BuildDocsSchema(BuildDocsFileUtils):
         )
 
     def _create_new_global_schema_files(self) -> None:
-        """Clear out and create new schema definitions files.
+        """Clear out the output folder and create new schema definitions files.
 
         Creates the 'short_description.txt' and 'long_description.txt'
         files. Also creates a 'schema.csv' with the header lines for
         the table.
         """
+        if self.output_path.exists():
+            shutil.rmtree(self.output_path)
+        for pathname in (self.defs_pathname, self.rst.pathname):
+            (self.output_path / pathname).mkdir(parents=True)
+        for database in self.databases:
+            (self.output_path / self.csv.pathname / database).mkdir(parents=True)
+        #
         self.create_file(
             self.schema_template.defs,
             ext=self.sphinx_input_ext,
@@ -459,18 +456,6 @@ class BuildDocsSchema(BuildDocsFileUtils):
             self._database_level_summary_tables(
                 database, self.schema_template_global_table.data
             )
-        #
-        f = self._prepare_docs_filepath("", prepend_path=self.rst.pathname)
-        if pathlib.Path.exists(f):
-            shutil.rmtree(f)
-        pathlib.Path.mkdir(f, parents=True, exist_ok=True)
-        #
-        f = self._prepare_docs_filepath("", prepend_path=self.csv.pathname)
-        if pathlib.Path.exists(f):
-            shutil.rmtree(f)
-        for database in self.databases:
-            (f / database).mkdir(parents=True, exist_ok=True)
-        #
 
     def loop_through_tables(self) -> None:
         """For each table in the table definitions, update the schema description files.
@@ -495,8 +480,7 @@ class BuildDocsSchema(BuildDocsFileUtils):
 
         Args:
             table_name: the current term to handle
-            table_data: the values for the current term from the
-                table_defintions.yml
+            table_data: the values for the current term from the table_defintions.yml
             database: the database to which the table belongs
 
         """
@@ -541,11 +525,10 @@ class BuildDocsSchema(BuildDocsFileUtils):
 
         Args:
             table_name: the current term to handle
-            table_data: the values for the current term from the
-                table_defintions.yml
+            table_data: the values for the current term from the table_defintions.yml
             database: the database to which the table belongs
         """
-        file_data = "name, type, length, description\n"
+        file_data = ", ".join(self.table_vars) + "\n"
         #
         for c_name, d_type in table_data["columns"].items():
             d_len = self.data_types.data[d_type]["length"]
