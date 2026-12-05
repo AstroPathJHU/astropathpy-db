@@ -145,7 +145,8 @@ class BasicSampleQueries:
         """
         #
         return [
-            self.astrodb.select(
+            self.astrodb
+            .select(
                 APDBTCONST.SAMPLEID,
                 "max(cellid) as max_cellid",
                 "min(cellid) as min_cellid",
@@ -167,7 +168,8 @@ class BasicSampleQueries:
         """
         #
         return [
-            self.astrodb.select(
+            self.astrodb
+            .select(
                 APDBTCONST.SAMPLEID,
                 f"max({APDBTCONST.X}) as max_x",
                 f"max({APDBTCONST.Y}) as max_y",
@@ -591,7 +593,7 @@ class SampleBaseImage:
 
     DB_LEVELS: ClassVar[int] = 9
 
-    def __init__(self, astrodb: "AstroDB", sampleid: str) -> None:
+    def __init__(self, astrodb: AstroDB, sampleid: str) -> None:
         self.__astrodb = astrodb
         self.__sampleid = sampleid
 
@@ -605,14 +607,42 @@ class SampleBaseImage:
                 (Defaults to ``int8``).
         """
         return cv2.imdecode(
-            np.frombuffer(bytes.fromhex(x[2:]), dtype=image_dtype),
-            cv2.IMREAD_UNCHANGED,
+            np.frombuffer(bytes.fromhex(x[2:]), dtype=image_dtype), cv2.IMREAD_UNCHANGED
         )
+
+    def __tile_indices(self, tile: np.ndarray, i: int, j: int) -> tuple[int, int, int, int]:
+        """Get the tile indices for the given start and end positions.
+
+        Args:
+            tile: The tile to get indices for.
+            i: The row index of the tile.
+            j: The column index of the tile.
+        """
+        i_start = i * IMGCONST.N_PIXELS_IN_TILE
+        i_edge = i_start + tile.shape[0]
+        j_start = j * IMGCONST.N_PIXELS_IN_TILE
+        j_edge = j_start + tile.shape[1]
+        #
+        return i_start, i_edge, j_start, j_edge
+
+    def __subset_tile(self, tile: np.ndarray, chunk_size: tuple, indices: tuple) -> np.ndarray:
+        """Subset the tile to the given start and end positions.
+
+        Args:
+            tile: The tile to subset.
+            chunk_size: The size of the chunk to subset to.
+            indices: The start and end positions of the tile.
+        """
+        if indices[1] > chunk_size[0]:
+            tile = tile[: chunk_size[0] - indices[0], :]
+        if indices[3] > chunk_size[1]:
+            tile = tile[:, : chunk_size[1] - indices[2]]
+        return tile
 
     def __organize_chunk(
         self,
         img_dict: dict,
-        start_positions: tuple,
+        starts: tuple,
         chunk_size: tuple,
         num_tiles: tuple,
         z_range: list,
@@ -622,7 +652,7 @@ class SampleBaseImage:
         Args:
             img_dict: A dictionary mapping of the query with keys (x,y,z) and
                 values holding the image query results
-            start_positions: Starting tile positions for the mapping.
+            starts: Starting tile positions for the mapping.
             chunk_size: The actual chunk sizes in y and x directions
             num_tiles: The number of tiles in the query, used to get edges
             z_range: The z range of the tiles
@@ -633,31 +663,13 @@ class SampleBaseImage:
         chunk = np.zeros((len(z_range), chunk_size[0], chunk_size[1]), dtype=np.uint8)
         #
         for z_idx, z in enumerate(z_range):
-            for i, y_offset in enumerate(
-                range(start_positions[0], start_positions[0] + num_tiles[0])
-            ):
-                for j, x_offset in enumerate(
-                    range(start_positions[1], start_positions[1] + num_tiles[1])
-                ):
-                    img_key = (x_offset, y_offset, z)
-                    if img_key in img_dict:
-                        #
-                        tile = self.__hex_to_image(img_dict[img_key])
-                        #
-                        i_edge = (i * IMGCONST.N_PIXELS_IN_TILE) + tile.shape[0]
-                        j_edge = (j * IMGCONST.N_PIXELS_IN_TILE) + tile.shape[1]
-                        #
-                        if i_edge > chunk_size[0]:
-                            i_tile_edge = chunk_size[0] - i * IMGCONST.N_PIXELS_IN_TILE
-                            tile = tile[:i_tile_edge, :]
-                        if j_edge > chunk_size[1]:
-                            j_tile_edge = chunk_size[1] - j * IMGCONST.N_PIXELS_IN_TILE
-                            tile = tile[:, :j_tile_edge]
-                        chunk[
-                            z_idx,
-                            i * IMGCONST.N_PIXELS_IN_TILE : i_edge,
-                            j * IMGCONST.N_PIXELS_IN_TILE : j_edge,
-                        ] = tile
+            for i, y_offset in enumerate(range(starts[0], starts[0] + num_tiles[0])):
+                for j, x_offset in enumerate(range(starts[1], starts[1] + num_tiles[1])):
+                    if (x_offset, y_offset, z) in img_dict:
+                        tile = self.__hex_to_image(img_dict[(x_offset, y_offset, z)])
+                        indices = self.__tile_indices(tile, i, j)
+                        tile = self.__subset_tile(tile, chunk_size, indices)
+                        chunk[z_idx, indices[0] : indices[1], indices[2] : indices[3]] = tile
         return chunk
 
     @staticmethod
@@ -708,14 +720,8 @@ class SampleBaseImage:
             math.ceil(chunk_size[1] / IMGCONST.N_PIXELS_IN_TILE),
         )
         #
-        img_dict = self.__query_img(
-            start_positions,
-            [
-                start_positions[0] + num_tiles[0] - 1,
-                start_positions[1] + num_tiles[1] - 1,
-            ],
-            level,
-        )
+        edges = [start_positions[0] + num_tiles[0] - 1, start_positions[1] + num_tiles[1] - 1]
+        img_dict = self.__query_img(start_positions, edges, level)
         #
         return self.__organize_chunk(img_dict, start_positions, chunk_size, num_tiles, z_range)
 
@@ -766,15 +772,8 @@ class SampleBaseImage:
         if level == SampleBaseImage.DB_LEVELS:
             transform = Identity()
         else:
-            transform = Sequence(
-                [
-                    Scale(
-                        [1 / _scale, 1 / _scale],
-                        axes=(APDBTCONST.X, APDBTCONST.Y),
-                    ),
-                    Identity(),
-                ]
-            )
+            scaling = Scale([1 / _scale, 1 / _scale], axes=(APDBTCONST.X, APDBTCONST.Y))
+            transform = Sequence([scaling, Identity()])
         #
         image_tiles = int(math.floor(shape * _scale) + 1)
         image_edge = int(((shape + 1) * IMGCONST.N_PIXELS_IN_TILE) * _scale)
@@ -789,6 +788,13 @@ class SampleBaseImage:
         return dd.to_dataset(name="image", promote_attrs=True)
 
     def _get_sample_img_dims(self) -> tuple[xr.DataArray, xr.DataArray]:
+        """Get the dimensions of the sample's image.
+
+        Returns:
+            A tuple of two dataframes:
+                - The first dataframe contains the maximum x and y coordinates.
+                - The second dataframe contains the distinct z types.
+        """
         sql = """
             SELECT max({X}), max({Y})
             FROM {DBO}.{ZOOMC}
@@ -798,17 +804,18 @@ class SampleBaseImage:
             FROM {DBO}.{ZOOMC}
             WHERE {SAMPLEID} = {sample}
         """
-        sql = sql.format(
-            X=APDBTCONST.X,
-            Y=APDBTCONST.Y,
-            ZTYPE=APDBTCONST.ZTYPE,
-            DBO=APDBTCONST.DBO,
-            ZOOMC=APDBTCONST.ZOOMC,
-            SAMPLEID=APDBTCONST.SAMPLEID,
-            sample=self.__sampleid,
-        )
         #
-        return self.__astrodb.query(sql)
+        return self.__astrodb.query(
+            sql.format(
+                X=APDBTCONST.X,
+                Y=APDBTCONST.Y,
+                ZTYPE=APDBTCONST.ZTYPE,
+                DBO=APDBTCONST.DBO,
+                ZOOMC=APDBTCONST.ZOOMC,
+                SAMPLEID=APDBTCONST.SAMPLEID,
+                sample=self.__sampleid,
+            )
+        )
 
     def build_multiscale_datatree_image(
         self, tile_dims: tuple[xr.DataArray, xr.DataArray] | None = None
@@ -838,15 +845,11 @@ class SampleBaseImage:
             tile_dims = self._get_sample_img_dims()
         # the server returns the distinct layers in no fixed order
         z_layers = sorted(tile_dims[1][APDBTCONST.ZTYPE])
-
         #
         data_objects = {}
         for level in range(SampleBaseImage.DB_LEVELS, -1, -1):
             scale_key_num = SampleBaseImage.DB_LEVELS - level
             data_objects[f"scale{scale_key_num}"] = self._add_scale(
-                max(tile_dims[0].values[0]),
-                level,
-                z_layers,
+                max(tile_dims[0].values[0]), level, z_layers
             )
-
         return compute_coordinates(xr.DataTree.from_dict(data_objects))
