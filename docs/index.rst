@@ -48,7 +48,7 @@ perform unique analyses.
       and how to set up an environment.
 
    .. grid-item-card:: :material-outlined:`schema;2em;sd-text-primary` Schema
-      :link: database_schema/database_schema
+      :link: database_schema/_generated/database_schema
       :link-type: doc
       
       A complete database schema for the
@@ -94,7 +94,7 @@ detail how we recommend logging into |sciserver| locally in the
    :caption: Components
 
    intro/introduction
-   database_schema/database_schema
+   database_schema/_generated/database_schema
    pkg_examples_tutorials/examples_and_tutorials
 
 *astropathdb* API:

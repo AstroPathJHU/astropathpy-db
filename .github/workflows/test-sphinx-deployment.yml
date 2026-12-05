@@ -12,23 +12,20 @@ concurrency:
 jobs:
   test-deployment:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: read
-      packages: read
     steps:
     - name: checkout code
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-    - name: Run Sphinx Test Deployment
-      id: sphinx-deployment-test
+    - name: Build the docs
+      id: build
       uses: ./.github/actions/setup-sphinx
-      with:
-        publish_docs: 'false'
-        ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY_SIDUS }}
-    - id: check-build-size
-      if: runner.os == 'Linux'
-      shell: bash
+    - name: Report disk use and build size
+      env:
+        HTML_DIR: ${{ steps.build.outputs.html-dir }}
       run: |
         echo "Disk after building docs:"
         df -h
-        echo "Size of /tmp/sphinxnotes-pages:"
-        du -sh /tmp/sphinxnotes-pages
+        echo "Size of $HTML_DIR:"
+        du -sh "$HTML_DIR"

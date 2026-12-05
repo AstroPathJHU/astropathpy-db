@@ -1,72 +1,28 @@
 name: 'Sphinx Setup and Build'
-description: 'Runs standard dependency installation and builds docs'
-
-inputs:
-  publish_docs:
-    description: 'Whether to publish the documentation'
-    required: true
-    default: 'false'
-  ssh-private-key:
-    description: 'SSH key with read access to the private AstroPathJHU/sidus repository'
-    required: true
-  plantuml-version:
-    description: 'The plantuml release to download into docs/_extens'
-    required: false
-    default: 'v1.2024.6'
+description: 'Installs the locked docs environment and builds the html docs, failing on any Sphinx warning'
 
 outputs:
-  page_url:
-    description: "The URL to the live documentation site"
-    value: ${{ steps.deployment.outputs.page_url }}
+  html-dir:
+    description: 'The directory holding the built html docs'
+    value: ${{ github.workspace }}/docs/_build/html
 
 runs:
   using: 'composite'
   steps:
-    - name: Free up disk space (Linux)
-      if: runner.os == 'Linux'
-      shell: bash
-      run: |
-        echo "Disk before cleanup:"
-        df -h
-
-        sudo rm -rf /usr/share/dotnet
-        sudo rm -rf /usr/local/lib/android
-        sudo rm -rf /opt/ghc
-        sudo rm -rf /opt/hostedtoolcache/CodeQL || true
-        sudo rm -rf /usr/local/share/powershell
-
-        echo "Disk after cleanup:"
-        df -h
+    # Without a version the action installs the latest pandoc release at run time.
     - name: install pandoc
-      uses: pandoc/actions/setup@main
-    - name: sudo update
-      shell: bash
-      run: sudo apt-get update
-    - name: install graphviz
-      shell: bash
-      run: sudo apt-get install -y default-jre graphviz
-    - name: download plantuml
-      shell: bash
-      env:
-        GITHUB_TOKEN: ${{ github.token }}
-        REPO: plantuml/plantuml
-        PLANTUML_VERSION: ${{ inputs.plantuml-version }}
-        EXTENS_DIR: ${{ github.workspace }}/docs/_extens
-      run: |
-        mkdir -p "$EXTENS_DIR"
-        gh release download "$PLANTUML_VERSION" --repo "$REPO" \
-            --pattern 'plantuml.jar' \
-            --output "$EXTENS_DIR/plantuml.jar"
-        chmod +x "$EXTENS_DIR/plantuml.jar"
-    - name: Setup ssh key
-      uses: webfactory/ssh-agent@e83874834305fe9a4a2997156cb26c5de65a8555 # v0.10.0
+      uses: pandoc/actions/setup@86321b6dd4675f5014c611e05088e10d4939e09e # v1.1.1
       with:
-        ssh-private-key: ${{ inputs.ssh-private-key }}
-    - id: deployment
-      uses: sphinx-notes/pages@v3 # latest
+        version: "3.14"
+    - name: Setup env - Python 3.12
+      uses: ./.github/actions/setup-repo
+      with:
+        python-version: "3.12"
+    - name: Install dependencies
+      shell: bash
+      run: uv sync --locked --no-default-groups --group docs --group cpu
+    - name: Build the docs
+      shell: bash
       env:
         SPHINXOPTS: "-W --keep-going"
-      with:
-        checkout: false
-        publish: ${{ inputs.publish_docs }}
-        pyproject_group: docs
+      run: uv run --no-sync make -C docs html

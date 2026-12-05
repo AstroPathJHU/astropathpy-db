@@ -46,6 +46,15 @@ class DatabaseNotValidError(AstroPathDatabaseError, LookupError):
         )
 
 
+class SampleImageNotFoundError(AstroPathDatabaseError, LookupError):
+    """The sample has no image tiles."""
+
+    NO_IMAGE_TILES: ClassVar[str] = "The sample has no image tiles in %s"
+
+    def __init__(self, table: str, *, database: str, sampleid: int | str) -> None:
+        super().__init__(self.NO_IMAGE_TILES % table, database=database, sampleid=sampleid)
+
+
 class InvalidSQLFormatError(AstroPathDatabaseError, TypeError):
     """Invalid SQL format error for CasJobs."""
 
