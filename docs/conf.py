@@ -55,8 +55,8 @@ extensions = [
     "sphinx.ext.autosectionlabel",
     "sphinx.ext.extlinks",
     "sphinx.ext.todo",
-    "sphinxcontrib.plantuml",
     "_extens.force_interpd",
+    "_extens.database_schema",
 ]
 templates_path = ["_templates"]
 exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
@@ -71,10 +71,7 @@ intersphinx_mapping = dict(
     numpy=("https://numpy.org/doc/stable/", None),
     pandas=("http://pandas.pydata.org/pandas-docs/dev", None),
     python=("https://docs.python.org/3", None),
-    sidus=(
-        "https://redesigned-waddle-y65p2r9.pages.github.io/",
-        "./_extens/sidus_objects.inv",
-    ),
+    sidus=("https://astropathjhu.github.io/sidus/", None),
     sqlalchemy=("https://docs.sqlalchemy.org/en/20", None),
     spatialdata=("https://spatialdata.scverse.org/en/stable", None),
     spatialdata_io=(
@@ -160,12 +157,3 @@ autoapi_options = [
 autoapi_generate_api_docs = True
 autoapi_add_toctree_entry = True
 autoapi_template_dir = pathlib.Path("./_templates").resolve()
-#
-# -- Options for plantuml -----------------------------------------------------
-#
-# expects plantuml.jar in _extens folder
-# won't be loaded to github.
-#
-# plantuml_jar = f"{os.path.abspath('.')}/_extens/plantuml.jar"
-# plantuml = f"java -jar {plantuml_jar}"
-# plantuml_output_format = "svg"

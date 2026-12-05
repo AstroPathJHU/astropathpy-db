@@ -38,11 +38,9 @@ class AstroSample(AstroDB):
 
     Args:
         %{AstroDB:args}s
-        sdata: A :class:`~spatialdata.SpatialData` object to load the
-            data into.
+        sdata: A :class:`~spatialdata.SpatialData` object to load the data into.
         sampleid: A single or list of sampleids to load the data from.
-        **kwargs: Keyword arguments for :class:`.AstroDB`,
-            and :class:`.SciBase`.
+        **kwargs: Keyword arguments for :class:`.AstroDB`, and :class:`.SciBase`.
 
     .. seealso::
 
@@ -138,10 +136,7 @@ class AstroSample(AstroDB):
     def _parse_element_inputs(self, **kwargs) -> None:
         for element_id, _input_kwargs in kwargs.items():
             self.__elements[element_id] = SamplesToLoad(
-                self.__sdata,
-                self._sampleids,
-                element_id,
-                _input_kwargs,
+                self.__sdata, self._sampleids, element_id, _input_kwargs
             )
 
     def _query_init_elements(self) -> list[StructuredQuery]:
@@ -158,9 +153,7 @@ class AstroSample(AstroDB):
             queries += [self.structured_query(SIDUSCONST.ANNOTATIONS).query_string]
         #
         query_results = self.query(queries)
-        if not isinstance(query_results, list):
-            return [query_results]
-        return query_results
+        return [query_results] if not isinstance(query_results, list) else query_results
 
     def _parse_init_queries(self, query_results: list[StructuredQuery]) -> None:
         """Parse the queries for the elements requested.
@@ -170,7 +163,6 @@ class AstroSample(AstroDB):
         """
         #
         for query_result in query_results:
-            #
             if self.results_key(SIDUSCONST.IMAGES)[0] in query_result.columns:
                 self.parsed_init["ztypes"] = query_result
             elif self.results_key(SIDUSCONST.IMAGES)[1] in query_result.columns:
@@ -315,8 +307,7 @@ class AstroSample(AstroDB):
         _lbl = sidus_element_label(sample, SIDUSCONST.IMAGES, sample_label=True)
         #
         zoom_dim = self.parsed_init["zoom_dims"].loc[
-            self.parsed_init["zoom_dims"]["sampleid"] == sample,
-            ["max_x", "max_y"],
+            self.parsed_init["zoom_dims"]["sampleid"] == sample, ["max_x", "max_y"]
         ]
         #
         self.__sdata[_lbl] = SampleBaseImage(self, sample).build_multiscale_datatree_image(

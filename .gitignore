@@ -57,6 +57,7 @@ __pycache__/
 /build
 /docs/_build
 /docs/_generated
+/docs/database_schema/_generated
 /_test_notebooks
 *worktrees/
 
