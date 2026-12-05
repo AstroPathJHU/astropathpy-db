@@ -6,15 +6,15 @@
 Setting Up Code Environments
 ============================================================================
 
-There are two ways to access |astropath| datasets. The first, and likely easier
-introductory option, would be to create a container on |sciserver|. This option
-does not require any local installation and provides access to their cloud computing
-resources. The second option would be to install the |python| package locally and
-use the package on a local computer or server. Details on both of these workflows
-can be found in the following subsections.
+There are two ways to access |astropath| datasets. The first, and likely the easier
+introductory option, is to create a container on |sciserver_compute|. This option needs no
+local installation, provides access to the |sciserver| cloud computing resources, and logs
+into |sciserver| for you. The second option is to install the |python| package on your own
+computer or server and log into |sciserver| from there. The following pages describe both
+workflows.
 
 .. note::
-    
+
    We recommend using |uv| to create the project environment when working locally.
    A brief introduction to |uv| environments can be found in the
    :ref:`sidus:setting_up_a_local_environment_doc` section of the |sidus| documentation.
@@ -32,14 +32,13 @@ can be found in the following subsections.
       |sciserver_compute| environment
 
    .. grid-item-card:: :material-outlined:`schema;2em;sd-text-info` Local Compute
-      :link: logging_into_sciserver_locally
+      :link: astropathdbpy_install
       :link-type: doc
-      
-      Learn about logging into the
+
+      Install the package and log into
       |sciserver| from your local computer
 
 .. toctree::
    :hidden:
 
    getting_started_with_sciserver_compute
-   logging_into_sciserver_locally
