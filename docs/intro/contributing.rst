@@ -27,14 +27,14 @@ that all checks are passing before merging/closing the request.
 
 Code formatting
 ==============================================
-GitHub Actions are set up this repository to check the code formatting during
-a |PR| or |push|, the format is checked using |black| formatter and linted with
-|pylint| as well as |flake8|. |ruff| is also run through |pre_commit| for
+GitHub Actions are set up in this repository to check the code formatting during
+a |PR| or |push|. The format is checked with the |ruff| formatter and the code is
+linted with |ruff| and |pylint|. |ruff| is also run through |pre_commit| for
 formatting and linting.
 
 Some of the settings for this repository are unique, for example line length is
-specified to |linelength| for |black| and |ruff|, and to 100 for |pylint| and
-|flake8|. Please try to adhear to those standards when developing.
+specified to |linelength| for |ruff| and to 100 for |pylint|. Please try to adhere
+to those standards when developing.
 
 The |pre_commit| hooks are installed into the project environment by
 ``uv sync``. Enable them once per clone with:

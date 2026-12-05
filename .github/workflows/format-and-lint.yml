@@ -28,12 +28,8 @@ jobs:
         python-version: "3.12"
     - name: Install dependencies
       run: uv sync --locked --no-default-groups --group test --group cpu
-    - name: Format code with Black
-      run: uv run --no-sync black . --check
     - name: Format code with ruff
       run: uv run --no-sync ruff format --check src tests
-    - name: Check code with flake8
-      run: uv run --no-sync flake8 .
     - name: Check with ruff
       run: uv run --no-sync ruff check src tests
     # pylint runs last: it takes minutes where the checks above take seconds.

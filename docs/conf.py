@@ -71,10 +71,7 @@ intersphinx_mapping = dict(
     numpy=("https://numpy.org/doc/stable/", None),
     pandas=("http://pandas.pydata.org/pandas-docs/dev", None),
     python=("https://docs.python.org/3", None),
-    sidus=(
-        "https://redesigned-waddle-y65p2r9.pages.github.io/",
-        "./_extens/sidus_objects.inv",
-    ),
+    sidus=("https://astropathjhu.github.io/sidus/", None),
     sqlalchemy=("https://docs.sqlalchemy.org/en/20", None),
     spatialdata=("https://spatialdata.scverse.org/en/stable", None),
     spatialdata_io=(
