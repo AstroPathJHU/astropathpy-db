@@ -615,10 +615,10 @@ class SampleBaseImage:
         )
 
     def __tile_indices(self, tile: np.ndarray, i: int, j: int) -> tuple[int, int, int, int]:
-        """Get the tile indices for the given start and end positions.
+        """Get the (y start, y end, x start, x end) slice of the chunk a tile fills.
 
         Args:
-            tile: The tile to get indices for.
+            tile: The tile, trimmed to the chunk.
             i: The row index of the tile.
             j: The column index of the tile.
         """
@@ -763,7 +763,10 @@ class SampleBaseImage:
             scaling = Scale([float(factor)] * 2, axes=(APDBTCONST.X, APDBTCONST.Y))
             transform = Sequence([scaling, Identity()])
         #
-        shape = tuple((n + 1) * IMGCONST.N_PIXELS_IN_TILE // factor for n in max_tiles)
+        # a level keeps its last partial pixel, as the database's coarsest tiles do
+        shape = tuple(
+            math.ceil((n + 1) * IMGCONST.N_PIXELS_IN_TILE / factor) for n in max_tiles
+        )
         dd = Image2DModel.parse(
             self._create_dask_img(shape, level, z_range),
             dims=("c", APDBTCONST.Y, APDBTCONST.X),
