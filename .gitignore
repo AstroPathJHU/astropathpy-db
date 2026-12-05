@@ -57,11 +57,6 @@ __pycache__/
 /build
 /docs/_build
 /docs/_generated
-/docs/database_schema/csv
-/docs/database_schema/rst
-/docs/database_schema/*_schema.csv
-/docs/database_schema/database_schema.rst
-/docs/database_schema/defs/*_description.txt
 /_test_notebooks
 *worktrees/
 
