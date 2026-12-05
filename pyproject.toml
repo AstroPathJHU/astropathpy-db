@@ -52,10 +52,8 @@ docs = [
     "ipython >= 8.6.0",
     "nbsphinx >= 0.9.5",
     "pandoc >= 2.4",
-    "py2puml >= 0.9.1",
     "pydata-sphinx-theme >= 0.16.0",
     "sphinx >= 7.4.7",
-    "sphinxcontrib-plantuml >= 0.30",
     "sphinx-autoapi >= 3.8.0",
     "sphinx-autodoc-typehints >= 2.3.0",
     "sphinx-design >= 0.6.1",
@@ -87,6 +85,44 @@ dev = [
     "jupyter_bokeh >= 4.0.5",
     "selenium >= 4.9.1",
 ]
+
+# PyTorch build selectors for uv project environments. With neither group torch comes
+# from PyPI: the CUDA build on Linux, the CPU-only build on Windows. torch is named
+# beside torchvision so the index in [tool.uv.sources] applies to both.
+cpu = [
+    "torch >= 2.6.0",
+    "torchvision >= 0.21.0",
+]
+
+gpu = [
+    "torch >= 2.6.0",
+    "torchvision >= 0.21.0",
+]
+
+[tool.uv]
+conflicts = [[{ group = "cpu" }, { group = "gpu" }]]
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cpu", group = "cpu" },
+    { index = "pytorch-cuda", group = "gpu" },
+]
+torchvision = [
+    { index = "pytorch-cpu", group = "cpu" },
+    { index = "pytorch-cuda", group = "gpu" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+# Each PyTorch CUDA index serves one CUDA release: move the url when torch stops
+# publishing cu132 wheels.
+[[tool.uv.index]]
+name = "pytorch-cuda"
+url = "https://download.pytorch.org/whl/cu132"
+explicit = true
 
 [tool.hatch.build.targets.wheel]
 packages = ['src/astropathdb']

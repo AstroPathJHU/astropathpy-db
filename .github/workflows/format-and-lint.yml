@@ -1,17 +1,24 @@
 name: Format and Lint
 
+# The push runs report the state of main to the README badges.
 on:
   pull_request:
     branches: [main, dev]
+  push:
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   format-and-lint:
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
     - name: Checkout code
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -19,16 +26,16 @@ jobs:
       uses: ./.github/actions/setup-repo
       with:
         python-version: "3.12"
-        ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY_SIDUS }}
     - name: Install dependencies
-      run: uv sync --locked --no-default-groups --group test
+      run: uv sync --locked --no-default-groups --group test --group cpu
     - name: Format code with Black
-      run: uv run --locked black . --check
+      run: uv run --no-sync black . --check
     - name: Format code with ruff
-      run: uv run --locked ruff format --check src tests
+      run: uv run --no-sync ruff format --check src tests
     - name: Check code with flake8
-      run: uv run --locked flake8 .
-    - name: Lint code with pylint
-      run: uv run --locked pylint src/ tests/
+      run: uv run --no-sync flake8 .
     - name: Check with ruff
-      run: uv run --locked ruff check src tests
+      run: uv run --no-sync ruff check src tests
+    # pylint runs last: it takes minutes where the checks above take seconds.
+    - name: Lint code with pylint
+      run: uv run --no-sync pylint src/ tests/

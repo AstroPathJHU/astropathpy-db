@@ -55,7 +55,6 @@ extensions = [
     "sphinx.ext.autosectionlabel",
     "sphinx.ext.extlinks",
     "sphinx.ext.todo",
-    "sphinxcontrib.plantuml",
     "_extens.force_interpd",
     "_extens.database_schema",
 ]
@@ -161,12 +160,3 @@ autoapi_options = [
 autoapi_generate_api_docs = True
 autoapi_add_toctree_entry = True
 autoapi_template_dir = pathlib.Path("./_templates").resolve()
-#
-# -- Options for plantuml -----------------------------------------------------
-#
-# expects plantuml.jar in _extens folder
-# won't be loaded to github.
-#
-# plantuml_jar = f"{os.path.abspath('.')}/_extens/plantuml.jar"
-# plantuml = f"java -jar {plantuml_jar}"
-# plantuml_output_format = "svg"

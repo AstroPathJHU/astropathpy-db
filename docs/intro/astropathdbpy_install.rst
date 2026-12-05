@@ -37,6 +37,19 @@ For use in a |jupyter| notebook use:
 
     uv sync --no-default-groups --extra jupyter
 
+The default install takes the PyTorch build published on PyPI: the CUDA build on
+Linux and a build without CUDA on Windows and macOS. To choose the build, add the
+``cpu`` or ``gpu`` dependency group:
+
+.. code-block:: text
+
+    uv sync --no-default-groups --group cpu
+    uv sync --no-default-groups --group gpu
+
+``cpu`` installs the CPU-only build, a much smaller download on Linux. ``gpu``
+installs the CUDA 13.2 build on Linux and Windows; it has no macOS build. The two
+groups cannot be combined, and ``pip`` installs always take the PyPI build.
+
 For building docs only:
 
 .. code-block:: text
