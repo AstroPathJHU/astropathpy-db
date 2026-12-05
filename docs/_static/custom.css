@@ -2,8 +2,7 @@
     max-width: 99% !important;
 }
 
-.document,
-.plantuml {
+.document {
     overflow: auto;
 }
 

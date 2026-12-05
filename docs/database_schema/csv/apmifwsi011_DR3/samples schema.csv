@@ -1,9 +1,0 @@
-name, type, length, description
-sampleid, int, 4, "The id used in the database for this sample's data."
-slideid, varchar, 1024, "The slideid is a unique string used during preprocessing. The released files of a sample and the ``clinical`` table of the public databases are identified by the ``astroid``."
-project, int, 4, "A numeric project identifier unique to each set of batches.  Patients can be in multiple projects but slides are typically  in a single project."
-cohort, int, 4, "A numeric cohort identifier. Patients can be in multiple  projects but not typically multiple cohorts. "
-scan, smallint, 4, "The scan try that was used from the microscope for processing."
-batchid, smallint, 4, "The id for the batch of slides that was scanned and  stained together. Each project has it's own set of  batch ids (typically starting at 1)."
-isgood, tinyint, 1, "Whether or not the cell is in the good tissue region or not."
-astroid, varchar, 1024, "The AstroID of the sample: a de-identified identifier whose six parts trace the tissue section back to its patient, for example ``P14_D01_C01_S01_B01_L01``: the patient (P), the diagnosis (D), the clinical event such as a biopsy or surgery (C), the specimen (S), the block (B) and the level, the section cut from the block (L) (Will et al., J Immunother Cancer 2025, doi:10.1136/jitc-2025-012235). Samples whose AstroIDs start with the same parts come from the same patient, diagnosis and so on. The released files of a sample are in the folder named by its AstroID."

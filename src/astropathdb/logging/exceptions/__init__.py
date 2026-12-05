@@ -25,6 +25,7 @@ from astropathdb.logging.exceptions._database import (
     InvalidPhenotypeFilterError,
     InvalidPtypeFilterError,
     InvalidSQLFormatError,
+    SampleImageNotFoundError,
 )
 
 __all__ = (
@@ -48,4 +49,5 @@ __all__ = (
     "InvalidPhenotypeFilterError",
     "InvalidPtypeFilterError",
     "InvalidSQLFormatError",
+    "SampleImageNotFoundError",
 )
