@@ -55,11 +55,18 @@ interpd.params["allowed_filters_note"] = ALLOWED_FILTERS_NOTE
 
 AUTHENTICATION_ARGS = """
 username: The SciServer account. With ``password``, it takes priority over every other
-    source. Alone, it ranks below ``credential_filename``, and a missing password may
-    be completed from this account's keyring.
+    source. Alone, it ranks below ``token``, and a missing password may be completed
+    from this account's keyring.
 password: The selected account's password, preserved exactly when supplied directly.
-credential_filename: A local .env, JSON, or two-line text credential file, used unless
-    ``username`` and ``password`` are both given. Relative paths use the current
-    directory; home-directory paths may start with ``~``.
+token: A SciServer token, or a local .env, JSON, or two-line text credential file, used
+    unless ``username`` and ``password`` are both given. A :class:`~pathlib.Path`, or a
+    string ending in ``.env``, ``.json``, or ``.txt``, is read as a file; any other string
+    is registered as the token. Relative paths use the current directory;
+    home-directory paths may start with ``~``.
+store: The credential store of the login. ``"file"`` reads ``token`` as a credential
+    file whatever its form; ``"env"`` exports the active token to ``ASTROPATHDB_TOKEN``
+    after a successful login; ``"keyring"`` saves the resolved username and password
+    to the ``astropathdb`` keyring service after a successful login, replacing that
+    account's stored password. ``None`` stores nothing.
 """
 interpd.params["authentication_args"] = indent(AUTHENTICATION_ARGS.strip(), "    ").lstrip()

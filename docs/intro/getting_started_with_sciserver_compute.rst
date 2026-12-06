@@ -65,34 +65,10 @@ some analyses.
 Authentication in Compute
 =========================
 
-Inside SciServer Compute, :class:`~.AstroDB` uses the managed SciScript token:
+Data access is handled through SciServer. Create an :class:`~.AstroDB` with no arguments:
 
 .. code-block:: python
 
     from astropathdb import AstroDB
 
     db = AstroDB()
-
-Explicit ``username``, ``password``, and ``credential_filename`` arguments,
-local environment credentials, environment tokens, and credential files are ignored.
-The managed token has no username and password, so ``store="keyring"`` and
-``store="both"`` raise an error. An unavailable managed token raises a login error; it
-does not start a local login. Restore the Compute session before
-retrying. A refused query keeps the existing Compute connection-error behavior.
-
-To share the managed token through the current process environment, log in through
-the credential manager with ``store="env"``:
-
-.. code-block:: python
-
-    from astropathdb.db_io.credentials import CredentialManager
-
-    CredentialManager(store="env").login()
-
-This exports ``ASTROPATHDB_TOKEN``. Export is process-local, does not write a file,
-and does not update other notebook kernels or the parent shell. Child processes
-started afterwards may inherit it. Never log the token or expose it through debugging
-or process inspection. All instances share the process identity; token reuse does not
-validate the token with the server. Supplying an existing ``db_connection`` bypasses
-all authentication options. See :ref:`logging_into_sciserver_locally` for local login,
-keyring, and token-sharing workflows.
