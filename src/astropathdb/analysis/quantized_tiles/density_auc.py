@@ -66,6 +66,11 @@ class HotSpotAUC:
         else:
             self.__group_filters = self.__handle_default_mappings(group_filters, [])
 
+    @staticmethod
+    def __split_mytype(mytype: pd.Series) -> pd.DataFrame:
+        """Split ``mytype`` into phenotype, expression, and quantile, null where absent."""
+        return mytype.str.split(";", expand=True).reindex(columns=range(3))
+
     def __parse_columns(
         self, hotspot_data: pd.DataFrame, expression_marker: str
     ) -> pd.DataFrame:
@@ -89,20 +94,18 @@ class HotSpotAUC:
                 "mytype"
             ].str.split("-TO-", expand=True)
             #
-            hotspot_data[[f"{column}_{specifier[0]}" for column in columns]] = hotspot_data[
-                f"mytype_{specifier[0]}"
-            ].str.split(";", expand=True)
-            hotspot_data[[f"{column}_{specifier[1]}" for column in columns]] = hotspot_data[
-                f"mytype_{specifier[1]}"
-            ].str.split(";", expand=True)
+            for side in specifier:
+                hotspot_data[[f"{column}_{side}" for column in columns]] = self.__split_mytype(
+                    hotspot_data[f"mytype_{side}"]
+                )
             #
             self.__x = "distance"
             #
         else:
             self.__comparison_type = {expression_marker.upper(): "all"}
-            hotspot_data[["phenotype_all", "expression_all", "quantile_all"]] = hotspot_data[
-                "mytype"
-            ].str.split(";", expand=True)
+            hotspot_data[[f"{column}_all" for column in columns]] = self.__split_mytype(
+                hotspot_data["mytype"]
+            )
             self.__x = "mrank"
         #
         return hotspot_data
