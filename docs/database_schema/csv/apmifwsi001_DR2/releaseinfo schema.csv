@@ -1,8 +1,0 @@
-name, type, length, description
-creationdate, datetime2, 8, "The date and time when the database was created."
-dataset, varchar, 1024, "The name of the dataset, which is the first part of the database name."
-release, varchar, 1024, "The data release of the dataset, which is the second part of the database name."
-sourcedatabase, nvarchar, 1024, "The database that the release was made from."
-astropathversion, varchar, 1024, "The version of the AstroPath pipeline that finished building the database."
-nsamples, int, 4, "The number of samples in the release."
-status, varchar, 1024, "The state of the database: ``building`` while it is being made and ``complete`` once it has passed its checks."

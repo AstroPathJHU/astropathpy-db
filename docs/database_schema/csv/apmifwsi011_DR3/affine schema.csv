@@ -1,5 +1,0 @@
-name, type, length, description
-sampleid, int, 4, "The id used in the database for this sample's data."
-n, smallint, 4, "NA"
-value, float, 8, "The value for the indicated image/sample constant. "
-description, varchar, 1024, "A description of the indicated values."

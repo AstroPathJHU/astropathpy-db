@@ -73,26 +73,3 @@ Inside |sciserver_compute|, :class:`~.AstroDB` uses the session the container al
     from astropathdb import AstroDB
 
     db = AstroDB()
-
-Explicit ``username``, ``password``, and ``credential_filename`` arguments, environment
-credentials, environment tokens, and credential files are ignored. The container session has no
-username and password, so ``store="keyring"`` and ``store="both"`` raise an error. When the
-container session is unavailable, :class:`~.AstroDB` raises a login error instead of trying
-another login; restore the |sciserver_compute| session before retrying.
-
-To share the container's token through the current process environment, log in through the
-credential manager with ``store="env"``:
-
-.. code-block:: python
-
-    from astropathdb.db_io.credentials import CredentialManager
-
-    CredentialManager(store="env").login()
-
-This sets ``ASTROPATHDB_TOKEN`` for the current process only. It does not write a file, and does
-not update other notebook kernels or the parent shell; child processes started afterwards may
-inherit it. Never log the token or expose it through debugging or process inspection. All
-:class:`~.AstroDB` instances in a process share one identity, and reusing a token does not
-validate it with the server. Supplying an existing ``db_connection`` bypasses all
-authentication options. See :ref:`logging_into_sciserver_locally` for local login, keyring,
-and token-sharing workflows.

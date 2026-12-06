@@ -1,5 +1,5 @@
 name: 'Pin sidus to a branch'
-description: 'Rewrites the sidus requirement in pyproject.toml to a sidus branch and relocks sidus. Needs uv and read access to sidus, as setup-astropathdb provides.'
+description: 'Rewrites the sidus requirement in pyproject.toml to a sidus branch and relocks sidus. Needs uv, as setup-repo provides.'
 
 inputs:
   ref:

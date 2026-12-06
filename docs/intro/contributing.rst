@@ -25,10 +25,10 @@ before merging or closing the request.
 Code formatting
 ==============================================
 GitHub Actions check the code on every |PR| to the ``main`` or ``dev`` branch. The code is
-format-checked with |black| and |ruff|, and linted with |pylint|, |flake8|, and |ruff|.
+format-checked with |ruff|, and linted with |pylint| and |ruff|.
 
 Some of the settings for this repository are unique. For example, the line length is
-|linelength| for |black| and |ruff|, and 100 for |pylint| and |flake8|. Please adhere to those
+|linelength| for |ruff|, and 100 for |pylint| and |ruff|. Please adhere to those
 standards when developing.
 
 The |pre_commit| hooks are installed into the project environment by ``uv sync``. Enable them

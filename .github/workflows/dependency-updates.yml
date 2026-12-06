@@ -1,22 +1,30 @@
 name: Update Dependencies and Run Tests
 
+# Scheduled runs use the default branch. The tests replay the recorded cassette, so the
+# run needs no credentials and checks only that upgraded dependencies still pass.
 on:
+  schedule:
+    - cron: '0 9 * * 1'
   workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   update-deps-and-test:
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
     env:
       MPLBACKEND: Agg
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
         python-version: ["3.12", "3.13"]
-      max-parallel: 1
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -24,12 +32,7 @@ jobs:
         uses: ./.github/actions/setup-repo
         with:
           python-version: ${{ matrix.python-version }}
-          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY_SIDUS }}
       - name: Install maximal dependencies
-        run: |
-          uv sync --upgrade
+        run: uv sync --upgrade --no-default-groups --group test --group cpu
       - name: Run pytest with maximal dependencies
-        run: uv run pytest --disable-recording
-        env:
-          SCISERVER_USERNAME: ${{ secrets.SCISERVER_USERNAME }}
-          SCISERVER_PASSWORD: ${{ secrets.SCISERVER_PASSWORD }}
+        run: uv run --no-sync pytest

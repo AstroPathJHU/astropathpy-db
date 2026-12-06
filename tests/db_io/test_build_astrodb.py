@@ -151,7 +151,7 @@ def test_authentication_forwarding_when_constructing_and_reusing_astrodb(auth_se
     db.load_db_session("wsi02")
     assert db.wsi02 is not None
     auth_session.login.assert_called_once()
-    reused = AstroDB(db_connection=db._casjobs_urllib3_pool, credential_filename="missing.txt")
+    reused = AstroDB(db_connection=db._casjobs_urllib3_pool, token="missing.txt")
     assert reused.database == "apmifwsi001_DR2"
     auth_session.login.assert_called_once()
 
@@ -320,7 +320,7 @@ def test_astrodb_takes_the_database_positionally_and_logs_in_once(mocker):
     )
     db = AstroDB("WSI01")
     assert db.database == "wsi01"
-    login.assert_called_once_with(None, None, credential_filename=None)
+    login.assert_called_once_with(None, None, token=None, store=None)
     session.assert_called_once()
     assert session.call_args.args == ()
     assert session.call_args.kwargs == {"db": "wsi01", "db_connection": pool}

@@ -1,0 +1,14 @@
+version: 2
+updates:
+  # Keeps the commit-pinned actions in the workflows and composite actions current.
+  # PRs into main must come from dev, so updates target dev.
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /.github/actions/*
+    target-branch: dev
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']

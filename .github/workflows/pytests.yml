@@ -1,20 +1,28 @@
 name: Tests
 
+# The push runs report the state of main to the README badges.
 on:
   pull_request:
     branches: [main, dev]
+  push:
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   pytest:
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     env:
       MPLBACKEND: Agg
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
         python-version: ["3.12", "3.13"]
@@ -25,26 +33,45 @@ jobs:
       uses: ./.github/actions/setup-repo
       with:
         python-version: ${{ matrix.python-version }}
-        ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY_SIDUS }}
     - name: Install dependencies
-      run: uv sync --locked --no-default-groups --group test
+      run: uv sync --locked --no-default-groups --group test --group cpu
     - name: run pytest
-      run: uv run --locked pytest
+      run: uv run --no-sync pytest
+  # One stable check name for branch rulesets: passes only when every pytest leg passes.
+  tests-pass:
+    if: always()
+    needs: pytest
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+    - name: Require every pytest leg to pass
+      env:
+        PYTEST_RESULT: ${{ needs.pytest.result }}
+      run: |
+        if [[ "$PYTEST_RESULT" != "success" ]]; then
+          echo "::error::The pytest matrix finished with result '$PYTEST_RESULT'."
+          exit 1
+        fi
   minimal-deps:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     env:
       MPLBACKEND: Agg
     strategy:
+      fail-fast: false
       matrix:
         python-version: ["3.12", "3.13"]
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # This job installs the CUDA build of torch, so it frees disk space first: the
+      # lowest torch on the PyTorch CPU index has macOS wheels only, which rules out
+      # the cpu group under lowest-direct.
       - name: Setup env - Python ${{ matrix.python-version }}
         uses: ./.github/actions/setup-repo
         with:
           python-version: ${{ matrix.python-version }}
-          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY_SIDUS }}
+          free-disk-space: 'true'
       # lowest-direct only floors astropathdb's own direct requirements; the git-pinned
       # sidus and SciServer, and everything they pull in, still resolve to latest.
       - name: Install minimal dependencies
@@ -52,4 +79,4 @@ jobs:
           uv lock --resolution lowest-direct
           uv sync --frozen --no-default-groups --group test
       - name: Run pytest with minimal dependencies
-        run: uv run --frozen --no-default-groups --group test pytest
+        run: uv run --no-sync pytest

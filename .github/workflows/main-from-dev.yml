@@ -5,10 +5,14 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
   dev-to-main:
     name: Require dev → main
     runs-on: ubuntu-latest
+    timeout-minutes: 5
 
     steps:
       - name: Check source branch
@@ -24,5 +28,19 @@ jobs:
 
           if [[ "$HEAD_REPO" != "$BASE_REPO" ]]; then
             echo "PRs into main must come from this repository's dev branch."
+            exit 1
+          fi
+      - name: Checkout pyproject.toml from the PR head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          sparse-checkout: pyproject.toml
+          sparse-checkout-cone-mode: false
+      # The "Pin sidus to main" workflow commits the pin to dev once its test passes, so
+      # this check fails on the first run of a release PR and passes on the pin commit.
+      - name: Check that sidus is pinned to main
+        run: |
+          if ! grep -qF '"sidus @ git+https://github.com/AstroPathJHU/sidus.git@main",' pyproject.toml; then
+            echo "::error::PRs into main must pin sidus @main. The 'Pin sidus to main' workflow commits the pin to dev once its test passes."
             exit 1
           fi

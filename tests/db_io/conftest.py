@@ -1,9 +1,10 @@
 # ruff: noqa: S105
 # Authentication tests use inert sentinel credentials only.
-"""Isolated authentication and TLS boundaries, requested only by the tests that need them."""
+"""Isolated authentication, TLS, and zoomc boundaries, requested only by the tests needing them."""
 
 import http.server
 import os
+import re
 import ssl
 import sys
 import threading
@@ -11,12 +12,14 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
+import cv2
+import pandas as pd
 import pytest
 import trustme
 from SciServer import Authentication
 
 from astropathdb.db_io import credentials, dbconnect
-from astropathdb.shared._constants import APDBREF
+from astropathdb.shared._constants import APDBREF, IMGCONST
 
 
 @pytest.fixture
@@ -98,8 +101,14 @@ def auth_session(auth_environment, fake_keyring, mocker):  # noqa: ARG001
 
 
 @pytest.fixture
-def credential_manager(auth_environment, fake_keyring):  # noqa: ARG001
+def credential_resolver(auth_environment, fake_keyring):  # noqa: ARG001
     """Build the real resolver against the isolated credential locations."""
+    return credentials.CredentialResolver(credentials.CredentialStore())
+
+
+@pytest.fixture
+def credential_manager(auth_environment, fake_keyring):  # noqa: ARG001
+    """Build the real login against the isolated credential locations."""
     return credentials.CredentialManager()
 
 
@@ -143,3 +152,50 @@ def trusted_root(request, tls_server, mocker):
     else:
         mocker.patch.dict(os.environ, {"SSL_CERT_FILE": tls_server.ca_pem})
     return tls_server
+
+
+@pytest.fixture
+def zoomc(offline_astrodb):
+    """An offline astrodb whose CasJobs client serves zoomc tiles held in memory.
+
+    ``store(database, sampleid, layers)`` cuts each full-resolution layer, given as
+    ``{ztype: 2-D uint8 image}``, into level 9 PNG tiles. A query is answered from the tiles of
+    the context it runs in, and only when it names that context's zoomc.
+    """
+    astrodb, _ = offline_astrodb(database="apmifwsi001_dr2")
+    columns = ["database", "sampleid", "level", "x", "y", "ztype", "img"]
+    rows = []
+    side = IMGCONST.N_PIXELS_IN_TILE
+    tile_bounds = (
+        r"x BETWEEN (\d+) AND (\d+)\s+AND y BETWEEN (\d+) AND (\d+)\s+AND level = (\d+)"
+    )
+
+    def store(database, sampleid, layers):
+        """Tile each layer and encode the tiles as the hex strings the server sends."""
+        for ztype, image in layers.items():
+            for y in range(0, image.shape[0], side):
+                for x in range(0, image.shape[1], side):
+                    png = cv2.imencode(".png", image[y : y + side, x : x + side])[1]
+                    img = "0x" + png.tobytes().hex()
+                    rows.append((database, sampleid, 9, x // side, y // side, ztype, img))
+
+    def execute_query(sql, context, **_):
+        """Answer the dims statements or a tile query from the stored tiles."""
+        table = pd.DataFrame(rows, columns=columns)
+        sampleid = int(re.search(r"sampleid = (\d+)", sql)[1])
+        named = f"{context}.dbo.zoomc" in sql
+        table = table[named & (table.database == context) & (table.sampleid == sampleid)]
+        bounds = re.search(tile_bounds, sql)
+        if bounds is None:
+            # the client keeps only non-empty result sets
+            if table.empty:
+                return []
+            maxima = pd.DataFrame({"max_x": [table.x.max()], "max_y": [table.y.max()]})
+            return [maxima, pd.DataFrame({"ztype": table.ztype.unique()})]
+        x0, x1, y0, y1, level = map(int, bounds.groups())
+        hit = table[table.x.between(x0, x1) & table.y.between(y0, y1) & (table.level == level)]
+        return hit[["x", "y", "ztype", "img"]].reset_index(drop=True)
+
+    # pylint: disable-next=protected-access
+    astrodb._casjobs_urllib3_pool.execute_query.side_effect = execute_query
+    return SimpleNamespace(astrodb=astrodb, store=store)
