@@ -9,7 +9,7 @@ import warnings
 from dataclasses import dataclass
 from io import StringIO
 from pathlib import Path
-from typing import TYPE_CHECKING, Literal, get_args
+from typing import TYPE_CHECKING
 
 from dotenv.parser import parse_stream
 from SciServer import Authentication
@@ -32,8 +32,6 @@ if TYPE_CHECKING:
     from keyring.backend import KeyringBackend
 
 _FIELDS = ("username", "password", "token")
-
-CredentialStore = Literal["env", "keyring", "both"]
 
 
 def active_token() -> str | None:
@@ -65,22 +63,11 @@ class Credentials:
     reuse_token: bool = False
 
 
-class CredentialManager(PathUtils):
-    """Select one credential source and complete only its own account via keyring."""
+class CredentialFile(PathUtils):
+    """One existing local credential file, read into credential fields by its suffix."""
 
-    def __init__(self, store: CredentialStore | None = None) -> None:
-        if store is not None and store not in get_args(CredentialStore):
-            msg = "store must be 'env', 'keyring', 'both', or None"
-            raise AstroPathAuthenticationInputError(msg)
-        self._store = store
-        self._backend: KeyringBackend | None = None
-        self._backend_error: type[Exception] = Exception
-
-    @staticmethod
-    def _environment_value(name: str) -> str | None:
-        """Treat empty environment values as absent while preserving nonempty values."""
-        value = os.environ.get(name)
-        return value if value and value.strip() else None
+    def __init__(self, path: str | Path) -> None:
+        self._path = self._resolve_relative_path(input_path=path, validate=True)
 
     @staticmethod
     def _read_dotenv(contents: str) -> dict[str, str | None]:
@@ -115,29 +102,38 @@ class CredentialManager(PathUtils):
             raise AstroPathAuthenticationInputError(msg)
         return {"username": lines[0].strip(), "password": lines[1].strip(), "token": None}
 
-    @staticmethod
-    def _activate(credentials: Credentials) -> str | None:
-        """Register the selected credentials with SciScript, returning its active token.
-
-        A reused token is returned without a request. Raw SciScript errors are
-        replaced because they can carry the password or response body.
-        """
-        if credentials.reuse_token:
-            return credentials.token
-        if not credentials.token and not (credentials.username and credentials.password):
+    def read(self) -> dict[str, str | None]:
+        """Parse the file by its suffix without logging its contents."""
+        parsers = {
+            ".env": self._read_dotenv,
+            ".json": self._read_json,
+            ".txt": self._read_text,
+        }
+        parser = parsers.get(self._path.suffix or self._path.name)
+        if parser is None:
+            msg = "unsupported credential file extension"
+            raise AstroPathAuthenticationInputError(msg)
+        fields = parser(self._path.read_text(encoding="utf-8"))
+        if not any(fields.values()):
             raise AstroPathCredentialsError
-        try:
-            if credentials.token:
-                Authentication.setToken(credentials.token)
-                return credentials.token
-            return Authentication.login(credentials.username, credentials.password)
-        except Exception:  # noqa: BLE001 - SciScript raises untyped errors with secrets
-            raise AstroPathAuthenticationError from None
+        return fields
+
+
+class CredentialStore:
+    """Where one login keeps its session, in the keyring, the environment, or both."""
+
+    def __init__(self, name: str | None = None) -> None:
+        if name is not None and name not in ("env", "keyring", "both"):
+            msg = "store must be 'env', 'keyring', 'both', or None"
+            raise AstroPathAuthenticationInputError(msg)
+        self._name = name
+        self._backend: KeyringBackend | None = None
+        self._backend_error: type[Exception] = Exception
 
     @property
-    def stores_keyring(self) -> bool:
+    def _stores_keyring(self) -> bool:
         """Whether a successful login saves the resolved pair to keyring."""
-        return self._store in {"keyring", "both"}
+        return self._name in {"keyring", "both"}
 
     def _keyring(self, *, required: bool) -> KeyringBackend | None:
         """Select an available backend once, so a later save uses the checked backend."""
@@ -155,7 +151,7 @@ class CredentialManager(PathUtils):
             raise AstroPathCredentialDependencyError(msg)
         return self._backend
 
-    def _stored_password(self, username: str) -> str | None:
+    def stored_password(self, username: str) -> str | None:
         """Return this account's keyring password; an inaccessible keyring has none."""
         backend = self._keyring(required=False)
         if backend is None:
@@ -163,6 +159,39 @@ class CredentialManager(PathUtils):
         with contextlib.suppress(self._backend_error):
             return backend.get_password("astropathdb", username) or None
         return None
+
+    def check(self, credentials: Credentials) -> None:
+        """Preflight keyring storage before authentication changes process state."""
+        if not self._stores_keyring:
+            return
+        if not credentials.username or not credentials.password:
+            msg = "store='keyring' requires a complete resolved username/password pair"
+            raise AstroPathAuthenticationInputError(msg)
+        self._keyring(required=True)
+
+    def save(self, credentials: Credentials, token: str) -> None:
+        """Store an authenticated session; a failed keyring write prevents token export."""
+        if self._stores_keyring:
+            backend = self._keyring(required=True)
+            try:
+                backend.set_password("astropathdb", credentials.username, credentials.password)
+            except self._backend_error:
+                raise AstroPathCredentialStorageError from None
+        if self._name in {"env", "both"}:
+            os.environ["ASTROPATHDB_TOKEN"] = token
+
+
+class CredentialResolver:
+    """Select one credential source and complete only its own account via keyring."""
+
+    def __init__(self, store: CredentialStore) -> None:
+        self._store = store
+
+    @staticmethod
+    def _environment_value(name: str) -> str | None:
+        """Treat empty environment values as absent while preserving nonempty values."""
+        value = os.environ.get(name)
+        return value if value and value.strip() else None
 
     def _credentials(
         self,
@@ -177,25 +206,12 @@ class CredentialManager(PathUtils):
             msg = "a nonempty username or token is required"
             raise AstroPathAuthenticationInputError(msg)
         return Credentials(
-            username=username, password=password or self._stored_password(username)
+            username=username, password=password or self._store.stored_password(username)
         )
 
     def _read_file(self, path: str | Path) -> Credentials:
-        """Parse an existing credential file by its suffix without logging its contents."""
-        path = self._resolve_relative_path(input_path=path, validate=True)
-        parsers = {
-            ".env": self._read_dotenv,
-            ".json": self._read_json,
-            ".txt": self._read_text,
-        }
-        parser = parsers.get(path.suffix or path.name)
-        if parser is None:
-            msg = "unsupported credential file extension"
-            raise AstroPathAuthenticationInputError(msg)
-        fields = parser(path.read_text(encoding="utf-8"))
-        if not any(fields.values()):
-            raise AstroPathCredentialsError
-        return self._credentials(**fields)
+        """Resolve one credential file as its own source."""
+        return self._credentials(**CredentialFile(path).read())
 
     def resolve(
         self,
@@ -229,25 +245,32 @@ class CredentialManager(PathUtils):
         legacy = Path(__file__).parent / APDBREF.CREDS_FILEPATH
         return self._read_file(legacy) if legacy.is_file() else Credentials()
 
-    def check_store(self, credentials: Credentials) -> None:
-        """Preflight keyring storage before authentication changes process state."""
-        if not self.stores_keyring:
-            return
-        if not credentials.username or not credentials.password:
-            msg = "store='keyring' requires a complete resolved username/password pair"
-            raise AstroPathAuthenticationInputError(msg)
-        self._keyring(required=True)
 
-    def save(self, credentials: Credentials, token: str) -> None:
-        """Store an authenticated session; a failed keyring write prevents token export."""
-        if self.stores_keyring:
-            backend = self._keyring(required=True)
-            try:
-                backend.set_password("astropathdb", credentials.username, credentials.password)
-            except self._backend_error:
-                raise AstroPathCredentialStorageError from None
-        if self._store in {"env", "both"}:
-            os.environ["ASTROPATHDB_TOKEN"] = token
+class CredentialManager:
+    """Select a source, activate its session, and store it as one SciServer login."""
+
+    def __init__(self, store: str | None = None) -> None:
+        self._store = CredentialStore(store)
+        self._resolver = CredentialResolver(self._store)
+
+    @staticmethod
+    def _activate(credentials: Credentials) -> str | None:
+        """Register the selected credentials with SciScript, returning its active token.
+
+        A reused token is returned without a request. Raw SciScript errors are
+        replaced because they can carry the password or response body.
+        """
+        if credentials.reuse_token:
+            return credentials.token
+        if not credentials.token and not (credentials.username and credentials.password):
+            raise AstroPathCredentialsError
+        try:
+            if credentials.token:
+                Authentication.setToken(credentials.token)
+                return credentials.token
+            return Authentication.login(credentials.username, credentials.password)
+        except Exception:  # noqa: BLE001 - SciScript raises untyped errors with secrets
+            raise AstroPathAuthenticationError from None
 
     def login(
         self,
@@ -261,8 +284,8 @@ class CredentialManager(PathUtils):
 
         Compute reuses its managed session. Elsewhere, explicit inputs are resolved
         without the existing session, which only a bare call may reuse; ``token``
-        registers an explicit token without a login request. The manager's ``store``
-        is checked before activation changes process state and written after it.
+        registers an explicit token without a login request. The store is checked
+        before activation changes process state and written after it.
 
         Raises:
             CasJobsLoginError: No active token was obtained.
@@ -273,16 +296,16 @@ class CredentialManager(PathUtils):
         if isSciServerComputeEnvironment():
             credentials = Credentials(token=active_token(), reuse_token=True)
         else:
-            credentials = self.resolve(
+            credentials = self._resolver.resolve(
                 username,
                 password,
                 token=token,
                 credential_filename=credential_filename,
                 existing_token=None if explicit else active_token(),
             )
-        self.check_store(credentials)
+        self._store.check(credentials)
         active = self._activate(credentials)
         if not active:
             raise CasJobsLoginError
-        self.save(credentials, active)
+        self._store.save(credentials, active)
         return active

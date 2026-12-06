@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from astropathdb.db_io.credentials import CredentialManager, Credentials
+from astropathdb.db_io.credentials import CredentialManager, Credentials, CredentialStore
 from astropathdb.logging.exceptions import (
     AstroPathAuthenticationError,
     AstroPathAuthenticationInputError,
@@ -62,17 +62,17 @@ class TestCredentialResolution:
         ],
     )
     def test_explicit_credentials_when_arguments_combine(
-        self, credential_manager, auth_environment, fake_keyring, inputs, expected
+        self, credential_resolver, auth_environment, fake_keyring, inputs, expected
     ):
         """Explicit arguments rank pair, file, token, then username, and never conflict."""
         (auth_environment / "explicit.txt").write_text("explicit-file\nfile-password\n")
         fake_keyring.passwords[("astropathdb", "account")] = "stored-password"
         os.environ.update(ASTROPATHDB_TOKEN="env-token", ASTROPATHDB_PASSWORD="env-password")
-        result = credential_manager.resolve(**inputs, existing_token="old")
+        result = credential_resolver.resolve(**inputs, existing_token="old")
         assert (result.username, result.password, result.token) == expected
 
     def test_selected_credentials_when_sources_compete(
-        self, credential_manager, auth_environment
+        self, credential_resolver, auth_environment
     ):
         """Each automatically discovered source wins over every lower-priority source.
 
@@ -89,17 +89,17 @@ class TestCredentialResolution:
             ASTROPATHDB_CREDENTIALS_FILE=str(configured),
             ASTROPATHDB_TOKEN="env-token",
         )
-        assert credential_manager.resolve(existing_token="old").token == "env-token"
+        assert credential_resolver.resolve(existing_token="old").token == "env-token"
         del os.environ["ASTROPATHDB_TOKEN"]
-        assert credential_manager.resolve(existing_token="old").token == "old"
-        assert credential_manager.resolve().username == "configured"
+        assert credential_resolver.resolve(existing_token="old").token == "old"
+        assert credential_resolver.resolve().username == "configured"
         del os.environ["ASTROPATHDB_CREDENTIALS_FILE"]
-        assert credential_manager.resolve().username == "environment"
+        assert credential_resolver.resolve().username == "environment"
         del os.environ["ASTROPATHDB_USERNAME"]
         del os.environ["ASTROPATHDB_PASSWORD"]
-        assert credential_manager.resolve().username == "default"
+        assert credential_resolver.resolve().username == "default"
         (auth_environment / "legacy.txt").unlink()
-        assert credential_manager.resolve() == Credentials()
+        assert credential_resolver.resolve() == Credentials()
 
     @pytest.mark.parametrize(
         ("filename", "contents", "expected"),
@@ -125,12 +125,12 @@ class TestCredentialResolution:
         ids=["dotenv-literal", "json-exact", "legacy-strip", "json-token", "dotenv-token"],
     )
     def test_file_credentials_when_supported_format(
-        self, credential_manager, auth_environment, filename, contents, expected
+        self, credential_resolver, auth_environment, filename, contents, expected
     ):
         """Files preserve the documented password semantics and token preference."""
         path = auth_environment / filename
         path.write_text(contents)
-        result = credential_manager.resolve(credential_filename=path)
+        result = credential_resolver.resolve(credential_filename=path)
         assert (result.username, result.password, result.token) == expected
         assert "ASTROPATHDB_USERNAME" not in os.environ
 
@@ -138,13 +138,13 @@ class TestCredentialResolution:
         "filename", ["relative.txt", "~/relative.txt"], ids=["cwd", "home"]
     )
     def test_credentials_when_filename_uses_home_or_relative_path(
-        self, credential_manager, filename
+        self, credential_resolver, filename
     ):
         """Explicit and configured paths use native sidus home and relative normalization."""
         Path(filename).expanduser().write_text("account\nsecret", encoding="utf-8")
-        assert credential_manager.resolve(credential_filename=filename).username == "account"
+        assert credential_resolver.resolve(credential_filename=filename).username == "account"
         os.environ["ASTROPATHDB_CREDENTIALS_FILE"] = filename
-        assert credential_manager.resolve().username == "account"
+        assert credential_resolver.resolve().username == "account"
 
     @pytest.mark.parametrize(
         ("filename", "contents", "error", "match"),
@@ -177,62 +177,62 @@ class TestCredentialResolution:
         ],
     )
     def test_source_error_when_selected_file_is_invalid(
-        self, credential_manager, auth_environment, filename, contents, error, match
+        self, credential_resolver, auth_environment, filename, contents, error, match
     ):
         """A bad selected file fails instead of using an older account."""
         path = auth_environment / filename
         if contents is not None:
             path.write_text(contents)
         with pytest.raises(error, match=match):
-            credential_manager.resolve(credential_filename=path, existing_token="old")
+            credential_resolver.resolve(credential_filename=path, existing_token="old")
 
     @pytest.mark.parametrize(
         "inputs",
         [{"token": "  "}, {"username": " "}, {"password": "secret"}],
         ids=["blank-token", "blank-user", "password-only"],
     )
-    def test_source_error_when_explicit_input_is_invalid(self, credential_manager, inputs):
+    def test_source_error_when_explicit_input_is_invalid(self, credential_resolver, inputs):
         """Explicit malformed inputs cannot fall through to another account."""
         with pytest.raises(AstroPathAuthenticationInputError, match="Authentication input"):
-            credential_manager.resolve(**inputs)
+            credential_resolver.resolve(**inputs)
 
     def test_same_account_password_when_keyring_completes_username(
-        self, credential_manager, fake_keyring
+        self, credential_resolver, fake_keyring
     ):
         """Only the selected account's keyring password can complete a partial pair."""
         os.environ.update(ASTROPATHDB_USERNAME="other", ASTROPATHDB_PASSWORD="other-password")
         fake_keyring.passwords[("astropathdb", "account")] = "stored-password"
-        assert credential_manager.resolve("account").password == "stored-password"
+        assert credential_resolver.resolve("account").password == "stored-password"
         fake_keyring.backend.get_password.side_effect = fake_keyring.error("private")
-        assert credential_manager.resolve("account").password is None
+        assert credential_resolver.resolve("account").password is None
         fake_keyring.backend.get_password.side_effect = RuntimeError("defect")
         with pytest.raises(RuntimeError, match="defect"):
-            credential_manager.resolve("account")
+            credential_resolver.resolve("account")
 
     def test_unresolved_password_when_keyring_is_unusable(
-        self, credential_manager, fake_keyring, mocker
+        self, credential_resolver, fake_keyring, mocker
     ):
         """An unavailable backend or missing package leaves passwords unresolved, blocks saves."""
         fake_keyring.passwords[("astropathdb", "account")] = "stored-password"
         fake_keyring.module.get_keyring.return_value.priority = 0
-        assert credential_manager.resolve("account").password is None
+        assert credential_resolver.resolve("account").password is None
         with pytest.raises(AstroPathCredentialDependencyError, match="backend"):
-            CredentialManager(store="keyring").check_store(Credentials("account", "secret"))
+            CredentialStore("keyring").check(Credentials("account", "secret"))
         mocker.patch.dict(sys.modules, {"keyring": None})
-        assert credential_manager.resolve("account").password is None
+        assert credential_resolver.resolve("account").password is None
         with pytest.raises(AstroPathCredentialDependencyError, match="keyring"):
-            CredentialManager(store="keyring").check_store(Credentials("account", "secret"))
+            CredentialStore("keyring").check(Credentials("account", "secret"))
 
     @pytest.mark.usefixtures("auth_environment")
     def test_password_storage_when_requested(self, fake_keyring):
         """Writes use the fixed service and surface backend failure without its contents."""
-        manager = CredentialManager(store="keyring")
-        manager.save(Credentials("account", "secret"), "token")
+        store = CredentialStore("keyring")
+        store.save(Credentials("account", "secret"), "token")
         assert fake_keyring.passwords == {("astropathdb", "account"): "secret"}
         assert "ASTROPATHDB_TOKEN" not in os.environ
         fake_keyring.backend.set_password.side_effect = fake_keyring.error("secret")
         with pytest.raises(AstroPathCredentialStorageError, match="session is authenticated"):
-            manager.save(Credentials("account", "replacement"), "token")
+            store.save(Credentials("account", "replacement"), "token")
 
     def test_secrets_hidden_when_credentials_are_represented(self):
         """Transient credentials never include fields in their representation."""
@@ -249,15 +249,15 @@ class TestIncompleteSources:
         ids=["explicit", "file", "environment"],
     )
     def test_selected_account_when_password_is_unresolved(
-        self, credential_manager, auth_environment, inputs
+        self, credential_resolver, auth_environment, inputs
     ):
         """No password is borrowed from a lower-priority default or another file."""
         (auth_environment / "partial.json").write_text('{"username":"account"}')
         (auth_environment / "legacy.txt").write_text("other\nother-password")
         os.environ["ASTROPATHDB_USERNAME"] = "account"
-        assert credential_manager.resolve(**inputs) == Credentials(username="account")
+        assert credential_resolver.resolve(**inputs) == Credentials(username="account")
 
-    def test_missing_source_when_environment_fields_are_empty(self, credential_manager):
+    def test_missing_source_when_environment_fields_are_empty(self, credential_resolver):
         """Blank environment values select neither credentials nor a token."""
         os.environ.update(
             ASTROPATHDB_TOKEN=" ",
@@ -265,15 +265,15 @@ class TestIncompleteSources:
             ASTROPATHDB_PASSWORD="",
             ASTROPATHDB_CREDENTIALS_FILE="",
         )
-        assert credential_manager.resolve() == Credentials()
+        assert credential_resolver.resolve() == Credentials()
 
     def test_selected_source_error_when_default_file_is_malformed(
-        self, credential_manager, auth_environment
+        self, credential_resolver, auth_environment
     ):
         """A malformed ``sciserver_creds.txt`` fails instead of resolving no source."""
         (auth_environment / "legacy.txt").write_text("account")
         with pytest.raises(AstroPathAuthenticationInputError, match="two lines"):
-            credential_manager.resolve()
+            credential_resolver.resolve()
 
 
 class TestResolvedTokenAction:
@@ -289,11 +289,11 @@ class TestResolvedTokenAction:
         ids=["explicit", "environment", "existing"],
     )
     def test_reuse_decision_when_token_values_match(
-        self, credential_manager, inputs, environment, reuse
+        self, credential_resolver, inputs, environment, reuse
     ):
         """Equal token values do not obscure which source was selected."""
         os.environ.update(environment)
-        credentials = credential_manager.resolve(**inputs, existing_token="same")
+        credentials = credential_resolver.resolve(**inputs, existing_token="same")
         assert credentials.token == "same"
         assert credentials.reuse_token is reuse
 
