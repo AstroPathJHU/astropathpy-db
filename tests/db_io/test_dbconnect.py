@@ -9,10 +9,12 @@ import pytest
 import urllib3
 from urllib3.response import HTTPResponse
 
+from astropathdb.db_io import dbconnect
 from astropathdb.db_io.dbconnect import CasJobsUrllib3Client, SciBase, _tls_context
 from astropathdb.logging.exceptions import (
     CasJobsConnectionError,
     CasJobsConnectionRefusedError,
+    CasJobsJobError,
     CasJobsLoginError,
 )
 
@@ -91,3 +93,36 @@ class TestSciBaseAuthentication:
         base = SciBase(db_connection=connection, credential_filename="missing")
         assert base._casjobs_urllib3_pool is connection  # pylint: disable=protected-access
         assert auth_session.token is None
+
+
+class TestSciBaseLongQuery:
+    """A long query returns a finished job's allow-listed status and raises on any other end."""
+
+    def test_status_keeps_listed_fields_when_job_finishes(self, mocker, caplog):
+        """A finished job returns only listed fields; the token in 'Params' is never logged."""
+        times = {"TimeSubmit": "t0", "TimeStart": "t1", "TimeEnd": "t2"}
+        kept = {"JobID": 7, "Status": 5, "Message": "Query Complete", "Rows": 3, **times}
+        casjobs = mocker.patch.object(dbconnect, "CasJobs")
+        casjobs.submitJob.return_value = 7
+        casjobs.waitForJob.return_value = {**kept, "Params": "sentinel-token", "HostIP": "ip"}
+        base = SciBase("wsi02", db_connection=CasJobsUrllib3Client())
+        with caplog.at_level("DEBUG", logger="astropathdb"):
+            status = base.query("select 1 x into MyDB.t", long=True)
+        assert status == kept
+        assert "sentinel-token" not in caplog.text
+
+    @pytest.mark.parametrize(
+        ("code", "fragment"),
+        [(4, "job 7 failed"), (3, "job 7 was cancelled")],
+        ids=["failed", "cancelled"],
+    )
+    def test_job_error_when_job_fails_or_is_cancelled(self, mocker, code, fragment):
+        """A failed or cancelled job raises with its id and the server's message."""
+        job = {"JobID": 7, "Status": code, "Message": "Divide by 0"}
+        casjobs = mocker.patch.object(dbconnect, "CasJobs")
+        casjobs.submitJob.return_value = 7
+        casjobs.waitForJob.return_value = job
+        base = SciBase("wsi02", db_connection=CasJobsUrllib3Client())
+        with pytest.raises(CasJobsJobError, match=fragment) as caught:
+            base.query("select 1/0 x into MyDB.t", long=True)
+        assert "Divide by 0" in str(caught.value)

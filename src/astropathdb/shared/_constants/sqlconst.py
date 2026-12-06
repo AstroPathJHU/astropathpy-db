@@ -139,5 +139,23 @@ class CASJOBSDCONST:
     COLUMNS: ClassVar[str] = "Columns"
     DATA: ClassVar[str] = "Data"
     #
+    # CasJobs job status fields and codes
+    #
+    JOB_STATUS: ClassVar[str] = "Status"
+    JOB_MESSAGE: ClassVar[str] = "Message"
+    JOB_CANCELLED: ClassVar[int] = 3
+    JOB_FAILED: ClassVar[int] = 4
+    # Fields a finished job's status keeps; the rest, such as the login token in
+    # 'Params', are dropped.
+    JOB_STATUS_FIELDS: ClassVar[tuple[str, ...]] = (
+        "JobID",
+        JOB_STATUS,
+        JOB_MESSAGE,
+        "Rows",
+        "TimeSubmit",
+        "TimeStart",
+        "TimeEnd",
+    )
+    #
     EXECUTE: ClassVar[str] = "executeQuery"
     POST: ClassVar[str] = "POST"

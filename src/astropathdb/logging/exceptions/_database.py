@@ -7,7 +7,7 @@ in :mod:`~._connection`.
 from typing import ClassVar
 
 from astropathdb.logging.exceptions._base import AstroPathError, AstroPathTypeError
-from astropathdb.shared._constants import APDBWSICONST, APDCONST
+from astropathdb.shared._constants import APDBWSICONST, APDCONST, CASJOBSDCONST
 
 
 class AstroPathDatabaseError(AstroPathError):
@@ -27,6 +27,37 @@ class AstroPathDatabaseError(AstroPathError):
         if sampleid is not None:
             start_msg += self.SAMPLE_ERROR % sampleid
         super().__init__(self.ERROR_WHILE_EXEC % (start_msg, msg))
+
+
+class CasJobsJobError(AstroPathDatabaseError):
+    """A ``CasJobs`` job ended failed or cancelled."""
+
+    JOB_FAILED: ClassVar[str] = "CasJobs job %s failed: %s"
+    JOB_CANCELLED: ClassVar[str] = "CasJobs job %s was cancelled: %s"
+
+    def __init__(self, job_id: int, status: int, message: str, *, database: str) -> None:
+        msg = self.JOB_CANCELLED if status == CASJOBSDCONST.JOB_CANCELLED else self.JOB_FAILED
+        super().__init__(msg % (job_id, message.rstrip(".")), database=database)
+
+
+class DatabaseEntryNotFoundError(AstroPathDatabaseError, LookupError):
+    """A requested marker, phenotype, or sample is not in the database, or none is requested.
+
+    With no ``missing`` entries the selection was empty.
+    """
+
+    ENTRY_NOT_FOUND: ClassVar[str] = "%s %s not found; the database has %s"
+    EMPTY_SELECTION: ClassVar[str] = "%s selects nothing; pass None to select every one"
+
+    def __init__(
+        self, argument: str, missing: list, available: list, *, database: str
+    ) -> None:
+        msg = (
+            self.ENTRY_NOT_FOUND % (argument, missing, available)
+            if missing
+            else self.EMPTY_SELECTION % argument
+        )
+        super().__init__(msg, database=database)
 
 
 class DatabaseNotValidError(AstroPathDatabaseError, LookupError):

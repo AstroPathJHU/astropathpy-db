@@ -20,6 +20,10 @@ class WARN:
         "sampleid %s does not exist in %s, some methods may not workas expected."
     )
     #
+    MYDB_TABLE_NOT_DROPPED = (
+        "The MyDB table %s was not dropped: %s. Drop it with a query in the 'MyDB' context."
+    )
+    #
     CASJOBS_ERROR = (
         r"^In Authentication\.getToken: "
         r"(Authentication token is not defined:|Cannot find (token in )?system token file )"

@@ -39,6 +39,7 @@ from astropathdb.logging.exceptions import (
     CasJobsConnectionError,
     CasJobsConnectionRefusedError,
     CasJobsFuturesConnectionError,
+    CasJobsJobError,
     CasJobsLoginError,
     CasJobsRequestError,
     DatabaseNotValidError,
@@ -618,6 +619,20 @@ class SciBase:
         """Merge a list of queries with ";" as the separator."""
         return ";".join(sql)
 
+    @staticmethod
+    def _run_long_job(sql: str, db: str) -> dict:
+        """Run ``sql`` as a ``CasJobs`` job in ``db`` and return its allow-listed status.
+
+        Fields outside :attr:`~.CASJOBSDCONST.JOB_STATUS_FIELDS` are dropped unread, since
+        'Params' carries a login token.
+        """
+        job_id = CasJobs.submitJob(sql, context=db)
+        job = CasJobs.waitForJob(job_id, verbose=False)
+        status = int(job[CASJOBSDCONST.JOB_STATUS])
+        if status in (CASJOBSDCONST.JOB_CANCELLED, CASJOBSDCONST.JOB_FAILED):
+            raise CasJobsJobError(job_id, status, job[CASJOBSDCONST.JOB_MESSAGE], database=db)
+        return {key: job[key] for key in CASJOBSDCONST.JOB_STATUS_FIELDS if key in job}
+
     def query(
         self,
         sql: str | ClauseElement | Sequence[str | ClauseElement] | None = None,
@@ -650,9 +665,12 @@ class SciBase:
         Args:
             sql: The query or queries to run. Defaults to :attr:`~.SciBase.sql`.
             long: Submit ``sql`` as a long-running ``CasJobs`` job and wait for it.
-                Use for queries that exceed the synchronous time limit; the query must
-                write its results to a table in 'MyDB', and the job status is
-                returned instead of data.
+                Use for queries that exceed the synchronous time limit. The job writes
+                its results to a table in 'MyDB' and returns its status instead of
+                data. Name the table with ``select ... into MyDB.<table>`` only when
+                that is the single ``INTO`` of the batch; otherwise create the table
+                first and fill it with ``insert into MyDB.<table>``, after which the
+                status reports 'Rows' as 0.
             db: The database context. Defaults to :attr:`~.SciBase.database`.
             output_format: The output format; see above.
             nthreads: Number of threads used to run a sequence of queries.
@@ -660,7 +678,12 @@ class SciBase:
                 package's parallel client.
 
         Returns:
-            The query results in the ``output_format`` output format.
+            The query results in the ``output_format`` output format. A long job
+            returns a dictionary of its 'JobID', 'Status', 'Message', 'Rows',
+            'TimeSubmit', 'TimeStart', and 'TimeEnd'.
+
+        Raises:
+            CasJobsJobError: The long job failed or was cancelled.
 
         Examples:
             Query a table, then run two queries in parallel and join their results:
@@ -693,8 +716,7 @@ class SciBase:
             db = self.__database
         #
         if long:
-            job_id = CasJobs.submitJob(sql, context=db)
-            df = CasJobs.waitForJob(job_id, verbose=False)
+            df = self._run_long_job(sql, db)
         elif _force_sciscript:
             df = CasJobs.executeQuery(sql, context=db, format=output_format)
         else:
