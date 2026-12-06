@@ -101,8 +101,14 @@ def auth_session(auth_environment, fake_keyring, mocker):  # noqa: ARG001
 
 
 @pytest.fixture
-def credential_manager(auth_environment, fake_keyring):  # noqa: ARG001
+def credential_resolver(auth_environment, fake_keyring):  # noqa: ARG001
     """Build the real resolver against the isolated credential locations."""
+    return credentials.CredentialResolver(credentials.CredentialStore())
+
+
+@pytest.fixture
+def credential_manager(auth_environment, fake_keyring):  # noqa: ARG001
+    """Build the real login against the isolated credential locations."""
     return credentials.CredentialManager()
 
 
