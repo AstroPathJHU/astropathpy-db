@@ -1,5 +1,6 @@
 """Custom exceptions for the astropathdb package."""
 
+from astropathdb.logging.exceptions._analysis import SurvivalCohortError
 from astropathdb.logging.exceptions._base import (
     AstroPathError,
     AstroPathTypeError,
@@ -48,4 +49,5 @@ __all__ = (
     "InvalidPtypeFilterError",
     "InvalidSQLFormatError",
     "SampleImageNotFoundError",
+    "SurvivalCohortError",
 )
