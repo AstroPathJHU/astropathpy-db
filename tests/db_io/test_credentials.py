@@ -11,11 +11,15 @@ from pathlib import Path
 
 import pytest
 
-from astropathdb.db_io.credentials import CredentialManager, Credentials, CredentialStore
+from astropathdb.db_io.credentials import (
+    CredentialManager,
+    CredentialResolver,
+    Credentials,
+    CredentialStore,
+)
 from astropathdb.logging.exceptions import (
     AstroPathAuthenticationError,
     AstroPathAuthenticationInputError,
-    AstroPathCredentialDependencyError,
     AstroPathCredentialsError,
     AstroPathCredentialStorageError,
     CasJobsLoginError,
@@ -29,20 +33,15 @@ class TestCredentialResolution:
         ("inputs", "expected"),
         [
             (
-                {
-                    "username": "account",
-                    "password": "exact",
-                    "credential_filename": "explicit.txt",
-                    "token": "explicit",
-                },
+                {"username": "account", "password": "exact", "token": "explicit.txt"},
                 ("account", "exact", None),
             ),
             (
-                {"username": "account", "credential_filename": "explicit.txt", "token": "t"},
+                {"username": "account", "token": "explicit.txt"},
                 ("explicit-file", "file-password", None),
             ),
             (
-                {"password": "exact", "credential_filename": "explicit.txt"},
+                {"password": "exact", "token": "explicit.txt"},
                 ("explicit-file", "file-password", None),
             ),
             ({"username": "account", "token": "explicit"}, (None, None, "explicit")),
@@ -54,7 +53,7 @@ class TestCredentialResolution:
         ],
         ids=[
             "pair",
-            "file",
+            "file-over-username",
             "file-over-password",
             "token-over-username",
             "token-over-password",
@@ -64,7 +63,7 @@ class TestCredentialResolution:
     def test_explicit_credentials_when_arguments_combine(
         self, credential_resolver, auth_environment, fake_keyring, inputs, expected
     ):
-        """Explicit arguments rank pair, file, token, then username, and never conflict."""
+        """Explicit arguments rank pair, file or token, then username, and never conflict."""
         (auth_environment / "explicit.txt").write_text("explicit-file\nfile-password\n")
         fake_keyring.passwords[("astropathdb", "account")] = "stored-password"
         os.environ.update(ASTROPATHDB_TOKEN="env-token", ASTROPATHDB_PASSWORD="env-password")
@@ -130,7 +129,7 @@ class TestCredentialResolution:
         """Files preserve the documented password semantics and token preference."""
         path = auth_environment / filename
         path.write_text(contents)
-        result = credential_resolver.resolve(credential_filename=path)
+        result = credential_resolver.resolve(token=path)
         assert (result.username, result.password, result.token) == expected
         assert "ASTROPATHDB_USERNAME" not in os.environ
 
@@ -142,7 +141,7 @@ class TestCredentialResolution:
     ):
         """Explicit and configured paths use native sidus home and relative normalization."""
         Path(filename).expanduser().write_text("account\nsecret", encoding="utf-8")
-        assert credential_resolver.resolve(credential_filename=filename).username == "account"
+        assert credential_resolver.resolve(token=filename).username == "account"
         os.environ["ASTROPATHDB_CREDENTIALS_FILE"] = filename
         assert credential_resolver.resolve().username == "account"
 
@@ -184,7 +183,7 @@ class TestCredentialResolution:
         if contents is not None:
             path.write_text(contents)
         with pytest.raises(error, match=match):
-            credential_resolver.resolve(credential_filename=path, existing_token="old")
+            credential_resolver.resolve(token=path, existing_token="old")
 
     @pytest.mark.parametrize(
         "inputs",
@@ -195,6 +194,13 @@ class TestCredentialResolution:
         """Explicit malformed inputs cannot fall through to another account."""
         with pytest.raises(AstroPathAuthenticationInputError, match="Authentication input"):
             credential_resolver.resolve(**inputs)
+
+    def test_file_read_when_file_store_marks_bare_string(self, credential_resolver):
+        """A string without a file suffix is a token unless the file store names it a file."""
+        assert credential_resolver.resolve(token="credentials").token == "credentials"
+        resolver = CredentialResolver(CredentialStore("file"))
+        with pytest.raises(FileNotFoundError, match="Could not find path"):
+            resolver.resolve(token="credentials")
 
     def test_same_account_password_when_keyring_completes_username(
         self, credential_resolver, fake_keyring
@@ -216,11 +222,11 @@ class TestCredentialResolution:
         fake_keyring.passwords[("astropathdb", "account")] = "stored-password"
         fake_keyring.module.get_keyring.return_value.priority = 0
         assert credential_resolver.resolve("account").password is None
-        with pytest.raises(AstroPathCredentialDependencyError, match="backend"):
+        with pytest.raises(AstroPathCredentialStorageError, match="keyring"):
             CredentialStore("keyring").check(Credentials("account", "secret"))
         mocker.patch.dict(sys.modules, {"keyring": None})
         assert credential_resolver.resolve("account").password is None
-        with pytest.raises(AstroPathCredentialDependencyError, match="keyring"):
+        with pytest.raises(AstroPathCredentialStorageError, match="keyring"):
             CredentialStore("keyring").check(Credentials("account", "secret"))
 
     @pytest.mark.usefixtures("auth_environment")
@@ -231,7 +237,7 @@ class TestCredentialResolution:
         assert fake_keyring.passwords == {("astropathdb", "account"): "secret"}
         assert "ASTROPATHDB_TOKEN" not in os.environ
         fake_keyring.backend.set_password.side_effect = fake_keyring.error("secret")
-        with pytest.raises(AstroPathCredentialStorageError, match="session is authenticated"):
+        with pytest.raises(AstroPathCredentialStorageError, match="keyring"):
             store.save(Credentials("account", "replacement"), "token")
 
     def test_secrets_hidden_when_credentials_are_represented(self):
@@ -245,7 +251,7 @@ class TestIncompleteSources:
 
     @pytest.mark.parametrize(
         "inputs",
-        [{"username": "account"}, {"credential_filename": "partial.json"}, {}],
+        [{"username": "account"}, {"token": "partial.json"}, {}],
         ids=["explicit", "file", "environment"],
     )
     def test_selected_account_when_password_is_unresolved(
@@ -329,7 +335,7 @@ class TestSessionLogin:
         "inputs",
         [
             {},
-            {"username": "a", "password": "p", "token": "t", "credential_filename": "x.txt"},
+            {"username": "a", "password": "p", "token": "x.txt"},
         ],
         ids=["discovery", "explicit"],
     )
@@ -353,11 +359,10 @@ class TestSessionLogin:
         """The managed token has no password pair, so keyring storage fails unchanged."""
         auth_session.compute.return_value = True
         auth_session.token = "compute"
-        with pytest.raises(AstroPathAuthenticationInputError, match="username/password pair"):
-            CredentialManager(store="both").login("account", "secret")
+        with pytest.raises(AstroPathCredentialStorageError, match="keyring"):
+            CredentialManager(store="keyring").login("account", "secret")
         assert auth_session.token == "compute"
         assert not fake_keyring.passwords
-        assert "ASTROPATHDB_TOKEN" not in os.environ
 
     @pytest.mark.parametrize("inputs", [{}, {"username": "account"}], ids=["none", "username"])
     def test_credentials_error_when_credentials_are_incomplete(
@@ -402,28 +407,26 @@ class TestSessionLogin:
         assert "ASTROPATHDB_TOKEN" not in os.environ
 
     def test_no_persistence_when_login_is_rejected(self, auth_session, fake_keyring, caplog):
-        """An old token cannot convert a rejected login into a successful save or export."""
+        """An old token cannot convert a rejected login into a successful save."""
         auth_session.token = "old"
         auth_session.login.side_effect = Exception("sentinel-password sentinel-token")
         password = "sentinel-password"
         with pytest.raises(
             AstroPathAuthenticationError, match="authentication failed"
         ) as caught:
-            CredentialManager(store="both").login("account", password)
+            CredentialManager(store="keyring").login("account", password)
         rendered = "".join(traceback.format_exception(caught.value))
         assert "sentinel-password" not in str(caught.value) + repr(caught.value) + caplog.text
         assert "sentinel-token" not in rendered + caplog.text
         assert "sentinel-password" not in rendered
         assert not fake_keyring.passwords
-        assert "ASTROPATHDB_TOKEN" not in os.environ
 
-    def test_no_export_when_keyring_write_fails(self, auth_session, fake_keyring):
-        """A failed write reports the authenticated state and prevents export."""
+    def test_storage_error_when_keyring_write_fails(self, auth_session, fake_keyring):
+        """A failed write raises the storage error and leaves the session authenticated."""
         fake_keyring.backend.set_password.side_effect = fake_keyring.error("private")
-        with pytest.raises(AstroPathCredentialStorageError, match="session is authenticated"):
-            CredentialManager(store="both").login("account", "secret")
+        with pytest.raises(AstroPathCredentialStorageError, match="keyring"):
+            CredentialManager(store="keyring").login("account", "secret")
         assert auth_session.token == "new-session"
-        assert "ASTROPATHDB_TOKEN" not in os.environ
 
     @pytest.mark.parametrize(
         ("inputs", "session"),
@@ -438,7 +441,7 @@ class TestSessionLogin:
     ):
         """Token-only and incomplete sources fail a keyring save before authenticating."""
         auth_session.token = session
-        with pytest.raises(AstroPathAuthenticationInputError, match="username/password pair"):
+        with pytest.raises(AstroPathCredentialStorageError, match="keyring"):
             CredentialManager(store="keyring").login(**inputs)
         assert auth_session.token == session
         assert not fake_keyring.passwords
@@ -456,9 +459,8 @@ class TestSessionLogin:
             return auth_session.token
 
         auth_session.login.side_effect = login
-        CredentialManager(store="both").login("account", "secret")
+        CredentialManager(store="keyring").login("account", "secret")
         assert fake_keyring.passwords == {("astropathdb", "account"): "secret"}
-        assert os.environ["ASTROPATHDB_TOKEN"] == "new-session"
         replacement.set_password.assert_not_called()
 
     @pytest.mark.parametrize(

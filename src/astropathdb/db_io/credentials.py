@@ -21,7 +21,6 @@ from astropathdb.logging._log_constants import WARN
 from astropathdb.logging.exceptions import (
     AstroPathAuthenticationError,
     AstroPathAuthenticationInputError,
-    AstroPathCredentialDependencyError,
     AstroPathCredentialsError,
     AstroPathCredentialStorageError,
     CasJobsLoginError,
@@ -29,6 +28,8 @@ from astropathdb.logging.exceptions import (
 from astropathdb.shared._constants import APDBREF
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from keyring.backend import KeyringBackend
 
 _FIELDS = ("username", "password", "token")
@@ -69,6 +70,19 @@ class CredentialFile(PathUtils):
     def __init__(self, path: str | Path) -> None:
         self._path = self._resolve_relative_path(input_path=path, validate=True)
 
+    @classmethod
+    def _parser(cls, path: Path) -> Callable[[str], dict[str, str | None]] | None:
+        """Select the parser for a path's suffix; a bare ``.env`` is its whole name."""
+        parsers = {".env": cls._read_dotenv, ".json": cls._read_json, ".txt": cls._read_text}
+        return parsers.get(path.suffix or path.name)
+
+    @classmethod
+    def names_file(cls, token: str | Path | None) -> bool:
+        """Whether a login token is a credential file, as a path or a string a parser reads."""
+        if isinstance(token, Path):
+            return True
+        return isinstance(token, str) and cls._parser(Path(token)) is not None
+
     @staticmethod
     def _read_dotenv(contents: str) -> dict[str, str | None]:
         """Parse dotenv fields in one pass, rejecting a partially parsed file."""
@@ -104,12 +118,7 @@ class CredentialFile(PathUtils):
 
     def read(self) -> dict[str, str | None]:
         """Parse the file by its suffix without logging its contents."""
-        parsers = {
-            ".env": self._read_dotenv,
-            ".json": self._read_json,
-            ".txt": self._read_text,
-        }
-        parser = parsers.get(self._path.suffix or self._path.name)
+        parser = self._parser(self._path)
         if parser is None:
             msg = "unsupported credential file extension"
             raise AstroPathAuthenticationInputError(msg)
@@ -120,20 +129,25 @@ class CredentialFile(PathUtils):
 
 
 class CredentialStore:
-    """Where one login keeps its session, in the keyring, the environment, or both."""
+    """The credential file, environment, or keyring store that one login names.
+
+    The file store marks the login's token as a credential file to read. The environment
+    store exports the active token and the keyring store saves the resolved pair, each
+    after a successful login.
+    """
 
     def __init__(self, name: str | None = None) -> None:
-        if name is not None and name not in ("env", "keyring", "both"):
-            msg = "store must be 'env', 'keyring', 'both', or None"
+        if name is not None and name not in ("file", "env", "keyring"):
+            msg = "store must be 'file', 'env', 'keyring', or None"
             raise AstroPathAuthenticationInputError(msg)
         self._name = name
         self._backend: KeyringBackend | None = None
         self._backend_error: type[Exception] = Exception
 
     @property
-    def _stores_keyring(self) -> bool:
-        """Whether a successful login saves the resolved pair to keyring."""
-        return self._name in {"keyring", "both"}
+    def is_file(self) -> bool:
+        """Whether the login's token is the path of a credential file."""
+        return self._name == "file"
 
     def _keyring(self, *, required: bool) -> KeyringBackend | None:
         """Select an available backend once, so a later save uses the checked backend."""
@@ -147,8 +161,7 @@ class CredentialStore:
             if backend is not None and backend.priority > 0:
                 self._backend, self._backend_error = backend, keyring.errors.KeyringError
         if self._backend is None and required:
-            msg = "install astropathdb[keyring] and configure an available keyring backend"
-            raise AstroPathCredentialDependencyError(msg)
+            raise AstroPathCredentialStorageError
         return self._backend
 
     def stored_password(self, username: str) -> str | None:
@@ -162,22 +175,21 @@ class CredentialStore:
 
     def check(self, credentials: Credentials) -> None:
         """Preflight keyring storage before authentication changes process state."""
-        if not self._stores_keyring:
+        if self._name != "keyring":
             return
         if not credentials.username or not credentials.password:
-            msg = "store='keyring' requires a complete resolved username/password pair"
-            raise AstroPathAuthenticationInputError(msg)
+            raise AstroPathCredentialStorageError
         self._keyring(required=True)
 
     def save(self, credentials: Credentials, token: str) -> None:
-        """Store an authenticated session; a failed keyring write prevents token export."""
-        if self._stores_keyring:
+        """Save an authenticated session's pair to the keyring or export its token."""
+        if self._name == "keyring":
             backend = self._keyring(required=True)
             try:
                 backend.set_password("astropathdb", credentials.username, credentials.password)
             except self._backend_error:
                 raise AstroPathCredentialStorageError from None
-        if self._name in {"env", "both"}:
+        if self._name == "env":
             os.environ["ASTROPATHDB_TOKEN"] = token
 
 
@@ -213,20 +225,23 @@ class CredentialResolver:
         """Resolve one credential file as its own source."""
         return self._credentials(**CredentialFile(path).read())
 
+    def _is_file(self, token: str | Path | None) -> bool:
+        """Whether a token is a credential file by its own form or under the file store."""
+        return CredentialFile.names_file(token) or (token is not None and self._store.is_file)
+
     def resolve(
         self,
         username: str | None = None,
         password: str | None = None,
         *,
-        token: str | None = None,
-        credential_filename: str | Path | None = None,
+        token: str | Path | None = None,
         existing_token: str | None = None,
     ) -> Credentials:
         """Resolve the first selected source; never fall through after selecting an account."""
         if username is not None and password:
             return self._credentials(username, password)
-        if credential_filename is not None:
-            return self._read_file(credential_filename)
+        if self._is_file(token):
+            return self._read_file(token)
         if any(value is not None for value in (username, password, token)):
             return self._credentials(username, password, token)
         #
@@ -277,22 +292,19 @@ class CredentialManager:
         username: str | None = None,
         password: str | None = None,
         *,
-        token: str | None = None,
-        credential_filename: str | Path | None = None,
+        token: str | Path | None = None,
     ) -> str:
         """Select, activate, and store one SciScript session, returning its token.
 
         Compute reuses its managed session. Elsewhere, explicit inputs are resolved
-        without the existing session, which only a bare call may reuse; ``token``
-        registers an explicit token without a login request. The store is checked
+        without the existing session, which only a bare call may reuse; a ``token`` that
+        is no credential file registers without a login request. The store is checked
         before activation changes process state and written after it.
 
         Raises:
             CasJobsLoginError: No active token was obtained.
         """
-        explicit = any(
-            value is not None for value in (username, password, credential_filename, token)
-        )
+        explicit = any(value is not None for value in (username, password, token))
         if isSciServerComputeEnvironment():
             credentials = Credentials(token=active_token(), reuse_token=True)
         else:
@@ -300,7 +312,6 @@ class CredentialManager:
                 username,
                 password,
                 token=token,
-                credential_filename=credential_filename,
                 existing_token=None if explicit else active_token(),
             )
         self._store.check(credentials)

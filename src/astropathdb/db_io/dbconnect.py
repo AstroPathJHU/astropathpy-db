@@ -45,6 +45,7 @@ from astropathdb.logging.exceptions import (
     InvalidSQLFormatError,
 )
 from astropathdb.logging.exceptions._connection import CasJobsInvalidFormatError
+from astropathdb.logging.warnings import deprecated_arg_name
 from astropathdb.shared._constants import (
     APDBREF,
     APDBWSICONST,
@@ -476,19 +477,21 @@ class SciBase:
             db = SciBase(username="account", password=password)
     """
 
+    @deprecated_arg_name({"credential_filename": "token"})
     def __init__(
         self,
         database: str = APDBREF.DEFAULT_DATABASE,
         username: str | None = None,
         password: str | None = None,
-        credential_filename: str | pathlib.Path | None = None,
+        token: str | pathlib.Path | None = None,
         *,
+        store: str | None = None,
         db_connection: bool | CasJobsUrllib3Client = True,
     ) -> None:
         self.__database = canonical_database_name(database)
         #
         if db_connection in [None, True]:
-            self.sci_login(username, password, credential_filename=credential_filename)
+            self.sci_login(username, password, token=token, store=store)
             self._casjobs_urllib3_pool = CasJobsUrllib3Client()
         else:
             self._casjobs_urllib3_pool = db_connection
@@ -539,20 +542,22 @@ class SciBase:
         """
         self.__database = canonical_database_name(value)
 
+    @deprecated_arg_name({"credential_filename": "token"})
     @_docstring.interpd
     def sci_login(
         self,
         username: str | None = None,
         password: str | None = None,
         *,
-        credential_filename: str | Path | None = None,
+        token: str | Path | None = None,
+        store: str | None = None,
     ) -> None:
         """Authenticate or reuse the process-wide SciServer session.
 
         Automatic local discovery selects an environment token, the existing session,
         a configured file, environment credentials, then ``scicreds/sciserver_creds.txt``
-        in a source checkout. Supply explicit credentials to reauthenticate after a
-        rejected query; a bare call may reuse the rejected session. Reused tokens
+        in a source checkout. Supply explicit credentials or a token to reauthenticate
+        after a rejected query; a bare call may reuse the rejected session. Reused tokens
         are not validated against the server. Compute uses its managed session only.
 
         Args:
@@ -562,6 +567,7 @@ class SciBase:
             AstroPathAuthenticationInputError: Inputs are invalid.
             AstroPathCredentialsError: No complete credentials or token are available.
             FileNotFoundError: A selected credential file does not exist.
+            AstroPathCredentialStorageError: The keyring store could not be used.
             AstroPathAuthenticationError: SciServer authentication failed.
             CasJobsLoginError: No active token was obtained.
 
@@ -570,7 +576,7 @@ class SciBase:
 
                 db.sci_login(username="account", password=password)
         """
-        CredentialManager().login(username, password, credential_filename=credential_filename)
+        CredentialManager(store).login(username, password, token=token)
 
     @staticmethod
     def __sql_compile(sql: ClauseElement) -> str:
