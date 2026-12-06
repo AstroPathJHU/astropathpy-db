@@ -367,6 +367,7 @@ def test_load_db_session_raises_for_an_unknown_data_type(mocker):
 def mixing_matrix_cellmeta(offline_astrodb, n_layers):
     """Get the cellmeta of an offline database whose merge config has ``n_layers`` layers."""
     targets = ["DNA", "PDL1", "CD8", "FoxP3", "Sox10/S100", "PD1", "CD163", "NA"]
+    opals = ["DAPI", "520", "540", "570", "620", "650", "690", "AF"]
     mergeconfig = pd.DataFrame(
         {
             "batchid": [batchid for batchid in (3, 5) for _ in range(n_layers)],
@@ -374,8 +375,7 @@ def mixing_matrix_cellmeta(offline_astrodb, n_layers):
             "target": (targets * 2)[:n_layers] + (targets * 2)[:n_layers],
             "imageqa": ["Tumor" if layer == 5 else "NA" for layer in range(1, n_layers + 1)]
             * 2,
-            "opal": ["AF" if layer == 8 else str(layer) for layer in range(1, n_layers + 1)]
-            * 2,
+            "opal": opals[:n_layers] * 2,
             "color": "#000000",
         }
     )
