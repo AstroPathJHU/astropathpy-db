@@ -70,3 +70,26 @@ store: The credential store of the login. ``"file"`` reads ``token`` as a creden
     account's stored password. ``None`` stores nothing.
 """
 interpd.params["authentication_args"] = indent(AUTHENTICATION_ARGS.strip(), "    ").lstrip()
+
+MORANS_I_ARGS = """
+astrodb: The database connection.
+sampleid: One sample id or a sequence of them.
+marker: One marker name, a sequence of them, or ``None`` for every marker of the
+    ``value`` panel. ``"positivity"`` markers are the lineage phenotypes except
+    ``Other``, then the expression markers; ``"intensity"`` markers are the targets of
+    the panel's expression columns.
+value: ``"positivity"`` gives each cell 1 when it is positive for the marker and 0
+    otherwise; ``"intensity"`` gives it ``log(1 + intensity)`` of the marker's expression
+    column, and a cell with no intensity is left out of that marker.
+distance: The neighbor cut-off in microns; two cells are neighbors when their centers
+    are at most this far apart. ``None`` takes every stored pair, which are the pairs
+    closer than 50 pixels.
+"""
+interpd.params["morans_i_args"] = indent(MORANS_I_ARGS.strip(), "    ").lstrip()
+
+MORANS_I_RAISES = """
+MoransIInputError: ``value`` is not ``"positivity"`` or ``"intensity"``, ``distance``
+    is not above zero or reaches a sample's 50 pixel neighbor cap, or a sample or marker
+    is unknown.
+"""
+interpd.params["morans_i_raises"] = indent(MORANS_I_RAISES.strip(), "    ").lstrip()

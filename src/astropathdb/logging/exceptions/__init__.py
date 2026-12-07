@@ -1,5 +1,6 @@
 """Custom exceptions for the astropathdb package."""
 
+from astropathdb.logging.exceptions._analysis import MoransIInputError
 from astropathdb.logging.exceptions._base import (
     AstroPathError,
     AstroPathTypeError,
@@ -47,5 +48,6 @@ __all__ = (
     "InvalidPhenotypeFilterError",
     "InvalidPtypeFilterError",
     "InvalidSQLFormatError",
+    "MoransIInputError",
     "SampleImageNotFoundError",
 )
