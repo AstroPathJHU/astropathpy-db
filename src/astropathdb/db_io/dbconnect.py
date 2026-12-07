@@ -426,32 +426,24 @@ class CasJobsUrllib3Client(CasJobsTask):
         return self.execute_query_futures(sql, *args, **kwargs)
 
 
-# the registered database names by lower case name, for ``canonical_database_name``
-_DATABASES_BY_LOWER_NAME = {
-    name.lower(): name
-    for name in (*APDBWSICONST.PUBLIC_DATABASES, *APDBWSICONST.WSI_DATABASES)
-}
-
-
 def canonical_database_name(database: str) -> str:
     """Resolve a database name to the spelling it is registered under.
 
     The names are compared without regard to letter case, so ``'APMIFWSI001_dr2'`` is
-    ``'apmifwsi001_DR2'`` and ``'WSI01'`` is ``'wsi01'``. The registered spelling is the
-    name of the ``CasJobs`` context and of the ORM attribute of the database.
+    ``'apmifwsi001_DR2'``. The registered spelling is the name of the ``CasJobs`` context
+    and of the ORM attribute of the database.
 
     Args:
-        database: A public database (see :attr:`~.APDBWSICONST.PUBLIC_DATABASES`) or a
-            private ``wsiXX`` database (see :attr:`~.APDBWSICONST.WSI_DATABASES`).
+        database: The name of a database (see :attr:`~.APDBWSICONST.WSI_DATABASES`).
 
     Returns:
         The registered name of the database.
 
     Raises:
-        DatabaseNotValidError: ``database`` is in neither registry.
+        DatabaseNotValidError: ``database`` is not a registered database.
     """
     try:
-        return _DATABASES_BY_LOWER_NAME[database.lower()]
+        return APDBWSICONST.CONTEXTS[database.lower()]
     except (AttributeError, KeyError) as err:
         raise DatabaseNotValidError(database) from err
 
@@ -466,7 +458,7 @@ class SciBase:
 
     Args:
         database: The database to query by default, given in any letter case (see
-            :func:`~.canonical_database_name`). Defaults to a public database.
+            :func:`~.canonical_database_name`).
         %{authentication_args}s
         db_connection: ``True`` to authenticate and open a client, or an existing
             :class:`~.CasJobsUrllib3Client` to reuse its connection pool.

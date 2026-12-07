@@ -1,5 +1,6 @@
 """Interactive Kaplan-Meier curves of patient cohorts picked from a density table."""
 
+from collections.abc import Sequence
 from textwrap import fill
 from typing import ClassVar
 
@@ -14,38 +15,22 @@ from sidus.plotting.hv_plot import ensure_backend
 from astropathdb.analysis import group_patients_for_survival_analysis
 from astropathdb.logging.exceptions import SurvivalCohortError
 from astropathdb.shared._constants import ANALYSISREF
+from astropathdb.shared._docs import _docstring
 
 
+@_docstring.interpd
 class KaplanMeier(param.Parameterized):
     """Kaplan-Meier curves of patient cohorts picked by their densities in a density table.
 
-    The patients with the highest densities of the bad cohort features form the bad cohort,
-    those with the highest densities of the good cohort features form the good cohort, and
-    the rest form the intermediate cohort, as
-    :func:`~.group_patients_for_survival_analysis` assigns them. The curves follow the
-    parameters, so the panel from :meth:`~.KaplanMeier.plot_survival` tests cutoffs,
-    features, and fractions of fields interactively.
+    The patients with the highest densities of the adverse prognosis features form the
+    adverse prognosis cohort, those with the highest densities of the favorable prognosis
+    features form the favorable prognosis cohort, and the rest form the intermediate
+    prognosis cohort, as :func:`~.group_patients_for_survival_analysis` assigns them. The
+    curves follow the parameters, so the panel from :meth:`~.KaplanMeier.plot_survival`
+    tests cutoffs, features, and fractions of fields interactively.
 
     Args:
-        density_table: Density table with the columns ``sampleid``, ``mytype``, ``dens``,
-            and ``mrank``, holding one density per sample, ``mytype``, and ``mrank``.
-        survival_data: One row per sample with the columns ``sampleid``, ``time_col``, and
-            ``event_col``. Samples without a time or an event are left out.
-        time_col: Column of ``survival_data`` with the follow-up time.
-        event_col: Column of ``survival_data`` that is 1 where the event was observed and 0
-            where the follow-up was censored.
-        mrank: Fraction of ranked fields whose densities group the patients. Defaults to
-            the largest in the table.
-        bad_cohort_features: Each ``mytype`` whose highest densities place a patient in the
-            bad cohort.
-        good_cohort_features: Each ``mytype`` whose highest densities place a patient in
-            the good cohort.
-        bad_cohort_cutoff: Patients that each bad cohort feature places; a number of
-            patients when 1 or more, a fraction of the patients below 1.
-        good_cohort_cutoff: Patients that each good cohort feature places, read as
-            ``bad_cohort_cutoff`` is.
-        default_feature_groups_selector: ``"Default 1"`` selects a preset of bad and good
-            cohort features, limited to those in the table.
+        %{kaplan_meier_args}s
 
     Raises:
         SurvivalCohortError: A table lacks a required column, or holds more than one row
@@ -60,37 +45,42 @@ class KaplanMeier(param.Parameterized):
                 time_col="os_months",
                 event_col="died",
                 mrank=0.2,
-                bad_cohort_features=["Tumor;LAG3-"],
-                good_cohort_features=["CD8;LAG3+;LAG3:3of3"],
+                adverse_prognosis_features=["Tumor;LAG3-"],
+                favorable_prognosis_features=["CD8;LAG3+;LAG3:3of3"],
             )
             km.plot_survival()
     """
 
     COHORT_LABELS: ClassVar[tuple[str, ...]] = (
-        "Bad Cohort",
-        "Good Cohort",
-        "Intermediate Cohort",
+        "Adverse Prognosis",
+        "Favorable Prognosis",
+        "Intermediate Prognosis",
     )
 
     mrank = param.Selector(doc="Fraction of ranked fields whose densities group the patients.")
-    bad_cohort_features = param.ListSelector(
-        default=[], objects=[], doc="Density types that place a patient in the bad cohort."
+    adverse_prognosis_features = param.ListSelector(
+        default=[],
+        objects=[],
+        doc="Density types that place a patient in the adverse prognosis cohort.",
     )
-    good_cohort_features = param.ListSelector(
-        default=[], objects=[], doc="Density types that place a patient in the good cohort."
+    favorable_prognosis_features = param.ListSelector(
+        default=[],
+        objects=[],
+        doc="Density types that place a patient in the favorable prognosis cohort.",
     )
-    bad_cohort_cutoff = param.Number(
+    adverse_prognosis_cutoff = param.Number(
         default=ANALYSISREF.DEFAULT_CUTOFFS[0],
         bounds=(0, None),
-        doc="Patients each bad cohort feature places; a count from 1, a fraction below 1.",
+        doc="Patients per adverse prognosis feature; a count from 1, a fraction below 1.",
     )
-    good_cohort_cutoff = param.Number(
+    favorable_prognosis_cutoff = param.Number(
         default=ANALYSISREF.DEFAULT_CUTOFFS[1],
         bounds=(0, None),
-        doc="Patients each good cohort feature places; a count from 1, a fraction below 1.",
+        doc="Patients per favorable prognosis feature; a count from 1, a fraction below 1.",
     )
     default_feature_groups_selector = param.Selector(
-        objects=["None", "Default 1"], doc="Preset of bad and good cohort features."
+        objects=["None", "Default 1"],
+        doc="Preset of adverse and favorable prognosis features.",
     )
 
     def __init__(
@@ -101,9 +91,15 @@ class KaplanMeier(param.Parameterized):
         event_col: str,
         **params,
     ) -> None:
+        # set once the table fills the selectors' objects, so the preset selects from them
         selected = {
             name: params.pop(name)
-            for name in ("mrank", "bad_cohort_features", "good_cohort_features")
+            for name in (
+                "mrank",
+                "adverse_prognosis_features",
+                "favorable_prognosis_features",
+                "default_feature_groups_selector",
+            )
             if name in params
         }
         super().__init__(**params)
@@ -118,12 +114,13 @@ class KaplanMeier(param.Parameterized):
         features = sorted(self._densities["mytype"].unique().tolist())
         for name, objects in (
             ("mrank", mranks),
-            ("bad_cohort_features", features),
-            ("good_cohort_features", features),
+            ("adverse_prognosis_features", features),
+            ("favorable_prognosis_features", features),
         ):
             self.param[name].objects = objects
             self.param[name].check_on_set = True
-        self.param.update(mrank=selected.pop("mrank", mranks[-1]), **selected)
+        mrank = selected.pop("mrank", None)
+        self.param.update(mrank=mranks[-1] if mrank is None else mrank, **selected)
 
     def _validate_tables(
         self, density_table: pd.DataFrame, survival_data: pd.DataFrame
@@ -144,15 +141,17 @@ class KaplanMeier(param.Parameterized):
 
     @param.depends("default_feature_groups_selector", watch=True)
     def _select_default_feature_groups(self) -> None:
-        """Select the preset's bad and good cohort features that the density table holds."""
+        """Select the preset's prognosis features that the density table holds."""
         if self.default_feature_groups_selector != "Default 1":
             return
-        available = self.param.bad_cohort_features.objects
-        bad, good = (
+        available = self.param.adverse_prognosis_features.objects
+        adverse, favorable = (
             [feature for feature in features if feature in available]
             for features in ANALYSISREF.DEFAULT_FEATURE_GROUPS.values()
         )
-        self.param.update(bad_cohort_features=bad, good_cohort_features=good)
+        self.param.update(
+            adverse_prognosis_features=adverse, favorable_prognosis_features=favorable
+        )
 
     def _patient_data(self) -> pd.DataFrame:
         """Densities at the selected ``mrank``, one row per patient, beside their survival."""
@@ -174,16 +173,16 @@ class KaplanMeier(param.Parameterized):
         )
 
     def _title(self, cohorts: dict[str, pd.DataFrame]) -> str:
-        """Cohort sizes and, when it is defined, the bad against good log-rank p-value."""
+        """Cohort sizes and, when defined, the adverse against favorable log-rank p-value."""
         sizes = ", ".join(f"{label} n={len(cohort)}" for label, cohort in cohorts.items())
-        bad, good = (cohorts[label] for label in self.COHORT_LABELS[:2])
-        if bad.empty or good.empty:
+        adverse, favorable = (cohorts[label] for label in self.COHORT_LABELS[:2])
+        if adverse.empty or favorable.empty:
             return sizes
         with np.errstate(divide="ignore", invalid="ignore"):
-            pvalue = stats.logrank(self._censored(bad), self._censored(good)).pvalue
+            pvalue = stats.logrank(self._censored(adverse), self._censored(favorable)).pvalue
         if np.isnan(pvalue):
             return sizes
-        return f"{sizes}\nBad vs Good log-rank p = {pvalue:.3g}"
+        return f"{sizes}\nAdverse vs Favorable log-rank p = {pvalue:.3g}"
 
     def _overlay(self, curves: dict[str, pd.DataFrame], title: str) -> hv.NdOverlay:
         """Step curves of the cohorts under one title."""
@@ -201,10 +200,10 @@ class KaplanMeier(param.Parameterized):
 
     @param.depends(
         "mrank",
-        "bad_cohort_features",
-        "good_cohort_features",
-        "bad_cohort_cutoff",
-        "good_cohort_cutoff",
+        "adverse_prognosis_features",
+        "favorable_prognosis_features",
+        "adverse_prognosis_cutoff",
+        "favorable_prognosis_cutoff",
     )
     def _curves_or_reason(self) -> hv.NdOverlay:
         """The survival curves, or empty curves titled with why the cohorts cannot form."""
@@ -220,18 +219,21 @@ class KaplanMeier(param.Parameterized):
         """Kaplan-Meier curve of each cohort under the current parameters.
 
         Returns:
-            Step curves keyed ``"Bad Cohort"``, ``"Good Cohort"``, and
-            ``"Intermediate Cohort"``. The title gives the size of each cohort and the
-            p-value of the log-rank test between the bad and the good cohort; the p-value
-            is left out when either is empty or no event separates them.
+            Step curves keyed ``"Adverse Prognosis"``, ``"Favorable Prognosis"``, and
+            ``"Intermediate Prognosis"``. The title gives the size of each cohort and the
+            p-value of the log-rank test between the adverse and the favorable prognosis
+            cohort; the p-value is left out when either is empty or no event separates them.
 
         Raises:
             SurvivalCohortError: The cutoffs take more patients than the tables share.
         """
         patients = group_patients_for_survival_analysis(
             self._patient_data(),
-            feature_groups={1: self.bad_cohort_features, 2: self.good_cohort_features},
-            cutoffs=[self.bad_cohort_cutoff, self.good_cohort_cutoff],
+            feature_groups={
+                1: self.adverse_prognosis_features,
+                2: self.favorable_prognosis_features,
+            },
+            cutoffs=[self.adverse_prognosis_cutoff, self.favorable_prognosis_cutoff],
         )
         cohorts = {
             label: patients[patients["group"] == group]
@@ -251,10 +253,72 @@ class KaplanMeier(param.Parameterized):
         """
         widgets = pn.Column(
             pn.widgets.Select.from_param(self.param.mrank, name="Fraction of fields"),
-            pn.widgets.FloatInput.from_param(self.param.good_cohort_cutoff),
-            pn.widgets.FloatInput.from_param(self.param.bad_cohort_cutoff),
+            pn.widgets.FloatInput.from_param(self.param.favorable_prognosis_cutoff),
+            pn.widgets.FloatInput.from_param(self.param.adverse_prognosis_cutoff),
             self.param.default_feature_groups_selector,
-            self.param.bad_cohort_features,
-            self.param.good_cohort_features,
+            self.param.adverse_prognosis_features,
+            self.param.favorable_prognosis_features,
         )
         return pn.Row(widgets, hv.DynamicMap(self._curves_or_reason))
+
+
+@_docstring.interpd
+def kaplan_meier_plot(
+    density_table: pd.DataFrame,
+    survival_data: pd.DataFrame,
+    time_col: str,
+    event_col: str,
+    mrank: float | None = None,
+    adverse_prognosis_features: Sequence[str] = (),
+    favorable_prognosis_features: Sequence[str] = (),
+    adverse_prognosis_cutoff: float = ANALYSISREF.DEFAULT_CUTOFFS[0],
+    favorable_prognosis_cutoff: float = ANALYSISREF.DEFAULT_CUTOFFS[1],
+    default_feature_groups_selector: str = "None",
+    *,
+    dynamic: bool = True,
+) -> pn.Row | hv.NdOverlay:
+    """Plot Kaplan-Meier curves of patient cohorts picked from a density table.
+
+    The cohorts form as :class:`~.KaplanMeier` describes; use that class to read the curves
+    under several parameters in turn.
+
+    Args:
+        %{kaplan_meier_args}s
+        dynamic: Lay out widgets for the parameters beside curves that follow them. Set to
+            ``False`` for the curves of the parameters given.
+
+    Returns:
+        The panel of :meth:`~.KaplanMeier.plot_survival` when ``dynamic``, otherwise the
+        curves of :meth:`~.KaplanMeier.survival_curves`.
+
+    Raises:
+        SurvivalCohortError: A table lacks a required column or repeats a key, as for
+            :class:`~.KaplanMeier`, or, without ``dynamic``, the cutoffs take more patients
+            than the tables share.
+
+    Examples:
+        .. code-block:: python
+
+            kaplan_meier_plot(
+                hotspot_data,
+                outcomes,
+                time_col="os_months",
+                event_col="died",
+                mrank=0.2,
+                adverse_prognosis_features=["Tumor;LAG3-"],
+                favorable_prognosis_features=["CD8;LAG3+;LAG3:3of3"],
+            )
+    """
+    km = KaplanMeier(
+        density_table,
+        survival_data,
+        time_col,
+        event_col,
+        mrank=mrank,
+        adverse_prognosis_features=list(adverse_prognosis_features),
+        favorable_prognosis_features=list(favorable_prognosis_features),
+        adverse_prognosis_cutoff=adverse_prognosis_cutoff,
+        favorable_prognosis_cutoff=favorable_prognosis_cutoff,
+        default_feature_groups_selector=default_feature_groups_selector,
+    )
+    return km.plot_survival() if dynamic else km.survival_curves()

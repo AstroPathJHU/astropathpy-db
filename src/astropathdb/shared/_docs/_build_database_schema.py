@@ -302,9 +302,9 @@ class BuildDocsSchema(BuildDocsFileUtils):
     build writes the pages from them into ``_generated`` under ``schema_path``, a folder
     that git ignores and each build replaces.
 
-    An ``astrodb`` refreshes the snapshot from the databases of its ``public_dbs_metadata``
+    An ``astrodb`` refreshes the snapshot from the databases of its ``wsi_dbs_metadata``
     before the pages are built. Refresh it from a clone of the repository when a database is
-    added to :attr:`~.APDBWSICONST.PUBLIC_DATABASES`::
+    added to :attr:`~.APDBWSICONST.WSI_DATABASES`::
 
         from astropathdb import AstroDB
         from astropathdb.shared._docs._build_database_schema import BuildDocsSchema
@@ -317,7 +317,7 @@ class BuildDocsSchema(BuildDocsFileUtils):
     Args:
         *args: The ``schema_path``, the docs/database_schema folder, which defaults to the
             one of the repository.
-        astrodb: A connection whose public databases are written to the snapshot.
+        astrodb: A connection whose databases are written to the snapshot.
         dont_run: Skip the build.
         **kwargs: Keyword arguments for :class:`~.BuildDocsFileUtils`.
     """
@@ -352,9 +352,9 @@ class BuildDocsSchema(BuildDocsFileUtils):
         return self.schema_path / file_type.pathname / filename
 
     def _write_database_columns(self) -> None:
-        """Write the snapshot of the columns of the public databases of the astrodb."""
+        """Write the snapshot of the columns of the databases of the astrodb."""
         database_columns = {}
-        for db in self.astrodb.public_dbs_metadata:
+        for db in self.astrodb.wsi_dbs_metadata:
             self.astrodb.load_db_session(db)
             dbsession = getattr(self.astrodb, db)
             # pylint: disable=protected-access

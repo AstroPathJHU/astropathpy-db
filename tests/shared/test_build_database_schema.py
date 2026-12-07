@@ -16,9 +16,7 @@ from astropathdb.shared._docs._build_database_schema import BuildDocsSchema
 DOCS_DEFS = Path(__file__).parents[2] / "docs" / "database_schema" / "defs"
 SNAPSHOT = Path("defs") / "yml" / "database_columns.yml"
 PACKAGE = Path(__file__).parents[2] / "src" / "astropathdb"
-PUBLIC_DATABASES = ("apmifwsi001_DR2", "apmifwsi002_DR3")
-PRIVATE_DATABASES = ("wsi01", "wsi02")
-DATABASES = PUBLIC_DATABASES  # the documented databases
+DATABASES = ("apmifwsi001_DR2", "apmifwsi002_DR3")  # the documented databases
 ASTROID_START = "The AstroID of the sample: a de-identified identifier"
 
 
@@ -38,8 +36,7 @@ class FakeAstroDB:
     """An AstroDB that holds a fake session for each database it loads."""
 
     def __init__(self):
-        self.public_dbs_metadata = {database: {} for database in PUBLIC_DATABASES}
-        self.wsi_dbs_metadata = {database: {} for database in PRIVATE_DATABASES}
+        self.wsi_dbs_metadata = {database: {} for database in DATABASES}
 
     def load_db_session(self, db):
         """Store the session of ``db`` as an attribute, as AstroDB does."""
@@ -139,11 +136,11 @@ def test_clinical_tables_describe_only_astroid_and_sampleid(builder):
 def test_snapshot_lists_public_databases_when_one_is_registered():
     """The tracked snapshot holds each registered public database, in the registered order."""
     snapshot = yaml.safe_load((DOCS_DEFS.parent / SNAPSHOT).read_text(encoding="utf-8"))
-    assert list(snapshot) == list(APDBWSICONST.PUBLIC_DATABASES)
+    assert list(snapshot) == list(APDBWSICONST.WSI_DATABASES)
 
 
 def test_build_documents_the_public_databases_with_their_zoomc_table(tmp_path):
-    """An astrodb replaces the snapshot with its public databases, which the pages follow.
+    """An astrodb replaces the snapshot with its databases, which the pages follow.
 
     The pages are the only files written outside the definitions, into ``_generated``.
     """
@@ -166,10 +163,6 @@ def test_build_documents_the_public_databases_with_their_zoomc_table(tmp_path):
         assert first_column.startswith("sampleid, int, 4,")
         assert f":file: ./../csv/{database}/zoomc schema.csv\n" in zoomc_rst
         assert f"   :file: ./{database}_schema.csv\n" in global_rst
-    for database in PRIVATE_DATABASES:
-        assert f".. tab-item:: {database}\n" not in global_rst + zoomc_rst
-        assert not (generated / "csv" / database).exists()
-        assert not (generated / f"{database}_schema.csv").exists()
 
 
 def test_docstrings_link_existing_schema_pages(tmp_path):

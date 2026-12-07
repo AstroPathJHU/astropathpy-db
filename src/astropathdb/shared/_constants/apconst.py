@@ -74,6 +74,12 @@ class APDBTCONST:
 class APDCONST:
     """Data constants for :class:`.AstroSample` keys."""
 
+    CELL_ELEMENTS: tuple[str, ...] = (
+        SIDUSCONST.CELLS_BOUNDARIES,
+        SIDUSCONST.CELLS_POSITIONS,
+        SIDUSCONST.CELLS_TABLE,
+    )
+
     RADIUS_LABEL: ClassVar[str] = "radius"
     """
     Label used for the points 'radius' column.
@@ -217,7 +223,7 @@ class APDBWSICONST:
     STAINCONFIG = "stainconfig"
     XLEVEL = "xlevel"
 
-    WSI_DATABASES: ClassVar[dict[str, dict[str, Any]]] = {
+    _WSI_DATABASES: ClassVar[dict[str, dict[str, Any]]] = {
         "wsi01": {
             TISSUE: MELANOMA,
             COHORT: 1,
@@ -400,20 +406,26 @@ class APDBWSICONST:
         },
     }
     """
-    Metadata dictionary about the projects.
+    Metadata dictionary about the private ``wsiXX`` databases.
     """
 
-    PUBLIC_DATABASES: ClassVar[dict[str, dict[str, Any]]] = {
-        "apmifwsi001_DR2": WSI_DATABASES["wsi01"],
-        "apmifwsi002_DR3": WSI_DATABASES["wsi02"],
-        "apmifwsi011_DR3": WSI_DATABASES["wsi11"],
-        "apmifwsi013_DR2": WSI_DATABASES["wsi13"],
-        "apmifwsi034_DR3": WSI_DATABASES["wsi34"],
+    WSI_DATABASES: ClassVar[dict[str, dict[str, Any]]] = {
+        "apmifwsi001_DR2": _WSI_DATABASES["wsi01"],
+        "apmifwsi002_DR3": _WSI_DATABASES["wsi02"],
+        "apmifwsi011_DR3": _WSI_DATABASES["wsi11"],
+        "apmifwsi013_DR2": _WSI_DATABASES["wsi13"],
+        "apmifwsi034_DR3": _WSI_DATABASES["wsi34"],
     }
     """
     Metadata dictionary about the public release databases.
 
     The databases are named ``<dataset>_<release>``. Each one has the metadata of the
-    ``wsiXX`` database it was built from, which is the same dictionary as in
-    :attr:`~.APDBWSICONST.WSI_DATABASES`.
+    ``wsiXX`` database it was built from.
+    """
+
+    CONTEXTS: ClassVar[dict[str, str]] = {
+        name.lower(): name for name in (*WSI_DATABASES, *_WSI_DATABASES)
+    }
+    """
+    The registered name of every database, public and private, by its lower case name.
     """

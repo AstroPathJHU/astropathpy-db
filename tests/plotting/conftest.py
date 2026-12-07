@@ -1,4 +1,4 @@
-"""Hotspot AUC, density, and survival tables shaped as their sources return them."""
+"""Hotspot AUC, density, survival, and count tables shaped as their sources return them."""
 
 import pandas as pd
 import pytest
@@ -30,3 +30,18 @@ def survival_data():
     """Follow-up months equal to sampleid for eight samples; samples 2 and 5 are censored."""
     died = [1, 0, 1, 1, 0, 1, 1, 1]
     return pd.DataFrame({"sampleid": range(1, 9), "months": range(1, 9), "died": died})
+
+
+@pytest.fixture
+def count_table():
+    """Cells and area of two phenotypes in six samples; sample 6 has no response."""
+    response = ["Responder"] * 6 + ["Non-Responder"] * 4 + [None] * 2
+    counts = {
+        "sampleid": [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6],
+        "response": response,
+        "stage": ["II", "II", "III", "III"] * 3,
+        "phenotype": ["CD8", "Tumor"] * 6,
+        "cells": [5, 10, 1, 2, 20, 30, 7, 8, 100, 1, 4, 4],
+        "area": [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0],
+    }
+    return pd.DataFrame(counts)

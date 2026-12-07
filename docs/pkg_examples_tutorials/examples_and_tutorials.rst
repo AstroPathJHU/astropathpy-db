@@ -118,6 +118,8 @@ Spatial Clustering
 
    * - :ref:`spatial_heatmaps_example` +
    * - :ref:`quantized_grid_example` +
+   * - :ref:`cd8_hotspots_lag3_survival_example` +
+   * - :ref:`cd8_hotspots_survival_example` +
    * - :ref:`morans_i_example` +
    * - :ref:`scan_statistics_example` *
    * - :ref:`donut_analysis_example` +
@@ -128,6 +130,8 @@ Spatial Clustering
 
    spatial_clustering/spatial_heatmaps
    spatial_clustering/quantized_grid
+   spatial_clustering/cd8_hotspots_lag3_survival
+   spatial_clustering/cd8_hotspots_survival
    spatial_clustering/morans_i
    spatial_clustering/scan_statistics
    spatial_clustering/donut_analysis
@@ -146,35 +150,3 @@ Data Clustering Approaches
 
    data_clustering_approaches/normal_umap
    data_clustering_approaches/spatial_features_umap
-
-MISC
-^^^^^^^^^^^^^^^^
-
-.. list-table::
-   :width: 50
-
-   * - :ref:`adding_tables_to_database_example` +
-   * - :ref:`update_db_schema_example` +
-   * - :ref:`create_cell_parquet_files_example` +
-
-.. toctree::
-   :hidden:
-   :caption: MISC
-
-   misc/adding_tables_to_database
-   misc/update_db_schema
-   misc/create_cell_parquet_files
-
-Experimental
-^^^^^^^^^^^^^^^^
-
-.. list-table::
-   :width: 50
-
-   * - :ref:`donut_analysis_example` +
-
-.. toctree::
-   :hidden:
-   :caption: Experimental
-
-   experimental/donut_analysis

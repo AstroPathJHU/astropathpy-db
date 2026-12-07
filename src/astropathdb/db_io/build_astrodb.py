@@ -613,8 +613,8 @@ class WsiMirror(SciBase):
             - :ref:`samples<samples_schema>`
             - ``slides``
 
-        The ``extendedclinical`` and ``slides`` tables exist only in the private
-        databases. Reading them on a public database raises ``CasJobsConnectionError``.
+        The ``extendedclinical`` and ``slides`` tables are not in every database. Reading
+        one from a database without it raises ``CasJobsConnectionError``.
         """
         return self.__metadata
 
@@ -669,8 +669,7 @@ class AstroDB(WsiMirror, SQL):
     attributes to the class instance, with the same name as the *context*.
     For example, for the 'apmifwsi001_DR2' and 'apmifwsi002_DR3' *contexts* the ORM can be
     accessed with ``AstroDB.apmifwsi001_DR2`` and ``AstroDB.apmifwsi002_DR3``, respecitively.
-    The public databases are named ``<dataset>_<release>``, and the team's private ``wsiXX``
-    databases (e.g. ``AstroDB.wsi01``) are also accepted. A database can be given in any
+    The databases are named ``<dataset>_<release>``. A database can be given in any
     letter case, the *context* and the attribute are named by its registered spelling.
     Importantly, the only *context* attribute filled on class initialization
     is the one for the input :attr:`~.AstroDB.database` value. Other ORM
@@ -702,9 +701,10 @@ class AstroDB(WsiMirror, SQL):
 
     wsi_dbs_metadata: dict = APDBWSICONST.WSI_DATABASES
     """
-    A dictionary with primary keys denoting the available private astropath databases.
+    A dictionary with primary keys denoting the available astropath databases.
 
-    Each database contains a subsequent mappping for related metadata.
+    The databases are named ``<dataset>_<release>``. Each database contains a subsequent
+    mapping for related metadata.
 
     :attr:`~.AstroDB.wsi_dbs_metadata` keys:
       - tissue: The cancer tissue type.
@@ -717,15 +717,6 @@ class AstroDB(WsiMirror, SQL):
         panel.
       - xlevel: The numeric cut level from the block that was used for each
         slide.
-    """
-
-    public_dbs_metadata: dict = APDBWSICONST.PUBLIC_DATABASES
-    """
-    A dictionary with primary keys denoting the available public databases.
-
-    The databases are named ``<dataset>_<release>``. The metadata of each one is the
-    metadata of the ``wsiXX`` database it was built from, with the same keys as
-    :attr:`~.AstroDB.wsi_dbs_metadata`.
     """
 
     def __init__(self, *args, **kwargs) -> None:

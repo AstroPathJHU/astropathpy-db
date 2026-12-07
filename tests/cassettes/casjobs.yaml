@@ -10149,4 +10149,302 @@ interactions:
     status:
       code: 200
       message: OK
+- request:
+    body: '{"Query":"SELECT a.sampleid, p.phenotype, a.bin * 500 as dist, a.area,
+      coalesce(c.cells, 0) as cells, coalesce(c.cells, 0) / a.area as density, coalesce(c.cells,
+      0) / a.area / nullif(sum(coalesce(c.cells, 0) / a.area) over (partition by a.sampleid,
+      p.ptype), 0) as norm_density \nFROM (SELECT randomcell.sampleid AS sampleid,
+      floor(tdist/500) as bin, cast(count(*) as float)/5928.666287232024 as area \nFROM
+      randomcell \nWHERE sampleid IN (47, 49) AND tdist >= -1000 and tdist < 2000
+      GROUP BY sampleid, floor(tdist/500)) AS a JOIN (SELECT phenotype.ptype AS ptype,
+      phenotype.phenotype AS phenotype \nFROM phenotype) AS p ON 1 = 1 LEFT OUTER
+      JOIN (SELECT celltag.sampleid AS sampleid, celltag.ptype AS ptype, floor(tdist/500)
+      as bin, count(*) as cells \nFROM celltag \nWHERE sampleid IN (47, 49) AND tdist
+      >= -1000 and tdist < 2000 GROUP BY sampleid, ptype, floor(tdist/500)) AS c ON
+      c.sampleid = a.sampleid and c.bin = a.bin and c.ptype = p.ptype \nWHERE a.area
+      >= 0 ORDER BY 1, 2, 3","TaskName":"SciScript-Python.CasJobs.executeQuery"}'
+    headers:
+      Accept:
+      - application/json+array
+      Content-Encoding:
+      - gzip
+      Content-Type:
+      - application/json
+    method: POST
+    uri: https://skyserver.sdss.org/CasJobs/RestApi/contexts/wsi01/query?TaskName=SciScript-Python.CasJobs.executeQuery
+  response:
+    body:
+      string: '{"Query":"SELECT a.sampleid, p.phenotype, a.bin * 500 as dist, a.area,
+        coalesce(c.cells, 0) as cells, coalesce(c.cells, 0) / a.area as density, coalesce(c.cells,
+        0) / a.area / nullif(sum(coalesce(c.cells, 0) / a.area) over (partition by
+        a.sampleid, p.ptype), 0) as norm_density \nFROM (SELECT randomcell.sampleid
+        AS sampleid, floor(tdist/500) as bin, cast(count(*) as float)/5928.666287232024
+        as area \nFROM randomcell \nWHERE sampleid IN (47, 49) AND tdist >= -1000
+        and tdist < 2000 GROUP BY sampleid, floor(tdist/500)) AS a JOIN (SELECT phenotype.ptype
+        AS ptype, phenotype.phenotype AS phenotype \nFROM phenotype) AS p ON 1 = 1
+        LEFT OUTER JOIN (SELECT celltag.sampleid AS sampleid, celltag.ptype AS ptype,
+        floor(tdist/500) as bin, count(*) as cells \nFROM celltag \nWHERE sampleid
+        IN (47, 49) AND tdist >= -1000 and tdist < 2000 GROUP BY sampleid, ptype,
+        floor(tdist/500)) AS c ON c.sampleid = a.sampleid and c.bin = a.bin and c.ptype
+        = p.ptype \nWHERE a.area >= 0 ORDER BY 1, 2, 3","Result":[{"TableName":"e68caa44-ae10-4de9-b359-4b515683e513","Columns":["sampleid","phenotype","dist","area","cells","density","norm_density"],"Data":[[47,"CD163",-1000,0.069492864,2,28.7799334331652,0.0310000332231619],[47,"CD163",-500,2.086641312,177,84.8253118454505,0.0913687827485999],[47,"CD163",0,0.461149248,144,312.263330417488,0.33635149434231],[47,"CD163",500,0.197008896,99,502.51537879792,0.541279689685928],[47,"CD163",1000,0.017373216,0,0,0],[47,"CD8",-1000,0.069492864,1,14.3899667165826,0.0958790130847452],[47,"CD8",-500,2.086641312,71,34.0259725481751,0.226711898048255],[47,"CD8",0,0.461149248,18,39.032916302186,0.260072699720728],[47,"CD8",500,0.197008896,1,5.07591291715071,0.0338203368072903],[47,"CD8",1000,0.017373216,1,57.5598668663303,0.383516052338981],[47,"FoxP3",-1000,0.069492864,0,0,0],[47,"FoxP3",-500,2.086641312,3,1.43771714992289,0.220724409448819],[47,"FoxP3",0,0.461149248,0,0,0],[47,"FoxP3",500,0.197008896,1,5.07591291715071,0.779275590551181],[47,"FoxP3",1000,0.017373216,0,0,0],[47,"FoxP3CD8",-1000,0.069492864,0,0,null],[47,"FoxP3CD8",-500,2.086641312,0,0,null],[47,"FoxP3CD8",0,0.461149248,0,0,null],[47,"FoxP3CD8",500,0.197008896,0,0,null],[47,"FoxP3CD8",1000,0.017373216,0,0,null],[47,"Other",-1000,0.069492864,722,10389.5559693726,0.427767373490144],[47,"Other",-500,2.086641312,19913,9543.08720213817,0.392915862764495],[47,"Other",0,0.461149248,610,1322.78216357408,0.0544626790095499],[47,"Other",500,0.197008896,450,2284.16081271782,0.0940453542351354],[47,"Other",1000,0.017373216,13,748.278269262294,0.0308087305006752],[47,"Tumor",-1000,0.069492864,3,43.1699001497477,0.403711563915284],[47,"Tumor",-500,2.086641312,124,59.4256421968128,0.555730239466063],[47,"Tumor",0,0.461149248,2,4.33699070024289,0.0405581966186532],[47,"Tumor",500,0.197008896,0,0,0],[47,"Tumor",1000,0.017373216,0,0,0],[49,"CD163",-1000,1.142584128,2903,2540.73195037416,0.29817692194688],[49,"CD163",-500,3.977960448,10351,2602.08720908831,0.30537749349318],[49,"CD163",0,0.570448704,1063,1863.44537650137,0.218691470581735],[49,"CD163",500,0.023108064,35,1514.62277411037,0.177754113978205],[49,"CD8",-1000,1.142584128,117,102.399462002679,0.18737047214067],[49,"CD8",-500,3.977960448,467,117.396843459013,0.214812671439271],[49,"CD8",0,0.570448704,137,240.161821806856,0.439447952772807],[49,"CD8",500,0.023108064,2,86.5498728063069,0.158368903647252],[49,"FoxP3",-1000,1.142584128,8,7.00167261556779,0.156932643629807],[49,"FoxP3",-500,3.977960448,52,13.0720253958644,0.292991063079376],[49,"FoxP3",0,0.570448704,14,24.5420839802627,0.550076293290817],[49,"FoxP3",500,0.023108064,0,0,0],[49,"FoxP3CD8",-1000,1.142584128,0,0,null],[49,"FoxP3CD8",-500,3.977960448,0,0,null],[49,"FoxP3CD8",0,0.570448704,0,0,null],[49,"FoxP3CD8",500,0.023108064,0,0,null],[49,"Other",-1000,1.142584128,1797,1572.75071127191,0.241661839539695],[49,"Other",-500,3.977960448,7364,1851.19990413741,0.28444709704042],[49,"Other",0,0.570448704,920,1612.76551870298,0.247810335867378],[49,"Other",500,0.023108064,34,1471.34783770722,0.226080727552508],[49,"Tumor",-1000,1.142584128,7903,6916.77733510403,0.542655126000889],[49,"Tumor",-500,3.977960448,19122,4806.98595422535,0.377131638376708],[49,"Tumor",0,0.570448704,287,503.112721595385,0.0394716620331811],[49,"Tumor",500,0.023108064,12,519.299236837841,0.0407415735892221]]}]}'
+    headers:
+      access-control-allow-headers:
+      - Content-Type, X-Auth-Token, Accept
+      access-control-allow-methods:
+      - '*'
+      access-control-allow-origin:
+      - '*'
+      cache-control:
+      - no-cache
+      content-security-policy:
+      - upgrade-insecure-requests
+      content-type:
+      - application/json+array
+      date:
+      - Sun, 06 Dec 2026 20:24:33 GMT
+      expires:
+      - '-1'
+      pragma:
+      - no-cache
+      server:
+      - Microsoft-IIS/10.0
+      set-cookie:
+      - SERVERID=idieswww03; path=/
+      strict-transport-security:
+      - max-age=63072000
+      transfer-encoding:
+      - chunked
+      x-aspnet-version:
+      - 4.0.30319
+      x-powered-by:
+      - ASP.NET
+    status:
+      code: 200
+      message: OK
+- request:
+    body: '{"Query":"\n            DECLARE @dist table (\n                c bigint,\n                dist
+      float\n                )\n            insert into @dist\n        \nSELECT \n            count
+      (*) as c,\n            floor(\n                tdist/\n                500\n            )
+      * 500 as dist\n         \nFROM celltag \nWHERE ptype = 1 AND sampleid IN (47,
+      49) AND \n            tdist between -1000\n            and 2000\n             GROUP
+      BY \n            floor(\n                tdist/\n                500) * 500\n            \n\n            DECLARE
+      @areas table (\n                area float,\n                dist float\n            )\n            insert
+      into @areas\n        \nSELECT \n            count (*)/5928.666287232024 as area,\n            floor(\n                tdist/\n                500\n            )
+      * 500 as dist\n         \nFROM randomcell \nWHERE sampleid IN (47, 49) AND \n            tdist
+      between -1000\n            and 2000\n             GROUP BY \n            floor(\n                tdist/\n                500)
+      * 500\n            \n\n            declare @hist table(\n                dist
+      float,\n                dens float\n            )\n            insert @hist\n            select
+      q.dist, q.c/a.area dens\n            from @dist q, @areas a\n            where
+      a.dist=q.dist\n            declare @allcells bigint = (select sum(dens) allcells
+      from @hist)\n            select dist, COALESCE(dens, 0) density,\n                COALESCE(cast(dens
+      as float), 0) / @allcells as norm_density\n            from @hist\n            order
+      by 1\n        ","TaskName":"SciScript-Python.CasJobs.executeQuery"}'
+    headers:
+      Accept:
+      - application/json+array
+      Content-Encoding:
+      - gzip
+      Content-Type:
+      - application/json
+    method: POST
+    uri: https://skyserver.sdss.org/CasJobs/RestApi/contexts/wsi01/query?TaskName=SciScript-Python.CasJobs.executeQuery
+  response:
+    body:
+      string: '{"Query":"\n            DECLARE @dist table (\n                c bigint,\n                dist
+        float\n                )\n            insert into @dist\n        \nSELECT
+        \n            count (*) as c,\n            floor(\n                tdist/\n                500\n            )
+        * 500 as dist\n         \nFROM celltag \nWHERE ptype = 1 AND sampleid IN (47,
+        49) AND \n            tdist between -1000\n            and 2000\n             GROUP
+        BY \n            floor(\n                tdist/\n                500) * 500\n            \n\n            DECLARE
+        @areas table (\n                area float,\n                dist float\n            )\n            insert
+        into @areas\n        \nSELECT \n            count (*)/5928.666287232024 as
+        area,\n            floor(\n                tdist/\n                500\n            )
+        * 500 as dist\n         \nFROM randomcell \nWHERE sampleid IN (47, 49) AND
+        \n            tdist between -1000\n            and 2000\n             GROUP
+        BY \n            floor(\n                tdist/\n                500) * 500\n            \n\n            declare
+        @hist table(\n                dist float,\n                dens float\n            )\n            insert
+        @hist\n            select q.dist, q.c/a.area dens\n            from @dist
+        q, @areas a\n            where a.dist=q.dist\n            declare @allcells
+        bigint = (select sum(dens) allcells from @hist)\n            select dist,
+        COALESCE(dens, 0) density,\n                COALESCE(cast(dens as float),
+        0) / @allcells as norm_density\n            from @hist\n            order
+        by 1\n        ","Result":[{"TableName":"334c29fd-92a6-4bd1-b096-768ee7af6b57","Columns":["dist","density","norm_density"],"Data":[[-1000,97.3535516133285,0.239197915511864],[-500,88.7115133508783,0.217964406267514],[0,150.252333963532,0.369170353718753],[500,13.6291179016828,0.0334867761712108],[1000,57.5598668663303,0.141424734315308]]}]}'
+    headers:
+      access-control-allow-headers:
+      - Content-Type, X-Auth-Token, Accept
+      access-control-allow-methods:
+      - '*'
+      access-control-allow-origin:
+      - '*'
+      cache-control:
+      - no-cache
+      content-security-policy:
+      - upgrade-insecure-requests
+      content-type:
+      - application/json+array
+      date:
+      - Sun, 06 Dec 2026 20:24:34 GMT
+      expires:
+      - '-1'
+      pragma:
+      - no-cache
+      server:
+      - Microsoft-IIS/10.0
+      set-cookie:
+      - SERVERID=idieswww03; path=/
+      strict-transport-security:
+      - max-age=63072000
+      transfer-encoding:
+      - chunked
+      x-aspnet-version:
+      - 4.0.30319
+      x-powered-by:
+      - ASP.NET
+    status:
+      code: 200
+      message: OK
+- request:
+    body: '{"Query":"SELECT a.sampleid, p.phenotype, a.bin * 500 as dist, a.area,
+      coalesce(c.cells, 0) as cells, coalesce(c.cells, 0) / a.area as density, coalesce(c.cells,
+      0) / a.area / nullif(sum(coalesce(c.cells, 0) / a.area) over (partition by a.sampleid,
+      p.ptype), 0) as norm_density \nFROM (SELECT randomcell.sampleid AS sampleid,
+      floor(tdist/500) as bin, cast(count(*) as float)/5928.666287232024 as area \nFROM
+      randomcell \nWHERE sampleid IN (47, 49) AND tdist >= -1000 and tdist < 2000
+      GROUP BY sampleid, floor(tdist/500)) AS a JOIN (SELECT phenotype.ptype AS ptype,
+      phenotype.phenotype AS phenotype \nFROM phenotype) AS p ON 1 = 1 LEFT OUTER
+      JOIN (SELECT celltag.sampleid AS sampleid, celltag.ptype AS ptype, floor(tdist/500)
+      as bin, count(*) as cells \nFROM celltag \nWHERE sampleid IN (47, 49) AND tdist
+      >= -1000 and tdist < 2000 GROUP BY sampleid, ptype, floor(tdist/500)) AS c ON
+      c.sampleid = a.sampleid and c.bin = a.bin and c.ptype = p.ptype \nWHERE a.area
+      >= 0.05 ORDER BY 1, 2, 3","TaskName":"SciScript-Python.CasJobs.executeQuery"}'
+    headers:
+      Accept:
+      - application/json+array
+      Content-Encoding:
+      - gzip
+      Content-Type:
+      - application/json
+    method: POST
+    uri: https://skyserver.sdss.org/CasJobs/RestApi/contexts/wsi01/query?TaskName=SciScript-Python.CasJobs.executeQuery
+  response:
+    body:
+      string: '{"Query":"SELECT a.sampleid, p.phenotype, a.bin * 500 as dist, a.area,
+        coalesce(c.cells, 0) as cells, coalesce(c.cells, 0) / a.area as density, coalesce(c.cells,
+        0) / a.area / nullif(sum(coalesce(c.cells, 0) / a.area) over (partition by
+        a.sampleid, p.ptype), 0) as norm_density \nFROM (SELECT randomcell.sampleid
+        AS sampleid, floor(tdist/500) as bin, cast(count(*) as float)/5928.666287232024
+        as area \nFROM randomcell \nWHERE sampleid IN (47, 49) AND tdist >= -1000
+        and tdist < 2000 GROUP BY sampleid, floor(tdist/500)) AS a JOIN (SELECT phenotype.ptype
+        AS ptype, phenotype.phenotype AS phenotype \nFROM phenotype) AS p ON 1 = 1
+        LEFT OUTER JOIN (SELECT celltag.sampleid AS sampleid, celltag.ptype AS ptype,
+        floor(tdist/500) as bin, count(*) as cells \nFROM celltag \nWHERE sampleid
+        IN (47, 49) AND tdist >= -1000 and tdist < 2000 GROUP BY sampleid, ptype,
+        floor(tdist/500)) AS c ON c.sampleid = a.sampleid and c.bin = a.bin and c.ptype
+        = p.ptype \nWHERE a.area >= 0.05 ORDER BY 1, 2, 3","Result":[{"TableName":"76f4a5db-2423-453e-8125-e626287afb12","Columns":["sampleid","phenotype","dist","area","cells","density","norm_density"],"Data":[[47,"CD163",-1000,0.069492864,2,28.7799334331652,0.0310000332231619],[47,"CD163",-500,2.086641312,177,84.8253118454505,0.0913687827485999],[47,"CD163",0,0.461149248,144,312.263330417488,0.33635149434231],[47,"CD163",500,0.197008896,99,502.51537879792,0.541279689685928],[47,"CD8",-1000,0.069492864,1,14.3899667165826,0.155525563071864],[47,"CD8",-500,2.086641312,71,34.0259725481751,0.367749880444439],[47,"CD8",0,0.461149248,18,39.032916302186,0.421864511975472],[47,"CD8",500,0.197008896,1,5.07591291715071,0.0548600445082258],[47,"FoxP3",-1000,0.069492864,0,0,0],[47,"FoxP3",-500,2.086641312,3,1.43771714992289,0.220724409448819],[47,"FoxP3",0,0.461149248,0,0,0],[47,"FoxP3",500,0.197008896,1,5.07591291715071,0.779275590551181],[47,"FoxP3CD8",-1000,0.069492864,0,0,null],[47,"FoxP3CD8",-500,2.086641312,0,0,null],[47,"FoxP3CD8",0,0.461149248,0,0,null],[47,"FoxP3CD8",500,0.197008896,0,0,null],[47,"Other",-1000,0.069492864,722,10389.5559693726,0.441365277373088],[47,"Other",-500,2.086641312,19913,9543.08720213817,0.405405904004348],[47,"Other",0,0.461149248,610,1322.78216357408,0.0561939430569622],[47,"Other",500,0.197008896,450,2284.16081271782,0.0970348755656026],[47,"Tumor",-1000,0.069492864,3,43.1699001497477,0.403711563915284],[47,"Tumor",-500,2.086641312,124,59.4256421968128,0.555730239466063],[47,"Tumor",0,0.461149248,2,4.33699070024289,0.0405581966186532],[47,"Tumor",500,0.197008896,0,0,0],[49,"CD163",-1000,1.142584128,2903,2540.73195037416,0.36263717096783],[49,"CD163",-500,3.977960448,10351,2602.08720908831,0.371394370813654],[49,"CD163",0,0.570448704,1063,1863.44537650137,0.265968458218516],[49,"CD8",-1000,1.142584128,117,102.399462002679,0.222627791383481],[49,"CD8",-500,3.977960448,467,117.396843459013,0.255233762595242],[49,"CD8",0,0.570448704,137,240.161821806856,0.522138446021277],[49,"FoxP3",-1000,1.142584128,8,7.00167261556779,0.156932643629807],[49,"FoxP3",-500,3.977960448,52,13.0720253958644,0.292991063079376],[49,"FoxP3",0,0.570448704,14,24.5420839802627,0.550076293290817],[49,"FoxP3CD8",-1000,1.142584128,0,0,null],[49,"FoxP3CD8",-500,3.977960448,0,0,null],[49,"FoxP3CD8",0,0.570448704,0,0,null],[49,"Other",-1000,1.142584128,1797,1572.75071127191,0.312257167049798],[49,"Other",-500,3.977960448,7364,1851.19990413741,0.367541043577925],[49,"Other",0,0.570448704,920,1612.76551870298,0.320201789372277],[49,"Tumor",-1000,1.142584128,7903,6916.77733510403,0.56570274605908],[49,"Tumor",-500,3.977960448,19122,4806.98595422535,0.393149153547504],[49,"Tumor",0,0.570448704,287,503.112721595385,0.0411481003934162]]}]}'
+    headers:
+      access-control-allow-headers:
+      - Content-Type, X-Auth-Token, Accept
+      access-control-allow-methods:
+      - '*'
+      access-control-allow-origin:
+      - '*'
+      cache-control:
+      - no-cache
+      content-security-policy:
+      - upgrade-insecure-requests
+      content-type:
+      - application/json+array
+      date:
+      - Sun, 06 Dec 2026 20:24:36 GMT
+      expires:
+      - '-1'
+      pragma:
+      - no-cache
+      server:
+      - Microsoft-IIS/10.0
+      set-cookie:
+      - SERVERID=idieswww03; path=/
+      strict-transport-security:
+      - max-age=63072000
+      transfer-encoding:
+      - chunked
+      x-aspnet-version:
+      - 4.0.30319
+      x-powered-by:
+      - ASP.NET
+    status:
+      code: 200
+      message: OK
+- request:
+    body: '{"Query":"SELECT a.sampleid, p.phenotype, a.bin * 500 as dist, a.area,
+      coalesce(c.cells, 0) as cells, coalesce(c.cells, 0) / a.area as density, coalesce(c.cells,
+      0) / a.area / nullif(sum(coalesce(c.cells, 0) / a.area) over (partition by a.sampleid,
+      p.ptype), 0) as norm_density \nFROM (SELECT randomcell.sampleid AS sampleid,
+      floor(tdist/500) as bin, cast(count(*) as float)/5928.666287232024 as area \nFROM
+      randomcell \nWHERE sampleid IN (47, 49) AND tdist >= -1000 and tdist < 2000
+      GROUP BY sampleid, floor(tdist/500)) AS a JOIN (SELECT phenotype.ptype AS ptype,
+      phenotype.phenotype AS phenotype \nFROM phenotype) AS p ON 1 = 1 LEFT OUTER
+      JOIN (SELECT celltag.sampleid AS sampleid, celltag.ptype AS ptype, floor(tdist/500)
+      as bin, count(*) as cells \nFROM celltag \nWHERE sampleid IN (47, 49) AND tdist
+      >= -1000 and tdist < 2000 GROUP BY sampleid, ptype, floor(tdist/500)) AS c ON
+      c.sampleid = a.sampleid and c.bin = a.bin and c.ptype = p.ptype \nWHERE a.area
+      >= 0.02 ORDER BY 1, 2, 3","TaskName":"SciScript-Python.CasJobs.executeQuery"}'
+    headers:
+      Accept:
+      - application/json+array
+      Content-Encoding:
+      - gzip
+      Content-Type:
+      - application/json
+    method: POST
+    uri: https://skyserver.sdss.org/CasJobs/RestApi/contexts/wsi01/query?TaskName=SciScript-Python.CasJobs.executeQuery
+  response:
+    body:
+      string: '{"Query":"SELECT a.sampleid, p.phenotype, a.bin * 500 as dist, a.area,
+        coalesce(c.cells, 0) as cells, coalesce(c.cells, 0) / a.area as density, coalesce(c.cells,
+        0) / a.area / nullif(sum(coalesce(c.cells, 0) / a.area) over (partition by
+        a.sampleid, p.ptype), 0) as norm_density \nFROM (SELECT randomcell.sampleid
+        AS sampleid, floor(tdist/500) as bin, cast(count(*) as float)/5928.666287232024
+        as area \nFROM randomcell \nWHERE sampleid IN (47, 49) AND tdist >= -1000
+        and tdist < 2000 GROUP BY sampleid, floor(tdist/500)) AS a JOIN (SELECT phenotype.ptype
+        AS ptype, phenotype.phenotype AS phenotype \nFROM phenotype) AS p ON 1 = 1
+        LEFT OUTER JOIN (SELECT celltag.sampleid AS sampleid, celltag.ptype AS ptype,
+        floor(tdist/500) as bin, count(*) as cells \nFROM celltag \nWHERE sampleid
+        IN (47, 49) AND tdist >= -1000 and tdist < 2000 GROUP BY sampleid, ptype,
+        floor(tdist/500)) AS c ON c.sampleid = a.sampleid and c.bin = a.bin and c.ptype
+        = p.ptype \nWHERE a.area >= 0.02 ORDER BY 1, 2, 3","Result":[{"TableName":"3f67c6e7-866b-4f4f-aed5-430455396c1a","Columns":["sampleid","phenotype","dist","area","cells","density","norm_density"],"Data":[[47,"CD163",-1000,0.069492864,2,28.7799334331652,0.0310000332231619],[47,"CD163",-500,2.086641312,177,84.8253118454505,0.0913687827485999],[47,"CD163",0,0.461149248,144,312.263330417488,0.33635149434231],[47,"CD163",500,0.197008896,99,502.51537879792,0.541279689685928],[47,"CD8",-1000,0.069492864,1,14.3899667165826,0.155525563071864],[47,"CD8",-500,2.086641312,71,34.0259725481751,0.367749880444439],[47,"CD8",0,0.461149248,18,39.032916302186,0.421864511975472],[47,"CD8",500,0.197008896,1,5.07591291715071,0.0548600445082258],[47,"FoxP3",-1000,0.069492864,0,0,0],[47,"FoxP3",-500,2.086641312,3,1.43771714992289,0.220724409448819],[47,"FoxP3",0,0.461149248,0,0,0],[47,"FoxP3",500,0.197008896,1,5.07591291715071,0.779275590551181],[47,"FoxP3CD8",-1000,0.069492864,0,0,null],[47,"FoxP3CD8",-500,2.086641312,0,0,null],[47,"FoxP3CD8",0,0.461149248,0,0,null],[47,"FoxP3CD8",500,0.197008896,0,0,null],[47,"Other",-1000,0.069492864,722,10389.5559693726,0.441365277373088],[47,"Other",-500,2.086641312,19913,9543.08720213817,0.405405904004348],[47,"Other",0,0.461149248,610,1322.78216357408,0.0561939430569622],[47,"Other",500,0.197008896,450,2284.16081271782,0.0970348755656026],[47,"Tumor",-1000,0.069492864,3,43.1699001497477,0.403711563915284],[47,"Tumor",-500,2.086641312,124,59.4256421968128,0.555730239466063],[47,"Tumor",0,0.461149248,2,4.33699070024289,0.0405581966186532],[47,"Tumor",500,0.197008896,0,0,0],[49,"CD163",-1000,1.142584128,2903,2540.73195037416,0.29817692194688],[49,"CD163",-500,3.977960448,10351,2602.08720908831,0.30537749349318],[49,"CD163",0,0.570448704,1063,1863.44537650137,0.218691470581735],[49,"CD163",500,0.023108064,35,1514.62277411037,0.177754113978205],[49,"CD8",-1000,1.142584128,117,102.399462002679,0.18737047214067],[49,"CD8",-500,3.977960448,467,117.396843459013,0.214812671439271],[49,"CD8",0,0.570448704,137,240.161821806856,0.439447952772807],[49,"CD8",500,0.023108064,2,86.5498728063069,0.158368903647252],[49,"FoxP3",-1000,1.142584128,8,7.00167261556779,0.156932643629807],[49,"FoxP3",-500,3.977960448,52,13.0720253958644,0.292991063079376],[49,"FoxP3",0,0.570448704,14,24.5420839802627,0.550076293290817],[49,"FoxP3",500,0.023108064,0,0,0],[49,"FoxP3CD8",-1000,1.142584128,0,0,null],[49,"FoxP3CD8",-500,3.977960448,0,0,null],[49,"FoxP3CD8",0,0.570448704,0,0,null],[49,"FoxP3CD8",500,0.023108064,0,0,null],[49,"Other",-1000,1.142584128,1797,1572.75071127191,0.241661839539695],[49,"Other",-500,3.977960448,7364,1851.19990413741,0.28444709704042],[49,"Other",0,0.570448704,920,1612.76551870298,0.247810335867378],[49,"Other",500,0.023108064,34,1471.34783770722,0.226080727552508],[49,"Tumor",-1000,1.142584128,7903,6916.77733510403,0.542655126000889],[49,"Tumor",-500,3.977960448,19122,4806.98595422535,0.377131638376708],[49,"Tumor",0,0.570448704,287,503.112721595385,0.0394716620331811],[49,"Tumor",500,0.023108064,12,519.299236837841,0.0407415735892221]]}]}'
+    headers:
+      access-control-allow-headers:
+      - Content-Type, X-Auth-Token, Accept
+      access-control-allow-methods:
+      - '*'
+      access-control-allow-origin:
+      - '*'
+      cache-control:
+      - no-cache
+      content-security-policy:
+      - upgrade-insecure-requests
+      content-type:
+      - application/json+array
+      date:
+      - Sun, 06 Dec 2026 20:24:37 GMT
+      expires:
+      - '-1'
+      pragma:
+      - no-cache
+      server:
+      - Microsoft-IIS/10.0
+      set-cookie:
+      - SERVERID=idieswww03; path=/
+      strict-transport-security:
+      - max-age=63072000
+      transfer-encoding:
+      - chunked
+      x-aspnet-version:
+      - 4.0.30319
+      x-powered-by:
+      - ASP.NET
+    status:
+      code: 200
+      message: OK
 version: 1

@@ -71,6 +71,42 @@ def test_distance_histograms(astrodb_wsi01):
     #
 
 
+def test_distance_histogram_profiles_each_sample_when_by_sample(astrodb_wsi01):
+    """Each sample and phenotype has a zero-filled, normalized profile that sums to the pooled."""
+    bins = {"sampleid": (47, 49), "step_size": 500, "distance": [-1000, 2000]}
+    hist = al.get_distance_histogram(astrodb=astrodb_wsi01, by_sample=True, min_area=0, **bins)
+    columns = ["sampleid", "phenotype", "dist", "area", "cells", "density", "norm_density"]
+    assert list(hist.columns) == columns
+    assert hist.groupby(["sampleid", "dist"])["phenotype"].nunique().eq(6).all()
+    #
+    # Sample 47 has 3 FoxP3 cells among 12371 random points in one bin and 1 among 1168 in another.
+    sample = hist[hist["sampleid"] == 47].set_index("phenotype")
+    inner, outer = 3 / 12371, 1 / 1168
+    expected = [0, inner / (inner + outer), 0, outer / (inner + outer), 0]
+    np.testing.assert_allclose(sample.loc["FoxP3", "norm_density"], expected, rtol=1e-9)
+    assert (sample.loc["FoxP3CD8", "density"] == 0).all()
+    assert sample.loc["FoxP3CD8", "norm_density"].isna().all()
+    #
+    pooled = al.get_distance_histogram(astrodb=astrodb_wsi01, ptype="CD8", **bins)
+    cd8 = hist[hist["phenotype"] == "CD8"].groupby("dist")[["cells", "area"]].sum()
+    np.testing.assert_allclose(cd8["cells"] / cd8["area"], pooled["density"], rtol=1e-9)
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "outer"),
+    [({}, [500, 0]), ({"min_area": 0.02}, [500, 500])],
+    ids=["default", "given"],
+)
+def test_distance_histogram_drops_small_bins_when_min_area(astrodb_wsi01, kwargs, outer):
+    """Bins with less tissue than the minimum area are left out and each profile renormalized."""
+    bins = {"sampleid": (47, 49), "step_size": 500, "distance": [-1000, 2000]}
+    hist = al.get_distance_histogram(astrodb=astrodb_wsi01, by_sample=True, **kwargs, **bins)
+    # The outermost bins of samples 47 and 49 hold 0.017 and 0.023 mm² of tissue.
+    assert hist.groupby("sampleid")["dist"].max().tolist() == outer
+    totals = hist.groupby(["sampleid", "phenotype"])["norm_density"].sum(min_count=1)
+    np.testing.assert_allclose(totals.dropna(), 1, rtol=1e-9)
+
+
 def test_expression_histogram_from_sdata_uses_the_table_name():
     """The table name given with a spatialdata object selects the table to histogram."""
     expression = np.random.default_rng(0).uniform(0.1, 5, size=(200, 1))

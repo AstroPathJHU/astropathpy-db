@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 
 from astropathdb.logging.exceptions import SurvivalCohortError
-from astropathdb.plotting import KaplanMeier
+from astropathdb.plotting import KaplanMeier, kaplan_meier_plot
 
 
 class TestKaplanMeier:
@@ -13,7 +13,7 @@ class TestKaplanMeier:
 
     @pytest.fixture(autouse=True)
     def setup(self, density_table, survival_data):
-        """Tumor places five samples in the bad cohort and CD8 three in the good cohort."""
+        """Tumor places five samples as adverse prognosis and CD8 three as favorable."""
         # pylint: disable=attribute-defined-outside-init
         self.km = KaplanMeier(
             density_table,
@@ -21,46 +21,70 @@ class TestKaplanMeier:
             time_col="months",
             event_col="died",
             mrank=0.2,
-            bad_cohort_features=["Tumor;all"],
-            good_cohort_features=["CD8;all"],
-            bad_cohort_cutoff=5,
-            good_cohort_cutoff=3,
+            adverse_prognosis_features=["Tumor;all"],
+            favorable_prognosis_features=["CD8;all"],
+            adverse_prognosis_cutoff=5,
+            favorable_prognosis_cutoff=3,
         )
 
     def test_curves_are_product_limit_estimates_when_follow_up_censored(self):
         """Censored samples leave the risk set without a step; the title compares cohorts."""
         curves = self.km.survival_curves()
-        bad = curves["Bad Cohort"]
+        adverse = curves["Adverse Prognosis"]
 
-        assert bad.dimension_values("time").tolist() == [0, 1, 2, 3, 4, 5]
+        assert adverse.dimension_values("time").tolist() == [0, 1, 2, 3, 4, 5]
         expected = [1, 4 / 5, 4 / 5, 8 / 15, 4 / 15, 4 / 15]
-        np.testing.assert_allclose(bad.dimension_values("survival"), expected, rtol=1e-12)
+        np.testing.assert_allclose(adverse.dimension_values("survival"), expected, rtol=1e-12)
         title = curves.opts.get().kwargs["title"]
-        assert "Bad Cohort n=5, Good Cohort n=3, Intermediate Cohort n=0" in title
+        assert (
+            "Adverse Prognosis n=5, Favorable Prognosis n=3, Intermediate Prognosis n=0"
+            in title
+        )
         assert "p = 0.0831" in title
 
     @pytest.mark.parametrize(
         ("change", "expected"),
-        [({"bad_cohort_cutoff": 3}, [0, 1, 2, 3]), ({"mrank": 1.0}, [0, 4, 5, 6, 7, 8])],
+        [
+            ({"adverse_prognosis_cutoff": 3}, [0, 1, 2, 3]),
+            ({"mrank": 1.0}, [0, 4, 5, 6, 7, 8]),
+        ],
         ids=["cutoff", "mrank"],
     )
-    def test_bad_cohort_follows_parameter_when_changed(self, change, expected):
+    def test_adverse_prognosis_follows_parameter_when_changed(self, change, expected):
         """A new cutoff or fraction of fields regroups the samples behind the curves."""
         self.km.param.update(**change)
 
-        bad = self.km.survival_curves()["Bad Cohort"]
-        assert bad.dimension_values("time").tolist() == expected
+        adverse = self.km.survival_curves()["Adverse Prognosis"]
+        assert adverse.dimension_values("time").tolist() == expected
 
-    def test_preset_selects_table_features_when_chosen(self):
-        """The preset selects its features that the density table holds and no others."""
-        self.km.default_feature_groups_selector = "Default 1"
+    @pytest.mark.parametrize(
+        ("at_init", "after_init"),
+        [
+            ({}, {"default_feature_groups_selector": "Default 1"}),
+            ({"default_feature_groups_selector": "Default 1"}, {}),
+        ],
+        ids=["after_init", "at_init"],
+    )
+    def test_preset_selects_table_features_when_chosen(
+        self, density_table, survival_data, at_init, after_init
+    ):
+        """The preset, chosen at or after init, selects its table features and no others."""
+        km = KaplanMeier(
+            density_table,
+            survival_data,
+            time_col="months",
+            event_col="died",
+            favorable_prognosis_features=["CD8;all"],
+            **at_init,
+        )
+        km.param.update(**after_init)
 
-        assert self.km.bad_cohort_features == ["Tumor;all"]
-        assert self.km.good_cohort_features == []
+        assert km.adverse_prognosis_features == ["Tumor;all"]
+        assert km.favorable_prognosis_features == []
 
     def test_panel_titles_reason_when_cutoffs_exceed_samples(self):
         """Cutoffs past the sample count raise from the curves and title the panel's plot."""
-        self.km.bad_cohort_cutoff = 9
+        self.km.adverse_prognosis_cutoff = 9
 
         with pytest.raises(SurvivalCohortError, match="Cutoffs must be"):
             self.km.survival_curves()
@@ -74,7 +98,7 @@ class TestKaplanMeier:
     def test_init_raises_when_table_repeats_rows(
         self, density_table, survival_data, repeated, match
     ):
-        """A second density per sample, type, and fraction, or a second row per sample, raises."""
+        """A second density per sample, type, and fraction, or a second sample row, raises."""
         tables = {"density_table": density_table, "survival_data": survival_data}
         tables[repeated] = pd.concat([tables[repeated]] * 2)
 
@@ -85,3 +109,24 @@ class TestKaplanMeier:
         """A time column absent from the survival data raises."""
         with pytest.raises(SurvivalCohortError, match="not present"):
             KaplanMeier(density_table, survival_data, time_col="weeks", event_col="died")
+
+
+class TestKaplanMeierPlot:
+    """Kaplan-Meier curves built and returned in one call."""
+
+    def test_panel_plots_returned_curves_when_dynamic(self, density_table, survival_data):
+        """The panel plots the curves returned without ``dynamic``, at the largest fraction."""
+        cohorts = {
+            "adverse_prognosis_features": ("Tumor;all",),
+            "adverse_prognosis_cutoff": 5,
+            "favorable_prognosis_cutoff": 3,
+        }
+        curves = kaplan_meier_plot(
+            density_table, survival_data, "months", "died", **cohorts, dynamic=False
+        )
+        panel = kaplan_meier_plot(density_table, survival_data, "months", "died", **cohorts)
+
+        adverse = curves["Adverse Prognosis"]
+        assert adverse.dimension_values("time").tolist() == [0, 4, 5, 6, 7, 8]
+        title = panel[1].object[()].opts.get().kwargs["title"]
+        assert title == curves.opts.get().kwargs["title"]

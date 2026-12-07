@@ -70,3 +70,41 @@ store: The credential store of the login. ``"file"`` reads ``token`` as a creden
     account's stored password. ``None`` stores nothing.
 """
 interpd.params["authentication_args"] = indent(AUTHENTICATION_ARGS.strip(), "    ").lstrip()
+
+KAPLAN_MEIER_ARGS = """
+density_table: Density table with the columns ``sampleid``, ``mytype``, ``dens``, and
+    ``mrank``, holding one density per sample, ``mytype``, and ``mrank``.
+survival_data: One row per sample with the columns ``sampleid``, ``time_col``, and
+    ``event_col``. Samples without a time or an event are left out.
+time_col: Column of ``survival_data`` with the follow-up time.
+event_col: Column of ``survival_data`` that is 1 where the event was observed and 0 where the
+    follow-up was censored.
+mrank: Fraction of ranked fields whose densities group the patients. Defaults to the largest
+    in the table.
+adverse_prognosis_features: Each ``mytype`` whose highest densities place a patient in the
+    adverse prognosis cohort.
+favorable_prognosis_features: Each ``mytype`` whose highest densities place a patient in the
+    favorable prognosis cohort.
+adverse_prognosis_cutoff: Patients that each adverse prognosis feature places; a number of
+    patients when 1 or more, a fraction of the patients below 1.
+favorable_prognosis_cutoff: Patients that each favorable prognosis feature places, read as
+    ``adverse_prognosis_cutoff`` is.
+default_feature_groups_selector: ``"Default 1"`` selects a preset of adverse and favorable
+    prognosis features, limited to those in the table.
+"""
+interpd.params["kaplan_meier_args"] = indent(KAPLAN_MEIER_ARGS.strip(), "    ").lstrip()
+
+DISTANCE_HISTOGRAM_ARGS = """
+distance_column: Column of the :ref:`celltag_schema` and the :ref:`randomcell_schema` that
+    holds the distance to bin, in pixels.
+step_size: Width of each distance bin in pixels.
+distance: Lowest and highest distance to bin, in pixels. Defaults to ``[-2000, 2000]``.
+by_sample: Return one histogram per sample and phenotype. Each phenotype has a row in every
+    bin of a sample, with a density of zero where it has no cells. The bins cover the
+    distances from the lowest up to, and excluding, the highest.
+min_area: Smallest tissue area in mm² that a bin of a ``by_sample`` histogram may cover. Bins
+    that cover less are left out, since a sliver of tissue gives an extreme density.
+"""
+interpd.params["distance_histogram_args"] = indent(
+    DISTANCE_HISTOGRAM_ARGS.strip(), "    "
+).lstrip()
