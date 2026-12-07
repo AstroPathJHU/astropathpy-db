@@ -47,8 +47,10 @@ class TumorDistanceProfiles(param.Parameterized):
             ``show_legend=False``.
         layout_cols: Number of plots in each row of the layout.
         groupby: Column that groups the patients, among the columns holding one value per
-            sample.
+            sample. ``response`` when the table holds it and none is given, otherwise the
+            first.
         value_col: Density summarized at each distance, among the numeric columns.
+            ``density`` when the table holds it and none is given, otherwise the first.
         phenotype: Phenotype of the profiles. The first in sorted order when not given.
         groups: Each group drawn. Every group is drawn when empty; choosing another
             ``groupby`` empties it.
@@ -80,22 +82,28 @@ class TumorDistanceProfiles(param.Parameterized):
     """
 
     REQUIRED_COLUMNS: ClassVar[tuple[str, ...]] = ("sampleid", "phenotype", "distance")
-    PROFILE_OPTS: ClassVar[Mapping[str, Any]] = MappingProxyType({
-        "width": 600,
-        "height": 300,
-        "legend_position": "top_right",
-        "show_legend": True,
-    })
-    LAYOUT_OPTS: ClassVar[Mapping[str, Any]] = MappingProxyType({
-        "width": 330,
-        "height": 250,
-        "show_legend": False,
-    })
+    PROFILE_OPTS: ClassVar[Mapping[str, Any]] = MappingProxyType(
+        {
+            "width": 600,
+            "height": 300,
+            "legend_position": "top_right",
+            "show_legend": True,
+        }
+    )
+    LAYOUT_OPTS: ClassVar[Mapping[str, Any]] = MappingProxyType(
+        {
+            "width": 330,
+            "height": 250,
+            "show_legend": False,
+        }
+    )
     BAND_ALPHA: ClassVar[float] = 0.2
-    BOUNDARY_OPTS: ClassVar[Mapping[str, Any]] = MappingProxyType({
-        "color": "gray",
-        "line_dash": "dashed",
-    })
+    BOUNDARY_OPTS: ClassVar[Mapping[str, Any]] = MappingProxyType(
+        {
+            "color": "gray",
+            "line_dash": "dashed",
+        }
+    )
 
     groupby = param.Selector(doc="Column that groups the patients.")
     value_col = param.Selector(doc="Density summarized at each distance.")
@@ -152,9 +160,12 @@ class TumorDistanceProfiles(param.Parameterized):
         self._layout_cols = layout_cols
         self._offer_choices()
         # the grouping goes first: choosing it offers its groups and empties the selection
-        self.groupby = selected.pop("groupby", "response")
-        first = next(iter(self.param.phenotype.objects), None)
-        self.param.update(**{"value_col": "density", "phenotype": first, **selected})
+        self.groupby = selected.pop("groupby", self._default("groupby", "response"))
+        defaults = {
+            "value_col": self._default("value_col", "density"),
+            "phenotype": self._default("phenotype"),
+        }
+        self.param.update(**{**defaults, **selected})
 
     def _offer_choices(self) -> None:
         """Fill each selector with the choices the table offers, refusing any other."""
@@ -173,6 +184,11 @@ class TumorDistanceProfiles(param.Parameterized):
         for name, objects in options:
             self.param[name].objects = objects
             self.param[name].check_on_set = True
+
+    def _default(self, name: str, preferred: str | None = None) -> Any:
+        """``preferred`` when selector ``name`` offers it, otherwise its first choice."""
+        objects = self.param[name].objects
+        return preferred if preferred in objects else next(iter(objects), None)
 
     @param.depends("groupby", watch=True)
     def _offer_groups(self) -> None:

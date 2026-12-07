@@ -102,6 +102,19 @@ class TestTumorDistanceProfiles:
         show_layout.value = True
         assert plots[1].visible
 
+    @pytest.mark.parametrize(
+        ("column", "selector", "expected"),
+        [("response", "groupby", "stage"), ("density", "value_col", "area")],
+        ids=["groupby", "value_col"],
+    )
+    def test_init_takes_first_choice_when_default_missing(
+        self, distance_table, column, selector, expected
+    ):
+        """Without ``response`` or ``density``, the first grouping or density is drawn."""
+        profiles = TumorDistanceProfiles(distance_table.drop(columns=column))
+
+        assert getattr(profiles, selector) == expected
+
     @pytest.mark.parametrize("column", ["sampleid", "phenotype", "distance"])
     def test_init_raises_when_column_missing(self, distance_table, column):
         """A table without a ``sampleid``, ``phenotype``, or ``distance`` column raises."""
