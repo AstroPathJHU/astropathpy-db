@@ -27,7 +27,11 @@ from astropathdb.logging.exceptions._database import (
     InvalidSQLFormatError,
     SampleImageNotFoundError,
 )
-from astropathdb.logging.exceptions._plotting import CountTableError, PlotExportError
+from astropathdb.logging.exceptions._plotting import (
+    CountTableError,
+    DistanceProfileError,
+    PlotExportError,
+)
 
 __all__ = (
     "AstroPathAuthenticationError",
@@ -46,6 +50,7 @@ __all__ = (
     "CasJobsRequestError",
     "CountTableError",
     "DatabaseNotValidError",
+    "DistanceProfileError",
     "InvalidCellFilterError",
     "InvalidPhenotypeFilterError",
     "InvalidPtypeFilterError",

@@ -279,6 +279,21 @@ class CellMeta(WsiMirrorBase):
     )
 
     @property
+    def marker_metadata(self) -> pd.DataFrame:
+        """A dataframe with the marker metadata for the current database.
+
+        The dataframe is built from the :attr:`~.CellMeta.exprmarkers` and
+        :attr:`~.CellMeta.exprphenotype` tables, and contains the following columns:
+            - target: the target name
+            - val: the value of the target
+            - phenotype: the phenotype name
+            - color: the color of the phenotype
+        """
+        return self.mergeconfig[
+            self.mergeconfig[APDBTCONST.BATCHID] == self.mergeconfig[APDBTCONST.BATCHID].min()
+        ]
+
+    @property
     def mixing_matrix(self) -> pd.DataFrame:
         """A ``layerx3`` matrix for converting images to rgb.
 
@@ -299,11 +314,9 @@ class CellMeta(WsiMirrorBase):
             The mixing matrix will default back to the database mixing matrix
             if the :attr:`~.SciBase.database` is updated.
         """
-        hexcolors_df = self.mergeconfig[
-            self.mergeconfig[APDBTCONST.BATCHID] == self.mergeconfig[APDBTCONST.BATCHID].min()
-        ]
-        #
-        return validate_dataframe_cmap(data_df=hexcolors_df, column_name=APDBTCONST.LAYER)
+        return validate_dataframe_cmap(
+            data_df=self.marker_metadata, column_name=APDBTCONST.LAYER
+        )
 
     @mixing_matrix.setter
     def mixing_matrix(self, value: str | Mapping[str, Any]) -> None:
@@ -389,12 +402,10 @@ class CellMeta(WsiMirrorBase):
         """
         if isinstance(ptype, str):
             raise TypeError(
-                " ".join(
-                    (
-                        f"ptype should be int or iterable not {type(ptype)}",
-                        "you may need ``get_ptype``",
-                    )
-                )
+                " ".join((
+                    f"ptype should be int or iterable not {type(ptype)}",
+                    "you may need ``get_ptype``",
+                ))
             )
         if isinstance(ptype, int):
             return self.phenotype.set_index(APDBTCONST.PTYPE).loc[ptype].phenotype
@@ -409,12 +420,10 @@ class CellMeta(WsiMirrorBase):
         """
         if isinstance(phenotype, int):
             raise TypeError(
-                " ".join(
-                    (
-                        "phenotype should be str or iterable not",
-                        f"{type(phenotype)} you may need ``get_phenotype``",
-                    )
-                )
+                " ".join((
+                    "phenotype should be str or iterable not",
+                    f"{type(phenotype)} you may need ``get_phenotype``",
+                ))
             )
         if not isinstance(phenotype, str) and isinstance(phenotype, Iterable):
             phenotype = list(phenotype)
@@ -429,12 +438,10 @@ class CellMeta(WsiMirrorBase):
         """
         if isinstance(phenotype, int):
             raise TypeError(
-                " ".join(
-                    (
-                        "phenotype should be str or iterable not",
-                        str(type(phenotype)),
-                    )
-                )
+                " ".join((
+                    "phenotype should be str or iterable not",
+                    str(type(phenotype)),
+                ))
             )
         if not isinstance(phenotype, str) and isinstance(phenotype, Iterable):
             phenotype = list(phenotype)
@@ -475,11 +482,7 @@ class WsiSchema(SciBase):
     """
 
     mirror_name = "WsiSchema"
-    mirrored_tables = (
-        "wsi_tables",
-        "wsi_procedures",
-        "wsi_functions",
-    )
+    mirrored_tables = ("wsi_tables", "wsi_procedures", "wsi_functions")
 
     def __init__(self, *args, **kwargs) -> None:
         super().__init__(*args, **kwargs)

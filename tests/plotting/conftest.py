@@ -1,4 +1,4 @@
-"""Hotspot AUC, density, survival, and count tables, and a sample to plot zooms into."""
+"""Hotspot AUC, density, survival, count, and distance tables, and a sample to zoom into."""
 
 import pandas as pd
 import pytest
@@ -53,6 +53,28 @@ def count_table():
         "area": [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0],
     }
     return pd.DataFrame(counts)
+
+
+@pytest.fixture
+def distance_table():
+    """CD8 and tumor densities of five samples in two bins; sample 3 lacks the outer bin."""
+    rows = [
+        (1, "Responder", "II", -12.5, 10, 300),
+        (1, "Responder", "II", 12.5, 100, 30),
+        (2, "Responder", "III", -12.5, 20, 600),
+        (2, "Responder", "III", 12.5, 200, 60),
+        (3, "Responder", "II", -12.5, 40, 900),
+        (4, "Non-Responder", "III", -12.5, 6, 400),
+        (4, "Non-Responder", "III", 12.5, 50, 40),
+        (5, None, "II", -12.5, 1, 1),
+        (5, None, "II", 12.5, 1, 1),
+    ]
+    samples = ["sampleid", "response", "stage", "distance"]
+    wide = pd.DataFrame(rows, columns=[*samples, "CD8", "Tumor"])
+    table = wide.melt(id_vars=samples, var_name="phenotype", value_name="density")
+    table["area"] = table["distance"].map({-12.5: 0.5, 12.5: 0.25})
+    table["cells"] = table["density"] * table["area"]
+    return table
 
 
 @pytest.fixture
