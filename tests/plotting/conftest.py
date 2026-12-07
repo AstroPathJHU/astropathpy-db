@@ -1,7 +1,15 @@
-"""Hotspot AUC, density, survival, and count tables shaped as their sources return them."""
+"""Hotspot AUC, density, survival, and count tables, and a sample to plot zooms into."""
 
 import pandas as pd
 import pytest
+from sidus.testing import (
+    AnnotationPolygonConfig,
+    CellPolygonConfig,
+    ImageConfig,
+    create_image,
+    create_polygons,
+)
+from spatialdata import SpatialData
 
 
 @pytest.fixture
@@ -45,3 +53,14 @@ def count_table():
         "area": [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0],
     }
     return pd.DataFrame(counts)
+
+
+@pytest.fixture
+def zoom_sample():
+    """Sample 546 with a 512 pixel image at three scales, annotations, and phenotyped cells."""
+    elements = {
+        "sampleid_546_image": create_image(ImageConfig(multiscale=True)),
+        "sampleid_546_annotations": create_polygons(AnnotationPolygonConfig(sampleid="546")),
+        "sampleid_546_cells_boundaries": create_polygons(CellPolygonConfig(sampleid="546")),
+    }
+    return SpatialData.init_from_elements(elements)
