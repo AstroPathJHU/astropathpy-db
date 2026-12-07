@@ -2,7 +2,7 @@
 date: 2026-12-07T02:45:00-05:00
 repos:
   - identifier: "AstroPathJHU/astropathpy-db"
-    sha: 64a7a0fef88f70eecdf6cfc9f7b598668ee183f9
+    sha: 2b82866f177e1904f8c5f78dddf9da134f562cc6
   - identifier: "AstroPathJHU/sidus"
     sha: cc6e81b4530b9c94bf977c8a9bb5e083fe6a5d24
 topic: "Cell-level Moran's I on AstroPath samples"
@@ -45,6 +45,9 @@ branch `prototype/cell-level-morans-i` under `prototypes/cell-level-morans-i/`; 
 below that starts with `probe_db/`, `probe_local/`, or `esda_bench/` is under that folder.
 The probes are throwaway code.
 
+Findings 12 to 14 and the image measurement of finding 4 were measured afterwards with
+inline read-only queries and one local simulation; no script was kept.
+
 "Measured" marks a check that was run. Every other statement was read from code or docs.
 
 ## Summary
@@ -67,6 +70,13 @@ A `scipy.sparse` computation written for the probe reproduces `esda` to 1e-12 on
 weights and ran sample 44 in under a minute with a peak of 4.4 GB. `sidus` holds no such
 code: its only spatial graph is a dense distance matrix inside the SpaGCN wrapper, and
 `sidus/analysis/spatial.py` is a docstring that names Moran's I.
+
+`neighborsdr` pairs every cell with the points of a uniform random field closer than 50
+pixels, so a cell's positive neighbors can be tested against its random neighbors with no
+simulation. That test measures the density of positive cells against uniform tissue. The
+labeling test, exact from `neighbors` alone, measures the mix of cells around a cell, which
+is the null of local Moran's I. On random labels over uneven cell density only the labeling
+test stays silent.
 
 A loaded sample already carries what a cell-level statistic needs in one table:
 coordinates in `obsm["spatial"]`, phenotype in `obs`, and marker expression in `X`.
@@ -212,6 +222,11 @@ succeeded (`probe_local/dl44.py`).
   - `obs`: `ptype`, `exprphenotype`, `tdist`, `sampleid`, `region`, `batchid`.
   - `obsm["spatial"]`: `[py, px]`, in that order
     (`src/astropathdb/shared/_constants/apconst.py:60`; `sidus/utils/_tables.py:490`).
+- Measured on sample 27: the points element and `obsm["spatial"]` are transposed against
+  the image. `sampleid_27_image` is 13,056 wide (`x`) and 11,520 tall (`y`) at `scale0`
+  with an identity transform. `celltag.px` runs from 1,530 to 13,040 and `py` from 2,067
+  to 9,679. `sampleid_27_cells_points` holds `x` from 2,067 to 9,679 and `y` from 1,530 to
+  13,040 (`load_sample.py:218-228` renames `py` to `x`).
 - `cells_positions=True` creates a shapes element from the `pos` geometry of `celltag`
   with `radius = 5` and an identity transform to `global` (`:194-199`).
 - `cellid`, as a string, links the table to the shapes.
@@ -390,6 +405,73 @@ Measured (`probe_local/values_E.csv`), global I, binary row-standardized weights
   toctree and in a grid of `:ref:` labels. Each notebook opens with a raw RST label cell.
 - `pl.ensure_backend` is used nowhere on `moran`. The `docs-cleanup` notebook calls it.
 
+### 12. `neighborsdr` pairs every cell with the random points closer than 50 pixels
+
+Measured on `apmifwsi001_DR2`, sample 27, in 21.3 s (each query 1 to 7 s):
+
+| Table | Rows | What a row is |
+|---|---|---|
+| `randomcell` | 51,854 | one random point: `cellid, hpfid, px, py, pos, tdist, rdist` |
+| `neighborsdr` | 736,663 | one cell `c1` and one random point `c2`, stored once |
+| `neighborsrr` | 597,060 | two random points, stored in both directions |
+
+- The random field is uniform over the good tissue: 5,971 points per mm² of
+  `samplestats.goodtissuearea` (8.683632 mm²), and 87.9% of the points have `tdist <= 0`
+  where tumor is 88.0% of that area. `rdist` is 32768 in every row.
+- Random ids and cell ids share one range (random 27000800011 to 27008001992, cells
+  27000800004 to 27008001400), so `neighborsdr.c2` joins `randomcell` and never `celltag`.
+- In `neighborsdr`, `c1` is always a `celltag` cell (63,555 of 63,556 appear) and `ptype1`
+  and `pexp1` equal its `celltag` values in every row. `dist` runs from 0.04 to 49.999979
+  pixels and equals the `px`, `py` distance to 7e-15.
+- A cell has 11.59 random neighbors on average (1 to 27) and 16.59 cell neighbors.
+- `neighbors`, `neighborsdr`, `neighborsrr`, and `randomcell` also exist in `wsi01`,
+  `wsi02`, and `apmifwsi011_DR3` (`sys.tables`).
+
+### 13. The random-field test follows cell density; the labeling test does not
+
+Two exact tests exist for a 0/1 value with `s` positive neighbors among `k`, `R` random
+neighbors, `N1` positive cells, `n` cells, and `N_R` random points:
+
+- Labeling: `s` is hypergeometric with population `n - 1`, `N1 - x` successes, `k` draws.
+  It is the distribution a conditional permutation of the values samples.
+- Random field: `s` given `s + R` is hypergeometric with population `(N1 - x) + N_R`,
+  `N1 - x` successes, `s + R` draws.
+
+Measured by simulation: 63,556 cells, 51,854 uniform random points, a radius giving 11.6
+random neighbors, values assigned at random so that no cell is truly significant, two-sided
+p, Benjamini-Hochberg at 0.05. Share of cells labelled:
+
+| Cell density | Neighbors / uniform expectation | Positive 10% | 50% | 90% | Labeling test |
+|---|---|---|---|---|---|
+| Uniform | 1.00 | 0% | 0% | not run | 0% |
+| Linear gradient | 1.34 | 0.04% | 0.40% | not run | 0% |
+| 2.2x over 10% of the area | 1.15 | 0% | 1.25% | 3.23% | 0% |
+| 2.5x over 25% of the area | 1.74 | 0.84% | 30.91% | 44.96% | 0% |
+| 4x over 10% of the area | 1.97 | 13.14% | 38.91% | 42.43% | 0% |
+
+Sample 27 has 1.17 times the cell neighbors a uniform spread of its cells would give
+(16.59 against 63,556 / 51,854 x 11.59).
+
+### 14. Intensities are never negative, and most samples exceed 250,000 cells
+
+Measured on `apmifwsi001_DR2`:
+
+- `cellmeta.expression_columns` and `expression_targets` pair `cmembrane520` with PDL1,
+  `cmembrane540` with CD8, `cnucleus570` with FoxP3, `centirecell620` with Tumor,
+  `cmembrane650` with PD1, and `centirecell690` with CD163.
+- In samples 5, 27, and 44 no intensity is negative and the minimum is 0 in most columns,
+  so `log` is undefined for some cells and `log(1 + x)` for none.
+- Samples 5 and 27 hold no NULL intensity. Sample 44 holds 5 cells with NULL
+  `cmembrane520`, `cmembrane540`, and `cmembrane650`, which is why Moran's I of
+  `log1p(cmembrane540)` came back NaN for that sample in the local probe.
+- 53 samples hold 30,791,309 cells, from 44,390 (sample 71) to 2,724,135 (sample 44); 31
+  exceed 250,000 cells and 10 exceed one million. `pscale` is 2.005073 in all of them.
+- `clinical.response` is `Responder` for 34 samples and `Non-Responder` for 19. The
+  `clinical` table of the other databases has other columns and no `response`
+  (`docs/database_schema/defs/yml/database_columns.yml`).
+- The smallest samples elsewhere: `wsi02` sample 104 (2,877 cells), `apmifwsi011_DR3`
+  sample 669 (3,738), `wsi01` sample 41 (8,244).
+
 ## Code References
 
 Key files, not exhaustive.
@@ -432,8 +514,7 @@ celltag (cellid, px, py, ptype, expression)        neighbors (c1, c2, dist < 50 
 
 ## Open Questions
 
-- What the random points of `neighborsdr` and `neighborsrr` are, and what
-  `contactneighbors` holds.
+- What `contactneighbors` holds.
 - Whether `r <= k` in `neighbors` reproduces k nearest neighbors. Not run.
 - Whether the sums `S1` and `S2` for analytic inference run in T-SQL inside the queue
   limit. Not run.
@@ -441,10 +522,9 @@ celltag (cellid, px, py, ptype, expression)        neighbors (c1, c2, dist < 50 
   them. The repo states neither.
 - Whether `neighbors` is indexed on `sampleid`: `select top 8 ... where sampleid = 27` took
   27 s.
-- Which marker `cmembrane540` measures. The probe inferred CD8 from its means (16.3 in CD8
-  cells, 0.21 in tumor cells) and did not read `cellmeta.expression_targets`.
-- Why Moran's I of `log1p(cmembrane540)` came back NaN for sample 44.
 - Which geometry `radius = 5` gives the cell positions.
 - Whether `pl.scatter_plot` can take spatial coordinates as its basis.
 - Why `Moran_Local` on 14 cores was slower at 600,000 cells than at 1,000,000.
 - The SQL of finding 2 was compared with SciPy for sample 27 at 15 µm only.
+- How long one pass over `neighbors` takes for a sample of a million cells or more.
+- Whether real tissue moves the random-field test as the simulated dense patch does.
