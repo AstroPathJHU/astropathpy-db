@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-import astropathdb.analysis.spatial.morans_i as morans_i_module
+import astropathdb.analysis.spatial.moran_i as moran_i_module
 from astropathdb.analysis import get_local_morans_i, get_morans_i, label_local_morans_i
 from astropathdb.logging.exceptions import MoransIInputError
 
@@ -56,7 +56,7 @@ class TestGetMoransI:
 
     def test_intensity_sums_chunks_when_neighbors_lack_value(self, astrodb_wsi02, mocker):
         """Over 500-cell chunks, a neighbor with no intensity counts for no cell."""
-        mocker.patch.object(morans_i_module, "_CHUNK_CELLS", 500)
+        mocker.patch.object(moran_i_module, "_CHUNK_CELLS", 500)
 
         out = get_morans_i(astrodb=astrodb_wsi02, sampleid=104, value="intensity", distance=15)
 
@@ -101,7 +101,7 @@ class TestGetLocalMoransI:
     @pytest.fixture(autouse=True)
     def setup(self, mocker):
         """Split the sample into 500-cell chunks, so neighbors cross chunk boundaries."""
-        mocker.patch.object(morans_i_module, "_CHUNK_CELLS", 500)
+        mocker.patch.object(moran_i_module, "_CHUNK_CELLS", 500)
 
     def test_positivity_matches_kdtree_reference_when_every_pair(self, astrodb_wsi02):
         """Statistics, quadrants, both tests, and named cells match a k-d tree."""
