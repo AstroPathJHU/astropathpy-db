@@ -82,22 +82,28 @@ class TumorDistanceProfiles(param.Parameterized):
     """
 
     REQUIRED_COLUMNS: ClassVar[tuple[str, ...]] = ("sampleid", "phenotype", "distance")
-    PROFILE_OPTS: ClassVar[Mapping[str, Any]] = MappingProxyType({
-        "width": 600,
-        "height": 300,
-        "legend_position": "top_right",
-        "show_legend": True,
-    })
-    LAYOUT_OPTS: ClassVar[Mapping[str, Any]] = MappingProxyType({
-        "width": 330,
-        "height": 250,
-        "show_legend": False,
-    })
+    PROFILE_OPTS: ClassVar[Mapping[str, Any]] = MappingProxyType(
+        {
+            "width": 600,
+            "height": 300,
+            "legend_position": "top_right",
+            "show_legend": True,
+        }
+    )
+    LAYOUT_OPTS: ClassVar[Mapping[str, Any]] = MappingProxyType(
+        {
+            "width": 330,
+            "height": 250,
+            "show_legend": False,
+        }
+    )
     BAND_ALPHA: ClassVar[float] = 0.2
-    BOUNDARY_OPTS: ClassVar[Mapping[str, Any]] = MappingProxyType({
-        "color": "gray",
-        "line_dash": "dashed",
-    })
+    BOUNDARY_OPTS: ClassVar[Mapping[str, Any]] = MappingProxyType(
+        {
+            "color": "gray",
+            "line_dash": "dashed",
+        }
+    )
 
     groupby = param.Selector(doc="Column that groups the patients.")
     value_col = param.Selector(doc="Density summarized at each distance.")

@@ -76,7 +76,7 @@ class APDBTCONST:
 class APDCONST:
     """Data constants for :class:`.AstroSample` keys."""
 
-    CELL_ELEMENTS: tuple[str, ...] = (
+    CELL_ELEMENTS: ClassVar[tuple[str, ...]] = (
         SIDUSCONST.CELLS_BOUNDARIES,
         SIDUSCONST.CELLS_POSITIONS,
         SIDUSCONST.CELLS_TABLE,
