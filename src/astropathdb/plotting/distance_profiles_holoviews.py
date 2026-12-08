@@ -36,6 +36,8 @@ class TumorDistanceProfiles(param.Parameterized):
             grouping, and a numeric column per density, such as the ``by_sample`` table of
             :func:`~.get_distance_histogram` joined to the response of each sample. Samples
             without a group are left out.
+        groupby: Column that groups the patients, among the columns holding one value per
+            sample. Each of its values in the table is a group.
         colors: Color of each group, in the order the groups are drawn. A group left out is
             drawn after those listed, in an unused color of a colorblind-safe palette.
         profile_opts: Options of ``holoviews.Overlay`` that replace the defaults
@@ -46,9 +48,6 @@ class TumorDistanceProfiles(param.Parameterized):
             ``profile_opts`` and the defaults ``width=330``, ``height=250``, and
             ``show_legend=False``.
         layout_cols: Number of plots in each row of the layout.
-        groupby: Column that groups the patients, among the columns holding one value per
-            sample. ``response`` when the table holds it and none is given, otherwise the
-            first.
         value_col: Density summarized at each distance, among the numeric columns.
             ``density`` when the table holds it and none is given, otherwise the first.
         phenotype: Phenotype of the profiles. The first in sorted order when not given.
@@ -70,6 +69,7 @@ class TumorDistanceProfiles(param.Parameterized):
 
             profiles = TumorDistanceProfiles(
                 densities,
+                groupby="response",
                 colors={"Responder": "#0072B2", "Non-Responder": "#D55E00"},
                 profile_opts={"ylabel": "cells per mm²"},
                 phenotype="CD8",
@@ -82,28 +82,22 @@ class TumorDistanceProfiles(param.Parameterized):
     """
 
     REQUIRED_COLUMNS: ClassVar[tuple[str, ...]] = ("sampleid", "phenotype", "distance")
-    PROFILE_OPTS: ClassVar[Mapping[str, Any]] = MappingProxyType(
-        {
-            "width": 600,
-            "height": 300,
-            "legend_position": "top_right",
-            "show_legend": True,
-        }
-    )
-    LAYOUT_OPTS: ClassVar[Mapping[str, Any]] = MappingProxyType(
-        {
-            "width": 330,
-            "height": 250,
-            "show_legend": False,
-        }
-    )
+    PROFILE_OPTS: ClassVar[Mapping[str, Any]] = MappingProxyType({
+        "width": 600,
+        "height": 300,
+        "legend_position": "top_right",
+        "show_legend": True,
+    })
+    LAYOUT_OPTS: ClassVar[Mapping[str, Any]] = MappingProxyType({
+        "width": 330,
+        "height": 250,
+        "show_legend": False,
+    })
     BAND_ALPHA: ClassVar[float] = 0.2
-    BOUNDARY_OPTS: ClassVar[Mapping[str, Any]] = MappingProxyType(
-        {
-            "color": "gray",
-            "line_dash": "dashed",
-        }
-    )
+    BOUNDARY_OPTS: ClassVar[Mapping[str, Any]] = MappingProxyType({
+        "color": "gray",
+        "line_dash": "dashed",
+    })
 
     groupby = param.Selector(doc="Column that groups the patients.")
     value_col = param.Selector(doc="Density summarized at each distance.")
@@ -127,6 +121,7 @@ class TumorDistanceProfiles(param.Parameterized):
     def __init__(
         self,
         density_table: pd.DataFrame,
+        groupby: str,
         colors: Mapping[Hashable, str] | None = None,
         profile_opts: Mapping[str, Any] = MappingProxyType({}),
         layout_opts: Mapping[str, Any] = MappingProxyType({}),
@@ -137,7 +132,6 @@ class TumorDistanceProfiles(param.Parameterized):
         selected = {
             name: params.pop(name)
             for name in (
-                "groupby",
                 "value_col",
                 "phenotype",
                 "groups",
@@ -160,7 +154,7 @@ class TumorDistanceProfiles(param.Parameterized):
         self._layout_cols = layout_cols
         self._offer_choices()
         # the grouping goes first: choosing it offers its groups and empties the selection
-        self.groupby = selected.pop("groupby", self._default("groupby", "response"))
+        self.groupby = groupby
         defaults = {
             "value_col": self._default("value_col", "density"),
             "phenotype": self._default("phenotype"),

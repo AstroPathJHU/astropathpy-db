@@ -15,7 +15,7 @@ class TestTumorDistanceProfiles:
         """Responders are colored blue and drawn before non-responders."""
         # pylint: disable=attribute-defined-outside-init
         self.colors = {"Responder": "#0072B2", "Non-Responder": "#D55E00"}
-        self.profiles = TumorDistanceProfiles(distance_table, colors=self.colors)
+        self.profiles = TumorDistanceProfiles(distance_table, "response", colors=self.colors)
 
     def test_profiles_summarize_each_group_when_none_selected(self):
         """Each group's samples give a median curve and an interquartile band per distance."""
@@ -50,6 +50,7 @@ class TestTumorDistanceProfiles:
         self, distance_table, selection, first, medians, lows
     ):
         """Chosen patients, grouping, groups, density, or band redraw the first profile."""
+        selection = {"groupby": "response", **selection}
         profiles = TumorDistanceProfiles(distance_table, colors=self.colors, **selection)
 
         overlay = profiles.profiles()
@@ -61,9 +62,8 @@ class TestTumorDistanceProfiles:
 
     def test_opts_replace_defaults_when_given(self, distance_table):
         """An option given replaces its default in the profiles or the layout, not the rest."""
-        profiles = TumorDistanceProfiles(
-            distance_table, profile_opts={"width": 500}, layout_opts={"height": 200}
-        )
+        opts = {"profile_opts": {"width": 500}, "layout_opts": {"height": 200}}
+        profiles = TumorDistanceProfiles(distance_table, "response", **opts)
 
         opts = profiles.profiles().opts.get().kwargs
         assert (opts["width"], opts["height"]) == (500, 300)
@@ -102,24 +102,17 @@ class TestTumorDistanceProfiles:
         show_layout.value = True
         assert plots[1].visible
 
-    @pytest.mark.parametrize(
-        ("column", "selector", "expected"),
-        [("response", "groupby", "stage"), ("density", "value_col", "area")],
-        ids=["groupby", "value_col"],
-    )
-    def test_init_takes_first_choice_when_default_missing(
-        self, distance_table, column, selector, expected
-    ):
-        """Without ``response`` or ``density``, the first grouping or density is drawn."""
-        profiles = TumorDistanceProfiles(distance_table.drop(columns=column))
+    def test_init_takes_first_density_when_density_missing(self, distance_table):
+        """Without a ``density`` column, the first numeric column is summarized."""
+        profiles = TumorDistanceProfiles(distance_table.drop(columns="density"), "response")
 
-        assert getattr(profiles, selector) == expected
+        assert profiles.value_col == "area"
 
     @pytest.mark.parametrize("column", ["sampleid", "phenotype", "distance"])
     def test_init_raises_when_column_missing(self, distance_table, column):
         """A table without a ``sampleid``, ``phenotype``, or ``distance`` column raises."""
         with pytest.raises(DistanceProfileError, match="lacks the columns"):
-            TumorDistanceProfiles(distance_table.drop(columns=column))
+            TumorDistanceProfiles(distance_table.drop(columns=column), "response")
 
     @pytest.mark.parametrize(
         "selection",
@@ -129,4 +122,4 @@ class TestTumorDistanceProfiles:
     def test_init_raises_when_choice_outside_table(self, distance_table, selection):
         """A grouping, phenotype, or group the table does not offer raises."""
         with pytest.raises(ValueError, match="does not accept"):
-            TumorDistanceProfiles(distance_table, **selection)
+            TumorDistanceProfiles(distance_table, **{"groupby": "response", **selection})

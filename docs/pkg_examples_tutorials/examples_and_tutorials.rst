@@ -79,6 +79,7 @@ Metrics
 .. list-table::
 
    * - :ref:`densities_example` +
+   * - :ref:`densities_example` +
    * - :ref:`expression_histograms_example` +
    * - :ref:`tumor_distance_example` +
    * - :ref:`xy_expressions_example` +
@@ -87,66 +88,30 @@ Metrics
    :hidden:
    :caption: Metrics
 
+   metrics/astropath
    metrics/densities
    metrics/expression_histograms
    metrics/tumor_distance
    metrics/xy_expressions
 
-Geostatistics
-^^^^^^^^^^^^^^^^^^
-
-.. list-table::
-
-   * - :ref:`g_function_example` *
-   * - :ref:`k_function_example` *
-   * - :ref:`kriging_example` *
-   * - :ref:`variograms_example` *
-
-.. toctree::
-   :hidden:
-   :caption: Geostatistics
-
-   geostatistics/g_function
-   geostatistics/k_function
-   geostatistics/kriging
-   geostatistics/variograms
 
 Spatial Clustering
 ^^^^^^^^^^^^^^^^^^
 
 .. list-table::
 
-   * - :ref:`spatial_heatmaps_example` +
    * - :ref:`quantized_grid_example` +
-   * - :ref:`cd8_hotspots_lag3_survival_example` +
    * - :ref:`cd8_hotspots_survival_example` +
    * - :ref:`morans_i_example` +
-   * - :ref:`scan_statistics_example` *
-   * - :ref:`donut_analysis_example` +
+   * - :ref:`donut_analysis_example`
+   * - :ref:`normal_umap_example`
 
 .. toctree::
    :hidden:
    :caption: Spatial Clustering
 
-   spatial_clustering/spatial_heatmaps
    spatial_clustering/quantized_grid
-   spatial_clustering/cd8_hotspots_lag3_survival
    spatial_clustering/cd8_hotspots_survival
-   spatial_clustering/morans_i
-   spatial_clustering/scan_statistics
+   spatial_clustering/morans_i_v1
    spatial_clustering/donut_analysis
-
-Data Clustering Approaches
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-.. list-table::
-
-   * - :ref:`normal_umap_example` *
-   * - :ref:`spatial_features_umap_example` *
-
-.. toctree::
-   :hidden:
-   :caption: Data Clustering Approaches
-
    data_clustering_approaches/normal_umap
-   data_clustering_approaches/spatial_features_umap

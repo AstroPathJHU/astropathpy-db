@@ -9,7 +9,7 @@ from astropathdb import analysis as al
 
 
 def test_cell_densities(astrodb_wsi01):
-    """Test that the image can be cropped and a scale can be specified."""
+    """Densities follow each filter, and a sampleid filter needs no table name."""
     data = al.get_cell_densities(astrodb=astrodb_wsi01)
     assert data.shape == (427, 5)
     #
@@ -20,6 +20,8 @@ def test_cell_densities(astrodb_wsi01):
         astrodb=astrodb_wsi01,
         sampleid={"sampleid": (1, 2), "table_name": "celltag"},
     )
+    assert data.shape == (12, 5)
+    data = al.get_cell_densities(astrodb=astrodb_wsi01, sampleid={"sampleid": (1, 2)})
     assert data.shape == (12, 5)
     #
     data = al.get_cell_densities(
@@ -39,7 +41,7 @@ def test_cell_densities(astrodb_wsi01):
 
 
 def test_xy_expressions(astrodb_wsi01):
-    """Test that the image can be cropped and a scale can be specified."""
+    """The xy expressions of a sample, and an opal outside the expression columns raises."""
     data = al.get_xy_expression(
         astrodb=astrodb_wsi01,
         xopal="cmembrane540",
@@ -48,6 +50,9 @@ def test_xy_expressions(astrodb_wsi01):
         sampleid={"sampleid": 1},
     )
     assert data.shape == (1031, 2)
+    #
+    with pytest.raises(ValueError, match="opal input cmembrane780 is not valid"):
+        al.get_xy_expression(astrodb=astrodb_wsi01, xopal="cmembrane780")
 
 
 def test_expression_histograms(astrodb_wsi01):
@@ -132,5 +137,5 @@ def test_expression_histogram_from_sdata_validates_the_opal():
     default = al.get_expression_histogram(sdata=sdata, table_name="sampleid_19_mIF")
     assert not default.equals(suffix)
     #
-    with pytest.raises(ValueError, match=r"opal input .* is not valid"):
+    with pytest.raises(ValueError, match="opal input nothing is not valid"):
         al.get_expression_histogram(sdata=sdata, table_name="sampleid_19_mIF", opal="nothing")

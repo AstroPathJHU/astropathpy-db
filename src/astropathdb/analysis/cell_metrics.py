@@ -49,7 +49,7 @@ class CellCounts(AnalysisBase):
             "totalcells as totalcells",
         ]
         query = self.astrodb.load_query_init(
-            *columns, table_name="celltag", **self._data_filters
+            *columns, table_name="celltag", **self._qualified_filters("celltag")
         )
         #
         t1 = self._build_all_cell_counts_query()
@@ -94,7 +94,7 @@ class CellDensities(AnalysisBase):
             "area as area",
         ]
         query = self.astrodb.load_query_init(
-            *columns, table_name="celltag", **self._data_filters
+            *columns, table_name="celltag", **self._qualified_filters("celltag")
         )
         #
         a = self._build_area_query()
@@ -115,12 +115,8 @@ class XYExpressions(AnalysisBase):
         self, *args, xopal: str = "cmembrane520", yopal: str = "cmembrane540", **kwargs
     ) -> None:
         super().__init__(*args, **kwargs)
-        self._xopal = self._validate_opal_input(
-            xopal, self.astrodb.cellmeta.expression_columns
-        )
-        self._yopal = self._validate_opal_input(
-            yopal, self.astrodb.cellmeta.expression_columns
-        )
+        self._xopal = self._validate_opal_input(xopal)
+        self._yopal = self._validate_opal_input(yopal)
 
     def build_and_run_query(self) -> None:
         """Build and run the query."""

@@ -107,15 +107,8 @@ class LoadDBSession(SciBase):
         self._primary_key = self.__get_primary_key()
         class_attrs = self.__define_generic_table_columns()
         #
-        setattr(
-            self,
-            table_name,
-            type(
-                self._table_name.capitalize(),
-                (declarative_base(),),
-                class_attrs,
-            ),
-        )
+        data = type(self._table_name.capitalize(), (declarative_base(),), class_attrs)
+        setattr(self, table_name, data)
 
     #
     def __get_columns_and_primary_keys(self) -> pd.DataFrame:
@@ -341,50 +334,8 @@ class CellMeta(WsiMirrorBase):
         #
         self.set_ptype_colors()
 
-    def set_ptype_colors(self) -> None:
-        """Set the ptype colors to the mixing matrix colors."""
-        filtered_config = self._filtered_mergeconfig
-        filtered_config["phenotype"] = filtered_config["target"]
-        filtered_config.loc[filtered_config["imageqa"] == "Tumor", "phenotype"] = "Tumor"
-        filtered_config.loc[filtered_config["phenotype"] == "DNA", "phenotype"] = "Other"
-        cmap = self.phenotype["phenotype"].map(filtered_config.set_index("phenotype")["color"])
-        self.phenotype["color"] = cmap.fillna(self.phenotype["color"].str[:-2])
-        self.phenotype["color"] = self.phenotype["color"] + "FF"
-
     @property
-    def expression_columns(self) -> list:
-        """Get the target expression column names from mergeconfig for celltag."""
-        filtered_mergeconfig = self._filtered_mergeconfig
-        is_numeric = filtered_mergeconfig["opal"].str.isdecimal()
-        filtered_mergeconfig = filtered_mergeconfig[is_numeric]
-
-        def merge_and_clean(compartment: str, opal: str) -> str:
-            merged = f"c{compartment}{opal}"
-            cleaned = "".join(e for e in merged if e.isalnum())
-            return cleaned.lower()
-
-        return filtered_mergeconfig.apply(
-            lambda row: merge_and_clean(row["compartment"], row["opal"]), axis=1
-        ).tolist()
-
-    @property
-    def expression_targets(self) -> list:
-        """Get the target expression column names from mergeconfig for celltag."""
-        filtered_mergeconfig = self._filtered_mergeconfig
-        is_numeric = filtered_mergeconfig["opal"].str.isdecimal()
-        filtered_mergeconfig = filtered_mergeconfig[is_numeric]
-
-        def merge_and_clean(target: str, image_qa: str) -> str:
-            if image_qa == "Tumor":
-                return image_qa
-            return target
-
-        return filtered_mergeconfig.apply(
-            lambda row: merge_and_clean(row["target"], row["imageqa"]), axis=1
-        ).tolist()
-
-    @property
-    def _filtered_mergeconfig(self) -> pd.DataFrame:
+    def _filtered_config(self) -> pd.DataFrame:
         return self.mergeconfig[
             (
                 self.mergeconfig[APDBTCONST.BATCHID]
@@ -394,6 +345,46 @@ class CellMeta(WsiMirrorBase):
             # & (self.mergeconfig["opal"] != "DAPI")
         ].copy()
 
+    @property
+    def _expression_rows(self) -> pd.DataFrame:
+        """The filtered config rows with a celltag expression column, minus the membrane stain."""
+        config = self._filtered_config
+        return config[config["opal"].str.isdecimal() & (config["imageqa"] != "Membrane")]
+
+    @property
+    def expression_columns(self) -> list:
+        """Get the target expression column names from mergeconfig for celltag."""
+
+        def merge_and_clean(compartment: str, opal: str) -> str:
+            return "".join(e for e in f"c{compartment}{opal}" if e.isalnum()).lower()
+
+        return self._expression_rows.apply(
+            lambda row: merge_and_clean(row["compartment"], row["opal"]), axis=1
+        ).tolist()
+
+    @property
+    def expression_targets(self) -> list:
+        """Get the target expression column names from mergeconfig for celltag."""
+
+        def merge_and_clean(target: str, image_qa: str) -> str:
+            return image_qa if image_qa == "Tumor" else target
+
+        return self._expression_rows.apply(
+            lambda row: merge_and_clean(row["target"], row["imageqa"]), axis=1
+        ).tolist()
+
+    def set_ptype_colors(self) -> None:
+        """Set the ptype colors to the mixing matrix colors."""
+        config = self._filtered_config
+        config["phenotype"] = config["target"]
+        config.loc[config["imageqa"] == "Tumor", "phenotype"] = "Tumor"
+        config.loc[config["phenotype"] == "DNA", "phenotype"] = "Other"
+        #
+        cmap = self.phenotype["phenotype"].map(config.set_index("phenotype")["color"])
+        #
+        self.phenotype["color"] = cmap.fillna(self.phenotype["color"].str[:-2])
+        self.phenotype["color"] = self.phenotype["color"] + "FF"
+
     def get_phenotype(self, ptype: int | Sequence[int]) -> str | list:
         """Select the phenotype string from ptype.
 
@@ -401,12 +392,10 @@ class CellMeta(WsiMirrorBase):
             ptype: A ptype or list of ptypes.
         """
         if isinstance(ptype, str):
-            raise TypeError(
-                " ".join((
-                    f"ptype should be int or iterable not {type(ptype)}",
-                    "you may need ``get_ptype``",
-                ))
+            msg = (
+                f"ptype should be int or iterable not {type(ptype)} you may need ``get_ptype``"
             )
+            raise TypeError(msg)
         if isinstance(ptype, int):
             return self.phenotype.set_index(APDBTCONST.PTYPE).loc[ptype].phenotype
         ptype = list(ptype)
@@ -419,12 +408,11 @@ class CellMeta(WsiMirrorBase):
             phenotype: A phenotype or list of phenotypes
         """
         if isinstance(phenotype, int):
-            raise TypeError(
-                " ".join((
-                    "phenotype should be str or iterable not",
-                    f"{type(phenotype)} you may need ``get_phenotype``",
-                ))
+            msg = (
+                "ptype should be str or iterable not an integer, got "
+                f"{phenotype} you may need ``get_phenotype``"
             )
+            raise TypeError(msg)
         if not isinstance(phenotype, str) and isinstance(phenotype, Iterable):
             phenotype = list(phenotype)
         ptypes = self.phenotype.set_index(APDBTCONST.PHENOTYPE).loc[phenotype].ptype.tolist()
@@ -437,12 +425,11 @@ class CellMeta(WsiMirrorBase):
             phenotype: A phenotype or list of phenotypes
         """
         if isinstance(phenotype, int):
-            raise TypeError(
-                " ".join((
-                    "phenotype should be str or iterable not",
-                    str(type(phenotype)),
-                ))
+            msg = (
+                "exprptype values should be selected from their string names not"
+                f"as an integer, got {phenotype}"
             )
+            raise TypeError(msg)
         if not isinstance(phenotype, str) and isinstance(phenotype, Iterable):
             phenotype = list(phenotype)
         return self.exprmarkers.set_index(APDBTCONST.TARGET).loc[phenotype].val.sum()
