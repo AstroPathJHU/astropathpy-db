@@ -14,9 +14,9 @@ from sidus.tools import col
 from sidus.tools.elements import image, shape
 from spatialdata import SpatialData
 
-from astropathdb.analysis import add_buffered_area
 from astropathdb.logging.exceptions import DistanceProfileError
 from astropathdb.plotting._colors import group_colors
+from astropathdb.tools import add_buffered_area
 
 
 class TumorDistanceProfiles(param.Parameterized):

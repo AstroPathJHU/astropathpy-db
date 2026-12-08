@@ -241,6 +241,8 @@ ignore-decorators = ["astropathdb.shared._docs._docstring.interpd"]
 
 [tool.ruff.lint.per-file-ignores]
 "src/astropathdb/__init__.py" = ["I001"]
+# Statements interpolate only integers, floats and SQL built from the panel tables.
+"src/astropathdb/analysis/spatial/morans_i.py" = ["S608"]
 
 "tests/*" = ["S101", "PLR2004", "SLF001", "ANN"]
 "tests/conftest.py" = ["E402"]

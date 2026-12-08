@@ -58,6 +58,8 @@ class APDBTCONST:
     TDIST: ClassVar[str] = "tdist"
     #
     CELL_POSITIONS: ClassVar[list[str]] = ["py", "px"]
+    # ``dbo.neighbors`` stores the cell pairs closer than this many pixels.
+    NEIGHBOR_CAP_PIXELS: ClassVar[int] = 50
     #
     CELLTAG_SAMPLEID: ClassVar[str] = "celltag.sampleid"
     CELLTAG_CELLID: ClassVar[str] = "celltag.cellid"
