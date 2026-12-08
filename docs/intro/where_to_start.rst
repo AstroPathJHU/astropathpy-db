@@ -57,7 +57,7 @@ first query.
       Learn how to install the package.
 
    .. grid-item-card:: :material-outlined:`schema;2em;sd-text-info` Schema
-      :link: ../database_schema/database_schema
+      :link: ../database_schema/_generated/database_schema
       :link-type: doc
 
       A complete database schema for the
