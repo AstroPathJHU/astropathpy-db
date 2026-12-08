@@ -311,7 +311,9 @@ dependencies = [
     { name = "certifi" },
     { name = "esda" },
     { name = "geoalchemy2" },
+    { name = "holoviews" },
     { name = "libpysal" },
+    { name = "panel" },
     { name = "python-dotenv" },
     { name = "sciserver" },
     { name = "segment-anything" },
@@ -411,6 +413,7 @@ requires-dist = [
     { name = "certifi", specifier = ">=2023.7.22" },
     { name = "esda", specifier = ">=2.10.0" },
     { name = "geoalchemy2", specifier = ">=0.18.0" },
+    { name = "holoviews", specifier = ">=1.23.0" },
     { name = "ipykernel", marker = "extra == 'jupyter'", specifier = ">=6.29.0" },
     { name = "ipython", marker = "extra == 'jupyter'", specifier = ">=8.6.0" },
     { name = "jupyter", marker = "extra == 'jupyter'", specifier = ">=1.1.1" },
@@ -418,6 +421,7 @@ requires-dist = [
     { name = "keyring", marker = "extra == 'keyring'", specifier = ">=22.4.0" },
     { name = "libpysal", specifier = ">=4.12.0" },
     { name = "numexpr", marker = "extra == 'sciserver'", specifier = ">=2.11.0" },
+    { name = "panel", specifier = ">=1.9" },
     { name = "python-dotenv", specifier = ">=0.21.0" },
     { name = "sciserver", git = "https://github.com/sciserver/SciScript-Python.git/?subdirectory=py3" },
     { name = "segment-anything", specifier = ">=1.0" },
@@ -4754,8 +4758,8 @@ wheels = [
 
 [[package]]
 name = "sidus"
-version = "0.1.dev878+g48eb520f2"
-source = { git = "https://github.com/AstroPathJHU/sidus.git?rev=main#48eb520f2cac022cef5b21642155ecb96bfd84fb" }
+version = "0.1.dev888+gfe5ab2256"
+source = { git = "https://github.com/AstroPathJHU/sidus.git?rev=main#fe5ab2256cd0f79890d48936eb48a1c5f355c4b9" }
 dependencies = [
     { name = "anndata" },
     { name = "awkward" },

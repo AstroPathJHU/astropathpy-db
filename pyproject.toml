@@ -20,7 +20,9 @@ dependencies = [
     "certifi >= 2023.7.22",
     "esda >= 2.10.0",
     "geoalchemy2 >= 0.18.0",
+    "holoviews >= 1.23.0",
     "libpysal >= 4.12.0",
+    "panel >= 1.9",
     "python-dotenv >= 0.21.0",
     "SciServer @ git+https://github.com/sciserver/SciScript-Python.git/#egg=pkg&subdirectory=py3",
     "segment.anything >= 1.0",
@@ -239,6 +241,8 @@ ignore-decorators = ["astropathdb.shared._docs._docstring.interpd"]
 
 [tool.ruff.lint.per-file-ignores]
 "src/astropathdb/__init__.py" = ["I001"]
+# Statements interpolate only integers, floats and SQL built from the panel tables.
+"src/astropathdb/analysis/spatial/moran_i.py" = ["S608"]
 
 "tests/*" = ["S101", "PLR2004", "SLF001", "ANN"]
 "tests/conftest.py" = ["E402"]

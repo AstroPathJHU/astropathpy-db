@@ -41,7 +41,7 @@ def test_astrodb_init(astrodb_wsi02):
 
 def test_astrodb_all_dbs(astrodb_wsi02):
     """Test astrodb init on all available dbs."""
-    for db in astrodb_wsi02.wsi_dbs_metadata:
+    for db in APDBWSICONST.CONTEXTS.values():
         #
         testdb = AstroDB(database=db, db_connection=astrodb_wsi02._casjobs_urllib3_pool)
         #
@@ -52,7 +52,7 @@ def test_astrodb_all_dbs(astrodb_wsi02):
 
 def test_astrodb_all_public_dbs(casjobs_client):
     """Test astrodb init on all public dbs, whose information table has a datetime2 column."""
-    for db in AstroDB.public_dbs_metadata:
+    for db in AstroDB.wsi_dbs_metadata:
         #
         testdb = AstroDB(database=db, db_connection=casjobs_client)
         assert testdb.database == db
@@ -151,30 +151,24 @@ def test_authentication_forwarding_when_constructing_and_reusing_astrodb(auth_se
     db.load_db_session("wsi02")
     assert db.wsi02 is not None
     auth_session.login.assert_called_once()
-    reused = AstroDB(db_connection=db._casjobs_urllib3_pool, credential_filename="missing.txt")
+    reused = AstroDB(db_connection=db._casjobs_urllib3_pool, token="missing.txt")
     assert reused.database == "apmifwsi001_DR2"
     auth_session.login.assert_called_once()
 
 
-ALL_DATABASES = (*APDBWSICONST.PUBLIC_DATABASES, *APDBWSICONST.WSI_DATABASES)
-
-
-def test_public_databases_refer_to_their_source_metadata():
-    """Each public database has the metadata dictionary of the database it was built from."""
-    sources = {
-        "apmifwsi001_DR2": "wsi01",
-        "apmifwsi002_DR3": "wsi02",
-        "apmifwsi011_DR3": "wsi11",
-        "apmifwsi013_DR2": "wsi13",
-        "apmifwsi034_DR3": "wsi34",
+def test_wsi_dbs_metadata_lists_registered_databases():
+    """AstroDB lists each registered database with the tissue and cohort of its project."""
+    metadata = AstroDB.wsi_dbs_metadata
+    assert {name: (db["Tissue"], db["cohort"]) for name, db in metadata.items()} == {
+        "apmifwsi001_DR2": ("melanoma", 1),
+        "apmifwsi002_DR3": ("lung", 2),
+        "apmifwsi011_DR3": ("lung", 5),
+        "apmifwsi013_DR2": ("melanoma", 1),
+        "apmifwsi034_DR3": ("lung", 7),
     }
-    assert set(AstroDB.public_dbs_metadata) == set(sources)
-    for public, source in sources.items():
-        assert AstroDB.public_dbs_metadata[public] is AstroDB.wsi_dbs_metadata[source]
-    assert not set(AstroDB.public_dbs_metadata) & set(AstroDB.wsi_dbs_metadata)
 
 
-@pytest.mark.parametrize("database", ALL_DATABASES)
+@pytest.mark.parametrize("database", APDBWSICONST.CONTEXTS.values())
 def test_canonical_database_name_keeps_the_registered_spelling(database):
     """A registered name, in any letter case, resolves to its registered spelling."""
     assert canonical_database_name(database) == database
@@ -184,7 +178,7 @@ def test_canonical_database_name_keeps_the_registered_spelling(database):
 
 
 def test_canonical_database_name_resolves_the_letter_case():
-    """Public names keep the capital ``DR``, private names are lower case."""
+    """A name in any letter case resolves to the letter case it is registered in."""
     assert canonical_database_name("apmifwsi001_dr2") == "apmifwsi001_DR2"
     assert canonical_database_name("APMIFWSI001_DR2") == "apmifwsi001_DR2"
     assert canonical_database_name("WSI01") == "wsi01"
@@ -192,28 +186,11 @@ def test_canonical_database_name_resolves_the_letter_case():
 
 @pytest.mark.parametrize("database", ["wsi99", "apmifwsi001_DR3", "apmifwsi001", "", None, 1])
 def test_canonical_database_name_raises_for_unknown_names(database):
-    """A name in neither registry raises, and the message lists the public databases."""
+    """An unregistered name raises, and the message lists the ``WSI_DATABASES`` names."""
     with pytest.raises(DatabaseNotValidError) as error:
         canonical_database_name(database)
     assert repr(database) in str(error.value)
-    assert all(name in str(error.value) for name in APDBWSICONST.PUBLIC_DATABASES)
-
-
-def test_canonical_database_name_does_not_rebuild_its_lookup(mocker):
-    """The registries are read once, not on each call."""
-
-    class CountingRegistry(dict):
-        iterations = 0
-
-        def __iter__(self):
-            type(self).iterations += 1
-            return super().__iter__()
-
-    for registry in ("PUBLIC_DATABASES", "WSI_DATABASES"):
-        mocker.patch.object(APDBWSICONST, registry, CountingRegistry({"x": {}}))
-    assert canonical_database_name("APMIFWSI001_dr2") == "apmifwsi001_DR2"
-    assert canonical_database_name("WSI01") == "wsi01"
-    assert CountingRegistry.iterations == 0
+    assert all(name in str(error.value) for name in APDBWSICONST.WSI_DATABASES)
 
 
 @pytest.mark.parametrize("db_connection", [True, None])
@@ -320,7 +297,7 @@ def test_astrodb_takes_the_database_positionally_and_logs_in_once(mocker):
     )
     db = AstroDB("WSI01")
     assert db.database == "wsi01"
-    login.assert_called_once_with(None, None, credential_filename=None)
+    login.assert_called_once_with(None, None, token=None, store=None)
     session.assert_called_once()
     assert session.call_args.args == ()
     assert session.call_args.kwargs == {"db": "wsi01", "db_connection": pool}
@@ -367,6 +344,7 @@ def test_load_db_session_raises_for_an_unknown_data_type(mocker):
 def mixing_matrix_cellmeta(offline_astrodb, n_layers):
     """Get the cellmeta of an offline database whose merge config has ``n_layers`` layers."""
     targets = ["DNA", "PDL1", "CD8", "FoxP3", "Sox10/S100", "PD1", "CD163", "NA"]
+    opals = ["DAPI", "520", "540", "570", "620", "650", "690", "AF"]
     mergeconfig = pd.DataFrame(
         {
             "batchid": [batchid for batchid in (3, 5) for _ in range(n_layers)],
@@ -374,8 +352,7 @@ def mixing_matrix_cellmeta(offline_astrodb, n_layers):
             "target": (targets * 2)[:n_layers] + (targets * 2)[:n_layers],
             "imageqa": ["Tumor" if layer == 5 else "NA" for layer in range(1, n_layers + 1)]
             * 2,
-            "opal": ["AF" if layer == 8 else str(layer) for layer in range(1, n_layers + 1)]
-            * 2,
+            "opal": opals[:n_layers] * 2,
             "color": "#000000",
         }
     )

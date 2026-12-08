@@ -96,7 +96,7 @@ class AstroPathCredentialsError(AstroPathConnectionError):
 
     INVALID_CREDENTIALS_INPUT: ClassVar[str] = (
         "Credentials not found, please input a `username` & `password` or input "
-        "a credential_filename to attach to AstroPath database. Database will not be attached."
+        "a `token` to attach to AstroPath database. Database will not be attached."
     )
 
     def __init__(self) -> None:
@@ -123,21 +123,13 @@ class AstroPathAuthenticationError(AstroPathConnectionError):
         super().__init__(self.AUTHENTICATION_ERROR)
 
 
-class AstroPathCredentialDependencyError(AstroPathConnectionError):
-    """A credential feature requires an unavailable dependency or backend."""
-
-    DEPENDENCY_ERROR: ClassVar[str] = "Credential dependency unavailable: %s"
-
-    def __init__(self, reason: str) -> None:
-        super().__init__(self.DEPENDENCY_ERROR, reason)
-
-
 class AstroPathCredentialStorageError(AstroPathConnectionError):
-    """An authorized keyring write failed after authentication."""
+    """The keyring store was specified but could not save the credentials."""
 
     STORAGE_ERROR: ClassVar[str] = (
-        "Could not save credentials to keyring; the session is authenticated. "
-        "The token was not exported to the environment."
+        "store='keyring' was specified but the credentials could not be saved. Solutions: "
+        "pass both `username` and `password`, install the keyring extra with "
+        "`pip install 'astropathdb[keyring]'`, and configure an available keyring backend."
     )
 
     def __init__(self) -> None:

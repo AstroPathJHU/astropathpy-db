@@ -9,7 +9,7 @@ from astropathdb import analysis as al
 
 
 def test_cell_densities(astrodb_wsi01):
-    """Test that the image can be cropped and a scale can be specified."""
+    """Densities follow each filter, and a sampleid filter needs no table name."""
     data = al.get_cell_densities(astrodb=astrodb_wsi01)
     assert data.shape == (427, 5)
     #
@@ -20,6 +20,8 @@ def test_cell_densities(astrodb_wsi01):
         astrodb=astrodb_wsi01,
         sampleid={"sampleid": (1, 2), "table_name": "celltag"},
     )
+    assert data.shape == (12, 5)
+    data = al.get_cell_densities(astrodb=astrodb_wsi01, sampleid={"sampleid": (1, 2)})
     assert data.shape == (12, 5)
     #
     data = al.get_cell_densities(
@@ -39,7 +41,7 @@ def test_cell_densities(astrodb_wsi01):
 
 
 def test_xy_expressions(astrodb_wsi01):
-    """Test that the image can be cropped and a scale can be specified."""
+    """The xy expressions of a sample, and an opal outside the expression columns raises."""
     data = al.get_xy_expression(
         astrodb=astrodb_wsi01,
         xopal="cmembrane540",
@@ -48,6 +50,9 @@ def test_xy_expressions(astrodb_wsi01):
         sampleid={"sampleid": 1},
     )
     assert data.shape == (1031, 2)
+    #
+    with pytest.raises(ValueError, match="opal input cmembrane780 is not valid"):
+        al.get_xy_expression(astrodb=astrodb_wsi01, xopal="cmembrane780")
 
 
 def test_expression_histograms(astrodb_wsi01):
@@ -69,6 +74,42 @@ def test_distance_histograms(astrodb_wsi01):
     hist = al.get_distance_histogram(astrodb=astrodb_wsi01, ptype={"phenotype": "CD8"})
     assert hist.shape == (160, 3)
     #
+
+
+def test_distance_histogram_profiles_each_sample_when_by_sample(astrodb_wsi01):
+    """Each sample and phenotype has a zero-filled, normalized profile that sums to the pooled."""
+    bins = {"sampleid": (47, 49), "step_size": 500, "distance": [-1000, 2000]}
+    hist = al.get_distance_histogram(astrodb=astrodb_wsi01, by_sample=True, min_area=0, **bins)
+    columns = ["sampleid", "phenotype", "dist", "area", "cells", "density", "norm_density"]
+    assert list(hist.columns) == columns
+    assert hist.groupby(["sampleid", "dist"])["phenotype"].nunique().eq(6).all()
+    #
+    # Sample 47 has 3 FoxP3 cells among 12371 random points in one bin and 1 among 1168 in another.
+    sample = hist[hist["sampleid"] == 47].set_index("phenotype")
+    inner, outer = 3 / 12371, 1 / 1168
+    expected = [0, inner / (inner + outer), 0, outer / (inner + outer), 0]
+    np.testing.assert_allclose(sample.loc["FoxP3", "norm_density"], expected, rtol=1e-9)
+    assert (sample.loc["FoxP3CD8", "density"] == 0).all()
+    assert sample.loc["FoxP3CD8", "norm_density"].isna().all()
+    #
+    pooled = al.get_distance_histogram(astrodb=astrodb_wsi01, ptype="CD8", **bins)
+    cd8 = hist[hist["phenotype"] == "CD8"].groupby("dist")[["cells", "area"]].sum()
+    np.testing.assert_allclose(cd8["cells"] / cd8["area"], pooled["density"], rtol=1e-9)
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "outer"),
+    [({}, [500, 0]), ({"min_area": 0.02}, [500, 500])],
+    ids=["default", "given"],
+)
+def test_distance_histogram_drops_small_bins_when_min_area(astrodb_wsi01, kwargs, outer):
+    """Bins with less tissue than the minimum area are left out and each profile renormalized."""
+    bins = {"sampleid": (47, 49), "step_size": 500, "distance": [-1000, 2000]}
+    hist = al.get_distance_histogram(astrodb=astrodb_wsi01, by_sample=True, **kwargs, **bins)
+    # The outermost bins of samples 47 and 49 hold 0.017 and 0.023 mm² of tissue.
+    assert hist.groupby("sampleid")["dist"].max().tolist() == outer
+    totals = hist.groupby(["sampleid", "phenotype"])["norm_density"].sum(min_count=1)
+    np.testing.assert_allclose(totals.dropna(), 1, rtol=1e-9)
 
 
 def test_expression_histogram_from_sdata_uses_the_table_name():
@@ -96,5 +137,5 @@ def test_expression_histogram_from_sdata_validates_the_opal():
     default = al.get_expression_histogram(sdata=sdata, table_name="sampleid_19_mIF")
     assert not default.equals(suffix)
     #
-    with pytest.raises(ValueError, match=r"opal input .* is not valid"):
+    with pytest.raises(ValueError, match="opal input nothing is not valid"):
         al.get_expression_histogram(sdata=sdata, table_name="sampleid_19_mIF", opal="nothing")

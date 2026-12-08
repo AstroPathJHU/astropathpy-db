@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from sidus.utils.sdata_utils import lookup_element
 
-from .toolutils import SampleToolsBase, create_2d_mesh
+from astropathdb.tools.toolutils import SampleToolsBase, create_2d_mesh
 
 
 class BuildHeatmap(SampleToolsBase):

@@ -22,16 +22,16 @@
 
 -------------------------------------------------------------------------------
 
-*astropathdb* is an analysis package developed to provide a user friendly 
+*astropathdb* is an analysis package that provides a user-friendly
 API to query the |astropath| databases from the |sciserver|. The
 |astropath| databases are a set of Microsoft SQL Server databases that
-contain multispectral imaging data of whole slide specimens at single cell
+contain multispectral imaging data of whole-slide specimens at single-cell
 resolution. This documentation contains a schema for the databases and some example
 analyses using *astropathdb*.
 
 The package is designed to help data scientists begin analyzing the |astropath| data in
-|python| with limited initial SQL knowledge. Once more familar with the database
-format we hope users will use the package to write their own SQL queries and
+|python| with limited initial SQL knowledge. Once users are more familiar with the database
+format, we hope they will use the package to write their own SQL queries and
 perform unique analyses.
 
 -------------------------------------------------------------------------------
@@ -44,48 +44,47 @@ perform unique analyses.
       :link-type: doc
 
       Learn about AstroPath,
-      how get/set up data access, 
+      how to get data access,
       and how to set up an environment.
 
    .. grid-item-card:: :material-outlined:`schema;2em;sd-text-primary` Schema
       :link: database_schema/_generated/database_schema
       :link-type: doc
-      
+
       A complete database schema for the
       AstroPath databases.
 
    .. grid-item-card:: :material-outlined:`data_exploration;2em;sd-text-primary` Tutorials
       :link: pkg_examples_tutorials/examples_and_tutorials
       :link-type: doc
-      
+
       Get started with some easy
       examples and tutorials!
 
    .. grid-item-card:: :material-outlined:`api;2em;sd-text-primary` API
       :link: _generated/index
       :link-type: doc
-      
+
       A complete API documentation.
 
 -------------------------------------------------------------------------------
 
-To get started, head over to the :ref:`introduction`. Specifically, if using |astropath|
-datasets you will need to create a |sciserver| account, sign in with it on the |astropath|
-website and accept the data use agreement according to the directions in the
+To get started, head over to the :ref:`Introduction<introduction_doc>`. To use |astropath|
+datasets, you will need to create a |sciserver| account, sign in with it on the |astropath|
+website, and accept the data use agreement as described in the
 :ref:`where_to_start` section of the documentation. If using a local
-dataset you can skip to the :ref:`installation instructions<astropathdbpy_install>`
-and then head to the :ref:`examples_and_tutorials` or checkout the full :ref:`API<api>`.
+dataset, you can skip to the :ref:`installation instructions<astropathdbpy_install>`
+and then head to the :ref:`examples_and_tutorials` or check out the full :ref:`API<api>`.
 
 |sciserver_compute| is a compute environment offered by the |sciserver| for public use.
-For convenience, we have also included a brief introduction describing how to use
-|sciserver_compute| to access our datasets, in the :ref:`creating_containers` section. 
+For convenience, the :ref:`creating_containers` section briefly describes how to use
+|sciserver_compute| to access our datasets.
 
 This package is a part of the |sidus| ecosystem, which can be used more broadly
-for datasets outside of |astropath|. In |sidus| we include some very basic
-instructions on how to set up a local |jupyter| environment using |VSCode| in the
-:ref:`sidus:setting_up_a_local_environment_doc` section. Those instructions are extended to
-detail how we recommend logging into |sciserver| locally in the
-:ref:`logging_into_sciserver_locally` section. 
+for datasets outside of |astropath|. The :ref:`sidus:setting_up_a_local_environment_doc`
+section of the |sidus| documentation has some basic instructions on setting up a local
+|jupyter| environment using |VSCode|. The :ref:`logging_into_sciserver_locally` section
+extends those instructions with how we recommend logging into |sciserver| locally.
 
 -------------------------------------------------------------------------------
 
@@ -115,4 +114,3 @@ detail how we recommend logging into |sciserver| locally in the
    :caption: API
 
    API <_generated/index>
-   

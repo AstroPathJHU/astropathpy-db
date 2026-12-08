@@ -19,14 +19,9 @@ from astropathdb.db_io._sample_utils import (
     StructuredQuery,
 )
 from astropathdb.db_io.build_astrodb import AstroDB
-from astropathdb.shared._constants import APDBREF
+from astropathdb.shared._constants import APDBREF, APDBWSICONST
+from astropathdb.shared._constants.apconst import APDCONST
 from astropathdb.shared._docs import _docstring
-
-CELL_ELEMENTS = [
-    SIDUSCONST.CELLS_BOUNDARIES,
-    SIDUSCONST.CELLS_POSITIONS,
-    SIDUSCONST.CELLS_TABLE,
-]
 
 
 @_docstring.interpd
@@ -84,7 +79,7 @@ class AstroSample(AstroDB):
             sampleid=sampleid,
         )
         #
-        for key in (*astrodb.public_dbs_metadata, *astrodb.wsi_dbs_metadata):
+        for key in APDBWSICONST.CONTEXTS.values():
             if hasattr(astrodb, key):
                 setattr(inst, key, getattr(astrodb, key))
         #
@@ -100,7 +95,7 @@ class AstroSample(AstroDB):
             return list(
                 {
                     v
-                    for k in CELL_ELEMENTS
+                    for k in APDCONST.CELL_ELEMENTS
                     if k in self.__elements
                     for v in self.__elements[k].sampleids
                 }
@@ -110,7 +105,7 @@ class AstroSample(AstroDB):
     def should_load(self, element: str) -> bool:
         """Whether or not to load the element."""
         if element == "cells":
-            return any(self.__elements[elem].has_samples for elem in CELL_ELEMENTS)
+            return any(self.__elements[elem].has_samples for elem in APDCONST.CELL_ELEMENTS)
         return self.__elements[element].has_samples
 
     def results_key(self, element: str) -> list[str]:

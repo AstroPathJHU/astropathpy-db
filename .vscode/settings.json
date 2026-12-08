@@ -8,7 +8,7 @@
         "editor.defaultFormatter": "charliermarsh.ruff",
     },
     "editor.formatOnSave": true,
-    "notebook.formatOnSave.enabled": true,
+    "notebook.formatOnSave.enabled": false,
     "notebook.codeActionsOnSave": {
         "notebook.source.fixAll": "explicit",
         "notebook.source.organizeImports": "explicit",

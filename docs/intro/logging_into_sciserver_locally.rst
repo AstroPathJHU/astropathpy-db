@@ -6,8 +6,20 @@
 Logging into SciServer Locally
 ==============================
 
-After :ref:`installing astropathdb <astropathdbpy_install>`, create an
-:class:`~.AstroDB` using an available credential source:
+After :ref:`installing astropathdb <astropathdbpy_install>`, log in with the |sciserver|
+account you used to accept the |astropath| data use agreement (see :ref:`where_to_start`).
+
+Quick start
+===========
+
+The simplest credential source is a text file in your clone of the repository:
+
+#. Copy ``scicreds/sciserver_creds_template.txt`` to ``scicreds/sciserver_creds.txt``.
+#. Replace the first line with your |sciserver| username and the second line with your
+   password. The ``scicreds`` folder is ignored by ``git``, so the file stays out of version
+   control.
+
+Then create an :class:`~.AstroDB`, which logs in with the first available credential source:
 
 .. code-block:: python
 
@@ -15,13 +27,16 @@ After :ref:`installing astropathdb <astropathdbpy_install>`, create an
 
     db = AstroDB()
 
+Head over to :ref:`connecting_with_astrodb_example` for a first query. The rest of this page
+describes the other credential sources and how one is selected.
+
 Source selection
 ================
 
 Outside SciServer Compute, authentication selects the first applicable source:
 
 #. Explicit ``username`` and ``password``.
-#. Explicit ``credential_filename``.
+#. Explicit ``token``, a credential file or a SciServer token.
 #. Explicit ``username`` without a password. A password without a username is invalid.
 #. ``ASTROPATHDB_TOKEN``.
 #. The existing SciScript session token, including its ``--ident`` behavior.
@@ -35,6 +50,15 @@ through to another account. A selected username with a missing password can use 
 exact account's keyring entry; otherwise authentication fails without prompting.
 Empty environment values count as absent. No username is combined with a password from
 another file or environment source. A failed login never falls back to an older token.
+
+``token`` is read as a credential file when it is a :class:`~pathlib.Path` or a string
+ending in ``.env``, ``.json``, or ``.txt``; any other string is registered as the token:
+
+.. code-block:: python
+
+    db = AstroDB(token="~/sciserver.env")
+
+``store="file"`` reads ``token`` as a credential file whatever its form.
 
 The only file searched automatically is ``scicreds/sciserver_creds.txt`` at the root of
 the package's source checkout. It is skipped when missing; a malformed or incomplete
@@ -72,66 +96,62 @@ and out of version control. No authentication option automatically writes a file
 Optional keyring storage
 ========================
 
-Install the extra and configure an available operating-system keyring backend:
+Install the ``keyring`` extra, together with any other extras you use (see
+:ref:`astropathdbpy_install`), and configure an available operating-system keyring backend:
 
 .. code-block:: console
 
-    uv pip install 'astropathdb[keyring]'
+    uv sync --no-default-groups --extra keyring
 
-Saving is requested on the credential manager rather than on :class:`~.AstroDB`. It
-writes only after a successful login and replaces that account's password under
-service ``astropathdb``:
+Saving is requested with ``store="keyring"``. It writes only after a successful login
+and replaces that account's password under service ``astropathdb``:
 
 .. code-block:: python
 
     from getpass import getpass
 
-    from astropathdb.db_io.credentials import CredentialManager
-
-    CredentialManager(store="keyring").login("account", getpass())
+    db = AstroDB(username="account", password=getpass(), store="keyring")
     # A subsequent explicit account selection can use its stored password.
     db = AstroDB(username="account")
 
-Without ``store="keyring"`` or ``store="both"``, no keyring write occurs. Missing or
-inaccessible keyrings during automatic lookup leave the password unresolved. Saving
-requires a complete resolved username/password pair before login; token-only sources
-and Compute sessions cannot be saved. A failed write raises an error stating that the
-session is already authenticated, and prevents token export.
+Without ``store="keyring"``, no keyring write occurs. Missing or inaccessible keyrings
+during automatic lookup leave the password unresolved. Saving requires a complete
+resolved username/password pair before login; token-only sources and Compute sessions
+cannot be saved. A keyring store that cannot save the credentials raises one error that
+lists the fixes.
 
 Sharing the process token
 =========================
 
-Export is opt-in and happens after authentication and any requested keyring write:
+Export is opt-in and happens after authentication:
 
 .. code-block:: python
 
-    CredentialManager(store="env").login("account", getpass())
+    db = AstroDB(username="account", password=getpass(), store="env")
 
-Token-only authentication, from ``ASTROPATHDB_TOKEN``, a credential file, or
-``CredentialManager().login(token=token)``, registers the token with SciScript without
-a login request. Other code in the same process can use either SciScript's active
-session or the exported environment token:
+Token-only authentication, from ``ASTROPATHDB_TOKEN``, a credential file, or an explicit
+``token``, registers the token with SciScript without a login request. Other code in the
+same process can use either SciScript's active session or the exported environment token:
 
 .. code-block:: python
 
     import os
     from SciServer import Authentication
 
-    db = AstroDB()  # selects ASTROPATHDB_TOKEN when it is set
     token = os.environ.get("ASTROPATHDB_TOKEN")
+    db = AstroDB(token=token)
     active_token = Authentication.getToken()
     # Do not print or log either token.
 
-``store="env"`` or ``store="both"`` replaces ``ASTROPATHDB_TOKEN``. Without export, the
-variable remains unchanged. A later automatic ``AstroDB()`` can therefore select an
-older environment token ahead of the current SciScript session.
+``store="env"`` replaces ``ASTROPATHDB_TOKEN``. Without export, the variable remains
+unchanged. A later automatic ``AstroDB()`` can therefore select an older environment
+token ahead of the current SciScript session.
 
 Authentication is process-wide: instances do not own independent identities. Existing
 ``db_connection`` objects bypass credential discovery and persistence entirely. Reusing
 or registering a token does not validate it with the server. After a 401 response,
-reauthenticate with explicit credentials, or register a replacement token through
-``CredentialManager``; a bare :meth:`~.SciBase.sci_login` may reuse the rejected
-session.
+reauthenticate with explicit credentials or a replacement token; a bare
+:meth:`~.SciBase.sci_login` may reuse the rejected session.
 
 Authentication never prompts for input, including in notebooks. Environment export
 lasts for the current process and can be inherited by subsequently launched child

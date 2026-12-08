@@ -106,7 +106,7 @@ def test_load_astrosample_defaults_to_the_public_database(mocker):
 
 
 def test_astrosample_from_astrodb_keeps_the_loaded_orms(offline_astrodb):
-    """The ORM of every loaded database, public or private, is shared with the astrodb."""
+    """The ORM of every loaded database is shared with the astrodb."""
     astrodb, _ = offline_astrodb(database="apmifwsi001_dr2")
     astrodb.load_db_session("WSI02")
     sample = AstroSample.from_astrodb(sdata=SpatialData(), astrodb=astrodb, sampleid=19)

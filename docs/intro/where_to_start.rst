@@ -6,33 +6,37 @@
 Where to Start?
 ======================================
 
-If you haven't got access to the databases yet, head over to the 
-|sciserver| website and create a new username and password. Detailed directions on
-creating an account can be found on the |sciserver| website in their
-`How to use SciServer <https://www.sciserver.org/support/how-to-use-sciserver/>`_ guide.
-This guide also contains a ton of additional information and resources for understanding the
-|sciserver|. Next, sign in to the |astropath| website (https://www.astropath.org/) with that
-|sciserver| account and accept the data use agreement there.
+If you do not have access to the databases yet, create a |sciserver| account on the
+|sciserver| website. Detailed directions on creating an account are in their
+`How to use SciServer <https://www.sciserver.org/support/how-to-use-sciserver/>`_ guide,
+which also contains much more information about the |sciserver|. Next, sign in to the
+|astropath| website with that |sciserver| account and accept the data use agreement there.
 
-To start analyzing the |astropath| data, you can either create container on
-|sciserver| or install the package and login locally. Details on these two workflows can be
-found in the :ref:`setting_up_environments` section. If you are familar with Python and want
-to analyze data on your local computer or server, you might be able to skip these
-sections and head to the :ref:`installation instructions<astropathdbpy_install>`.
+To start analyzing the |astropath| data, choose where to run your code:
+
+- **SciServer Compute.** Create a container on |sciserver_compute| and install the package
+  there. This needs no local installation, and the container logs into |sciserver| for you.
+  Follow :ref:`creating_containers`.
+- **Your own computer or server.** Follow the
+  :ref:`installation instructions<astropathdbpy_install>`, then log in with your |sciserver|
+  account as described in :ref:`logging_into_sciserver_locally`.
+
+The :ref:`setting_up_environments` section compares the two options.
 
 .. note::
-    
+
    We recommend using |uv| to create the project environment when working locally.
    The :ref:`sidus:setting_up_a_local_environment_doc` section of the |sidus|
    documentation contains a brief introduction to |uv| environments.
 
-Next, the :ref:`Schema<database_schema_doc>` details each table and their respective columns and is 
-a great place for new users to familarize themselves with the |astropath| database schema. In
-the future, the :ref:`Schema<database_schema_doc>` will also contain a dictionary of functions and stored
-procedures installed in most if not all of the databases. 
+The :ref:`Schema<database_schema_doc>` details each table and its columns, and is a great place
+for new users to familiarize themselves with the |astropath| databases. In the future, the
+:ref:`Schema<database_schema_doc>` will also list the functions and stored procedures installed
+in the databases.
 
-Finally, the :ref:`examples_and_tutorials` section provide detailed examples querying the database
-and accessing datasets.
+Finally, the :ref:`examples_and_tutorials` section provides detailed examples of querying the
+databases and accessing datasets. Start with :ref:`connecting_with_astrodb_example` to run a
+first query.
 
 -------------------------------------------------------------------------------
 
@@ -49,19 +53,19 @@ and accessing datasets.
    .. grid-item-card:: :material-outlined:`download;2em;sd-text-info` Installation
       :link: astropathdbpy_install
       :link-type: doc
-      
+
       Learn how to install the package.
 
    .. grid-item-card:: :material-outlined:`schema;2em;sd-text-info` Schema
       :link: ../database_schema/_generated/database_schema
       :link-type: doc
-      
+
       A complete database schema for the
       AstroPath databases.
 
    .. grid-item-card:: :material-outlined:`data_exploration;2em;sd-text-info` Tutorials
       :link: ../pkg_examples_tutorials/examples_and_tutorials
       :link-type: doc
-      
+
       Get started with some easy
       examples and tutorials!
