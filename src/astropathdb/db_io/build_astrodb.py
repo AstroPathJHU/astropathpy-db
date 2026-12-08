@@ -275,12 +275,13 @@ class CellMeta(WsiMirrorBase):
     def marker_metadata(self) -> pd.DataFrame:
         """A dataframe with the marker metadata for the current database.
 
-        The dataframe is built from the :attr:`~.CellMeta.exprmarkers` and
-        :attr:`~.CellMeta.exprphenotype` tables, and contains the following columns:
-            - target: the target name
-            - val: the value of the target
-            - phenotype: the phenotype name
-            - color: the color of the phenotype
+        The dataframe is built from the :ref:`mergeconfig<mergeconfig_schema>` table, and
+        contains the following columns:
+
+        - target: the target name
+        - val: the value of the target
+        - phenotype: the phenotype name
+        - color: the color of the phenotype
         """
         return self.mergeconfig[
             self.mergeconfig[APDBTCONST.BATCHID] == self.mergeconfig[APDBTCONST.BATCHID].min()

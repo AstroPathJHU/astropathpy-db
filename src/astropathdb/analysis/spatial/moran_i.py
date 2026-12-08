@@ -552,7 +552,7 @@ def label_local_morans_i(
 
     Examples:
         Color the cells of a sample by their CD8 label with
-        :class:`~sidus.plotting.SpatialPlot`:
+        :class:`~sidus.plotting.spatial_plots.SpatialPlot`:
 
         .. code-block:: python
 

@@ -35,9 +35,13 @@ classes_to_ignore = [
     # the segment_anything package publishes no intersphinx inventory
     "segment_anything.SamPredictor",
     "segment_anything.predictor.Sam",
-    # the SQLAlchemy inventory lists these as sqlalchemy.schema.Column and as the functions
-    # sqlalchemy.orm.aliased and sqlalchemy.sql.expression.text, not as sqlalchemy.<name>
+    # the matplotlib inventory lists this type alias as py:data, not py:class
+    "matplotlib.typing.ColorType",
+    # the SQLAlchemy inventory lists these as sqlalchemy.schema.Column,
+    # sqlalchemy.sql.expression.Select, and the functions sqlalchemy.orm.aliased and
+    # sqlalchemy.sql.expression.text, not as sqlalchemy.<name>
     "sqlalchemy.Column",
+    "sqlalchemy.Select",
     "sqlalchemy.orm.aliased",
     "sqlalchemy.text",
     # the urllib3 inventory lists it as urllib3.response.BaseHTTPResponse
@@ -66,11 +70,15 @@ intersphinx_mapping = dict(
     dask=("https://docs.dask.org/en/stable", None),
     datashader=("https://datashader.org", None),
     geopandas=("https://geopandas.org/en/stable", None),
+    holoviews=("https://holoviews.org", None),
     keyring=("https://keyring.readthedocs.io/en/stable", None),
     matplotlib=("https://matplotlib.org/stable", None),
     numpy=("https://numpy.org/doc/stable/", None),
     pandas=("http://pandas.pydata.org/pandas-docs/dev", None),
+    panel=("https://panel.holoviz.org", None),
+    param=("https://param.holoviz.org", None),
     python=("https://docs.python.org/3", None),
+    scipy=("https://docs.scipy.org/doc/scipy", None),
     sidus=("https://astropathjhu.github.io/sidus/", None),
     sqlalchemy=("https://docs.sqlalchemy.org/en/20", None),
     spatialdata=("https://spatialdata.scverse.org/en/stable", None),

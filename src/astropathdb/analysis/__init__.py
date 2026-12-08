@@ -7,7 +7,11 @@ from astropathdb.analysis.cell_metrics import (
     get_expression_histogram,
     get_xy_expression,
 )
-from astropathdb.analysis.spatial import get_local_morans_i, get_morans_i, label_local_morans_i
+from astropathdb.analysis.spatial.moran_i import (
+    get_local_morans_i,
+    get_morans_i,
+    label_local_morans_i,
+)
 
 from .quantized_tiles.density_auc import estimate_density_table_auc
 from .survival_analysis_groups import group_patients_for_survival_analysis
