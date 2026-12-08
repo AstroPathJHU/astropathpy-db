@@ -37,7 +37,7 @@ The AstroPath databases are hosted through [SciServer](https://sciserver.org/). 
 Analyses can be performed within [SciServer Compute](https://apps.sciserver.org/compute/) or through a local Python environment:
 
 - [Getting Started with SciServer Compute](https://astropathjhu.github.io/astropathpy-db/intro/getting_started_with_sciserver_compute.html) describes how to create a container and install the package there.
-- [Code Environments](https://astropathjhu.github.io/astropathpy-db/intro/setting_up_environments.html) and [Logging into SciServer Locally](https://astropathjhu.github.io/astropathpy-db/intro/logging_into_sciserver_locally.html) describe how to work from your own computer.
+- [Setting Up Code Environments](https://astropathjhu.github.io/astropathpy-db/intro/setting_up_environments.html) and [Logging into SciServer Locally](https://astropathjhu.github.io/astropathpy-db/intro/logging_into_sciserver_locally.html) describe how to work from your own computer.
 
 ## Installation
 For local installation, clone the repository with: <br>
