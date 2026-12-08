@@ -22,3 +22,14 @@ html[data-theme="light"] {
 html[data-theme="dark"] {
     --pst-color-primary: #00b8ff;
 }
+
+/* Home page */
+.homepage-tagline {
+    font-size: 1.4rem;
+    color: var(--pst-color-text-muted);
+}
+
+.homepage-buttons {
+    padding-left: 0;
+    margin-bottom: 1.5rem;
+}
