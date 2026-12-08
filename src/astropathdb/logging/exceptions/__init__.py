@@ -1,5 +1,6 @@
 """Custom exceptions for the astropathdb package."""
 
+from astropathdb.logging.exceptions._analysis import MoransIInputError, SurvivalCohortError
 from astropathdb.logging.exceptions._base import (
     AstroPathError,
     AstroPathTypeError,
@@ -26,6 +27,11 @@ from astropathdb.logging.exceptions._database import (
     InvalidSQLFormatError,
     SampleImageNotFoundError,
 )
+from astropathdb.logging.exceptions._plotting import (
+    CountTableError,
+    DistanceProfileError,
+    PlotExportError,
+)
 
 __all__ = (
     "AstroPathAuthenticationError",
@@ -42,10 +48,15 @@ __all__ = (
     "CasJobsInvalidFormatError",
     "CasJobsLoginError",
     "CasJobsRequestError",
+    "CountTableError",
     "DatabaseNotValidError",
+    "DistanceProfileError",
     "InvalidCellFilterError",
     "InvalidPhenotypeFilterError",
     "InvalidPtypeFilterError",
     "InvalidSQLFormatError",
+    "MoransIInputError",
+    "PlotExportError",
     "SampleImageNotFoundError",
+    "SurvivalCohortError",
 )

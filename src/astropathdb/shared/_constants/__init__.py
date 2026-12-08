@@ -2,10 +2,12 @@
 
 from .apconst import APDBQCONST, APDBTCONST, APDBWSICONST, APDCONST
 from .dataconst import FCONST, IMGCONST
-from .defaultconst import APDBREF
+from .defaultconst import ANALYSISREF, APDBREF
+from .plotconst import SavePlotTemplates
 from .sqlconst import CASJOBSDCONST, SQLINCONST, SQLQCONST, SQLTYPECONST
 
 __all__ = (
+    "ANALYSISREF",
     "APDBQCONST",
     "APDBREF",
     "APDBTCONST",
@@ -17,4 +19,5 @@ __all__ = (
     "SQLINCONST",
     "SQLQCONST",
     "SQLTYPECONST",
+    "SavePlotTemplates",
 )

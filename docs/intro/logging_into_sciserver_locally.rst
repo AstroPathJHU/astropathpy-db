@@ -6,14 +6,29 @@
 Logging into SciServer Locally
 ==============================
 
-After :ref:`installing astropathdb <astropathdbpy_install>`, create an
-:class:`~.AstroDB` using an available credential source:
+After :ref:`installing astropathdb <astropathdbpy_install>`, log in with the |sciserver|
+account you used to accept the |astropath| data use agreement (see :ref:`where_to_start`).
+
+Quick start
+===========
+
+The simplest credential source is a text file in your clone of the repository:
+
+#. Copy ``scicreds/sciserver_creds_template.txt`` to ``scicreds/sciserver_creds.txt``.
+#. Replace the first line with your |sciserver| username and the second line with your
+   password. The ``scicreds`` folder is ignored by ``git``, so the file stays out of version
+   control.
+
+Then create an :class:`~.AstroDB`, which logs in with the first available credential source:
 
 .. code-block:: python
 
     from astropathdb import AstroDB
 
     db = AstroDB()
+
+Head over to :ref:`connecting_with_astrodb_example` for a first query. The rest of this page
+describes the other credential sources and how one is selected.
 
 Source selection
 ================
@@ -81,11 +96,12 @@ and out of version control. No authentication option automatically writes a file
 Optional keyring storage
 ========================
 
-Install the extra and configure an available operating-system keyring backend:
+Install the ``keyring`` extra, together with any other extras you use (see
+:ref:`astropathdbpy_install`), and configure an available operating-system keyring backend:
 
 .. code-block:: console
 
-    uv pip install 'astropathdb[keyring]'
+    uv sync --no-default-groups --extra keyring
 
 Saving is requested with ``store="keyring"``. It writes only after a successful login
 and replaces that account's password under service ``astropathdb``:

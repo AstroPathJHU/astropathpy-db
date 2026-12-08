@@ -100,3 +100,4 @@ Thumbs.db
 .agents/reflections/
 scratch/
 .agents/handoffs/
+.claude/skills/

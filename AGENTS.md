@@ -18,7 +18,7 @@ It returns query results and lazily loaded images as `SpatialData` for analysis 
 - Raw SQL is T-SQL. Before writing a query, read the target database's tables and columns
   in `docs/database_schema/defs/yml/database_columns.yml`.
 - That file is the snapshot the docs build renders the schema pages from. After adding a
-  database to `APDBWSICONST.PUBLIC_DATABASES`, refresh it with credentials as the
+  database to `APDBWSICONST.WSI_DATABASES`, refresh it with credentials as the
   `BuildDocsSchema` docstring documents. Without credentials, report the refresh as not done.
 
 ## Credentials

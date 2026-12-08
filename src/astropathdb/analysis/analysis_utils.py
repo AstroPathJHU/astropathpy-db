@@ -68,11 +68,11 @@ class AnalysisBase:
             return opal
         #
         if opal not in cols:
-            opal = [col for col in cols if opal == col[-len(opal) :]]
-            if len(opal) != 1:
+            matches = [col for col in cols if opal == col[-len(opal) :]]
+            if len(matches) != 1:
                 msg = f"opal input {opal} is not valid"
                 raise ValueError(msg)
-            opal = opal[0]
+            opal = matches[0]
         return opal
 
     def _filter_sdata(self, adata: AnnData) -> AnnData:
@@ -89,3 +89,14 @@ class AnalysisBase:
             adata = adata[adata.obs[n] == filter_value]
         #
         return adata
+
+    def _qualified_filters(self, table_name: str) -> dict[str, dict[str, Any]]:
+        """The data filters with each column named through ``table_name``.
+
+        A filter that names its own ``table_name`` keeps it.
+        """
+        filters = {}
+        for name, value in self._data_filters.items():
+            mapping = value if isinstance(value, dict) else {"val": value}
+            filters[name] = {"table_name": table_name, **mapping}
+        return filters

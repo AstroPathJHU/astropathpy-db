@@ -107,15 +107,8 @@ class LoadDBSession(SciBase):
         self._primary_key = self.__get_primary_key()
         class_attrs = self.__define_generic_table_columns()
         #
-        setattr(
-            self,
-            table_name,
-            type(
-                self._table_name.capitalize(),
-                (declarative_base(),),
-                class_attrs,
-            ),
-        )
+        data = type(self._table_name.capitalize(), (declarative_base(),), class_attrs)
+        setattr(self, table_name, data)
 
     #
     def __get_columns_and_primary_keys(self) -> pd.DataFrame:
@@ -279,6 +272,22 @@ class CellMeta(WsiMirrorBase):
     )
 
     @property
+    def marker_metadata(self) -> pd.DataFrame:
+        """A dataframe with the marker metadata for the current database.
+
+        The dataframe is built from the :ref:`mergeconfig<mergeconfig_schema>` table, and
+        contains the following columns:
+
+        - target: the target name
+        - val: the value of the target
+        - phenotype: the phenotype name
+        - color: the color of the phenotype
+        """
+        return self.mergeconfig[
+            self.mergeconfig[APDBTCONST.BATCHID] == self.mergeconfig[APDBTCONST.BATCHID].min()
+        ]
+
+    @property
     def mixing_matrix(self) -> pd.DataFrame:
         """A ``layerx3`` matrix for converting images to rgb.
 
@@ -299,11 +308,9 @@ class CellMeta(WsiMirrorBase):
             The mixing matrix will default back to the database mixing matrix
             if the :attr:`~.SciBase.database` is updated.
         """
-        hexcolors_df = self.mergeconfig[
-            self.mergeconfig[APDBTCONST.BATCHID] == self.mergeconfig[APDBTCONST.BATCHID].min()
-        ]
-        #
-        return validate_dataframe_cmap(data_df=hexcolors_df, column_name=APDBTCONST.LAYER)
+        return validate_dataframe_cmap(
+            data_df=self.marker_metadata, column_name=APDBTCONST.LAYER
+        )
 
     @mixing_matrix.setter
     def mixing_matrix(self, value: str | Mapping[str, Any]) -> None:
@@ -328,50 +335,8 @@ class CellMeta(WsiMirrorBase):
         #
         self.set_ptype_colors()
 
-    def set_ptype_colors(self) -> None:
-        """Set the ptype colors to the mixing matrix colors."""
-        filtered_config = self._filtered_mergeconfig
-        filtered_config["phenotype"] = filtered_config["target"]
-        filtered_config.loc[filtered_config["imageqa"] == "Tumor", "phenotype"] = "Tumor"
-        filtered_config.loc[filtered_config["phenotype"] == "DNA", "phenotype"] = "Other"
-        cmap = self.phenotype["phenotype"].map(filtered_config.set_index("phenotype")["color"])
-        self.phenotype["color"] = cmap.fillna(self.phenotype["color"].str[:-2])
-        self.phenotype["color"] = self.phenotype["color"] + "FF"
-
     @property
-    def expression_columns(self) -> list:
-        """Get the target expression column names from mergeconfig for celltag."""
-        filtered_mergeconfig = self._filtered_mergeconfig
-        is_numeric = filtered_mergeconfig["opal"].str.isdecimal()
-        filtered_mergeconfig = filtered_mergeconfig[is_numeric]
-
-        def merge_and_clean(compartment: str, opal: str) -> str:
-            merged = f"c{compartment}{opal}"
-            cleaned = "".join(e for e in merged if e.isalnum())
-            return cleaned.lower()
-
-        return filtered_mergeconfig.apply(
-            lambda row: merge_and_clean(row["compartment"], row["opal"]), axis=1
-        ).tolist()
-
-    @property
-    def expression_targets(self) -> list:
-        """Get the target expression column names from mergeconfig for celltag."""
-        filtered_mergeconfig = self._filtered_mergeconfig
-        is_numeric = filtered_mergeconfig["opal"].str.isdecimal()
-        filtered_mergeconfig = filtered_mergeconfig[is_numeric]
-
-        def merge_and_clean(target: str, image_qa: str) -> str:
-            if image_qa == "Tumor":
-                return image_qa
-            return target
-
-        return filtered_mergeconfig.apply(
-            lambda row: merge_and_clean(row["target"], row["imageqa"]), axis=1
-        ).tolist()
-
-    @property
-    def _filtered_mergeconfig(self) -> pd.DataFrame:
+    def _filtered_config(self) -> pd.DataFrame:
         return self.mergeconfig[
             (
                 self.mergeconfig[APDBTCONST.BATCHID]
@@ -381,6 +346,46 @@ class CellMeta(WsiMirrorBase):
             # & (self.mergeconfig["opal"] != "DAPI")
         ].copy()
 
+    @property
+    def _expression_rows(self) -> pd.DataFrame:
+        """The filtered config rows with a celltag expression column, minus the membrane stain."""
+        config = self._filtered_config
+        return config[config["opal"].str.isdecimal() & (config["imageqa"] != "Membrane")]
+
+    @property
+    def expression_columns(self) -> list:
+        """Get the target expression column names from mergeconfig for celltag."""
+
+        def merge_and_clean(compartment: str, opal: str) -> str:
+            return "".join(e for e in f"c{compartment}{opal}" if e.isalnum()).lower()
+
+        return self._expression_rows.apply(
+            lambda row: merge_and_clean(row["compartment"], row["opal"]), axis=1
+        ).tolist()
+
+    @property
+    def expression_targets(self) -> list:
+        """Get the target expression column names from mergeconfig for celltag."""
+
+        def merge_and_clean(target: str, image_qa: str) -> str:
+            return image_qa if image_qa == "Tumor" else target
+
+        return self._expression_rows.apply(
+            lambda row: merge_and_clean(row["target"], row["imageqa"]), axis=1
+        ).tolist()
+
+    def set_ptype_colors(self) -> None:
+        """Set the ptype colors to the mixing matrix colors."""
+        config = self._filtered_config
+        config["phenotype"] = config["target"]
+        config.loc[config["imageqa"] == "Tumor", "phenotype"] = "Tumor"
+        config.loc[config["phenotype"] == "DNA", "phenotype"] = "Other"
+        #
+        cmap = self.phenotype["phenotype"].map(config.set_index("phenotype")["color"])
+        #
+        self.phenotype["color"] = cmap.fillna(self.phenotype["color"].str[:-2])
+        self.phenotype["color"] = self.phenotype["color"] + "FF"
+
     def get_phenotype(self, ptype: int | Sequence[int]) -> str | list:
         """Select the phenotype string from ptype.
 
@@ -388,14 +393,10 @@ class CellMeta(WsiMirrorBase):
             ptype: A ptype or list of ptypes.
         """
         if isinstance(ptype, str):
-            raise TypeError(
-                " ".join(
-                    (
-                        f"ptype should be int or iterable not {type(ptype)}",
-                        "you may need ``get_ptype``",
-                    )
-                )
+            msg = (
+                f"ptype should be int or iterable not {type(ptype)} you may need ``get_ptype``"
             )
+            raise TypeError(msg)
         if isinstance(ptype, int):
             return self.phenotype.set_index(APDBTCONST.PTYPE).loc[ptype].phenotype
         ptype = list(ptype)
@@ -408,14 +409,11 @@ class CellMeta(WsiMirrorBase):
             phenotype: A phenotype or list of phenotypes
         """
         if isinstance(phenotype, int):
-            raise TypeError(
-                " ".join(
-                    (
-                        "phenotype should be str or iterable not",
-                        f"{type(phenotype)} you may need ``get_phenotype``",
-                    )
-                )
+            msg = (
+                "ptype should be str or iterable not an integer, got "
+                f"{phenotype} you may need ``get_phenotype``"
             )
+            raise TypeError(msg)
         if not isinstance(phenotype, str) and isinstance(phenotype, Iterable):
             phenotype = list(phenotype)
         ptypes = self.phenotype.set_index(APDBTCONST.PHENOTYPE).loc[phenotype].ptype.tolist()
@@ -428,14 +426,11 @@ class CellMeta(WsiMirrorBase):
             phenotype: A phenotype or list of phenotypes
         """
         if isinstance(phenotype, int):
-            raise TypeError(
-                " ".join(
-                    (
-                        "phenotype should be str or iterable not",
-                        str(type(phenotype)),
-                    )
-                )
+            msg = (
+                "exprptype values should be selected from their string names not"
+                f"as an integer, got {phenotype}"
             )
+            raise TypeError(msg)
         if not isinstance(phenotype, str) and isinstance(phenotype, Iterable):
             phenotype = list(phenotype)
         return self.exprmarkers.set_index(APDBTCONST.TARGET).loc[phenotype].val.sum()
@@ -475,11 +470,7 @@ class WsiSchema(SciBase):
     """
 
     mirror_name = "WsiSchema"
-    mirrored_tables = (
-        "wsi_tables",
-        "wsi_procedures",
-        "wsi_functions",
-    )
+    mirrored_tables = ("wsi_tables", "wsi_procedures", "wsi_functions")
 
     def __init__(self, *args, **kwargs) -> None:
         super().__init__(*args, **kwargs)
@@ -613,8 +604,8 @@ class WsiMirror(SciBase):
             - :ref:`samples<samples_schema>`
             - ``slides``
 
-        The ``extendedclinical`` and ``slides`` tables exist only in the private
-        databases. Reading them on a public database raises ``CasJobsConnectionError``.
+        The ``extendedclinical`` and ``slides`` tables are not in every database. Reading
+        one from a database without it raises ``CasJobsConnectionError``.
         """
         return self.__metadata
 
@@ -669,8 +660,7 @@ class AstroDB(WsiMirror, SQL):
     attributes to the class instance, with the same name as the *context*.
     For example, for the 'apmifwsi001_DR2' and 'apmifwsi002_DR3' *contexts* the ORM can be
     accessed with ``AstroDB.apmifwsi001_DR2`` and ``AstroDB.apmifwsi002_DR3``, respecitively.
-    The public databases are named ``<dataset>_<release>``, and the team's private ``wsiXX``
-    databases (e.g. ``AstroDB.wsi01``) are also accepted. A database can be given in any
+    The databases are named ``<dataset>_<release>``. A database can be given in any
     letter case, the *context* and the attribute are named by its registered spelling.
     Importantly, the only *context* attribute filled on class initialization
     is the one for the input :attr:`~.AstroDB.database` value. Other ORM
@@ -702,9 +692,10 @@ class AstroDB(WsiMirror, SQL):
 
     wsi_dbs_metadata: dict = APDBWSICONST.WSI_DATABASES
     """
-    A dictionary with primary keys denoting the available private astropath databases.
+    A dictionary with primary keys denoting the available astropath databases.
 
-    Each database contains a subsequent mappping for related metadata.
+    The databases are named ``<dataset>_<release>``. Each database contains a subsequent
+    mapping for related metadata.
 
     :attr:`~.AstroDB.wsi_dbs_metadata` keys:
       - tissue: The cancer tissue type.
@@ -717,15 +708,6 @@ class AstroDB(WsiMirror, SQL):
         panel.
       - xlevel: The numeric cut level from the block that was used for each
         slide.
-    """
-
-    public_dbs_metadata: dict = APDBWSICONST.PUBLIC_DATABASES
-    """
-    A dictionary with primary keys denoting the available public databases.
-
-    The databases are named ``<dataset>_<release>``. The metadata of each one is the
-    metadata of the ``wsiXX`` database it was built from, with the same keys as
-    :attr:`~.AstroDB.wsi_dbs_metadata`.
     """
 
     def __init__(self, *args, **kwargs) -> None:

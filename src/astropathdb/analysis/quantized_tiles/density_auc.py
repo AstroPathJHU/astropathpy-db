@@ -66,6 +66,11 @@ class HotSpotAUC:
         else:
             self.__group_filters = self.__handle_default_mappings(group_filters, [])
 
+    @staticmethod
+    def __split_mytype(mytype: pd.Series) -> pd.DataFrame:
+        """Split ``mytype`` into phenotype, expression, and quantile, null where absent."""
+        return mytype.str.split(";", expand=True).reindex(columns=range(3))
+
     def __parse_columns(
         self, hotspot_data: pd.DataFrame, expression_marker: str
     ) -> pd.DataFrame:
@@ -89,20 +94,18 @@ class HotSpotAUC:
                 "mytype"
             ].str.split("-TO-", expand=True)
             #
-            hotspot_data[[f"{column}_{specifier[0]}" for column in columns]] = hotspot_data[
-                f"mytype_{specifier[0]}"
-            ].str.split(";", expand=True)
-            hotspot_data[[f"{column}_{specifier[1]}" for column in columns]] = hotspot_data[
-                f"mytype_{specifier[1]}"
-            ].str.split(";", expand=True)
+            for side in specifier:
+                hotspot_data[[f"{column}_{side}" for column in columns]] = self.__split_mytype(
+                    hotspot_data[f"mytype_{side}"]
+                )
             #
             self.__x = "distance"
             #
         else:
             self.__comparison_type = {expression_marker.upper(): "all"}
-            hotspot_data[["phenotype_all", "expression_all", "quantile_all"]] = hotspot_data[
-                "mytype"
-            ].str.split(";", expand=True)
+            hotspot_data[[f"{column}_all" for column in columns]] = self.__split_mytype(
+                hotspot_data["mytype"]
+            )
             self.__x = "mrank"
         #
         return hotspot_data
@@ -148,7 +151,6 @@ class HotSpotAUC:
                 )
                 for key in self.__comparison_type.values()
             ]
-            self.__group_filters.remove("quantile")
         #
         if "binary" in self.__group_filters:
             filters.extend(
@@ -157,7 +159,6 @@ class HotSpotAUC:
                     for key in self.__comparison_type.values()
                 ]
             )
-            self.__group_filters.remove("binary")
         #
         if self.__group_filters is not None and len(self.__group_filters) > 0:
             filters.extend(
@@ -167,6 +168,8 @@ class HotSpotAUC:
                 ]
             )
         #
+        if not filters:
+            return filtered_hotspot_data
         filters = np.logical_and.reduce(filters)
         return filtered_hotspot_data.loc[filters]
 
@@ -201,17 +204,15 @@ class HotSpotAUC:
     def __sort_auc_pivot_data(self, auc_pivot_data: pd.DataFrame) -> pd.DataFrame:
         if "quantile" not in self.__group_filters:
             return auc_pivot_data
-        sorting_frame = (
-            auc_pivot_data.index.str.split(";", expand=True)
-            .to_frame()[2]
-            .str.split(":", expand=True)[1]
-            .str.split("of", expand=True)[0]
-        )
-        sorted_ind = (
-            sorting_frame.reset_index()
-            .sort_values(by=["level_0", 0], ascending=[True, False])
-            .index
-        )
+        sorting_frame = pd.DataFrame(
+            {
+                "phenotype": auc_pivot_data.index.str.split(";").str[0],
+                "quantile": auc_pivot_data.index.str.extract(r":(\d+)of", expand=False),
+            }
+        ).astype({"quantile": float})
+        sorted_ind = sorting_frame.sort_values(
+            by=["phenotype", "quantile"], ascending=[True, False]
+        ).index
         return auc_pivot_data.iloc[sorted_ind]
 
     def __compute_hotspot_auc(self, hotspot_data: pd.DataFrame) -> pd.DataFrame:
@@ -258,7 +259,43 @@ def estimate_density_table_auc(
     metric: str = "AUC",
     group_filters: str | list[str] = "axis_defaults",
 ) -> pd.DataFrame:
-    """Estimate the AUC for parameters in a density table."""
+    """Estimate how well each density in a density table separates two sample groups.
+
+    Each ``mytype`` of ``expression_marker`` is scored at every ``mrank`` by comparing its
+    densities between the samples of group 1 and those of group 0.
+
+    Args:
+        hotspot_data: Density table with the columns ``sampleid``, ``mytype``, ``dens``,
+            ``mrank``, and ``run``. A ``mytype`` reads ``Phenotype;MARKER-``,
+            ``Phenotype;MARKER+``, or ``Phenotype;MARKER+;MARKER:1of3``.
+        groups_df: One row per sample with the columns ``sampleid`` and ``groups``, where
+            ``groups`` is 1 or 0.
+        negative_correlations: Each ``mytype`` expected to be denser in group 0, scored in
+            that direction. ``"axis_defaults"`` selects the tumor and CD163 totals and their
+            PDL1 negative populations.
+        expression_marker: Expression marker whose ``mytype`` rows are scored, in any
+            letter case, such as ``"pd1"``, ``"pdl1"``, or ``"lag3"``.
+        metric: Statistic to return; ``"AUC"``, ``"p"``, or ``"u"``.
+        group_filters: Rows to leave out. ``"quantile"`` drops marker positive rows that
+            have no quantile, ``"binary"`` drops rows that have one, and any other entry
+            names a phenotype to drop. ``"axis_defaults"`` selects a preset for ``"pd1"``
+            and ``"pdl1"`` and no filter for any other marker.
+
+    Returns:
+        The statistic with one row per ``mytype`` and one column per ``mrank``. Under the
+        ``"quantile"`` filter, each phenotype's rows run from its highest quantile down to
+        its marker negative row.
+
+    Examples:
+        .. code-block:: python
+
+            auc = estimate_density_table_auc(
+                hotspot_data,
+                groups_df,
+                expression_marker="lag3",
+                group_filters=["quantile"],
+            )
+    """
     auc_class = HotSpotAUC(
         hotspot_data=hotspot_data,
         groups_df=groups_df,
