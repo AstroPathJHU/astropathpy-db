@@ -4,7 +4,7 @@ requires = ["hatchling", "hatch-vcs"]
 
 [project]
 name = "astropathdb"
-description = "databasing"
+description = "A scalable computational interface for single-cell, whole-slide multiplex imaging data."
 authors = [
     {name = "AstroPath"},
 ]
@@ -32,6 +32,10 @@ dependencies = [
     "truststore >= 0.9.1",
     "urllib3 >= 2.0.2",
 ]
+
+[project.urls]
+Documentation = "https://astropathjhu.github.io/astropathpy-db/"
+Repository = "https://github.com/AstroPathJHU/astropathpy-db"
 
 [project.optional-dependencies]
 keyring = ["keyring >= 22.4.0"]

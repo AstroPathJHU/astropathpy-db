@@ -69,6 +69,35 @@ environments.
    A whole-slide multiplex immunofluorescence image at increasing resolution, with its tumor
    annotation and the phenotype of every cell.
 
+.. _quick_example:
+
+Quick example
+=============
+
+Connect to a dataset, summarize its cells inside the database, and load the images and
+annotations of two samples as ``SpatialData``:
+
+.. code-block:: python
+
+   from astropathdb import AstroDB, load_astrosample
+
+   astrodb = AstroDB(database="apmifwsi002_DR3")
+
+   # count the cells of each phenotype in two samples; only the counts are transferred
+   counts = astrodb.query("""
+       SELECT c.sampleid, p.phenotype, COUNT(*) AS ncells
+       FROM dbo.celltag c
+       JOIN dbo.phenotype p ON p.ptype = c.ptype
+       WHERE c.sampleid IN (545, 548)
+       GROUP BY c.sampleid, p.phenotype
+   """)
+
+   # load the whole-slide images and tissue annotations of the same samples
+   astrosample = load_astrosample(sampleid=[545, 548], astrodb=astrodb)
+
+:ref:`connecting_with_astrodb_example` and :ref:`loading_astropath_sample_data_example` explain
+each step.
+
 .. _core_capabilities:
 
 Core capabilities
@@ -266,7 +295,8 @@ If you use *astropathdb* or the |astropath| datasets in your research, please ci
 software and the publications associated with the corresponding datasets.
 
 - **Software.** *astropathdb*, the AstroPath group,
-  https://github.com/AstroPathJHU/astropathpy-db.
+  https://github.com/AstroPathJHU/astropathpy-db. The repository's ``CITATION.cff`` holds
+  the citation metadata, which GitHub shows under "Cite this repository".
 - **AstroPath platform.** Berry et al., "Analysis of multispectral imaging with the AstroPath
   platform informs efficacy of PD-1 blockade", *Science* 2021,
   `doi:10.1126/science.aba2609 <https://doi.org/10.1126/science.aba2609>`__.

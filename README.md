@@ -19,6 +19,28 @@ The package provides a programmatic interface for constructing database queries,
 
 <p align="center"><img src='./docs/_figs/astropath_showcase.png' alt="A whole-slide multiplex image shown at three resolutions with its tumor annotation and single-cell phenotypes" /></p>
 
+## Quick example
+
+Connect to a dataset, summarize its cells inside the database, and load the images and annotations of two samples as `SpatialData`:
+
+```python
+from astropathdb import AstroDB, load_astrosample
+
+astrodb = AstroDB(database="apmifwsi002_DR3")
+
+# count the cells of each phenotype in two samples; only the counts are transferred
+counts = astrodb.query("""
+    SELECT c.sampleid, p.phenotype, COUNT(*) AS ncells
+    FROM dbo.celltag c
+    JOIN dbo.phenotype p ON p.ptype = c.ptype
+    WHERE c.sampleid IN (545, 548)
+    GROUP BY c.sampleid, p.phenotype
+""")
+
+# load the whole-slide images and tissue annotations of the same samples
+astrosample = load_astrosample(sampleid=[545, 548], astrodb=astrodb)
+```
+
 ## Core capabilities
 
 - **Explore scientific datasets.** Access multiplex immunofluorescence measurements, cellular phenotypes, tissue annotations, and associated clinical metadata across available AstroPath datasets.
