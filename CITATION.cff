@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: >-
+  If you use astropathdb in your research, please cite it as below, together with the
+  publications associated with the AstroPath datasets you use.
+type: software
+title: astropathdb
+abstract: >-
+  A scalable computational interface for single-cell, whole-slide multiplex imaging data.
+authors:
+  - name: AstroPath
+repository-code: "https://github.com/AstroPathJHU/astropathpy-db"
+url: "https://astropathjhu.github.io/astropathpy-db/"
+license: MIT
+keywords:
+  - multiplex immunofluorescence
+  - whole-slide imaging
+  - single-cell
+  - spatial analysis
+  - SciServer

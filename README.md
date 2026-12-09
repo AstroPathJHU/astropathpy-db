@@ -7,25 +7,59 @@
 [![python](https://img.shields.io/badge/Python-3.12-3776AB.svg?style=flat&logo=python&logoColor=ffdd54)](https://www.python.org)
 [![python](https://img.shields.io/badge/Python-3.13-3776AB.svg?style=flat&logo=python&logoColor=ffdd54)](https://www.python.org)
 # 
-*astropathdb* is an analysis package developed to provide a user friendly 
-[Python](https://www.python.org/) API to query the [AstroPath](https://www.astropath.org/) databases from the [SciServer](https://sciserver.org/). The [AstroPath](https://www.astropath.org/) databases are a set of Microsoft SQL Server databases that contain multispectral imaging data of whole slide specimens at single cell resolution. The documentation contains a full schema for the databases and some example analyses using *astropathdb*.
+**A scalable computational interface for single-cell, whole-slide multiplex imaging data.**
 
-The package is designed to help data scientists begin analyzing the [AstroPath](https://www.astropath.org/) data in
-[Python](https://www.python.org/) with limited initial SQL knowledge. Once more familar with the database format we hope users will use the package to write their own SQL queries and perform unique analyses.
+Multiplex tissue imaging enables the investigation of cellular phenotypes, molecular expression, and spatial organization within intact tissue. At whole-slide resolution, these technologies generate extensive datasets whose analysis requires efficient access to cellular measurements, spatial information, and associated clinical metadata.
 
-The full documentation for the package can be found [here](https://astropathjhu.github.io/astropathpy-db/).
+*astropathdb* is an open-source [Python](https://www.python.org/) package for accessing and analyzing the [AstroPath](https://www.astropath.org/) databases, a collection of whole-slide multiplex immunofluorescence datasets hosted through [SciServer](https://sciserver.org/).
 
+The package provides a programmatic interface for constructing database queries, integrating cellular and clinical measurements, and performing spatial analyses. By supporting computation directly within the database, *astropathdb* enables researchers to investigate large datasets without requiring the complete transfer of underlying cellular measurements to local computing environments.
 
-## Getting Started
+[Quick Start](https://astropathjhu.github.io/astropathpy-db/intro/where_to_start.html) · [Explore Datasets](https://astropathjhu.github.io/astropathpy-db/index.html#available-datasets) · [Documentation](https://astropathjhu.github.io/astropathpy-db/)
 
-If using [AstroPath](https://www.astropath.org/) datasets you'll need to create a [SciServer](https://sciserver.org/) account, sign in with it on the [AstroPath](https://www.astropath.org/) website and accept the data use agreement
-according to the directions in the [Where to Start](https://astropathjhu.github.io/astropathpy-db/intro/where_to_start.html) section of the documentation. If using a local dataset you can skip to the installation instructions below and then head to the [Examples and Tutorials](https://astropathjhu.github.io/astropathpy-db/pkg_examples_tutorials/examples_and_tutorials.html) or checkout the [API](https://astropathjhu.github.io/astropathpy-db/_generated/index.html).
+<p align="center"><img src='./docs/_figs/astropath_showcase.png' alt="A whole-slide multiplex image shown at three resolutions with its tumor annotation and single-cell phenotypes" /></p>
 
-[SciServer Compute](https://apps.sciserver.org/compute/) is a compute environment offered by the [SciServer](https://sciserver.org/) for public use. For convenience, we have also included a brief introduction describing how to use [SciServer Compute](https://apps.sciserver.org/compute/) to access our datasets, in the [Getting Started with SciServer Compute](https://astropathjhu.github.io/astropathpy-db/intro/getting_started_with_sciserver_compute.html#getting-started-with-sciserver-compute) section of the documentation. 
+## Quick example
 
-Moreover, we include some very basic instructions of how to set up a local [Jupyter](https://jupyter.org/) environment using [VSCode](https://code.visualstudio.com/) in [Setting up A Local Environment](https://astropathjhu.github.io/astropathpy-db/intro/setting_up_environments.html). Then we extend those instructions to detail how we recommend logging into [SciServer](https://sciserver.org/) locally for data access in the [Logging into SciServer Locally](https://astropathjhu.github.io/astropathpy-db/intro/logging_into_sciserver_locally.html) section of the documentation. 
+Connect to a dataset, summarize its cells inside the database, and load the images and annotations of two samples as `SpatialData`:
 
-For additional details , please refer to the [documentation](https://astropathjhu.github.io/astropathpy-db/).
+```python
+from astropathdb import AstroDB, load_astrosample
+
+astrodb = AstroDB(database="apmifwsi002_DR3")
+
+# count the cells of each phenotype in two samples; only the counts are transferred
+counts = astrodb.query("""
+    SELECT c.sampleid, p.phenotype, COUNT(*) AS ncells
+    FROM dbo.celltag c
+    JOIN dbo.phenotype p ON p.ptype = c.ptype
+    WHERE c.sampleid IN (545, 548)
+    GROUP BY c.sampleid, p.phenotype
+""")
+
+# load the whole-slide images and tissue annotations of the same samples
+astrosample = load_astrosample(sampleid=[545, 548], astrodb=astrodb)
+```
+
+## Core capabilities
+
+- **Explore scientific datasets.** Access multiplex immunofluorescence measurements, cellular phenotypes, tissue annotations, and associated clinical metadata across available AstroPath datasets.
+- **Programmatic database querying.** Construct flexible and reproducible database queries using SQL, SQLAlchemy, and the Python interface provided by *astropathdb*.
+- **Scalable data analysis.** Perform filtering, aggregation, and statistical computations directly within the database, reducing data transfer and local computational requirements.
+- **Cohort-level analysis.** Integrate cellular and molecular measurements with specimen-level and clinical information to investigate biological variation across patient populations.
+- **Spatial characterization.** Investigate cellular densities, molecular expression, spatial distributions, and relationships within the tissue microenvironment.
+- **Spatial omics integration.** Convert database-derived measurements into `SpatialData` representations for downstream analysis and visualization with [sidus](https://astropathjhu.github.io/sidus/).
+
+The [Data Reference](https://astropathjhu.github.io/astropathpy-db/database_schema/_generated/database_schema.html) documents the AstroPath database schemas, and the [Examples and Tutorials](https://astropathjhu.github.io/astropathpy-db/pkg_examples_tutorials/examples_and_tutorials.html) walk through completed analyses.
+
+## Data access
+
+The AstroPath databases are hosted through [SciServer](https://sciserver.org/). Researchers can access available public datasets following account registration and acceptance of the applicable data use agreements, as described in the [Where to Start](https://astropathjhu.github.io/astropathpy-db/intro/where_to_start.html) section of the documentation.
+
+Analyses can be performed within [SciServer Compute](https://apps.sciserver.org/compute/) or through a local Python environment:
+
+- [Getting Started with SciServer Compute](https://astropathjhu.github.io/astropathpy-db/intro/getting_started_with_sciserver_compute.html) describes how to create a container and install the package there.
+- [Setting Up Code Environments](https://astropathjhu.github.io/astropathpy-db/intro/setting_up_environments.html) and [Logging into SciServer Locally](https://astropathjhu.github.io/astropathpy-db/intro/logging_into_sciserver_locally.html) describe how to work from your own computer.
 
 ## Installation
 For local installation, clone the repository with: <br>
@@ -62,3 +96,7 @@ environment variables.
 
 ## Contributing
 See the [Contributing Page](https://astropathjhu.github.io/astropathpy-db/intro/contributing.html) for details on how to contribute.
+
+## Citation and publications
+
+If you use *astropathdb* or the AstroPath datasets in your research, please cite the software and the publications associated with the corresponding datasets. The [documentation home page](https://astropathjhu.github.io/astropathpy-db/index.html#citation-and-publications) lists them.
