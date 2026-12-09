@@ -24,6 +24,16 @@ html[data-theme="dark"] {
 }
 
 /* Home page */
+/* The logo stands in for the page title; the file carries its own reflection and
+   padding, so it is capped and pulled closer to the tagline. */
+.homepage-logo {
+    max-width: min(100%, 520px);
+}
+
+h1:has(> .homepage-logo) {
+    margin-bottom: 0;
+}
+
 .homepage-tagline {
     font-size: 1.4rem;
     color: var(--pst-color-text-muted);

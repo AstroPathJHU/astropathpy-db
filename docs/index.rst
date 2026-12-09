@@ -3,11 +3,15 @@
 .. include:: ./defs/external_refs.txt
 
 
+.. |astropathdb_logo| image:: ./_figs/astropathdb_logo.svg
+   :alt: AstroPathDB
+   :class: dark-light homepage-logo
+
 .. _astropathdb_home_page:
 
-===========
-AstroPathDB
-===========
+=====================
+|astropathdb_logo|
+=====================
 
 .. rst-class:: homepage-tagline
 
