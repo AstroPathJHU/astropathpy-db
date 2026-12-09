@@ -4,7 +4,7 @@
 
 
 .. |astropathdb_logo| image:: ./_figs/astropathdb_logo.svg
-   :alt: AstroPathDB
+   :alt: astropathdb
    :class: dark-light homepage-logo
 
 .. _astropathdb_home_page:
