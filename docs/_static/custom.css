@@ -1,6 +1,14 @@
-.wy-nav-content {
-    max-width: 99% !important;
+/* Theme colors */
+
+html[data-theme="light"] {
+    --pst-color-primary: #00719c;
 }
+
+html[data-theme="dark"] {
+    --pst-color-primary: #00b8ff;
+}
+
+/* Documentation layout */
 
 .document {
     overflow: auto;
@@ -15,17 +23,37 @@
     gap: 1rem;
 }
 
-html[data-theme="light"] {
-    --pst-color-primary: #00719c;
+/* Content widths */
+
+.content-narrow {
+    max-width: 850px;
+    margin-inline: auto;
 }
 
-html[data-theme="dark"] {
-    --pst-color-primary: #00b8ff;
+.content-medium {
+    max-width: 1050px;
+    margin-inline: auto;
 }
 
-/* Home page */
-/* The logo stands in for the page title; the file carries its own reflection and
-   padding, so it is capped and pulled closer to the tagline. */
+.content-wide {
+    max-width: 1320px;
+    margin-inline: auto;
+}
+
+.content-centered {
+    text-align: center;
+}
+
+/* Homepage layout */
+
+.bd-main .bd-content .bd-article-container:has(.homepage-logo) {
+    max-width: 1320px;
+    width: 100%;
+    margin-inline: auto;
+}
+
+/* Homepage branding */
+
 .homepage-logo {
     max-width: min(100%, 520px);
 }
@@ -38,9 +66,12 @@ h1:has(> .homepage-logo) {
 .homepage-tagline {
     font-size: 1.4rem;
     color: var(--pst-color-text-muted);
+    text-align: center;
+    margin-bottom: 1.5rem;
 }
 
 .homepage-buttons {
     padding-left: 0;
     margin-bottom: 1.5rem;
+    justify-content: center;
 }

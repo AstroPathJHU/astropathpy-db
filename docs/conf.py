@@ -107,6 +107,12 @@ html_theme_options = {
     "header_links_before_dropdown": 4,
     "navigation_with_keys": False,
     "navigation_depth": 5,
+    "show_nav_level": 2,
+    "show_toc_level": 2,
+    "collapse_navigation": True,
+    "show_prev_next": False,
+    "navbar_align": "left",
+    "navigation_with_keys": False,
     "footer_start": ["copyright"],
     "footer_end": ["version", "last-updated"],
     "icon_links": [
