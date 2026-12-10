@@ -16,7 +16,12 @@ from sqlalchemy.orm.decl_api import DeclarativeBase
 
 from astropathdb.db_io.dbconnect import SciBase
 from astropathdb.db_io.sql import SQL
-from astropathdb.logging.exceptions import DatabaseNotValidError, InvalidPhenotypeFilterError
+from astropathdb.logging.exceptions import (
+    AstroPathTypeError,
+    AstroPathValueError,
+    DatabaseNotValidError,
+    InvalidPhenotypeFilterError,
+)
 from astropathdb.shared._constants import APDBREF, APDBTCONST, APDBWSICONST, SQLTYPECONST
 from astropathdb.shared._docs import _docstring
 from astropathdb.shared._geoalchemy2_patch import select_dialect_admin, select_dialect_types
@@ -214,7 +219,7 @@ class LoadDBSession(SciBase):
             }
 
         msg = f"Unknown data type for column: {column} in table: {self._table_name} -- {dtype}"
-        raise ValueError(msg)
+        raise AstroPathValueError(msg)
 
 
 @_docstring.interpd
@@ -274,15 +279,11 @@ class CellMeta(WsiMirrorBase):
 
     @property
     def marker_metadata(self) -> pd.DataFrame:
-        """A dataframe with the marker metadata for the current database.
+        """The marker metadata of the current database.
 
-        The dataframe is built from the :ref:`mergeconfig<mergeconfig_schema>` table, and
-        contains the following columns:
-
-        - target: the target name
-        - val: the value of the target
-        - phenotype: the phenotype name
-        - color: the color of the phenotype
+        Holds the rows of the :ref:`mergeconfig<mergeconfig_schema>` table with the lowest
+        ``batchid``, with the columns of that database's mergeconfig table, which differ
+        between databases.
         """
         return self.mergeconfig[
             self.mergeconfig[APDBTCONST.BATCHID] == self.mergeconfig[APDBTCONST.BATCHID].min()
@@ -293,7 +294,7 @@ class CellMeta(WsiMirrorBase):
         """A ``layerx3`` matrix for converting images to rgb.
 
         By default the mixing matrix in the
-        ref:`mergeconfig<mergeconfig_schema>` table will be used. The matrix
+        :ref:`mergeconfig<mergeconfig_schema>` table will be used. The matrix
         can be changed by passing either 'default' or a mapping of
         ``{layer: hex color}`` to the property. If input ``mixing_matrix``
         is set to 'default', it will use the mixing matrix for the
@@ -338,13 +339,13 @@ class CellMeta(WsiMirrorBase):
 
     @property
     def _filtered_config(self) -> pd.DataFrame:
+        """A copy of the mergeconfig rows of the lowest ``batchid``, minus the AF layer."""
         return self.mergeconfig[
             (
                 self.mergeconfig[APDBTCONST.BATCHID]
                 == self.mergeconfig[APDBTCONST.BATCHID].min()
             )
             & (self.mergeconfig["opal"] != "AF")
-            # & (self.mergeconfig["opal"] != "DAPI")
         ].copy()
 
     @property
@@ -354,26 +355,25 @@ class CellMeta(WsiMirrorBase):
         return config[config["opal"].str.isdecimal() & (config["imageqa"] != "Membrane")]
 
     @property
-    def expression_columns(self) -> list:
+    def expression_columns(self) -> list[str]:
         """Get the target expression column names from mergeconfig for celltag."""
-
-        def merge_and_clean(compartment: str, opal: str) -> str:
-            return "".join(e for e in f"c{compartment}{opal}" if e.isalnum()).lower()
-
-        return self._expression_rows.apply(
-            lambda row: merge_and_clean(row["compartment"], row["opal"]), axis=1
-        ).tolist()
+        rows = self._expression_rows
+        return [
+            "".join(e for e in f"c{compartment}{opal}" if e.isalnum()).lower()
+            for compartment, opal in zip(rows["compartment"], rows["opal"], strict=True)
+        ]
 
     @property
-    def expression_targets(self) -> list:
-        """Get the target expression column names from mergeconfig for celltag."""
+    def expression_targets(self) -> list[str]:
+        """Get the target of each :attr:`~.CellMeta.expression_columns` column.
 
-        def merge_and_clean(target: str, image_qa: str) -> str:
-            return image_qa if image_qa == "Tumor" else target
-
-        return self._expression_rows.apply(
-            lambda row: merge_and_clean(row["target"], row["imageqa"]), axis=1
-        ).tolist()
+        The tumor marker's target is ``Tumor``.
+        """
+        rows = self._expression_rows
+        return [
+            image_qa if image_qa == "Tumor" else target
+            for target, image_qa in zip(rows["target"], rows["imageqa"], strict=True)
+        ]
 
     def set_ptype_colors(self) -> None:
         """Set the ptype colors to the mixing matrix colors."""
@@ -394,10 +394,8 @@ class CellMeta(WsiMirrorBase):
             ptype: A ptype or list of ptypes.
         """
         if isinstance(ptype, str):
-            msg = (
-                f"ptype should be int or iterable not {type(ptype)} you may need ``get_ptype``"
-            )
-            raise TypeError(msg)
+            expected = ("ptype", "an int or iterable of int")
+            raise AstroPathTypeError(*expected, ptype)
         if isinstance(ptype, int):
             return self.phenotype.set_index(APDBTCONST.PTYPE).loc[ptype].phenotype
         ptype = list(ptype)
@@ -410,11 +408,8 @@ class CellMeta(WsiMirrorBase):
             phenotype: A phenotype or list of phenotypes
         """
         if isinstance(phenotype, int):
-            msg = (
-                "ptype should be str or iterable not an integer, got "
-                f"{phenotype} you may need ``get_phenotype``"
-            )
-            raise TypeError(msg)
+            expected = ("phenotype", "a str or iterable of str")
+            raise AstroPathTypeError(*expected, phenotype)
         if not isinstance(phenotype, str) and isinstance(phenotype, Iterable):
             phenotype = list(phenotype)
         ptypes = self.phenotype.set_index(APDBTCONST.PHENOTYPE).loc[phenotype].ptype.tolist()
@@ -427,11 +422,8 @@ class CellMeta(WsiMirrorBase):
             phenotype: A phenotype or list of phenotypes
         """
         if isinstance(phenotype, int):
-            msg = (
-                "exprptype values should be selected from their string names not"
-                f"as an integer, got {phenotype}"
-            )
-            raise TypeError(msg)
+            expected = ("phenotype", "a str or iterable of str")
+            raise AstroPathTypeError(*expected, phenotype)
         if not isinstance(phenotype, str) and isinstance(phenotype, Iterable):
             phenotype = list(phenotype)
         return self.exprmarkers.set_index(APDBTCONST.TARGET).loc[phenotype].val.sum()

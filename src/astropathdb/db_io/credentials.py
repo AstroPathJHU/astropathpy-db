@@ -300,9 +300,6 @@ class CredentialManager:
         without the existing session, which only a bare call may reuse; a ``token`` that
         is no credential file registers without a login request. The store is checked
         before activation changes process state and written after it.
-
-        Raises:
-            CasJobsLoginError: No active token was obtained.
         """
         explicit = any(value is not None for value in (username, password, token))
         if isSciServerComputeEnvironment():

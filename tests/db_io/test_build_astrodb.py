@@ -19,6 +19,8 @@ from astropathdb.db_io.build_astrodb import LoadDBSession, canonical_database_na
 from astropathdb.db_io.dbconnect import CasJobsUrllib3Client, SciBase
 from astropathdb.logging import astropathdb_logger
 from astropathdb.logging.exceptions import (
+    AstroPathTypeError,
+    AstroPathValueError,
     CasJobsConnectionError,
     CasJobsFuturesConnectionError,
     CasJobsRequestError,
@@ -398,3 +400,31 @@ def test_mixing_matrix_default_raises_without_a_matrix_for_the_layers(offline_as
     with pytest.raises(ValueError, match="No default mixing matrix for 6 image layers"):
         cellmeta.mixing_matrix = "default"
     assert (cellmeta.mergeconfig["color"] == "#000000").all()
+
+
+def test_load_db_session_raises_a_value_error_when_a_data_type_is_unknown(mocker):
+    """A column type without an ORM type raises the package value error."""
+    connection = mocker.Mock()
+    connection.execute_query.return_value = schema_query_result(
+        ("releaseinfo", "creationdate", "datetimeoffset"),
+    )
+    with pytest.raises(AstroPathValueError, match="Unknown data type"):
+        LoadDBSession(db="apmifwsi001_DR2", db_connection=connection)
+
+
+@pytest.mark.parametrize(
+    ("lookup", "value", "fragment"),
+    [
+        ("get_phenotype", "CD8", "for 'ptype'"),
+        ("get_ptype", 1, "for 'phenotype'"),
+        ("get_exprphenotype", 1, "for 'phenotype'"),
+    ],
+    ids=["get_phenotype_str", "get_ptype_int", "get_exprphenotype_int"],
+)
+def test_cellmeta_lookup_raises_a_type_error_when_given_the_other_identifier(
+    offline_astrodb, lookup, value, fragment
+):
+    """A phenotype lookup given a ptype, or a ptype lookup given a phenotype, raises."""
+    db, _ = offline_astrodb()
+    with pytest.raises(AstroPathTypeError, match=fragment):
+        getattr(db.cellmeta, lookup)(value)
