@@ -54,8 +54,7 @@ in the code. If the code follows this format, document a new |subpackage| as fol
 
 To view documentation changes before pushing to GitHub:
 
-- Install the documentation dependencies (see :ref:`astropathdbpy_install`). The example
-  notebooks also need the ``pandoc`` executable.
+- Install the documentation dependencies (see :ref:`astropathdbpy_install`).
 - Open a |cmd| and navigate to the ``docs`` folder.
 - Run ``uv run sphinx-build -M html . _build``.
 - The built documentation opens from ``docs/_build/html/index.html``.

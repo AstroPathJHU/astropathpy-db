@@ -51,7 +51,7 @@ nitpick_ignore = [("py:class", name) for name in classes_to_ignore]
 
 extensions = [
     "sphinx.ext.napoleon",
-    "nbsphinx",
+    "myst_nb",
     "autoapi.extension",
     "sphinx.ext.intersphinx",
     "sphinx.ext.autodoc",
@@ -62,6 +62,7 @@ extensions = [
     "_extens.force_interpd",
     "_extens.database_schema",
 ]
+source_suffix = {".rst": "restructuredtext", ".ipynb": "myst-nb", ".myst": "myst-nb"}
 templates_path = ["_templates"]
 exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
 #
@@ -138,6 +139,12 @@ html_theme_options = {
 }
 #
 autosummary_generate = False  # sphinx.ext.autosummary
+#
+# -- Options for myst-nb -----------------------------------------------------
+#
+myst_enable_extensions = ["colon_fence", "deflist"]
+nb_execution_mode = "off"
+suppress_warnings = ["mystnb.unknown_mime_type", "mystnb.exec"]
 #
 # -- Options for autosectionlabel --------------------------------------------
 #
