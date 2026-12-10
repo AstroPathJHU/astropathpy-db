@@ -15,12 +15,8 @@ from sidus.shared._constants import MIFDEFCONST
 from sqlalchemy.dialects import mssql
 
 from astropathdb import AstroDB
-from astropathdb.db_io.build_astrodb import LoadDBSession
-from astropathdb.db_io.dbconnect import (
-    CasJobsUrllib3Client,
-    SciBase,
-    canonical_database_name,
-)
+from astropathdb.db_io.build_astrodb import LoadDBSession, canonical_database_name
+from astropathdb.db_io.dbconnect import CasJobsUrllib3Client, SciBase
 from astropathdb.logging import astropathdb_logger
 from astropathdb.logging.exceptions import (
     CasJobsConnectionError,
@@ -198,8 +194,6 @@ def test_astrodb_raises_for_an_unknown_database_before_it_logs_in(mocker, db_con
     """A wrong name raises its own error, not a credentials error or a login."""
     login = mocker.patch.object(SciBase, "sci_login", side_effect=RuntimeError("login"))
     pool = mocker.patch("astropathdb.db_io.dbconnect.CasJobsUrllib3Client")
-    with pytest.raises(DatabaseNotValidError):
-        SciBase("wsi99", db_connection=db_connection)
     with pytest.raises(DatabaseNotValidError):
         AstroDB(database="wsi99", db_connection=db_connection)
     login.assert_not_called()

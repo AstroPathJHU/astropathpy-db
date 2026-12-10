@@ -99,17 +99,19 @@ def test_load_astrosample_defaults_to_the_public_database(mocker):
     astrodb = mocker.patch("astropathdb.db_io.load_sample.AstroDB")
     mocker.patch("astropathdb.db_io.load_sample.AstroSample")
     load_astrosample(sampleid=19)
-    astrodb.assert_called_once_with(database="apmifwsi001_DR2")
+    astrodb.assert_called_once_with()
     astrodb.reset_mock()
     load_astrosample(sampleid=19, database="WSI01")
     astrodb.assert_called_once_with(database="WSI01")
 
 
 def test_astrosample_from_astrodb_keeps_the_loaded_orms(offline_astrodb):
-    """The ORM of every loaded database is shared with the astrodb."""
-    astrodb, _ = offline_astrodb(database="apmifwsi001_dr2")
+    """The ORM of every loaded database is shared with the astrodb, and none is loaded."""
+    astrodb, session = offline_astrodb(database="apmifwsi001_dr2")
     astrodb.load_db_session("WSI02")
+    loaded = session.call_count
     sample = AstroSample.from_astrodb(sdata=SpatialData(), astrodb=astrodb, sampleid=19)
+    assert session.call_count == loaded
     assert sample.database == "apmifwsi001_DR2"
     for name in ("apmifwsi001_DR2", "wsi02"):
         assert vars(sample)[name] is vars(astrodb)[name]

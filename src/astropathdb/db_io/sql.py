@@ -18,7 +18,7 @@ from sqlalchemy.sql.selectable import Select
 
 from astropathdb.shared._docs import _docstring
 
-from .dbconnect import SciBase, canonical_database_name
+from .dbconnect import SciBase
 
 AP_FILTER_SPEC = "_filter"
 
@@ -329,7 +329,7 @@ class SQL(SciBase):
         if context is None:
             return getattr(self, self.database)
         if isinstance(context, str):
-            return getattr(self, canonical_database_name(context))
+            return getattr(self, context)
         return context
 
     def get_table(

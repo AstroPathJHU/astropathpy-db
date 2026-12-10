@@ -12,11 +12,12 @@ from sidus.shared._constants import MIFDEFCONST
 from sidus.tools._colors import validate_dataframe_cmap
 from sqlalchemy.dialects import mssql
 from sqlalchemy.orm import declarative_base
+from sqlalchemy.orm.decl_api import DeclarativeBase
 
-from astropathdb.db_io.dbconnect import SciBase, canonical_database_name
+from astropathdb.db_io.dbconnect import SciBase
 from astropathdb.db_io.sql import SQL
-from astropathdb.logging.exceptions import InvalidPhenotypeFilterError
-from astropathdb.shared._constants import APDBTCONST, APDBWSICONST, SQLTYPECONST
+from astropathdb.logging.exceptions import DatabaseNotValidError, InvalidPhenotypeFilterError
+from astropathdb.shared._constants import APDBREF, APDBTCONST, APDBWSICONST, SQLTYPECONST
 from astropathdb.shared._docs import _docstring
 from astropathdb.shared._geoalchemy2_patch import select_dialect_admin, select_dialect_types
 
@@ -641,6 +642,25 @@ class WsiMirror(SciBase):
         self.schema.database = self.database
 
 
+def canonical_database_name(database: str) -> str:
+    """Resolve a database name to the spelling it is registered under.
+
+    The names are compared without regard to letter case, so ``'APMIFWSI001_dr2'`` is
+    ``'apmifwsi001_DR2'``. The registered spelling is the name of the ``CasJobs`` context
+    and of the ORM attribute of the database.
+
+    Args:
+        database: The name of a database (see :attr:`~.APDBWSICONST.WSI_DATABASES`).
+
+    Returns:
+        The registered name of the database.
+    """
+    try:
+        return APDBWSICONST.CONTEXTS[database.lower()]
+    except (AttributeError, KeyError) as err:
+        raise DatabaseNotValidError(database) from err
+
+
 @_docstring.interpd
 class AstroDB(WsiMirror, SQL):
     """This is the base class for connecting to the AstroPath databases.
@@ -662,7 +682,9 @@ class AstroDB(WsiMirror, SQL):
     accessed with ``AstroDB.apmifwsi001_DR2`` and ``AstroDB.apmifwsi002_DR3``, respecitively.
     The databases are named ``<dataset>_<release>``. A database can be given in any
     letter case, the *context* and the attribute are named by its registered spelling.
-    Importantly, the only *context* attribute filled on class initialization
+    Setting :attr:`~.AstroDB.database` to an unregistered name raises
+    ``DatabaseNotValidError`` and leaves the database unchanged. Importantly, the only
+    *context* attribute filled on class initialization
     is the one for the input :attr:`~.AstroDB.database` value. Other ORM
     attributes can be filled by changing the :attr:`~.AstroDB.database` to a
     new *context* or by using :meth:`~.AstroDB.load_db_session` (which will
@@ -682,6 +704,9 @@ class AstroDB(WsiMirror, SQL):
     Args:
         %{WsiMirror:args}s
         **kwargs: Keyword arguments for :class:`.SciBase`.
+
+    Raises:
+        DatabaseNotValidError: ``database`` is not a registered database.
 
     .. seealso::
 
@@ -710,16 +735,37 @@ class AstroDB(WsiMirror, SQL):
         slide.
     """
 
-    def __init__(self, *args, **kwargs) -> None:
+    def __init__(  # pylint: disable=keyword-arg-before-vararg
+        self, database: str = APDBREF.DEFAULT_DATABASE, *args, **kwargs
+    ) -> None:
         #
-        super().__init__(*args, **kwargs)
+        # the name is checked before the login and before any session is built
+        #
+        super().__init__(canonical_database_name(database), *args, **kwargs)
         #
         self.load_db_session(db=self.database)
 
+    @property
+    def _db_sessions(self) -> dict[str, LoadDBSession]:
+        """The loaded ORM sessions by registered database name."""
+        return {
+            name: session
+            for name, session in vars(self).items()
+            if name in APDBWSICONST.CONTEXTS.values()
+        }
+
     def _database_setter(self, value: str) -> None:
         """Switch to a new database, attribute set for the database name."""
-        super()._database_setter(value)
+        super()._database_setter(canonical_database_name(value))
         self.load_db_session(db=self.database)
+
+    def _get_context(
+        self, context: str | DeclarativeBase | None = None
+    ) -> str | DeclarativeBase | None:
+        """Get the database context, with a name given as text in any letter case."""
+        if isinstance(context, str):
+            context = canonical_database_name(context)
+        return super()._get_context(context)
 
     def load_db_session(
         self, db: str | None = None, *, reload: bool = False, **kwargs
@@ -742,18 +788,8 @@ class AstroDB(WsiMirror, SQL):
         """
         db = self.database if db is None else canonical_database_name(db)
         if not hasattr(self, db) or reload:
-            self._create_db_attr(db=db, **kwargs)
-
-    def _create_db_attr(self, db: str, **kwargs) -> None:
-        """Private method for an ORM mapping of ``db``, stored as a named attribute.
-
-        Args:
-            db: The registered name of the database to load a new session for.
-            **kwargs: Additional keyword arguments to pass to the database
-                connection.
-        """
-        session = LoadDBSession(db=db, db_connection=self._casjobs_urllib3_pool, **kwargs)
-        setattr(self, db, session)
+            session = LoadDBSession(db=db, db_connection=self._casjobs_urllib3_pool, **kwargs)
+            setattr(self, db, session)
 
     def update_ptype_filter(self, ptype: Mapping[str, Any] = MappingProxyType({})) -> dict:
         """Updates the ``ptype_filter`` to allow for ``phenotype`` key.
