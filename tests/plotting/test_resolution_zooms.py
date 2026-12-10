@@ -14,9 +14,11 @@ class TestResolutionZoomPlot:
         ids=["legend", "no-legend"],
     )
     def test_columns_follow_zooms_when_plotted(self, zoom_sample, colors, labels):
-        """Each zoom draws a titled, boxed column of the rows and a row of the timing table."""
-        zooms = {1: (64, 320, 128, 512), 0: (64, 192, 128, 320)}
-        rows = {
+        """Each scale draws a column of the layers centered on one point, sized in inches.
+
+        Only the whole sample boxes a zoom.
+        """
+        layers = {
             "Image": {"elements_to_plot": "images"},
             "Cells": {
                 "shapes": "cells_boundaries",
@@ -25,26 +27,35 @@ class TestResolutionZoomPlot:
             },
         }
 
-        fig, timings = resolution_zoom_plot(zoom_sample, 546, zooms, rows, colors)
+        fig = resolution_zoom_plot(
+            zoom_sample,
+            546,
+            (200, 70),
+            layers,
+            colors,
+            scales=(1, 0),
+            final_size=64,
+            overview_width=3,
+            panel_size=2,
+            growth=1.5,
+        )
         overview, *panels = fig.axes
         top, bottom = panels[:2], panels[2:]
 
-        assert [ax.get_title() for ax in top] == [
-            "scale1: 1/2 resolution",
-            "scale0: full resolution",
+        assert [ax.get_xlim() for ax in top] == [(6, 134), (38, 102)]
+        assert [sorted(ax.get_ylim()) for ax in top] == [[136, 264], [168, 232]]
+        inches = [
+            float(side)
+            for ax in (overview, *top)
+            for side in ax.get_position(original=True).size * fig.get_size_inches()
         ]
-        assert [ax.get_xlim() for ax in top] == [(128, 512), (128, 320)]
+        assert inches == pytest.approx([3, 4.1, 4 / 3, 4 / 3, 2, 2])
         boxes = [
             (p.get_xy(), p.get_width(), p.get_height())
             for p in overview.patches + top[0].patches
         ]
-        assert boxes == [((128, 64), 384, 256), ((128, 64), 192, 128)]
-        row_labels = [text.get_text() for ax in (top[1], bottom[1]) for text in ax.texts]
-        assert row_labels == ["Image", "Cells"]
+        assert boxes == [((6, 136), 128, 128)]
+        layer_labels = [text.get_text() for ax in (top[1], bottom[1]) for text in ax.texts]
+        assert layer_labels == ["Image", "Cells"]
         legend = [t.get_text() for entries in fig.legends for t in entries.get_texts()]
         assert legend == labels
-        assert timings.drop(columns="seconds").to_dict("list") == {
-            "scale": ["scale1", "scale0"],
-            "resolution": ["1/2", "full"],
-            "full resolution pixels": ["256 x 384", "128 x 192"],
-        }

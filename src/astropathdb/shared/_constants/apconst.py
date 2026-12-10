@@ -57,7 +57,7 @@ class APDBTCONST:
     ZTYPE: ClassVar[str] = "ztype"
     TDIST: ClassVar[str] = "tdist"
     #
-    CELL_POSITIONS: ClassVar[list[str]] = ["py", "px"]
+    CELL_POSITIONS: ClassVar[list[str]] = ["px", "py"]
     # ``dbo.neighbors`` stores the cell pairs closer than this many pixels.
     NEIGHBOR_CAP_PIXELS: ClassVar[int] = 50
     #

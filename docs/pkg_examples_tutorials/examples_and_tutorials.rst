@@ -121,7 +121,6 @@ Metrics
    :hidden:
    :caption: Metrics
 
-   metrics/astropath
    metrics/densities
    metrics/expression_histograms
    metrics/tumor_distance

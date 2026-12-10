@@ -106,7 +106,7 @@ html_last_updated_fmt = ""
 html_theme_options = {
     "header_links_before_dropdown": 4,
     "navigation_with_keys": False,
-    "navigation_depth": 5,
+    "navigation_depth": 3,
     "show_nav_level": 2,
     "show_toc_level": 2,
     "collapse_navigation": True,

@@ -20,14 +20,14 @@ A scalable computational interface for single-cell, whole-slide multiplex imagin
 .. container:: content-narrow
 
    Multiplex tissue imaging enables the study of cellular phenotypes, molecular expression, and
-   spatial organization within intact tissue. At whole-slide resolution, these technologies generate
-   extensive datasets that require scalable computational approaches.
+   spatial organization within intact tissue. At whole-slide resolution, these technologies
+   generate extensive datasets that require scalable computational approaches.
 
-   *astropathdb* is an open-source |python| package for accessing and analyzing the |astropath| databases,
-   a collection of whole-slide multiplex immunofluorescence datasets hosted through |sciserver|. The
-   package supports programmatic querying, integration of cellular and clinical measurements, and
-   spatial analysis, leveraging database-side computation to minimize data transfer and local
-   computational requirements.
+   *astropathdb* is an open-source |python| package for accessing and analyzing the |astropath|
+   databases, a collection of whole-slide multiplex immunofluorescence datasets hosted through
+   |sciserver|. The package supports programmatic querying, integration of cellular and
+   clinical measurements, and spatial analysis, leveraging database-side computation to
+   minimize data transfer and local computational requirements.
 
 .. grid:: auto
    :gutter: 2
@@ -81,12 +81,13 @@ Core capabilities
    :gutter: 3
    :class-row: justify-content-center
 
-   .. grid-item-card:: :material-outlined:`biotech;2em;sd-text-primary` Explore AstroPath datasets
+   .. grid-item-card:: :material-outlined:`biotech;2em;sd-text-primary`
+      Explore AstroPath datasets
       :link: database_schema/_generated/database_schema
       :link-type: doc
 
-      Access and query whole-slide multiplex imaging datasets, integrating cellular measurements
-      and associated clinical metadata in available |astropath| datasets.
+      Access and query whole-slide multiplex imaging datasets, integrating cellular
+      measurements and associated clinical metadata in available |astropath| datasets.
 
    .. grid-item-card:: :material-outlined:`speed;2em;sd-text-primary` Large-scale computation
       :link: pkg_examples_tutorials/basic_raw_queries/query_region_densities_with_raw_sql
@@ -95,7 +96,8 @@ Core capabilities
       Analyze extensive single-cell datasets through database-side computation, minimizing
       data transfer and local memory requirements.
 
-   .. grid-item-card:: :material-outlined:`scatter_plot;2em;sd-text-primary` Spatial characterization
+   .. grid-item-card:: :material-outlined:`scatter_plot;2em;sd-text-primary`
+      Spatial characterization
       :link: pkg_examples_tutorials/metrics/tumor_distance
       :link-type: doc
 
@@ -124,15 +126,15 @@ Quick example
 
       astrodb = AstroDB(database="apmifwsi002_DR3")
 
-      # count the cells of each phenotype in samples across the cohort
+      # count the cells of each phenotype in every sample; only the counts are transferred
       counts = astrodb.query("""
-         SELECT c.sampleid, p.phenotype, COUNT(*) AS ncells
-         FROM dbo.celltag c
-         JOIN dbo.phenotype p ON p.ptype = c.ptype
-         GROUP BY c.sampleid, p.phenotype
+          SELECT c.sampleid, p.phenotype, COUNT(*) AS ncells
+          FROM dbo.celltag c
+          JOIN dbo.phenotype p ON p.ptype = c.ptype
+          GROUP BY c.sampleid, p.phenotype
       """)
 
-      # load the whole-slide images and tissue annotations of the same samples
+      # load the whole-slide images and tissue annotations of one or many samples
       astrosample = load_astrosample(sampleid=[545, 548], astrodb=astrodb)
 
 :ref:`connecting_with_astrodb_example` and :ref:`loading_astropath_sample_data_example` explain
@@ -154,14 +156,14 @@ Featured workflows
       :link-type: doc
 
       Explore the distribution of cellular populations across whole-slide specimens.
-   
+
    .. grid-item-card:: Spatial autocorrelation
       :img-top: pkg_examples_tutorials/spatial_clustering/imgs/morans_i_v1_card.png
       :link: pkg_examples_tutorials/spatial_clustering/morans_i_v1
       :link-type: doc
 
       Characterize spatial organization using Moran's I.
-   
+
    .. grid-item-card:: Spatial neighborhoods
       :img-top: pkg_examples_tutorials/spatial_clustering/imgs/donut_analysis_card.png
       :link: pkg_examples_tutorials/spatial_clustering/donut_analysis
@@ -180,69 +182,65 @@ Available datasets
 
 Each public dataset is a separate database named ``<dataset>_<release>``.
 
-.. grid:: 1 2 2 4
-   :gutter: 3
-   :class-row: justify-content-center
+.. list-table::
+   :header-rows: 1
+   :widths: auto
+   :align: center
 
-   .. grid-item-card:: apmifwsi001_DR2
-      :link: database_schema/_generated/database_schema
-      :link-type: doc
-
-      **Melanoma**
-
-      PD1/PDL1 Axis Panel
-
-      .. card-footer::
-
-         Data release 2
-
-   .. grid-item-card:: apmifwsi002_DR3
-      :link: database_schema/_generated/database_schema
-      :link-type: doc
-
-      **Lung**
-
-      PD1/PDL1 Axis Panel
-
-      .. card-footer::
-
-         Data release 3
-
-   .. grid-item-card:: apmifwsi011_DR3
-      :link: database_schema/_generated/database_schema
-      :link-type: doc
-
-      **Lung**
-
-      BMS PD1/PDL1 Axis Panel
-
-      .. card-footer::
-
-         Data release 3
-
-   .. grid-item-card:: apmifwsi013_DR2
-      :link: database_schema/_generated/database_schema
-      :link-type: doc
-
-      **Melanoma**
-
-      PD1/PDL1 Axis Panel
-
-      .. card-footer::
-
-         Data release 2
-
-   .. grid-item-card:: apmifwsi034_DR3
-      :link: database_schema/_generated/database_schema
-      :link-type: doc
-
-      **Lung**
-
-      AKY PD1/PDL1 Axis Panel
-
-      .. card-footer::
-
-         Data release 3
+   * - Database
+     - Tissue
+     - Cohort
+     - Samples
+     - Imaging panel
+     - Molecular markers
+     - Clinical annotations
+     - Clinical outcomes
+     - Data release
+   * - ``apmifwsi001_DR2``
+     - Melanoma
+     -
+     -
+     - PD1/PDL1 Axis Panel
+     -
+     -
+     -
+     - 2
+   * - ``apmifwsi002_DR3``
+     - Lung
+     -
+     -
+     - PD1/PDL1 Axis Panel
+     -
+     -
+     -
+     - 3
+   * - ``apmifwsi011_DR3``
+     - Lung
+     -
+     -
+     - BMS PD1/PDL1 Axis Panel
+     -
+     -
+     -
+     - 3
+   * - ``apmifwsi013_DR2``
+     - Melanoma
+     -
+     -
+     - PD1/PDL1 Axis Panel
+     -
+     -
+     -
+     - 2
+   * - ``apmifwsi034_DR3``
+     - Lung
+     -
+     -
+     - AKY PD1/PDL1 Axis Panel
+     -
+     -
+     -
+     - 3
 
 Explore available cohorts, tissue types, imaging panels, molecular markers, clinical
 annotations, and data releases.
