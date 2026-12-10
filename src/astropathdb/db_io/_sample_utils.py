@@ -21,7 +21,6 @@ from spatialdata.transformations._utils import compute_coordinates
 from spatialdata.transformations.transformations import Identity, Scale, Sequence
 
 from astropathdb.db_io.build_astrodb import AstroDB
-from astropathdb.db_io.dbconnect import canonical_database_name
 from astropathdb.logging import astropathdb_logger
 from astropathdb.logging.exceptions import SampleImageNotFoundError
 from astropathdb.shared._constants import APDBTCONST, APDCONST, IMGCONST
@@ -111,7 +110,7 @@ class SamplesToLoad:
             raise TypeError(msg)
 
     @property
-    def results_key(self) -> str:
+    def results_key(self) -> list[str]:
         """Returns the results key for the element query."""
         if self.element_id == SIDUSCONST.IMAGES:
             return ["ztype", "max_x"]
@@ -159,13 +158,14 @@ class BasicSampleQueries:
 
     @property
     def image_dims_query(self) -> list:
-        """Returns a list of two queries for the image dimensions for a sample.
+        """Returns a list of two queries for the image dimensions of the samples.
 
-        The first query is for the unique (x, y, level) combinations, the
-        second is for the unique ztype layers.
+        The first query returns the largest ``x`` and ``y`` in the zoomc table for each
+        sample; the second returns each distinct ``ztype`` in the zoomc table, for all
+        samples.
 
         Note:
-            Returns the strings for the queries not the results.
+            Returns the queries, not their results.
         """
         #
         return [
@@ -587,24 +587,19 @@ class SampleBaseImage:
     to a :class:`~spatialdata.SpatialData` object.
 
     Args:
-        astrodb: The :class:`.AstroDB` to use as the query engine.
+        astrodb: The :class:`.AstroDB` to use as the query engine. The image is read from
+            its :attr:`~.AstroDB.database` at construction; every query names that database
+            before ``dbo`` and runs in its context, so the lazily read tiles stay in it
+            after the database of ``astrodb`` changes.
         sampleid: The ``sampleid`` of the image.
-        database: The database to read the image from, given in any letter case (see
-            :func:`~.canonical_database_name`). Every query names it before ``dbo`` and runs
-            in its context, so the tables read are that database's on its own server.
-            Defaults to the database of ``astrodb``.
     """
 
     DB_LEVELS: ClassVar[int] = 9
 
-    def __init__(
-        self, astrodb: AstroDB, sampleid: int | str, database: str | None = None
-    ) -> None:
+    def __init__(self, astrodb: AstroDB, sampleid: int | str) -> None:
         self.__astrodb = astrodb
         self.__sampleid = sampleid
-        self.__database = (
-            astrodb.database if database is None else canonical_database_name(database)
-        )
+        self.__database = astrodb.database
         self.__zoomc = f"{self.__database}.{APDBTCONST.DBO}.{APDBTCONST.ZOOMC}"
 
     @staticmethod

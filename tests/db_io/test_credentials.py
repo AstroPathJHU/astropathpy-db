@@ -148,7 +148,6 @@ class TestCredentialResolution:
     @pytest.mark.parametrize(
         ("filename", "contents", "error", "match"),
         [
-            ("missing.txt", None, FileNotFoundError, r"Could not find path .*missing\.txt"),
             ("bad.json", "[]", AstroPathAuthenticationInputError, "JSON object"),
             ("bad.json", '{"token": "secret" ', json.JSONDecodeError, r"line 1 column 20"),
             ("bad.json", '{"username":12}', AstroPathAuthenticationInputError, "strings"),
@@ -164,7 +163,6 @@ class TestCredentialResolution:
             ("empty.json", "{}", AstroPathCredentialsError, "Credentials not found"),
         ],
         ids=[
-            "missing",
             "array",
             "json-syntax",
             "type",
@@ -180,9 +178,16 @@ class TestCredentialResolution:
     ):
         """A bad selected file fails instead of using an older account."""
         path = auth_environment / filename
-        if contents is not None:
-            path.write_text(contents)
+        path.write_text(contents)
         with pytest.raises(error, match=match):
+            credential_resolver.resolve(token=path, existing_token="old")
+
+    def test_source_error_when_selected_file_is_missing(
+        self, credential_resolver, auth_environment
+    ):
+        """A missing selected file fails instead of using an older account."""
+        path = auth_environment / "missing.txt"
+        with pytest.raises(FileNotFoundError, match=r"Could not find path .*missing\.txt"):
             credential_resolver.resolve(token=path, existing_token="old")
 
     @pytest.mark.parametrize(
@@ -376,34 +381,40 @@ class TestSessionLogin:
     @pytest.mark.parametrize(
         ("inputs", "session", "environment", "expected"),
         [
-            pytest.param({"token": "active"}, None, "old", "active", id="registered"),
-            pytest.param({}, "active", None, "active", id="existing"),
-            pytest.param({}, " ", None, " ", id="whitespace-session"),
-            pytest.param(
-                {"username": "a", "password": "p"}, None, "old", "new-session", id="login"
+            ({"token": "active"}, None, {"ASTROPATHDB_TOKEN": "old"}, "active"),
+            ({}, "active", {}, "active"),
+            ({}, " ", {}, " "),
+            (
+                {"username": "a", "password": "p"},
+                None,
+                {"ASTROPATHDB_TOKEN": "old"},
+                "new-session",
             ),
         ],
+        ids=["registered", "existing", "whitespace-session", "login"],
     )
     def test_environment_export_when_requested(
-        self, auth_session, mocker, inputs, session, environment, expected
+        self, auth_session, inputs, session, environment, expected
     ):
         """Each activation path exports the token queries will send, replacing an older one."""
         auth_session.token = session
-        mocker.patch.dict(
-            os.environ, {"ASTROPATHDB_TOKEN": environment} if environment else {}
-        )
+        os.environ.update(environment)
         assert CredentialManager(store="env").login(**inputs) == expected
         assert auth_session.token == os.environ["ASTROPATHDB_TOKEN"] == expected
 
-    @pytest.mark.parametrize("store", [None, "keyring"], ids=["disabled", "authorized"])
-    def test_keyring_persistence_when_login_succeeds(self, auth_session, fake_keyring, store):
+    @pytest.mark.parametrize(
+        ("store", "expected"),
+        [(None, "old"), ("keyring", "replacement")],
+        ids=["disabled", "authorized"],
+    )
+    def test_keyring_persistence_when_login_succeeds(
+        self, auth_session, fake_keyring, store, expected
+    ):
         """Only authorized persistence overwrites the selected account after login."""
         fake_keyring.passwords[("astropathdb", "account")] = "old"
         CredentialManager(store=store).login("account", "replacement")
         assert auth_session.token == "new-session"
-        assert fake_keyring.passwords[("astropathdb", "account")] == (
-            "replacement" if store else "old"
-        )
+        assert fake_keyring.passwords[("astropathdb", "account")] == expected
         assert "ASTROPATHDB_TOKEN" not in os.environ
 
     def test_no_persistence_when_login_is_rejected(self, auth_session, fake_keyring, caplog):

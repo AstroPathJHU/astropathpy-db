@@ -12,11 +12,17 @@ from sidus.shared._constants import MIFDEFCONST
 from sidus.tools._colors import validate_dataframe_cmap
 from sqlalchemy.dialects import mssql
 from sqlalchemy.orm import declarative_base
+from sqlalchemy.orm.decl_api import DeclarativeBase
 
-from astropathdb.db_io.dbconnect import SciBase, canonical_database_name
+from astropathdb.db_io.dbconnect import SciBase
 from astropathdb.db_io.sql import SQL
-from astropathdb.logging.exceptions import InvalidPhenotypeFilterError
-from astropathdb.shared._constants import APDBTCONST, APDBWSICONST, SQLTYPECONST
+from astropathdb.logging.exceptions import (
+    AstroPathTypeError,
+    AstroPathValueError,
+    DatabaseNotValidError,
+    InvalidPhenotypeFilterError,
+)
+from astropathdb.shared._constants import APDBREF, APDBTCONST, APDBWSICONST, SQLTYPECONST
 from astropathdb.shared._docs import _docstring
 from astropathdb.shared._geoalchemy2_patch import select_dialect_admin, select_dialect_types
 
@@ -212,8 +218,8 @@ class LoadDBSession(SciBase):
                 )
             }
 
-        msg = f"Unknown data type for column: {column} in table: {self._table_name} -- {dtype}"
-        raise ValueError(msg)
+        msg = "Unknown data type for column: %s in table: %s -- %s"
+        raise AstroPathValueError(msg, (column, self._table_name, dtype))
 
 
 @_docstring.interpd
@@ -273,15 +279,11 @@ class CellMeta(WsiMirrorBase):
 
     @property
     def marker_metadata(self) -> pd.DataFrame:
-        """A dataframe with the marker metadata for the current database.
+        """The marker metadata of the current database.
 
-        The dataframe is built from the :ref:`mergeconfig<mergeconfig_schema>` table, and
-        contains the following columns:
-
-        - target: the target name
-        - val: the value of the target
-        - phenotype: the phenotype name
-        - color: the color of the phenotype
+        Holds the rows of the :ref:`mergeconfig<mergeconfig_schema>` table with the lowest
+        ``batchid``, with the columns of that database's mergeconfig table, which differ
+        between databases.
         """
         return self.mergeconfig[
             self.mergeconfig[APDBTCONST.BATCHID] == self.mergeconfig[APDBTCONST.BATCHID].min()
@@ -292,7 +294,7 @@ class CellMeta(WsiMirrorBase):
         """A ``layerx3`` matrix for converting images to rgb.
 
         By default the mixing matrix in the
-        ref:`mergeconfig<mergeconfig_schema>` table will be used. The matrix
+        :ref:`mergeconfig<mergeconfig_schema>` table will be used. The matrix
         can be changed by passing either 'default' or a mapping of
         ``{layer: hex color}`` to the property. If input ``mixing_matrix``
         is set to 'default', it will use the mixing matrix for the
@@ -337,13 +339,13 @@ class CellMeta(WsiMirrorBase):
 
     @property
     def _filtered_config(self) -> pd.DataFrame:
+        """A copy of the mergeconfig rows of the lowest ``batchid``, minus the AF layer."""
         return self.mergeconfig[
             (
                 self.mergeconfig[APDBTCONST.BATCHID]
                 == self.mergeconfig[APDBTCONST.BATCHID].min()
             )
             & (self.mergeconfig["opal"] != "AF")
-            # & (self.mergeconfig["opal"] != "DAPI")
         ].copy()
 
     @property
@@ -353,26 +355,25 @@ class CellMeta(WsiMirrorBase):
         return config[config["opal"].str.isdecimal() & (config["imageqa"] != "Membrane")]
 
     @property
-    def expression_columns(self) -> list:
+    def expression_columns(self) -> list[str]:
         """Get the target expression column names from mergeconfig for celltag."""
-
-        def merge_and_clean(compartment: str, opal: str) -> str:
-            return "".join(e for e in f"c{compartment}{opal}" if e.isalnum()).lower()
-
-        return self._expression_rows.apply(
-            lambda row: merge_and_clean(row["compartment"], row["opal"]), axis=1
-        ).tolist()
+        rows = self._expression_rows
+        return [
+            "".join(e for e in f"c{compartment}{opal}" if e.isalnum()).lower()
+            for compartment, opal in zip(rows["compartment"], rows["opal"], strict=True)
+        ]
 
     @property
-    def expression_targets(self) -> list:
-        """Get the target expression column names from mergeconfig for celltag."""
+    def expression_targets(self) -> list[str]:
+        """Get the target of each :attr:`~.CellMeta.expression_columns` column.
 
-        def merge_and_clean(target: str, image_qa: str) -> str:
-            return image_qa if image_qa == "Tumor" else target
-
-        return self._expression_rows.apply(
-            lambda row: merge_and_clean(row["target"], row["imageqa"]), axis=1
-        ).tolist()
+        The tumor marker's target is ``Tumor``.
+        """
+        rows = self._expression_rows
+        return [
+            image_qa if image_qa == "Tumor" else target
+            for target, image_qa in zip(rows["target"], rows["imageqa"], strict=True)
+        ]
 
     def set_ptype_colors(self) -> None:
         """Set the ptype colors to the mixing matrix colors."""
@@ -391,12 +392,13 @@ class CellMeta(WsiMirrorBase):
 
         Args:
             ptype: A ptype or list of ptypes.
+
+        Raises:
+            AstroPathTypeError: ``ptype`` is a string.
         """
         if isinstance(ptype, str):
-            msg = (
-                f"ptype should be int or iterable not {type(ptype)} you may need ``get_ptype``"
-            )
-            raise TypeError(msg)
+            expected = ("ptype", "an int or iterable of int")
+            raise AstroPathTypeError(*expected, ptype)
         if isinstance(ptype, int):
             return self.phenotype.set_index(APDBTCONST.PTYPE).loc[ptype].phenotype
         ptype = list(ptype)
@@ -407,13 +409,13 @@ class CellMeta(WsiMirrorBase):
 
         Args:
             phenotype: A phenotype or list of phenotypes
+
+        Raises:
+            AstroPathTypeError: ``phenotype`` is an int.
         """
         if isinstance(phenotype, int):
-            msg = (
-                "ptype should be str or iterable not an integer, got "
-                f"{phenotype} you may need ``get_phenotype``"
-            )
-            raise TypeError(msg)
+            expected = ("phenotype", "a str or iterable of str")
+            raise AstroPathTypeError(*expected, phenotype)
         if not isinstance(phenotype, str) and isinstance(phenotype, Iterable):
             phenotype = list(phenotype)
         ptypes = self.phenotype.set_index(APDBTCONST.PHENOTYPE).loc[phenotype].ptype.tolist()
@@ -424,13 +426,13 @@ class CellMeta(WsiMirrorBase):
 
         Args:
             phenotype: A phenotype or list of phenotypes
+
+        Raises:
+            AstroPathTypeError: ``phenotype`` is an int.
         """
         if isinstance(phenotype, int):
-            msg = (
-                "exprptype values should be selected from their string names not"
-                f"as an integer, got {phenotype}"
-            )
-            raise TypeError(msg)
+            expected = ("phenotype", "a str or iterable of str")
+            raise AstroPathTypeError(*expected, phenotype)
         if not isinstance(phenotype, str) and isinstance(phenotype, Iterable):
             phenotype = list(phenotype)
         return self.exprmarkers.set_index(APDBTCONST.TARGET).loc[phenotype].val.sum()
@@ -641,6 +643,25 @@ class WsiMirror(SciBase):
         self.schema.database = self.database
 
 
+def canonical_database_name(database: str) -> str:
+    """Resolve a database name to the spelling it is registered under.
+
+    The names are compared without regard to letter case, so ``'APMIFWSI001_dr2'`` is
+    ``'apmifwsi001_DR2'``. The registered spelling is the name of the ``CasJobs`` context
+    and of the ORM attribute of the database.
+
+    Args:
+        database: The name of a database (see :attr:`~.APDBWSICONST.WSI_DATABASES`).
+
+    Returns:
+        The registered name of the database.
+    """
+    try:
+        return APDBWSICONST.CONTEXTS[database.lower()]
+    except (AttributeError, KeyError) as err:
+        raise DatabaseNotValidError(database) from err
+
+
 @_docstring.interpd
 class AstroDB(WsiMirror, SQL):
     """This is the base class for connecting to the AstroPath databases.
@@ -654,21 +675,21 @@ class AstroDB(WsiMirror, SQL):
     as properties within the class for easy referencing downstream and
     *context* specific caching.
 
-    As described in the :ref:`introduction_doc`, each project in *AstroPath*
-    is typicaly contained in a separate database *context*. The ORMs for
-    each database *context* accessed (or loaded) are added as
-    attributes to the class instance, with the same name as the *context*.
-    For example, for the 'apmifwsi001_DR2' and 'apmifwsi002_DR3' *contexts* the ORM can be
-    accessed with ``AstroDB.apmifwsi001_DR2`` and ``AstroDB.apmifwsi002_DR3``, respecitively.
-    The databases are named ``<dataset>_<release>``. A database can be given in any
-    letter case, the *context* and the attribute are named by its registered spelling.
-    Importantly, the only *context* attribute filled on class initialization
-    is the one for the input :attr:`~.AstroDB.database` value. Other ORM
-    attributes can be filled by changing the :attr:`~.AstroDB.database` to a
-    new *context* or by using :meth:`~.AstroDB.load_db_session` (which will
-    keep the current :attr:`~.AstroDB.database` value). Using the *context*
-    specific attributes we can access multiple databases at once
-    after the mappings have been generated to query across projects.
+    As described in the :ref:`introduction_doc`, each project in *AstroPath* is typically
+    contained in a separate database *context*. The ORMs for each database *context* accessed
+    (or loaded) are added as attributes to the class instance, with the same name as the
+    *context*. For example, for the 'apmifwsi001_DR2' and 'apmifwsi002_DR3' *contexts* the ORM
+    can be accessed with ``AstroDB.apmifwsi001_DR2`` and ``AstroDB.apmifwsi002_DR3``,
+    respectively. The databases are named ``<dataset>_<release>``. A database can be given in
+    any letter case, the *context* and the attribute are named by its registered spelling.
+    Setting :attr:`~.AstroDB.database` to an unregistered name raises
+    :class:`~.DatabaseNotValidError` and leaves the database unchanged. Importantly, the only
+    *context* attribute filled on class initialization is the one for the input
+    :attr:`~.AstroDB.database` value. Other ORM attributes can be filled by changing the
+    :attr:`~.AstroDB.database` to a new *context* or by using :meth:`~.AstroDB.load_db_session`
+    (which will keep the current :attr:`~.AstroDB.database` value). Using the *context*
+    specific attributes we can access multiple databases at once after the mappings have been
+    generated to query across projects.
 
     The *context* specific properties noted above, populate with data from
     the current :attr:`~.AstroDB.database` when called and clear out when
@@ -682,6 +703,9 @@ class AstroDB(WsiMirror, SQL):
     Args:
         %{WsiMirror:args}s
         **kwargs: Keyword arguments for :class:`.SciBase`.
+
+    Raises:
+        DatabaseNotValidError: ``database`` is not a registered database.
 
     .. seealso::
 
@@ -710,16 +734,37 @@ class AstroDB(WsiMirror, SQL):
         slide.
     """
 
-    def __init__(self, *args, **kwargs) -> None:
+    def __init__(  # pylint: disable=keyword-arg-before-vararg
+        self, database: str = APDBREF.DEFAULT_DATABASE, *args, **kwargs
+    ) -> None:
         #
-        super().__init__(*args, **kwargs)
+        # the name is checked before the login and before any session is built
+        #
+        super().__init__(canonical_database_name(database), *args, **kwargs)
         #
         self.load_db_session(db=self.database)
 
+    @property
+    def _db_sessions(self) -> dict[str, LoadDBSession]:
+        """The loaded ORM sessions by registered database name."""
+        return {
+            name: session
+            for name, session in vars(self).items()
+            if name in APDBWSICONST.CONTEXTS.values()
+        }
+
     def _database_setter(self, value: str) -> None:
         """Switch to a new database, attribute set for the database name."""
-        super()._database_setter(value)
+        super()._database_setter(canonical_database_name(value))
         self.load_db_session(db=self.database)
+
+    def _get_context(
+        self, context: str | DeclarativeBase | None = None
+    ) -> str | DeclarativeBase | None:
+        """Get the database context, with a name given as text in any letter case."""
+        if isinstance(context, str):
+            context = canonical_database_name(context)
+        return super()._get_context(context)
 
     def load_db_session(
         self, db: str | None = None, *, reload: bool = False, **kwargs
@@ -742,18 +787,8 @@ class AstroDB(WsiMirror, SQL):
         """
         db = self.database if db is None else canonical_database_name(db)
         if not hasattr(self, db) or reload:
-            self._create_db_attr(db=db, **kwargs)
-
-    def _create_db_attr(self, db: str, **kwargs) -> None:
-        """Private method for an ORM mapping of ``db``, stored as a named attribute.
-
-        Args:
-            db: The registered name of the database to load a new session for.
-            **kwargs: Additional keyword arguments to pass to the database
-                connection.
-        """
-        session = LoadDBSession(db=db, db_connection=self._casjobs_urllib3_pool, **kwargs)
-        setattr(self, db, session)
+            session = LoadDBSession(db=db, db_connection=self._casjobs_urllib3_pool, **kwargs)
+            setattr(self, db, session)
 
     def update_ptype_filter(self, ptype: Mapping[str, Any] = MappingProxyType({})) -> dict:
         """Updates the ``ptype_filter`` to allow for ``phenotype`` key.

@@ -11,7 +11,6 @@ use the ``SciScript-Python``.
 """
 
 import contextlib
-import pathlib
 import ssl
 from collections.abc import Iterable, Sequence
 from concurrent import futures
@@ -39,16 +38,14 @@ from astropathdb.logging.exceptions import (
     CasJobsConnectionError,
     CasJobsConnectionRefusedError,
     CasJobsFuturesConnectionError,
+    CasJobsInvalidFormatError,
     CasJobsLoginError,
     CasJobsRequestError,
-    DatabaseNotValidError,
     InvalidSQLFormatError,
 )
-from astropathdb.logging.exceptions._connection import CasJobsInvalidFormatError
 from astropathdb.logging.warnings import deprecated_arg_name
 from astropathdb.shared._constants import (
     APDBREF,
-    APDBWSICONST,
     CASJOBSDCONST,
     SQLINCONST,
     SQLQCONST,
@@ -426,28 +423,6 @@ class CasJobsUrllib3Client(CasJobsTask):
         return self.execute_query_futures(sql, *args, **kwargs)
 
 
-def canonical_database_name(database: str) -> str:
-    """Resolve a database name to the spelling it is registered under.
-
-    The names are compared without regard to letter case, so ``'APMIFWSI001_dr2'`` is
-    ``'apmifwsi001_DR2'``. The registered spelling is the name of the ``CasJobs`` context
-    and of the ORM attribute of the database.
-
-    Args:
-        database: The name of a database (see :attr:`~.APDBWSICONST.WSI_DATABASES`).
-
-    Returns:
-        The registered name of the database.
-
-    Raises:
-        DatabaseNotValidError: ``database`` is not a registered database.
-    """
-    try:
-        return APDBWSICONST.CONTEXTS[database.lower()]
-    except (AttributeError, KeyError) as err:
-        raise DatabaseNotValidError(database) from err
-
-
 @_docstring.interpd
 class SciBase:
     """Authenticate to SciServer and query the AstroPath databases.
@@ -457,16 +432,10 @@ class SciBase:
     an existing connection bypasses authentication.
 
     Args:
-        database: The database to query by default, given in any letter case (see
-            :func:`~.canonical_database_name`).
+        database: The database to query by default.
         %{authentication_args}s
         db_connection: ``True`` to authenticate and open a client, or an existing
             :class:`~.CasJobsUrllib3Client` to reuse its connection pool.
-
-    Examples:
-        .. code-block:: python
-
-            db = SciBase(username="account", password=password)
     """
 
     @deprecated_arg_name({"credential_filename": "token"})
@@ -475,12 +444,12 @@ class SciBase:
         database: str = APDBREF.DEFAULT_DATABASE,
         username: str | None = None,
         password: str | None = None,
-        token: str | pathlib.Path | None = None,
+        token: str | Path | None = None,
         *,
         store: str | None = None,
         db_connection: bool | CasJobsUrllib3Client = True,
     ) -> None:
-        self.__database = canonical_database_name(database)
+        self.__database = database
         #
         if db_connection in [None, True]:
             self.sci_login(username, password, token=token, store=store)
@@ -510,9 +479,7 @@ class SciBase:
     def database(self) -> str:
         """The database queried when no ``db`` is given.
 
-        Always the registered spelling of the name (see
-        :func:`~.canonical_database_name`). Setting it calls
-        :meth:`~.SciBase._database_setter`, which subclasses override.
+        Setting it calls :meth:`~.SciBase._database_setter`, which subclasses override.
         """
         return self.__database
 
@@ -527,12 +494,9 @@ class SciBase:
         call ``super()._database_setter(value)``.
 
         Args:
-            value: The new default database, given in any letter case.
-
-        Raises:
-            DatabaseNotValidError: ``value`` is not a registered database.
+            value: The new default database.
         """
-        self.__database = canonical_database_name(value)
+        self.__database = value
 
     @deprecated_arg_name({"credential_filename": "token"})
     @_docstring.interpd
