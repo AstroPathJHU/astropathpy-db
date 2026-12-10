@@ -7,15 +7,15 @@ databases. :func:`.load_astrosample` enables loading the data from a sample
 into the ``spatialdata`` framework.
 """
 
-from astropathdb.db_io._sample_utils import (
+from astropathdb.db_io._direct_sql import DirectDBConnection
+from astropathdb.db_io._sample_queries import (
     create_cells_boundaries_parquet,
     create_cells_nuclei_parquet,
     create_cells_parquet,
     create_cells_positions_parquet,
 )
-from astropathdb.db_io.build_astrodb import AstroDB
-from astropathdb.db_io.dbconnect import DirectDBConnection
-from astropathdb.db_io.load_sample import load_astrosample
+from astropathdb.db_io.astrosample import load_astrosample
+from astropathdb.db_io.dbconnect import AstroDB
 
 __all__ = (
     "AstroDB",

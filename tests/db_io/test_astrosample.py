@@ -4,7 +4,7 @@ import pytest
 from spatialdata import SpatialData
 
 from astropathdb import AstroDB, load_astrosample
-from astropathdb.db_io.load_sample import AstroSample
+from astropathdb.db_io.astrosample import AstroSample
 
 
 class TestAstroSample:

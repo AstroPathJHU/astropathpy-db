@@ -6,8 +6,8 @@ from . import logging
 from . import plotting
 from . import tools
 
-from .db_io.build_astrodb import AstroDB
-from .db_io.load_sample import load_astrosample
+from .db_io.dbconnect import AstroDB
+from .db_io.astrosample import load_astrosample
 
 __all__ = (
     "AstroDB",

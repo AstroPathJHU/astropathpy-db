@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 from spatialdata.transformations import get_transformation
 
-from astropathdb.db_io._sample_utils import SampleBaseImage
+from astropathdb.db_io._sample_image import SampleBaseImage
 from astropathdb.logging.exceptions import SampleImageNotFoundError
 
 

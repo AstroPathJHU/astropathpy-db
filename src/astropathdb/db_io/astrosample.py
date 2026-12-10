@@ -12,13 +12,13 @@ from sidus.utils.sdata_utils import sidus_element_label
 from spatialdata import SpatialData
 from spatialdata.models import PointsModel, ShapesModel
 
-from astropathdb.db_io._sample_utils import (
+from astropathdb.db_io._sample_image import SampleBaseImage
+from astropathdb.db_io._sample_queries import (
     BasicSampleQueries,
-    SampleBaseImage,
     SamplesToLoad,
     StructuredQuery,
 )
-from astropathdb.db_io.build_astrodb import AstroDB
+from astropathdb.db_io.dbconnect import AstroDB
 from astropathdb.shared._constants import APDCONST
 from astropathdb.shared._docs import _docstring
 

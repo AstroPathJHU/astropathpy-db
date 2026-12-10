@@ -16,9 +16,8 @@ from sqlalchemy.orm.decl_api import DeclarativeBase
 from sqlalchemy.sql.expression import Select as ExpressionSelect
 from sqlalchemy.sql.selectable import Select
 
+from astropathdb.db_io._sciserver import SciBase
 from astropathdb.shared._docs import _docstring
-
-from .dbconnect import SciBase
 
 AP_FILTER_SPEC = "_filter"
 

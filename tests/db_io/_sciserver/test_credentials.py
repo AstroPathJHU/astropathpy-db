@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from astropathdb.db_io.credentials import (
+from astropathdb.db_io._sciserver.credentials import (
     CredentialManager,
     CredentialResolver,
     Credentials,

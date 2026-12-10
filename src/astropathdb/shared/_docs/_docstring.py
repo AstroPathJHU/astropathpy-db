@@ -11,7 +11,7 @@ from sidus.shared._docs._docstring import _KwdocLoader, _KwdocSubstitution
 
 
 class _SciBaseKwdocLoader(_KwdocLoader):
-    _base_class_ids: ClassVar[str] = ["astropathdb.db_io.dbconnect.SciBase"]
+    _base_class_ids: ClassVar[str] = ["astropathdb.db_io._sciserver.SciBase"]
 
 
 FILTER_ARGS_NOTE = """

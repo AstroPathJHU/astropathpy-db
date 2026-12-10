@@ -6,7 +6,8 @@ from dataclasses import dataclass
 
 import yaml as yml
 
-from astropathdb.db_io.build_astrodb import AstroDB, SchemaColumnNames
+from astropathdb.db_io._orm import SchemaColumnNames
+from astropathdb.db_io.dbconnect import AstroDB
 from astropathdb.logging.astropathdb_logging import astropathdb_logger
 
 CLINICAL_TABLES = ("clinical", "extendedclinical")

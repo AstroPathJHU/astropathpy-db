@@ -1,15 +1,11 @@
 # ruff: noqa: S105
 # Authentication tests use inert sentinel credentials only.
-"""Isolated authentication, TLS, and zoomc boundaries, requested only by the tests needing them."""
+"""Isolated authentication, schema, and zoomc boundaries, requested only by the tests needing them."""
 
-import http.server
 import io
 import os
 import re
-import ssl
 import sys
-import threading
-from datetime import UTC, datetime, timedelta
 from http import HTTPStatus
 from pathlib import Path
 from types import SimpleNamespace
@@ -18,11 +14,10 @@ import cv2
 import orjson
 import pandas as pd
 import pytest
-import trustme
 import urllib3
 from SciServer import Authentication
 
-from astropathdb.db_io import credentials, dbconnect
+from astropathdb.db_io._sciserver import casjobs, credentials
 from astropathdb.shared._constants import APDBREF, IMGCONST
 
 
@@ -96,64 +91,10 @@ def auth_session(auth_environment, fake_keyring, mocker):  # noqa: ARG001
     )
     state.set = mocker.patch.object(Authentication, "setToken", side_effect=set_token)
     state.compute = mocker.patch.object(
-        dbconnect, "isSciServerComputeEnvironment", return_value=False
+        casjobs, "isSciServerComputeEnvironment", return_value=False
     )
     mocker.patch.object(credentials, "isSciServerComputeEnvironment", new=state.compute)
     return state
-
-
-@pytest.fixture
-def credential_resolver(auth_environment, fake_keyring):  # noqa: ARG001
-    """Build the real resolver against the isolated credential locations."""
-    return credentials.CredentialResolver(credentials.CredentialStore())
-
-
-@pytest.fixture
-def credential_manager(auth_environment, fake_keyring):  # noqa: ARG001
-    """Build the real login against the isolated credential locations."""
-    return credentials.CredentialManager()
-
-
-@pytest.fixture
-def tls_server(tmp_path):
-    """Serve HTTPS on localhost from a throwaway authority, with its root written to disk."""
-    authority = trustme.CA()
-    #
-    # macOS rejects a TLS leaf valid for longer than a year, so keep this one well inside it.
-    not_after = datetime.now(UTC) + timedelta(days=365)
-    leaf = authority.issue_cert("localhost", "127.0.0.1", not_after=not_after)
-    ca_pem = tmp_path / "ca.pem"
-    authority.cert_pem.write_to_path(str(ca_pem))
-    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
-    leaf.configure_cert(context)
-    server = http.server.HTTPServer(("127.0.0.1", 0), http.server.BaseHTTPRequestHandler)
-    server.socket = context.wrap_socket(server.socket, server_side=True)
-    thread = threading.Thread(target=server.serve_forever, daemon=True)
-    thread.start()
-    yield SimpleNamespace(ca_pem=str(ca_pem), url=f"https://localhost:{server.server_port}/")
-    server.shutdown()
-    server.server_close()
-    thread.join()
-
-
-@pytest.fixture(
-    params=[
-        "certifi",
-        pytest.param(
-            "os_store",
-            marks=pytest.mark.skipif(
-                sys.platform != "linux", reason="truststore reads SSL_CERT_FILE on Linux only"
-            ),
-        ),
-    ]
-)
-def trusted_root(request, tls_server, mocker):
-    """Publish the throwaway root through one trust source, returning the served endpoint."""
-    if request.param == "certifi":
-        mocker.patch("certifi.where", return_value=tls_server.ca_pem)
-    else:
-        mocker.patch.dict(os.environ, {"SSL_CERT_FILE": tls_server.ca_pem})
-    return tls_server
 
 
 @pytest.fixture
@@ -223,7 +164,7 @@ def zoomc(auth_session, offline_astrodb, mocker):
         payload = io.BytesIO(orjson.dumps({"Result": result}))
         return urllib3.HTTPResponse(payload, status=HTTPStatus.OK, preload_content=False)
 
-    client = dbconnect.CasJobsUrllib3Client()
+    client = casjobs.CasJobsUrllib3Client()
     mocker.patch.object(client.http, "urlopen", side_effect=urlopen)
     astrodb, _ = offline_astrodb(database="apmifwsi001_dr2", db_connection=client)
     return SimpleNamespace(astrodb=astrodb, store=store)

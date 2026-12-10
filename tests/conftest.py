@@ -37,8 +37,8 @@ from urllib3.response import HTTPResponse
 from vcr.stubs import VCRHTTPResponse
 
 from astropathdb import AstroDB
-from astropathdb.db_io.credentials import CredentialManager
-from astropathdb.db_io.dbconnect import CasJobsUrllib3Client
+from astropathdb.db_io._sciserver.casjobs import CasJobsUrllib3Client
+from astropathdb.db_io._sciserver.credentials import CredentialManager
 
 CASSETTE = Path(__file__).parent / "cassettes" / "casjobs.yaml"
 
@@ -192,7 +192,7 @@ def offline_astrodb(mocker):
 
     def build(*args, db_connection=None, **kwargs):
         session = mocker.patch(
-            "astropathdb.db_io.build_astrodb.LoadDBSession",
+            "astropathdb.db_io.dbconnect.LoadDBSession",
             side_effect=lambda *_, db, **__: SimpleNamespace(db=db),
         )
         if db_connection is None:

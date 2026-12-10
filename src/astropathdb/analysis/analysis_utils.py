@@ -7,7 +7,7 @@ from typing import Any
 from anndata import AnnData
 from spatialdata import SpatialData
 
-from astropathdb.db_io.build_astrodb import AstroDB
+from astropathdb.db_io.dbconnect import AstroDB
 
 
 def alias(aliases: dict[str, str]) -> Callable[[Callable], Callable]:

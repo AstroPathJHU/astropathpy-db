@@ -14,7 +14,8 @@ from astropathdb.analysis.spatial._statistics import (
     local_morans_i,
     morans_i_from_sums,
 )
-from astropathdb.db_io.build_astrodb import AstroDB, CellMeta
+from astropathdb.db_io._mirrors import CellMeta
+from astropathdb.db_io.dbconnect import AstroDB
 from astropathdb.logging.exceptions import MoransIInputError
 from astropathdb.shared._constants import APDBTCONST
 from astropathdb.shared._docs import _docstring
