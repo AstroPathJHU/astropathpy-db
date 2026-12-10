@@ -1,4 +1,5 @@
-:html_theme.sidebar_secondary.remove:
+:layout: landing
+:content_max_width: 1320px
 
 .. include:: ./defs/external_refs.txt
 

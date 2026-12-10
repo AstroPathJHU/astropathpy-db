@@ -92,7 +92,7 @@ intersphinx_mapping = dict(
 #
 # -- Options for HTML output ---------------------------------------------------
 #
-html_theme = "pydata_sphinx_theme"
+html_theme = "shibuya"
 html_title = project
 html_static_path = ["_static"]
 html_css_files = ["custom.css"]
@@ -100,39 +100,52 @@ html_css_files = ["custom.css"]
 html_logo = f"./_figs/{pkg_name}_logo.svg"
 html_favicon = f"./_figs/{pkg_name}_favicon.ico"
 #
-html_context = {"default_mode": "auto"}
 html_last_updated_fmt = ""
 #
+# Shibuya builds its "Edit this page" and repository links out of these keys.
+html_context = {
+    "source_type": "github",
+    "source_user": "AstroPathJHU",
+    "source_repo": "astropathpy-db",
+    "source_version": "main",
+    "source_docs_path": "/docs/",
+}
+#
+# The theme's default right sidebar also carries two advertisement slots.
+html_sidebars = {
+    "**": [
+        "sidebars/localtoc.html",
+        "sidebars/repo-stats.html",
+        "sidebars/edit-this-page.html",
+    ]
+}
+#
 html_theme_options = {
-    "header_links_before_dropdown": 4,
-    "navigation_with_keys": False,
-    "navigation_depth": 3,
-    "show_nav_level": 2,
-    "show_toc_level": 2,
-    "collapse_navigation": True,
-    "show_prev_next": False,
-    "navbar_align": "left",
-    "navigation_with_keys": False,
-    "footer_start": ["copyright"],
-    "footer_end": ["version", "last-updated"],
-    "icon_links": [
+    "accent_color": "cyan",
+    "color_mode": "auto",
+    "github_url": github_url,
+    "globaltoc_expand_depth": 0,
+    "toctree_maxdepth": 3,
+    "nav_links": [
+        {"title": "Introduction", "url": "intro/introduction"},
         {
-            "name": "GitHub",
-            "url": github_url,
-            "icon": "fa-brands fa-github",
-            "type": "fontawesome",
+            "title": "Data Reference",
+            "url": "database_schema/_generated/database_schema",
         },
         {
-            "name": "AstroPath",
+            "title": "Examples and Tutorials",
+            "url": "pkg_examples_tutorials/examples_and_tutorials",
+        },
+        {"title": "API", "url": "_generated/index"},
+        {
+            "title": "AstroPath",
             "url": "https://www.astropath.org/",
-            "icon": "fa-solid fa-microscope",
-            "type": "fontawesome",
+            "external": True,
         },
         {
-            "name": "CellView",
+            "title": "CellView",
             "url": "https://web.idies.jhu.edu/cellview/#/",
-            "icon": "fa-solid fa-person-through-window",
-            "type": "fontawesome",
+            "external": True,
         },
     ],
 }

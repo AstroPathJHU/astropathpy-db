@@ -1,26 +1,12 @@
-/* Theme colors */
-
-html[data-theme="light"] {
-    --pst-color-primary: #00719c;
-}
-
-html[data-theme="dark"] {
-    --pst-color-primary: #00b8ff;
-}
-
 /* Documentation layout */
-
-.document {
-    overflow: auto;
-}
 
 .py.property {
     display: block !important;
 }
 
-.bd-footer .footer-items__end {
-    flex-direction: row;
-    gap: 1rem;
+/* The wordmark logo already spells the project name. */
+.sy-head-brand strong {
+    display: none;
 }
 
 /* Content widths */
@@ -44,17 +30,10 @@ html[data-theme="dark"] {
     text-align: center;
 }
 
-/* Homepage layout */
-
-.bd-main .bd-content .bd-article-container:has(.homepage-logo) {
-    max-width: 1320px;
-    width: 100%;
-    margin-inline: auto;
-}
-
 /* Homepage branding */
 
-.homepage-logo {
+/* Outrank the theme's `.yue img` rule. */
+.yue .homepage-logo {
     max-width: min(100%, 520px);
 }
 
@@ -65,7 +44,7 @@ h1:has(> .homepage-logo) {
 
 .homepage-tagline {
     font-size: 1.4rem;
-    color: var(--pst-color-text-muted);
+    color: var(--sy-c-light);
     text-align: center;
     margin-bottom: 1.5rem;
 }
@@ -73,5 +52,16 @@ h1:has(> .homepage-logo) {
 .homepage-buttons {
     padding-left: 0;
     margin-bottom: 1.5rem;
+}
+
+/* Shibuya ships no Bootstrap utilities, so centre the button row here. */
+.homepage-buttons .sd-row {
     justify-content: center;
+}
+
+/* Footer */
+
+.sy-foot-version {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
 }
