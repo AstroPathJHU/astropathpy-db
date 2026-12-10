@@ -11,7 +11,6 @@ use the ``SciScript-Python``.
 """
 
 import contextlib
-import pathlib
 import ssl
 from collections.abc import Iterable, Sequence
 from concurrent import futures
@@ -39,11 +38,11 @@ from astropathdb.logging.exceptions import (
     CasJobsConnectionError,
     CasJobsConnectionRefusedError,
     CasJobsFuturesConnectionError,
+    CasJobsInvalidFormatError,
     CasJobsLoginError,
     CasJobsRequestError,
     InvalidSQLFormatError,
 )
-from astropathdb.logging.exceptions._connection import CasJobsInvalidFormatError
 from astropathdb.logging.warnings import deprecated_arg_name
 from astropathdb.shared._constants import (
     APDBREF,
@@ -437,11 +436,6 @@ class SciBase:
         %{authentication_args}s
         db_connection: ``True`` to authenticate and open a client, or an existing
             :class:`~.CasJobsUrllib3Client` to reuse its connection pool.
-
-    Examples:
-        .. code-block:: python
-
-            db = SciBase(username="account", password=password)
     """
 
     @deprecated_arg_name({"credential_filename": "token"})
@@ -450,7 +444,7 @@ class SciBase:
         database: str = APDBREF.DEFAULT_DATABASE,
         username: str | None = None,
         password: str | None = None,
-        token: str | pathlib.Path | None = None,
+        token: str | Path | None = None,
         *,
         store: str | None = None,
         db_connection: bool | CasJobsUrllib3Client = True,

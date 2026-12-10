@@ -110,7 +110,7 @@ class SamplesToLoad:
             raise TypeError(msg)
 
     @property
-    def results_key(self) -> str:
+    def results_key(self) -> list[str]:
         """Returns the results key for the element query."""
         if self.element_id == SIDUSCONST.IMAGES:
             return ["ztype", "max_x"]
@@ -158,13 +158,14 @@ class BasicSampleQueries:
 
     @property
     def image_dims_query(self) -> list:
-        """Returns a list of two queries for the image dimensions for a sample.
+        """Returns a list of two queries for the image dimensions of the samples.
 
-        The first query is for the unique (x, y, level) combinations, the
-        second is for the unique ztype layers.
+        The first query returns the largest ``x`` and ``y`` in the zoomc table for each
+        sample; the second returns each distinct ``ztype`` in the zoomc table, for all
+        samples.
 
         Note:
-            Returns the strings for the queries not the results.
+            Returns the queries, not their results.
         """
         #
         return [

@@ -19,7 +19,7 @@ from astropathdb.db_io._sample_utils import (
     StructuredQuery,
 )
 from astropathdb.db_io.build_astrodb import AstroDB
-from astropathdb.shared._constants.apconst import APDCONST
+from astropathdb.shared._constants import APDCONST
 from astropathdb.shared._docs import _docstring
 
 
@@ -422,9 +422,9 @@ def load_astrosample(
         sdata: A :class:`~spatialdata.SpatialData` object to load the
             data into. If not provided a new :class:`~spatialdata.SpatialData`
             will be returned,
-        astrodb: A :class:`~.AstroDB` database connection instance to use.
-            If not provided an instance will be created using the
-            ``sciserver_creds.txt`` file.
+        astrodb: A :class:`~.AstroDB` database connection instance to use. If not
+            provided, one is created and authenticates as :meth:`~.SciBase.sci_login`
+            describes.
         database: The database context that contains the sample. By default
             we use the 'apmifwsi001_DR2' database context. If providing an ``astrodb``
             this variable is not used, be sure the context of the ``astrodb``
