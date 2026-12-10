@@ -25,14 +25,14 @@ workflows.
    :gutter: 4
 
    .. grid-item-card:: :material-outlined:`info;2em;sd-text-info` SciServer Compute
-      :link: getting_started_with_sciserver_compute
+      :link: ../intro/getting_started_with_sciserver_compute
       :link-type: doc
 
       Learn about creating and using a
       |sciserver_compute| environment
 
    .. grid-item-card:: :material-outlined:`schema;2em;sd-text-info` Local Compute
-      :link: astropathdbpy_install
+      :link: installation
       :link-type: doc
 
       Install the package and log into
@@ -41,4 +41,4 @@ workflows.
 .. toctree::
    :hidden:
 
-   getting_started_with_sciserver_compute
+   ../intro/getting_started_with_sciserver_compute

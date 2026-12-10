@@ -44,14 +44,14 @@ first query.
    :gutter: 2
 
    .. grid-item-card:: :octicon:`codespaces;2em;sd-text-info` Code Environments
-      :link: setting_up_environments
+      :link: computing_environments
       :link-type: doc
 
       Getting started on a |sciserver|
       container or a local environment.
 
    .. grid-item-card:: :material-outlined:`download;2em;sd-text-info` Installation
-      :link: astropathdbpy_install
+      :link: installation
       :link-type: doc
 
       Learn how to install the package.

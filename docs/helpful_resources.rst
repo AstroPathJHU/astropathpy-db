@@ -1,4 +1,4 @@
-.. include:: ./../defs/external_refs.txt
+.. include:: ./defs/external_refs.txt
 
 .. _helpful_resources:
 

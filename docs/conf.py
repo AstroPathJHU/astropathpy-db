@@ -104,7 +104,7 @@ html_context = {"default_mode": "auto"}
 html_last_updated_fmt = ""
 #
 html_theme_options = {
-    "header_links_before_dropdown": 4,
+    "header_links_before_dropdown": 6,
     "navigation_with_keys": False,
     "navigation_depth": 3,
     "show_nav_level": 2,
@@ -112,7 +112,6 @@ html_theme_options = {
     "collapse_navigation": True,
     "show_prev_next": False,
     "navbar_align": "left",
-    "navigation_with_keys": False,
     "footer_start": ["copyright"],
     "footer_end": ["version", "last-updated"],
     "icon_links": [

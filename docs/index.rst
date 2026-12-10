@@ -36,7 +36,7 @@ A scalable computational interface for single-cell, whole-slide multiplex imagin
 
    .. grid-item::
 
-      .. button-ref:: intro/where_to_start
+      .. button-ref:: getting_started/quick_start
          :ref-type: doc
          :color: primary
          :shadow:
@@ -90,7 +90,7 @@ Core capabilities
       measurements and associated clinical metadata in available |astropath| datasets.
 
    .. grid-item-card:: :material-outlined:`speed;2em;sd-text-primary` Large-scale computation
-      :link: pkg_examples_tutorials/basic_raw_queries/query_region_densities_with_raw_sql
+      :link: tutorials/query_region_densities_with_raw_sql
       :link-type: doc
 
       Analyze extensive single-cell datasets through database-side computation, minimizing
@@ -98,14 +98,14 @@ Core capabilities
 
    .. grid-item-card:: :material-outlined:`scatter_plot;2em;sd-text-primary`
       Spatial characterization
-      :link: pkg_examples_tutorials/metrics/tumor_distance
+      :link: tutorials/spatial_analysis
       :link-type: doc
 
       Perform reproducible analyses of cellular composition, molecular expression, spatial
       organization, and clinical associations across patient cohorts.
 
    .. grid-item-card:: :material-outlined:`hub;2em;sd-text-primary` Spatial omics integration
-      :link: pkg_examples_tutorials/connecting_to_astropath/loading_astropath_sample_data
+      :link: user_guide/loading_sample_data
       :link-type: doc
 
       Convert database-derived measurements into ``SpatialData`` representations for
@@ -151,22 +151,22 @@ Featured workflows
    :class-row: justify-content-center
 
    .. grid-item-card:: Spatial visualization
-      :img-top: pkg_examples_tutorials/spatial_clustering/imgs/quantized_grid_card.png
-      :link: pkg_examples_tutorials/spatial_clustering/quantized_grid
+      :img-top: examples/spatial_organization/imgs/quantized_grid_card.png
+      :link: examples/spatial_organization/quantized_grid
       :link-type: doc
 
       Explore the distribution of cellular populations across whole-slide specimens.
 
    .. grid-item-card:: Spatial autocorrelation
-      :img-top: pkg_examples_tutorials/spatial_clustering/imgs/morans_i_v1_card.png
-      :link: pkg_examples_tutorials/spatial_clustering/morans_i_v1
+      :img-top: examples/spatial_organization/imgs/morans_i_v1_card.png
+      :link: examples/spatial_organization/morans_i_v1
       :link-type: doc
 
       Characterize spatial organization using Moran's I.
 
    .. grid-item-card:: Spatial neighborhoods
-      :img-top: pkg_examples_tutorials/spatial_clustering/imgs/donut_analysis_card.png
-      :link: pkg_examples_tutorials/spatial_clustering/donut_analysis
+      :img-top: examples/cellular_neighborhoods/imgs/donut_analysis_card.png
+      :link: examples/cellular_neighborhoods/donut_analysis
       :link-type: doc
 
       Investigate the local cellular composition of the tissue microenvironment.
@@ -282,14 +282,12 @@ software and the publications associated with the corresponding datasets.
 
 .. toctree::
    :hidden:
-   :caption: Components
 
-   intro/introduction
-   database_schema/_generated/database_schema
-   pkg_examples_tutorials/examples_and_tutorials
-
-.. toctree::
-   :hidden:
-   :caption: API
-
+   getting_started/index
+   user_guide/index
+   tutorials/index
+   examples/index
+   data_reference/index
    API <_generated/index>
+   contributing
+   helpful_resources

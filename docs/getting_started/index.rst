@@ -1,10 +1,15 @@
-.. include:: ./../defs/external_refs.txt
+.. include:: ../defs/external_refs.txt
 
+.. _getting_started_doc:
 .. _introduction_doc:
 
-======================================
-Introduction
-======================================
+===============
+Getting Started
+===============
+
+.. rst-class:: section-subtitle
+
+From obtaining access to running a first query.
 
 The |astropath| databases are Microsoft SQL Server databases. Each project is typically
 contained in a separate database `context`, named ``<dataset>_<release>``, where
@@ -27,40 +32,40 @@ contributing to the package and links to other helpful resources.
    :gutter: 3
 
    .. grid-item-card:: :octicon:`play;2em;sd-text-primary` Where to Start?
-      :link: where_to_start
+      :link: quick_start
       :link-type: doc
 
       Get access to the datasets
       & figure out what to do next
 
    .. grid-item-card:: :octicon:`codespaces;2em;sd-text-primary` Code Environments
-      :link: setting_up_environments
+      :link: computing_environments
       :link-type: doc
 
       Getting started on a |sciserver|
       container or a local environment
 
    .. grid-item-card:: :material-outlined:`download;2em;sd-text-primary` Installation
-      :link: astropathdbpy_install
+      :link: installation
       :link-type: doc
 
       Learn how to install the package
 
    .. grid-item-card:: :material-outlined:`login;2em;sd-text-primary` SciServer Local Login
-      :link: logging_into_sciserver_locally
+      :link: authentication
       :link-type: doc
 
       Learn how to log into |sciserver|
       in a local environment / session
 
    .. grid-item-card:: :material-outlined:`library_add;2em;sd-text-primary` Contributing
-      :link: contributing
+      :link: ../contributing
       :link-type: doc
 
       Learn how to contribute!
 
    .. grid-item-card:: :material-outlined:`link;2em;sd-text-info` Helpful Resources
-      :link: helpful_resources
+      :link: ../helpful_resources
       :link-type: doc
 
       Links to some helpful resources.
@@ -69,9 +74,8 @@ contributing to the package and links to other helpful resources.
 .. toctree::
    :hidden:
 
-   where_to_start
-   setting_up_environments
-   astropathdbpy_install
-   logging_into_sciserver_locally
-   contributing
-   helpful_resources
+   quick_start
+   data_access
+   installation
+   computing_environments
+   authentication

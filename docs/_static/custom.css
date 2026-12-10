@@ -75,3 +75,11 @@ h1:has(> .homepage-logo) {
     margin-bottom: 1.5rem;
     justify-content: center;
 }
+
+/* Section landing pages */
+
+.section-subtitle {
+    font-size: 1.15rem;
+    color: var(--pst-color-text-muted);
+    margin-bottom: 1.5rem;
+}
