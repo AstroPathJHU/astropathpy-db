@@ -22,7 +22,6 @@ import trustme
 import urllib3
 from SciServer import Authentication
 
-from astropathdb import AstroDB
 from astropathdb.db_io import credentials, dbconnect
 from astropathdb.shared._constants import APDBREF, IMGCONST
 
@@ -158,7 +157,25 @@ def trusted_root(request, tls_server, mocker):
 
 
 @pytest.fixture
-def zoomc(auth_session, mocker):
+def schema_client(mocker):
+    """Build a CasJobs client whose schema query returns (table, column, data type) rows."""
+
+    def build(*columns):
+        client = mocker.Mock()
+        client.execute_query.return_value = [
+            pd.DataFrame(
+                [(*column, None, None) for column in columns],
+                columns=["TABLE_NAME", "COLUMN_NAME", "DATA_TYPE", "MAX_LEN", "NUM_PREC"],
+            ),
+            pd.DataFrame(columns=["TABLE_NAME", "PRIMARYKEYCOLUMN"]),
+        ]
+        return client
+
+    return build
+
+
+@pytest.fixture
+def zoomc(auth_session, offline_astrodb, mocker):
     """An astrodb whose CasJobs requests are answered in process from zoomc tiles in memory.
 
     ``store(database, sampleid, layers)`` cuts each full-resolution layer, given as
@@ -167,7 +184,6 @@ def zoomc(auth_session, mocker):
     names that context's zoomc. No request leaves the process.
     """
     auth_session.token = "offline"
-    mocker.patch("astropathdb.db_io.build_astrodb.LoadDBSession")
     columns = ["database", "sampleid", "level", "x", "y", "ztype", "img"]
     rows = []
     side = IMGCONST.N_PIXELS_IN_TILE
@@ -209,5 +225,5 @@ def zoomc(auth_session, mocker):
 
     client = dbconnect.CasJobsUrllib3Client()
     mocker.patch.object(client.http, "urlopen", side_effect=urlopen)
-    astrodb = AstroDB(database="apmifwsi001_dr2", db_connection=client)
+    astrodb, _ = offline_astrodb(database="apmifwsi001_dr2", db_connection=client)
     return SimpleNamespace(astrodb=astrodb, store=store)

@@ -10,13 +10,14 @@ from astropathdb.db_io.load_sample import AstroSample
 class TestAstroSample:
     """An astrosample built from an astrodb shares its connection state."""
 
-    def test_orms_shared_when_built_from_astrodb(self, offline_astrodb):
-        """The ORM of every loaded database is shared with the astrodb, and none is loaded."""
-        astrodb, session = offline_astrodb(database="apmifwsi001_dr2")
+    def test_orms_shared_when_built_from_astrodb(self, schema_client):
+        """The ORM of every loaded database is shared with the astrodb, and none is queried."""
+        client = schema_client(("celltag", "cellid", "int"))
+        astrodb = AstroDB(database="apmifwsi001_dr2", db_connection=client)
         astrodb.load_db_session("WSI02")
-        loaded = session.call_count
+        client.reset_mock()
         sample = AstroSample.from_astrodb(sdata=SpatialData(), astrodb=astrodb, sampleid=19)
-        assert session.call_count == loaded
+        client.execute_query.assert_not_called()
         assert sample.database == "apmifwsi001_DR2"
         for name in ("apmifwsi001_DR2", "wsi02"):
             assert vars(sample)[name] is vars(astrodb)[name]
