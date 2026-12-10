@@ -26,24 +26,6 @@ from astropathdb.shared._constants import APDBREF
 
 
 @pytest.fixture
-def schema_client(mocker):
-    """Build a CasJobs client whose schema query returns (table, column, data type) rows."""
-
-    def build(*columns):
-        client = mocker.Mock()
-        client.execute_query.return_value = [
-            pd.DataFrame(
-                [(*column, None, None) for column in columns],
-                columns=["TABLE_NAME", "COLUMN_NAME", "DATA_TYPE", "MAX_LEN", "NUM_PREC"],
-            ),
-            pd.DataFrame(columns=["TABLE_NAME", "PRIMARYKEYCOLUMN"]),
-        ]
-        return client
-
-    return build
-
-
-@pytest.fixture
 def layered_cellmeta(offline_astrodb):
     """Build the cellmeta of an offline database whose merge config has ``n_layers`` layers."""
 

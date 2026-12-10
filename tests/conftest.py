@@ -187,14 +187,16 @@ def offline_astrodb(mocker):
 
     Calling it with the arguments of ``AstroDB`` returns the object and the mock that
     stands in for ``LoadDBSession``. Each ORM it loads is a namespace whose ``db`` is the
-    name that the ORM was loaded for.
+    name that the ORM was loaded for. ``db_connection`` defaults to a fresh mock.
     """
 
-    def build(*args, **kwargs):
+    def build(*args, db_connection=None, **kwargs):
         session = mocker.patch(
             "astropathdb.db_io.build_astrodb.LoadDBSession",
             side_effect=lambda *_, db, **__: SimpleNamespace(db=db),
         )
-        return AstroDB(*args, db_connection=mocker.Mock(), **kwargs), session
+        if db_connection is None:
+            db_connection = mocker.Mock()
+        return AstroDB(*args, db_connection=db_connection, **kwargs), session
 
     return build
