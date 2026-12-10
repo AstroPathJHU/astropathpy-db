@@ -218,8 +218,8 @@ class LoadDBSession(SciBase):
                 )
             }
 
-        msg = f"Unknown data type for column: {column} in table: {self._table_name} -- {dtype}"
-        raise AstroPathValueError(msg)
+        msg = "Unknown data type for column: %s in table: %s -- %s"
+        raise AstroPathValueError(msg, (column, self._table_name, dtype))
 
 
 @_docstring.interpd
@@ -392,6 +392,9 @@ class CellMeta(WsiMirrorBase):
 
         Args:
             ptype: A ptype or list of ptypes.
+
+        Raises:
+            AstroPathTypeError: ``ptype`` is a string.
         """
         if isinstance(ptype, str):
             expected = ("ptype", "an int or iterable of int")
@@ -406,6 +409,9 @@ class CellMeta(WsiMirrorBase):
 
         Args:
             phenotype: A phenotype or list of phenotypes
+
+        Raises:
+            AstroPathTypeError: ``phenotype`` is an int.
         """
         if isinstance(phenotype, int):
             expected = ("phenotype", "a str or iterable of str")
@@ -420,6 +426,9 @@ class CellMeta(WsiMirrorBase):
 
         Args:
             phenotype: A phenotype or list of phenotypes
+
+        Raises:
+            AstroPathTypeError: ``phenotype`` is an int.
         """
         if isinstance(phenotype, int):
             expected = ("phenotype", "a str or iterable of str")
@@ -666,23 +675,21 @@ class AstroDB(WsiMirror, SQL):
     as properties within the class for easy referencing downstream and
     *context* specific caching.
 
-    As described in the :ref:`introduction_doc`, each project in *AstroPath*
-    is typicaly contained in a separate database *context*. The ORMs for
-    each database *context* accessed (or loaded) are added as
-    attributes to the class instance, with the same name as the *context*.
-    For example, for the 'apmifwsi001_DR2' and 'apmifwsi002_DR3' *contexts* the ORM can be
-    accessed with ``AstroDB.apmifwsi001_DR2`` and ``AstroDB.apmifwsi002_DR3``, respecitively.
-    The databases are named ``<dataset>_<release>``. A database can be given in any
-    letter case, the *context* and the attribute are named by its registered spelling.
+    As described in the :ref:`introduction_doc`, each project in *AstroPath* is typically
+    contained in a separate database *context*. The ORMs for each database *context* accessed
+    (or loaded) are added as attributes to the class instance, with the same name as the
+    *context*. For example, for the 'apmifwsi001_DR2' and 'apmifwsi002_DR3' *contexts* the ORM
+    can be accessed with ``AstroDB.apmifwsi001_DR2`` and ``AstroDB.apmifwsi002_DR3``,
+    respectively. The databases are named ``<dataset>_<release>``. A database can be given in
+    any letter case, the *context* and the attribute are named by its registered spelling.
     Setting :attr:`~.AstroDB.database` to an unregistered name raises
-    ``DatabaseNotValidError`` and leaves the database unchanged. Importantly, the only
-    *context* attribute filled on class initialization
-    is the one for the input :attr:`~.AstroDB.database` value. Other ORM
-    attributes can be filled by changing the :attr:`~.AstroDB.database` to a
-    new *context* or by using :meth:`~.AstroDB.load_db_session` (which will
-    keep the current :attr:`~.AstroDB.database` value). Using the *context*
-    specific attributes we can access multiple databases at once
-    after the mappings have been generated to query across projects.
+    :class:`~.DatabaseNotValidError` and leaves the database unchanged. Importantly, the only
+    *context* attribute filled on class initialization is the one for the input
+    :attr:`~.AstroDB.database` value. Other ORM attributes can be filled by changing the
+    :attr:`~.AstroDB.database` to a new *context* or by using :meth:`~.AstroDB.load_db_session`
+    (which will keep the current :attr:`~.AstroDB.database` value). Using the *context*
+    specific attributes we can access multiple databases at once after the mappings have been
+    generated to query across projects.
 
     The *context* specific properties noted above, populate with data from
     the current :attr:`~.AstroDB.database` when called and clear out when
