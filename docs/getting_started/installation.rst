@@ -1,10 +1,10 @@
-.. include:: ./../defs/external_refs.txt
+.. include:: ../defs/external_refs.txt
 
 .. _astropathdbpy_install:
 
-=======================================
-Installing astropathdb
-=======================================
+============
+Installation
+============
 
 Local installation
 ======================================
