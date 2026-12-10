@@ -1,6 +1,6 @@
 # ruff: noqa: S105
 # Authentication tests use inert sentinel credentials only.
-"""Isolated authentication, schema, and zoomc boundaries, requested only by the tests needing them."""
+"""Isolated authentication, schema, and zoomc boundaries for the tests that request them."""
 
 import io
 import os
