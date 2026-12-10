@@ -3,21 +3,26 @@
 """Isolated authentication, TLS, and zoomc boundaries, requested only by the tests needing them."""
 
 import http.server
+import io
 import os
 import re
 import ssl
 import sys
 import threading
 from datetime import UTC, datetime, timedelta
+from http import HTTPStatus
 from pathlib import Path
 from types import SimpleNamespace
 
 import cv2
+import orjson
 import pandas as pd
 import pytest
 import trustme
+import urllib3
 from SciServer import Authentication
 
+from astropathdb import AstroDB
 from astropathdb.db_io import credentials, dbconnect
 from astropathdb.shared._constants import APDBREF, IMGCONST
 
@@ -66,8 +71,6 @@ def fake_keyring(mocker):
         errors=SimpleNamespace(KeyringError=KeyringError),
         get_keyring=mocker.Mock(return_value=backend),
     )
-    module.get_password = lambda *args: module.get_keyring().get_password(*args)
-    module.set_password = lambda *args: module.get_keyring().set_password(*args)
     mocker.patch.dict(sys.modules, {"keyring": module})
     return SimpleNamespace(
         module=module, backend=backend, passwords=passwords, error=KeyringError
@@ -155,14 +158,16 @@ def trusted_root(request, tls_server, mocker):
 
 
 @pytest.fixture
-def zoomc(offline_astrodb):
-    """An offline astrodb whose CasJobs client serves zoomc tiles held in memory.
+def zoomc(auth_session, mocker):
+    """An astrodb whose CasJobs requests are answered in process from zoomc tiles in memory.
 
     ``store(database, sampleid, layers)`` cuts each full-resolution layer, given as
-    ``{ztype: 2-D uint8 image}``, into level 9 PNG tiles. A query is answered from the tiles of
-    the context it runs in, and only when it names that context's zoomc.
+    ``{ztype: 2-D uint8 image}``, into level 9 PNG tiles. Every request is answered, as the
+    CasJobs JSON the client parses, from the tiles of the context it runs in, and only when it
+    names that context's zoomc. No request leaves the process.
     """
-    astrodb, _ = offline_astrodb(database="apmifwsi001_dr2")
+    auth_session.token = "offline"
+    mocker.patch("astropathdb.db_io.build_astrodb.LoadDBSession")
     columns = ["database", "sampleid", "level", "x", "y", "ztype", "img"]
     rows = []
     side = IMGCONST.N_PIXELS_IN_TILE
@@ -179,23 +184,30 @@ def zoomc(offline_astrodb):
                     img = "0x" + png.tobytes().hex()
                     rows.append((database, sampleid, 9, x // side, y // side, ztype, img))
 
-    def execute_query(sql, context, **_):
-        """Answer the dims statements or a tile query from the stored tiles."""
+    def result_sets(sql, context):
+        """Select the dims statements' or a tile query's result sets from the stored tiles."""
         table = pd.DataFrame(rows, columns=columns)
         sampleid = int(re.search(r"sampleid = (\d+)", sql)[1])
         named = f"{context}.dbo.zoomc" in sql
         table = table[named & (table.database == context) & (table.sampleid == sampleid)]
         bounds = re.search(tile_bounds, sql)
         if bounds is None:
-            # the client keeps only non-empty result sets
-            if table.empty:
-                return []
-            maxima = pd.DataFrame({"max_x": [table.x.max()], "max_y": [table.y.max()]})
-            return [maxima, pd.DataFrame({"ztype": table.ztype.unique()})]
+            # as the server does, a sample without tiles still sends both sets, empty
+            maxima = table.groupby("sampleid").agg(max_x=("x", "max"), max_y=("y", "max"))
+            return [maxima, table[["ztype"]].drop_duplicates()]
         x0, x1, y0, y1, level = map(int, bounds.groups())
         hit = table[table.x.between(x0, x1) & table.y.between(y0, y1) & (table.level == level)]
-        return hit[["x", "y", "ztype", "img"]].reset_index(drop=True)
+        return [hit[["x", "y", "ztype", "img"]]]
 
-    # pylint: disable-next=protected-access
-    astrodb._casjobs_urllib3_pool.execute_query.side_effect = execute_query
+    def urlopen(_method, url, body, **_):
+        """Send the result sets of the posted query as a CasJobs JSON response."""
+        context = re.search(r"/contexts/(\w+)/query", url)[1]
+        sets = result_sets(orjson.loads(body)["Query"], context)
+        result = [{"Columns": list(s.columns), "Data": s.to_numpy().tolist()} for s in sets]
+        payload = io.BytesIO(orjson.dumps({"Result": result}))
+        return urllib3.HTTPResponse(payload, status=HTTPStatus.OK, preload_content=False)
+
+    client = dbconnect.CasJobsUrllib3Client()
+    mocker.patch.object(client.http, "urlopen", side_effect=urlopen)
+    astrodb = AstroDB(database="apmifwsi001_dr2", db_connection=client)
     return SimpleNamespace(astrodb=astrodb, store=store)
