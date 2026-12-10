@@ -26,19 +26,26 @@ class TestSampleBaseImage:
         affine = transform.to_affine_matrix(("x", "y"), ("x", "y"))
         np.testing.assert_array_equal(affine, np.diag([512.0, 512.0, 1.0]))
 
-    @pytest.mark.parametrize("from_db", [True, False], ids=["queried", "given"])
     @pytest.mark.parametrize(
         "ztypes", [[3, 1, 2], [1, 2, 3], [2, 3, 1]], ids=["shuffled", "ascending", "rotated"]
     )
-    def test_channels_in_ztype_order_when_layers_unordered(self, zoomc, ztypes, from_db):
-        """The channels are the ztype layers in ascending order, however they are sent."""
+    def test_channels_in_ztype_order_when_layers_unordered(self, zoomc, ztypes):
+        """Channels are the ztype layers in ascending order, however the server sends them."""
         layers = {z: np.full((4, 4), 10 * z, np.uint8) for z in ztypes}
         zoomc.store("apmifwsi001_DR2", 19, layers)
-        maxima = pd.DataFrame({"max_x": [0], "max_y": [0]})
-        tile_dims = [maxima, pd.DataFrame({"ztype": ztypes})]
         #
-        image = SampleBaseImage(zoomc.astrodb, 19)
-        tree = image.build_multiscale_datatree_image(None if from_db else tile_dims)
+        tree = SampleBaseImage(zoomc.astrodb, 19).build_multiscale_datatree_image()
+        #
+        assert tree["scale0"]["image"].values[:, 0, 0].tolist() == [10, 20, 30]
+
+    def test_channels_in_ztype_order_when_given_unordered_dims(self, zoomc):
+        """Dims given by the caller have their ztype layers put in ascending order too."""
+        layers = {z: np.full((4, 4), 10 * z, np.uint8) for z in (1, 2, 3)}
+        zoomc.store("apmifwsi001_DR2", 19, layers)
+        maxima = pd.DataFrame({"max_x": [0], "max_y": [0]})
+        tile_dims = [maxima, pd.DataFrame({"ztype": [3, 1, 2]})]
+        #
+        tree = SampleBaseImage(zoomc.astrodb, 19).build_multiscale_datatree_image(tile_dims)
         #
         assert tree["scale0"]["image"].values[:, 0, 0].tolist() == [10, 20, 30]
 
