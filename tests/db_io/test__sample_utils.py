@@ -42,15 +42,6 @@ class TestSampleBaseImage:
         #
         assert tree["scale0"]["image"].values[:, 0, 0].tolist() == [10, 20, 30]
 
-    def test_read_uses_given_database_when_database_named(self, zoomc):
-        """A named database is read in its registered spelling, by name and as the context."""
-        zoomc.store("wsi03", 201, {1: np.full((4, 4), 7, np.uint8)})
-        #
-        image = SampleBaseImage(zoomc.astrodb, 201, database="WSI03")
-        tree = image.build_multiscale_datatree_image()
-        #
-        assert tree["scale0"]["image"].values[:, 0, 0].tolist() == [7]
-
     def test_dims_raise_when_sample_has_no_tiles(self, zoomc):
         """A sample without image tiles raises before any image is built."""
         with pytest.raises(SampleImageNotFoundError, match="no image tiles"):

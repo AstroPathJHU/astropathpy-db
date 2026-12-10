@@ -19,7 +19,6 @@ from astropathdb.db_io._sample_utils import (
     StructuredQuery,
 )
 from astropathdb.db_io.build_astrodb import AstroDB
-from astropathdb.shared._constants import APDBREF, APDBWSICONST
 from astropathdb.shared._constants.apconst import APDCONST
 from astropathdb.shared._docs import _docstring
 
@@ -71,17 +70,18 @@ class AstroSample(AstroDB):
             astrodb: A :class:`.AstroDB` object to use as the source of the data.
             sampleid: A single or list of sampleids to load the data from.
         """
-        # pylint: disable=protected-access
-        inst = cls(
+        # pylint: disable=protected-access,unnecessary-dunder-call
+        #
+        # the sessions are in place before __init__, so it loads none
+        #
+        inst = cls.__new__(cls)
+        vars(inst).update(astrodb._db_sessions)  # noqa: SLF001
+        inst.__init__(
             database=astrodb.database,
             db_connection=astrodb._casjobs_urllib3_pool,  # noqa: SLF001
             sdata=sdata,
             sampleid=sampleid,
         )
-        #
-        for key in APDBWSICONST.CONTEXTS.values():
-            if hasattr(astrodb, key):
-                setattr(inst, key, getattr(astrodb, key))
         #
         inst.cellmeta = astrodb.cellmeta
         inst.metadata = astrodb.metadata
@@ -477,8 +477,8 @@ def load_astrosample(
     else:
         new_sdata = False
     #
-    database = APDBREF.DEFAULT_DATABASE if database is None else database
-    astrodb = AstroDB(database=database) if astrodb is None else astrodb
+    if astrodb is None:
+        astrodb = AstroDB() if database is None else AstroDB(database=database)
     #
     astrosample = AstroSample.from_astrodb(sdata=sdata, astrodb=astrodb, sampleid=sampleid)
     astrosample.load_astrosample(
