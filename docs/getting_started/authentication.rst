@@ -1,16 +1,30 @@
-.. include:: ./../defs/external_refs.txt
+.. include:: ../defs/external_refs.txt
 
 .. _logging_into_sciserver_locally:
 
-==============================
-Logging into SciServer Locally
-==============================
+==============
+Authentication
+==============
+
+How you log into |sciserver| depends on where your code runs: |sciserver_compute| logs in for
+you, and anywhere else you log in with your |sciserver| account.
+
+On SciServer Compute
+====================
+
+Inside |sciserver_compute|, :class:`~.AstroDB` uses the session the container already holds:
+
+.. code-block:: python
+
+    from astropathdb import AstroDB
+
+    db = AstroDB()
+
+Logging in locally
+==================
 
 After :ref:`installing astropathdb <astropathdbpy_install>`, log in with the |sciserver|
-account you used to accept the |astropath| data use agreement (see :ref:`where_to_start`).
-
-Quick start
-===========
+account you used to accept the |astropath| data use agreement (see :ref:`data_access_doc`).
 
 The simplest credential source is a text file in your clone of the repository:
 
