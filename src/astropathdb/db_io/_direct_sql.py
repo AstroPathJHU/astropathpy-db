@@ -5,7 +5,7 @@ from geopandas import GeoDataFrame
 from sqlalchemy import MetaData, create_engine
 
 
-class DirectDBConnection:
+class DirectSQLConnection:
     """Connect directly to an AstroPath SQL Server database to write tables.
 
     Writing requires database write permissions. Fill in ``creds`` with the
@@ -16,9 +16,9 @@ class DirectDBConnection:
 
         .. code-block:: python
 
-            from astropathdb.db_io import DirectDBConnection
+            from astropathdb.db_io._direct_sql import DirectSQLConnection
 
-            db = DirectDBConnection()
+            db = DirectSQLConnection()
             db.creds = {
                 "username": "<username>",
                 "password": "<password>",
