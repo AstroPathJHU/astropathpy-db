@@ -1,7 +1,6 @@
 .. include:: ../defs/external_refs.txt
 
 .. _getting_started_doc:
-.. _introduction_doc:
 
 ===============
 Getting Started
@@ -11,65 +10,58 @@ Getting Started
 
 From obtaining access to running a first query.
 
-The |astropath| databases are Microsoft SQL Server databases. Each project is typically
-contained in a separate database `context`, named ``<dataset>_<release>``, where
-``<dataset>`` is the unique project identifier and ``<release>`` the data release (e.g.
-``apmifwsi001_DR2``, ``apmifwsi002_DR3``).
-
-The |sciserver| hosts the |astropath| databases and provides public access to them. The
-|sciserver| is "a collaborative environment for server-side analysis with extremely large
-datasets". Its `CasJobs` API queries the hosted databases from |python| or `R`, either on your
-own computer or on a |sciserver| compute container. *astropathdb* builds on `CasJobs` to provide
-an API specialized for querying the |astropath| databases.
-
-This section takes you from no access to a first query: get access to the data, choose a
-computing environment, install the package, and log into |sciserver|. It also covers
-contributing to the package and links to other helpful resources.
-
------------------------------------------------------------------------------------------------------------
+This section is for anyone new to the |astropath| databases: it takes you from no access to a
+first query. Start with the :doc:`quick_start`, which walks through the other pages in order.
 
 .. grid:: 1 2 2 3
    :gutter: 3
 
-   .. grid-item-card:: :octicon:`play;2em;sd-text-primary` Where to Start?
+   .. grid-item-card:: :material-outlined:`rocket_launch;2em;sd-text-primary` Quick Start
       :link: quick_start
       :link-type: doc
 
-      Get access to the datasets
-      & figure out what to do next
+      From access to a first query, step by step.
 
-   .. grid-item-card:: :octicon:`codespaces;2em;sd-text-primary` Code Environments
-      :link: computing_environments
+   .. grid-item-card:: :material-outlined:`lock_open;2em;sd-text-primary` Data Access
+      :link: data_access
       :link-type: doc
 
-      Getting started on a |sciserver|
-      container or a local environment
+      Get a |sciserver| account and accept the data use agreement.
 
    .. grid-item-card:: :material-outlined:`download;2em;sd-text-primary` Installation
       :link: installation
       :link-type: doc
 
-      Learn how to install the package
+      Install the package locally or on |sciserver_compute|.
 
-   .. grid-item-card:: :material-outlined:`login;2em;sd-text-primary` SciServer Local Login
+   .. grid-item-card:: :material-outlined:`cloud;2em;sd-text-primary` Computing Environments
+      :link: computing_environments
+      :link-type: doc
+
+      Choose |sciserver_compute| or your own computer.
+
+   .. grid-item-card:: :material-outlined:`login;2em;sd-text-primary` Authentication
       :link: authentication
       :link-type: doc
 
-      Learn how to log into |sciserver|
-      in a local environment / session
+      Log into |sciserver| from Compute or a local session.
+
+.. rubric:: Resources
+
+.. grid:: 1 2 2 3
+   :gutter: 3
+
+   .. grid-item-card:: :material-outlined:`link;2em;sd-text-primary` Helpful Resources
+      :link: ../helpful_resources
+      :link-type: doc
+
+      Help with |sciserver|, `CasJobs`, SQL and |jupyter|.
 
    .. grid-item-card:: :material-outlined:`library_add;2em;sd-text-primary` Contributing
       :link: ../contributing
       :link-type: doc
 
-      Learn how to contribute!
-
-   .. grid-item-card:: :material-outlined:`link;2em;sd-text-info` Helpful Resources
-      :link: ../helpful_resources
-      :link-type: doc
-
-      Links to some helpful resources.
-
+      Develop, test and document the package.
 
 .. toctree::
    :hidden:
