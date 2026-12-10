@@ -123,12 +123,9 @@ class TestCellMeta:
             cellmeta.mixing_matrix = "default"
         assert (cellmeta.mergeconfig["color"] == "#000000").all()
 
-    def test_get_phenotype_returns_name_when_given_a_ptype(self, astrodb_wsi02):
-        """``get_phenotype`` returns the phenotype a ptype stands for."""
+    def test_ptype_and_phenotype_round_trip_when_looked_up(self, astrodb_wsi02):
+        """``get_phenotype`` and ``get_ptype`` map a ptype and its phenotype to each other."""
         assert astrodb_wsi02.cellmeta.get_phenotype(1) == "CD8"
-
-    def test_get_ptype_returns_number_when_given_a_phenotype(self, astrodb_wsi02):
-        """``get_ptype`` returns the ptype of a phenotype."""
         assert astrodb_wsi02.cellmeta.get_ptype("CD8") == 1
 
     @pytest.mark.parametrize(
@@ -187,29 +184,29 @@ class TestAstroDBConnection:
     @pytest.mark.parametrize(
         "database",
         [
-            "apmifwsi001_DR2",
-            "apmifwsi002_DR3",
-            "apmifwsi011_DR3",
-            "apmifwsi013_DR2",
-            "apmifwsi034_DR3",
-            "wsi01",
-            "wsi02",
-            "wsi03",
-            "wsi04",
-            "wsi05",
-            "wsi06",
-            "wsi07",
-            "wsi08",
-            "wsi09",
-            "wsi11",
-            "wsi13",
-            "wsi14",
-            "wsi16",
-            "wsi23",
-            "wsi34",
-            "wsi36",
-            "wsi44",
-            "wsi51",
+            pytest.param("apmifwsi001_DR2", id="public-001"),
+            pytest.param("apmifwsi002_DR3", id="public-002"),
+            pytest.param("apmifwsi011_DR3", id="public-011"),
+            pytest.param("apmifwsi013_DR2", id="public-013"),
+            pytest.param("apmifwsi034_DR3", id="public-034"),
+            pytest.param("wsi01", id="private-01"),
+            pytest.param("wsi02", id="private-02"),
+            pytest.param("wsi03", id="private-03"),
+            pytest.param("wsi04", id="private-04"),
+            pytest.param("wsi05", id="private-05"),
+            pytest.param("wsi06", id="private-06"),
+            pytest.param("wsi07", id="private-07"),
+            pytest.param("wsi08", id="private-08"),
+            pytest.param("wsi09", id="private-09"),
+            pytest.param("wsi11", id="private-11"),
+            pytest.param("wsi13", id="private-13"),
+            pytest.param("wsi14", id="private-14"),
+            pytest.param("wsi16", id="private-16"),
+            pytest.param("wsi23", id="private-23"),
+            pytest.param("wsi34", id="private-34"),
+            pytest.param("wsi36", id="private-36"),
+            pytest.param("wsi44", id="private-44"),
+            pytest.param("wsi51", id="private-51"),
         ],
     )
     def test_lists_tables_when_connected_to_any_database(self, casjobs_client, database):
@@ -218,22 +215,30 @@ class TestAstroDBConnection:
         assert db.database == database
         assert not db.schema.wsi_tables.empty
 
-    @pytest.mark.parametrize("database", ["wsi21", "ap10xtest"])
+    @pytest.mark.parametrize(
+        "database", ["wsi21", "ap10xtest"], ids=["private-21", "10x-test"]
+    )
     def test_loads_orm_when_the_database_is_special(self, casjobs_client, database):
         """The special databases, whose tables are not listed, connect and load their ORM."""
         db = AstroDB(database=database, db_connection=casjobs_client)
         assert db.database == database
         assert getattr(db, database).table_names.size
 
-    def test_reads_releaseinfo_when_connected_to_a_public_database(self, casjobs_client):
-        """Each public database lists its tables and dates its release with a DATETIME2."""
-        for db in AstroDB.wsi_dbs_metadata:
-            #
-            testdb = AstroDB(database=db, db_connection=casjobs_client)
-            assert testdb.database == db
-            _ = testdb.schema.wsi_tables
-            creationdate = getattr(testdb, db).releaseinfo.creationdate
-            assert isinstance(creationdate.type, mssql.DATETIME2)
+    @pytest.mark.parametrize(
+        "database",
+        [
+            pytest.param("apmifwsi001_DR2", id="public-001"),
+            pytest.param("apmifwsi002_DR3", id="public-002"),
+            pytest.param("apmifwsi011_DR3", id="public-011"),
+            pytest.param("apmifwsi013_DR2", id="public-013"),
+            pytest.param("apmifwsi034_DR3", id="public-034"),
+        ],
+    )
+    def test_dates_release_with_datetime2_when_public(self, casjobs_client, database):
+        """Each public database dates its release with a DATETIME2 column."""
+        db = AstroDB(database=database, db_connection=casjobs_client)
+        creationdate = getattr(db, database).releaseinfo.creationdate
+        assert isinstance(creationdate.type, mssql.DATETIME2)
 
     def test_queries_default_database_when_none_is_given(self, casjobs_client):
         """Without a database the default public database is connected and queried."""
