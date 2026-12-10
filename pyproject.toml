@@ -69,7 +69,6 @@ test = [
     "pre-commit >= 4.0.0",
     "pylint >= 4.0.6",
     "pylint-pydantic >= 0.4.0",
-    "pylint-pytest >= 1.1.8",
     "pytest >= 8.2.0, < 9.2.0",
     "pytest-cov >= 6.0.0",
     "pytest-datafiles >= 3.0.0",
@@ -169,7 +168,7 @@ extension-pkg-allow-list = ["cv2", "torch"]
 extension-pkg-whitelist = ["cv2", "torch"]
 source-roots = ["src", "."]
 unsafe-load-any-extension = true
-load-plugins = ["pylint_pydantic", "pylint_pytest"]
+load-plugins = ["pylint_pydantic"]
 
 [tool.pylint.messages_control]
 enable = ["useless-suppression"]
