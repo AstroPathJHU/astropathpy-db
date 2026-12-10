@@ -15,19 +15,19 @@ from astropathdb.db_io._sciserver import credentials
 
 
 @pytest.fixture
-def credential_resolver(auth_environment, fake_keyring):  # noqa: ARG001
+def credential_resolver(auth_environment, fake_keyring):  # noqa: ARG001  # pylint: disable=unused-argument
     """Build the real resolver against the isolated credential locations."""
     return credentials.CredentialResolver(credentials.CredentialStore())
 
 
 @pytest.fixture
-def credential_manager(auth_environment, fake_keyring):  # noqa: ARG001
+def credential_manager(auth_environment, fake_keyring):  # noqa: ARG001  # pylint: disable=unused-argument
     """Build the real login against the isolated credential locations."""
     return credentials.CredentialManager()
 
 
-@pytest.fixture
-def tls_server(tmp_path):
+@pytest.fixture(name="tls_server")
+def fixture_tls_server(tmp_path):
     """Serve HTTPS on localhost from a throwaway authority, with its root written to disk."""
     authority = trustme.CA()
     #

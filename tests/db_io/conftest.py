@@ -1,6 +1,6 @@
 # ruff: noqa: S105
 # Authentication tests use inert sentinel credentials only.
-"""Isolated authentication, schema, and zoomc boundaries for the tests that request them."""
+"""Isolated authentication, cell metadata, schema, and zoomc boundaries of the db_io tests."""
 
 import io
 import os
@@ -21,8 +21,8 @@ from astropathdb.db_io._sciserver import casjobs, credentials
 from astropathdb.shared._constants import APDBREF, IMGCONST
 
 
-@pytest.fixture
-def auth_environment(tmp_path, mocker):
+@pytest.fixture(name="auth_environment")
+def fixture_auth_environment(tmp_path, mocker):
     """Exclude ambient accounts and local credential files without touching their contents."""
     mocker.patch.dict(os.environ)
     for name in (
@@ -42,8 +42,8 @@ def auth_environment(tmp_path, mocker):
     os.chdir(cwd)
 
 
-@pytest.fixture
-def fake_keyring(mocker):
+@pytest.fixture(name="fake_keyring")
+def fixture_fake_keyring(mocker):
     """Provide a stateful keyring boundary with no operating-system access."""
 
     class KeyringError(Exception):
@@ -71,8 +71,8 @@ def fake_keyring(mocker):
     )
 
 
-@pytest.fixture
-def auth_session(auth_environment, fake_keyring, mocker):  # noqa: ARG001
+@pytest.fixture(name="auth_session")
+def fixture_auth_session(auth_environment, fake_keyring, mocker):  # noqa: ARG001  # pylint: disable=unused-argument
     """Replace SciScript I/O with process-local token state and explicit login outcomes."""
     state = SimpleNamespace(token=None)
 
@@ -95,6 +95,34 @@ def auth_session(auth_environment, fake_keyring, mocker):  # noqa: ARG001
     )
     mocker.patch.object(credentials, "isSciServerComputeEnvironment", new=state.compute)
     return state
+
+
+@pytest.fixture
+def layered_cellmeta(offline_astrodb):
+    """Build the cellmeta of an offline database whose merge config has ``n_layers`` layers."""
+
+    def build(n_layers):
+        targets = ["DNA", "PDL1", "CD8", "FoxP3", "Sox10/S100", "PD1", "CD163", "NA"]
+        opals = ["DAPI", "520", "540", "570", "620", "650", "690", "AF"]
+        layers = range(1, n_layers + 1)
+        mergeconfig = pd.DataFrame(
+            {
+                "batchid": [batchid for batchid in (3, 5) for _ in layers],
+                "layer": list(layers) * 2,
+                "target": targets[:n_layers] * 2,
+                "imageqa": ["Tumor" if layer == 5 else "NA" for layer in layers] * 2,
+                "opal": opals[:n_layers] * 2,
+                "color": "#000000",
+            }
+        )
+        phenotypes = ["Other", "CD8", "FoxP3", "Tumor", "CD163", "FoxP3CD8"]
+        colors = ["#888888FF", "#EE4035FF", "#F4E76FFF", "#F37736FF", "#B361B4FF", "#F193D2FF"]
+        db, _ = offline_astrodb()
+        db.cellmeta.mergeconfig = mergeconfig
+        db.cellmeta.phenotype = pd.DataFrame({"phenotype": phenotypes, "color": colors})
+        return db.cellmeta
+
+    return build
 
 
 @pytest.fixture

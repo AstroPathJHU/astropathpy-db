@@ -1,38 +1,9 @@
 """Cell metadata lookups and the default mixing matrix."""
 
-import pandas as pd
 import pytest
 from sidus.shared._constants import MIFDEFCONST
 
 from astropathdb.logging.exceptions import AstroPathTypeError
-
-
-@pytest.fixture
-def layered_cellmeta(offline_astrodb):
-    """Build the cellmeta of an offline database whose merge config has ``n_layers`` layers."""
-
-    def build(n_layers):
-        targets = ["DNA", "PDL1", "CD8", "FoxP3", "Sox10/S100", "PD1", "CD163", "NA"]
-        opals = ["DAPI", "520", "540", "570", "620", "650", "690", "AF"]
-        layers = range(1, n_layers + 1)
-        mergeconfig = pd.DataFrame(
-            {
-                "batchid": [batchid for batchid in (3, 5) for _ in layers],
-                "layer": list(layers) * 2,
-                "target": targets[:n_layers] * 2,
-                "imageqa": ["Tumor" if layer == 5 else "NA" for layer in layers] * 2,
-                "opal": opals[:n_layers] * 2,
-                "color": "#000000",
-            }
-        )
-        phenotypes = ["Other", "CD8", "FoxP3", "Tumor", "CD163", "FoxP3CD8"]
-        colors = ["#888888FF", "#EE4035FF", "#F4E76FFF", "#F37736FF", "#B361B4FF", "#F193D2FF"]
-        db, _ = offline_astrodb()
-        db.cellmeta.mergeconfig = mergeconfig
-        db.cellmeta.phenotype = pd.DataFrame({"phenotype": phenotypes, "color": colors})
-        return db.cellmeta
-
-    return build
 
 
 class TestCellMeta:
