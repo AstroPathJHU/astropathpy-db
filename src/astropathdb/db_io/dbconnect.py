@@ -14,25 +14,6 @@ from astropathdb.shared._constants import APDBREF, APDBWSICONST
 from astropathdb.shared._docs import _docstring
 
 
-def canonical_database_name(database: str) -> str:
-    """Resolve a database name to the spelling it is registered under.
-
-    The names are compared without regard to letter case, so ``'APMIFWSI001_dr2'`` is
-    ``'apmifwsi001_DR2'``. The registered spelling is the name of the ``CasJobs`` context
-    and of the ORM attribute of the database.
-
-    Args:
-        database: The name of a database (see :attr:`~.APDBWSICONST.WSI_DATABASES`).
-
-    Returns:
-        The registered name of the database.
-    """
-    try:
-        return APDBWSICONST.CONTEXTS[database.lower()]
-    except (AttributeError, KeyError) as err:
-        raise DatabaseNotValidError(database) from err
-
-
 @_docstring.interpd
 class AstroDB(WsiMirror, SQL):
     """This is the base class for connecting to the AstroPath databases.
@@ -111,7 +92,7 @@ class AstroDB(WsiMirror, SQL):
         #
         # the name is checked before the login and before any session is built
         #
-        super().__init__(canonical_database_name(database), *args, **kwargs)
+        super().__init__(self._canonical_database_name(database), *args, **kwargs)
         #
         self.load_db_session(db=self.database)
 
@@ -124,9 +105,21 @@ class AstroDB(WsiMirror, SQL):
             if name in APDBWSICONST.CONTEXTS.values()
         }
 
+    @staticmethod
+    def _canonical_database_name(database: str) -> str:
+        """Resolve a database name in any letter case to its registered spelling.
+
+        The registered spelling names the ``CasJobs`` context and the ORM attribute of the
+        database.
+        """
+        try:
+            return APDBWSICONST.CONTEXTS[database.lower()]
+        except (AttributeError, KeyError) as err:
+            raise DatabaseNotValidError(database) from err
+
     def _database_setter(self, value: str) -> None:
         """Switch to a new database, attribute set for the database name."""
-        super()._database_setter(canonical_database_name(value))
+        super()._database_setter(self._canonical_database_name(value))
         self.load_db_session(db=self.database)
 
     def _get_context(
@@ -134,7 +127,7 @@ class AstroDB(WsiMirror, SQL):
     ) -> str | DeclarativeBase | None:
         """Get the database context, with a name given as text in any letter case."""
         if isinstance(context, str):
-            context = canonical_database_name(context)
+            context = self._canonical_database_name(context)
         return super()._get_context(context)
 
     def load_db_session(
@@ -156,7 +149,7 @@ class AstroDB(WsiMirror, SQL):
             **kwargs: Additional keyword arguments to pass to the database
                 connection.
         """
-        db = self.database if db is None else canonical_database_name(db)
+        db = self.database if db is None else self._canonical_database_name(db)
         if not hasattr(self, db) or reload:
             session = LoadDBSession(db=db, db_connection=self._casjobs_urllib3_pool, **kwargs)
             setattr(self, db, session)

@@ -11,7 +11,6 @@ from sqlalchemy.dialects import mssql
 
 from astropathdb import AstroDB
 from astropathdb.db_io._sciserver.casjobs import CasJobsUrllib3Client
-from astropathdb.db_io.dbconnect import canonical_database_name
 from astropathdb.logging.exceptions import (
     CasJobsConnectionError,
     CasJobsFuturesConnectionError,
@@ -19,36 +18,6 @@ from astropathdb.logging.exceptions import (
     DatabaseNotValidError,
 )
 from astropathdb.shared._constants import APDBREF
-
-
-class TestCanonicalDatabaseName:
-    """A database name resolves to its registered spelling, in any letter case."""
-
-    @pytest.mark.parametrize(
-        ("given", "registered"),
-        [
-            ("apmifwsi001_DR2", "apmifwsi001_DR2"),
-            ("apmifwsi001_dr2", "apmifwsi001_DR2"),
-            ("APMIFWSI001_DR2", "apmifwsi001_DR2"),
-            ("APMIFWSI001_dr2", "apmifwsi001_DR2"),
-            ("wsi01", "wsi01"),
-            ("WSI01", "wsi01"),
-        ],
-        ids=["registered", "lower", "upper", "swapped", "private", "private-upper"],
-    )
-    def test_returns_registered_spelling_when_given_any_case(self, given, registered):
-        """A registered name, in any letter case, resolves to its registered spelling."""
-        assert canonical_database_name(given) == registered
-
-    @pytest.mark.parametrize(
-        "database",
-        ["wsi99", "apmifwsi001_DR3", "apmifwsi001", "", None, 1],
-        ids=["unknown", "other-release", "no-release", "empty", "none", "not-text"],
-    )
-    def test_raises_when_the_name_is_not_registered(self, database):
-        """An unregistered name, or a value that is not text, raises."""
-        with pytest.raises(DatabaseNotValidError, match="is not defined"):
-            canonical_database_name(database)
 
 
 class TestAstroDBConnection:
@@ -192,11 +161,18 @@ class TestAstroDBConnection:
 class TestAstroDBAuthentication:
     """AstroDB checks the database name before it logs in, then logs in once."""
 
+    @pytest.mark.parametrize(
+        "database",
+        ["wsi99", "apmifwsi001_DR3", "apmifwsi001", "", None, 1],
+        ids=["unknown", "other-release", "no-release", "empty", "none", "not-text"],
+    )
     @pytest.mark.parametrize("db_connection", [True, None], ids=["true", "none"])
-    def test_raises_before_login_when_database_is_unknown(self, auth_session, db_connection):
-        """An unknown name raises its own error before any login is attempted."""
+    def test_raises_before_login_when_database_is_unknown(
+        self, auth_session, database, db_connection
+    ):
+        """An unregistered or non-text name raises before any login is attempted."""
         with pytest.raises(DatabaseNotValidError, match="is not defined"):
-            AstroDB("wsi99", db_connection=db_connection)
+            AstroDB(database, db_connection=db_connection)
         auth_session.login.assert_not_called()
 
     @pytest.mark.usefixtures("casjobs_session")
@@ -217,11 +193,15 @@ class TestAstroDBDatabaseName:
     @pytest.mark.parametrize(
         ("args", "kwargs", "name"),
         [
-            (("APMIFWSI002_dr3",), {}, "apmifwsi002_DR3"),
-            ((), {"database": "APMIFWSI002_dr3"}, "apmifwsi002_DR3"),
-            ((), {}, "apmifwsi001_DR2"),
+            pytest.param(("APMIFWSI002_dr3",), {}, "apmifwsi002_DR3", id="positional"),
+            pytest.param((), {"database": "APMIFWSI002_dr3"}, "apmifwsi002_DR3", id="keyword"),
+            pytest.param((), {}, "apmifwsi001_DR2", id="default"),
+            pytest.param(("apmifwsi001_DR2",), {}, "apmifwsi001_DR2", id="registered"),
+            pytest.param(("apmifwsi001_dr2",), {}, "apmifwsi001_DR2", id="lower"),
+            pytest.param(("APMIFWSI001_DR2",), {}, "apmifwsi001_DR2", id="upper"),
+            pytest.param(("wsi01",), {}, "wsi01", id="private"),
+            pytest.param(("WSI01",), {}, "wsi01", id="private-upper"),
         ],
-        ids=["positional", "keyword", "default"],
     )
     def test_uses_registered_name_when_constructed(self, offline_astrodb, args, kwargs, name):
         """The context, mirrored tables and ORM take the registered name, or the default."""
