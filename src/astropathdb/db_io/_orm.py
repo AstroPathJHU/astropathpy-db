@@ -8,7 +8,7 @@ import sqlalchemy
 from sqlalchemy.dialects import mssql
 from sqlalchemy.orm import declarative_base
 
-from astropathdb.db_io._sciserver import SciBase
+from astropathdb.db_io._sciserver.scibase import SciBase
 from astropathdb.logging.exceptions import AstroPathValueError
 from astropathdb.shared._constants import SQLTYPECONST
 from astropathdb.shared._geoalchemy2_patch import select_dialect_admin, select_dialect_types
