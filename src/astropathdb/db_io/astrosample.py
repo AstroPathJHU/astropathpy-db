@@ -23,7 +23,6 @@ from astropathdb.shared._constants import APDCONST
 from astropathdb.shared._docs import _docstring
 
 
-@_docstring.interpd
 class AstroSample(AstroDB):
     """Helper class loading samples into :class:`~spatialdata.SpatialData`.
 
@@ -31,10 +30,9 @@ class AstroSample(AstroDB):
     :class:`~spatialdata.SpatialData` to seemlessly adopt the framework.
 
     Args:
-        %{AstroDB:args}s
         sdata: A :class:`~spatialdata.SpatialData` object to load the data into.
         sampleid: A single or list of sampleids to load the data from.
-        **kwargs: Keyword arguments for :class:`.AstroDB`, and :class:`.SciBase`.
+        **kwargs: Keyword arguments for :class:`~.AstroDB`.
 
     .. seealso::
 

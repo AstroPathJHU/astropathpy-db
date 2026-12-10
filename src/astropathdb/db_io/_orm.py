@@ -11,7 +11,6 @@ from sqlalchemy.orm import declarative_base
 from astropathdb.db_io._sciserver import SciBase
 from astropathdb.logging.exceptions import AstroPathValueError
 from astropathdb.shared._constants import SQLTYPECONST
-from astropathdb.shared._docs import _docstring
 from astropathdb.shared._geoalchemy2_patch import select_dialect_admin, select_dialect_types
 
 geoalchemy2.admin.select_dialect = select_dialect_admin
@@ -43,7 +42,6 @@ class SchemaColumnNames:
     num_prec = "NUM_PREC"
 
 
-@_docstring.interpd
 class LoadDBSession(SciBase):
     """This class creates a database model for sqlalchemy.
 
@@ -53,7 +51,6 @@ class LoadDBSession(SciBase):
     tables and columns, we convert all to lower case.
 
     Args:
-        %{SciBase:args}s
         db: database to map
         **kwargs: Keyword arguments for :class:`.SciBase`.
     """

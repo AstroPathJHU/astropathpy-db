@@ -21,10 +21,8 @@ from astropathdb.shared._constants import (
     SQLINCONST,
     SQLQCONST,
 )
-from astropathdb.shared._docs import _docstring
 
 
-@_docstring.interpd
 class SciBase:
     """Authenticate to SciServer and query the AstroPath databases.
 
@@ -34,7 +32,20 @@ class SciBase:
 
     Args:
         database: The database to query by default.
-        %{authentication_args}s
+        username: The SciServer account. With ``password``, it takes priority over every other
+            source. Alone, it ranks below ``token``, and a missing password may be completed
+            from this account's keyring.
+        password: The selected account's password, preserved exactly when supplied directly.
+        token: A SciServer token, or a local .env, JSON, or two-line text credential file, used
+            unless ``username`` and ``password`` are both given. A :class:`~pathlib.Path`, or a
+            string ending in ``.env``, ``.json``, or ``.txt``, is read as a file; any other
+            string is registered as the token. Relative paths use the current directory;
+            home-directory paths may start with ``~``.
+        store: The credential store of the login. ``"file"`` reads ``token`` as a credential
+            file whatever its form; ``"env"`` exports the active token to ``ASTROPATHDB_TOKEN``
+            after a successful login; ``"keyring"`` saves the resolved username and password to
+            the ``astropathdb`` keyring service after a successful login, replacing that
+            account's stored password. ``None`` stores nothing.
         db_connection: ``True`` to authenticate and open a client, or an existing
             :class:`~.CasJobsUrllib3Client` to reuse its connection pool.
     """
@@ -100,7 +111,6 @@ class SciBase:
         self.__database = value
 
     @deprecated_arg_name({"credential_filename": "token"})
-    @_docstring.interpd
     def sci_login(
         self,
         username: str | None = None,
@@ -118,7 +128,22 @@ class SciBase:
         are not validated against the server. Compute uses its managed session only.
 
         Args:
-            %{authentication_args}s
+            username: The SciServer account. With ``password``, it takes priority over every
+                other source. Alone, it ranks below ``token``, and a missing password may be
+                completed from this account's keyring.
+            password: The selected account's password, preserved exactly when supplied
+                directly.
+            token: A SciServer token, or a local .env, JSON, or two-line text credential file,
+                used unless ``username`` and ``password`` are both given. A
+                :class:`~pathlib.Path`, or a string ending in ``.env``, ``.json``, or ``.txt``,
+                is read as a file; any other string is registered as the token. Relative paths
+                use the current directory; home-directory paths may start with ``~``.
+            store: The credential store of the login. ``"file"`` reads ``token`` as a
+                credential file whatever its form; ``"env"`` exports the active token to
+                ``ASTROPATHDB_TOKEN`` after a successful login; ``"keyring"`` saves the
+                resolved username and password to the ``astropathdb`` keyring service after a
+                successful login, replacing that account's stored password. ``None`` stores
+                nothing.
 
         Raises:
             AstroPathAuthenticationInputError: Inputs are invalid.

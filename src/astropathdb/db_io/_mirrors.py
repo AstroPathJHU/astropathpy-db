@@ -10,20 +10,14 @@ from sidus.tools._colors import validate_dataframe_cmap
 from astropathdb.db_io._sciserver import SciBase
 from astropathdb.logging.exceptions import AstroPathTypeError
 from astropathdb.shared._constants import APDBTCONST
-from astropathdb.shared._docs import _docstring
 
 
-@_docstring.interpd
 class WsiMirrorBase(SciBase):
     """Base class to mirror the database tables as properties.
 
     This is used to build the :class:`.CellMeta`, :class:`.MetaDat`, and the
     :class:`.WsiSchema`. These are in turn added as properties of the same
     name to :class:`.AstroDB`.
-
-    Args:
-        %{SciBase:args}s
-        **kwargs: Keyword arguments for :class:`.SciBase`.
     """
 
     mirror_name = None
@@ -47,15 +41,10 @@ class WsiMirrorBase(SciBase):
         return object.__getattribute__(self, name)
 
 
-@_docstring.interpd
 class CellMeta(WsiMirrorBase):
     """Mirrors the database tables with cell type metadata information.
 
     This allows for easy access to the database tables as class properties.
-
-    Args:
-        %{SciBase:args}s
-        **kwargs: Keyword arguments for :class:`.SciBase`.
     """
 
     mirror_name = "CellMeta"
@@ -229,15 +218,10 @@ class CellMeta(WsiMirrorBase):
         return self.exprmarkers.set_index(APDBTCONST.TARGET).loc[phenotype].val.sum()
 
 
-@_docstring.interpd
 class MetaDat(WsiMirrorBase):
     """Mirrors the database tables with metadata information.
 
     This allows some tables to be referenced as class properties.
-
-    Args:
-        %{SciBase:args}s
-        **kwargs: Keyword arguments for :class:`.SciBase`.
     """
 
     mirror_name = "MetaDat"
@@ -251,15 +235,10 @@ class MetaDat(WsiMirrorBase):
     )
 
 
-@_docstring.interpd
 class WsiSchema(SciBase):
     """References general upkeeping things about the databases.
 
     This allows reference to them as class properties.
-
-    Args:
-        %{SciBase:args}s
-        **kwargs: Keyword arguments for :class:`.SciBase`.
     """
 
     mirror_name = "WsiSchema"
@@ -338,14 +317,8 @@ class WsiSchema(SciBase):
         return self.query(sql.format(procedure=procedure))
 
 
-@_docstring.interpd
 class WsiMirror(SciBase):
-    """Class to mirrors tables utility tables from the database and allow caching.
-
-    Args:
-        %{SciBase:args}s
-        **kwargs: Keyword arguments for :class:`.SciBase`.
-    """
+    """Class to mirrors tables utility tables from the database and allow caching."""
 
     def __init__(self, *args, **kwargs) -> None:
         super().__init__(*args, **kwargs)

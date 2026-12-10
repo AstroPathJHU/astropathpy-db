@@ -1,18 +1,12 @@
-"""Create docstrings for inherited classes kwargs.
+"""Shared docstring substitutions, filled in by the ``interpd`` decorator.
 
 Logic is from matplotlib\\:
 https://github.com/matplotlib/matplotlib/blob/main/lib/matplotlib/_docstring.py
 """
 
 from textwrap import indent
-from typing import ClassVar
 
-from sidus.shared._docs._docstring import _KwdocLoader, _KwdocSubstitution
-
-
-class _SciBaseKwdocLoader(_KwdocLoader):
-    _base_class_ids: ClassVar[str] = ["astropathdb.db_io._sciserver.SciBase"]
-
+from sidus.shared._docs._docstring import _KwdocSubstitution
 
 FILTER_ARGS_NOTE = """
 ``func_filter`` args:
@@ -49,27 +43,9 @@ Allowed filters:
 """
 
 
-interpd = _KwdocSubstitution(default_loader=_SciBaseKwdocLoader)
+interpd = _KwdocSubstitution()
 interpd.params["filter_args_note"] = FILTER_ARGS_NOTE
 interpd.params["allowed_filters_note"] = ALLOWED_FILTERS_NOTE
-
-AUTHENTICATION_ARGS = """
-username: The SciServer account. With ``password``, it takes priority over every other
-    source. Alone, it ranks below ``token``, and a missing password may be completed
-    from this account's keyring.
-password: The selected account's password, preserved exactly when supplied directly.
-token: A SciServer token, or a local .env, JSON, or two-line text credential file, used
-    unless ``username`` and ``password`` are both given. A :class:`~pathlib.Path`, or a
-    string ending in ``.env``, ``.json``, or ``.txt``, is read as a file; any other string
-    is registered as the token. Relative paths use the current directory;
-    home-directory paths may start with ``~``.
-store: The credential store of the login. ``"file"`` reads ``token`` as a credential
-    file whatever its form; ``"env"`` exports the active token to ``ASTROPATHDB_TOKEN``
-    after a successful login; ``"keyring"`` saves the resolved username and password
-    to the ``astropathdb`` keyring service after a successful login, replacing that
-    account's stored password. ``None`` stores nothing.
-"""
-interpd.params["authentication_args"] = indent(AUTHENTICATION_ARGS.strip(), "    ").lstrip()
 
 KAPLAN_MEIER_ARGS = """
 density_table: Density table with the columns ``sampleid``, ``mytype``, ``dens``, and
