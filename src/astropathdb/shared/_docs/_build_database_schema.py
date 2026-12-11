@@ -399,6 +399,19 @@ class MeasurementDefinitions:
             rows, "15, 15, 45, 25", f"Columns named ``{title}``"
         )
 
+    def _term_table(self, terms: dict[str, str | dict[str, str]]) -> str:
+        """Format the terms, each with its description and the tables that hold it."""
+        rows = [["Term", "Description", "Tables"]]
+        rows.extend(
+            [
+                f"``{term}``",
+                self._describe(term, description),
+                self._table_links(self.column_tables[term]),
+            ]
+            for term, description in terms.items()
+        )
+        return BuildDocsSphinxUtils.format_sphinx_list_table(rows, "15, 60, 25")
+
     def _section(self, category: str) -> str:
         """Format the section of a category."""
         category_data = self.categories[category]
@@ -418,16 +431,7 @@ class MeasurementDefinitions:
                 if term not in names.values()
             }
         if terms:
-            rows = [["Term", "Description", "Tables"]]
-            rows.extend(
-                [
-                    f"``{term}``",
-                    self._describe(term, description),
-                    self._table_links(self.column_tables[term]),
-                ]
-                for term, description in terms.items()
-            )
-            blocks.append(BuildDocsSphinxUtils.format_sphinx_list_table(rows, "15, 60, 25"))
+            blocks.append(self._term_table(terms))
         return "\n\n".join(blocks)
 
     def sections(self) -> str:
