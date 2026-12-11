@@ -44,13 +44,19 @@ class FakeAstroDB:
 
 
 @pytest.fixture
-def builder(tmp_path):
-    """A builder for a snapshot of the databases that writes into a copy of the definitions."""
+def schema_path(tmp_path):
+    """A schema folder that holds a copy of the definitions of the documentation."""
     shutil.copytree(DOCS_DEFS, tmp_path / "defs")
+    return tmp_path
+
+
+@pytest.fixture
+def builder(schema_path):
+    """A builder for a snapshot of the databases that writes into a copy of the definitions."""
     tables = "  clinical:\n    astroid: varchar\n  zoomc:\n    sampleid: int\n"
     snapshot = "".join(f"{database}:\n{tables}" for database in DATABASES)
-    (tmp_path / SNAPSHOT).write_text(snapshot, encoding="utf-8")
-    schema_builder = BuildDocsSchema(tmp_path, dont_run=True)
+    (schema_path / SNAPSHOT).write_text(snapshot, encoding="utf-8")
+    schema_builder = BuildDocsSchema(schema_path, dont_run=True)
     schema_builder._get_schema_definition_files()
     return schema_builder
 
@@ -159,18 +165,17 @@ def test_snapshot_lists_public_databases_when_one_is_registered():
     assert list(snapshot) == list(APDBWSICONST.WSI_DATABASES)
 
 
-def test_build_documents_the_public_databases_with_their_zoomc_table(tmp_path):
+def test_build_documents_the_public_databases_with_their_zoomc_table(schema_path):
     """An astrodb replaces the snapshot with its databases, which the pages follow.
 
     The pages are the only files written outside the definitions, into ``_generated``.
     """
-    shutil.copytree(DOCS_DEFS, tmp_path / "defs")
-    definitions = sorted(path.relative_to(tmp_path) for path in tmp_path.rglob("*"))
-    BuildDocsSchema(tmp_path, astrodb=FakeAstroDB())
-    generated = tmp_path / "_generated"
-    built = (path.relative_to(tmp_path) for path in tmp_path.rglob("*"))
+    definitions = sorted(path.relative_to(schema_path) for path in schema_path.rglob("*"))
+    BuildDocsSchema(schema_path, astrodb=FakeAstroDB())
+    generated = schema_path / "_generated"
+    built = (path.relative_to(schema_path) for path in schema_path.rglob("*"))
     assert sorted(path for path in built if path.parts[0] != "_generated") == definitions
-    snapshot = yaml.safe_load((tmp_path / SNAPSHOT).read_text(encoding="utf-8"))
+    snapshot = yaml.safe_load((schema_path / SNAPSHOT).read_text(encoding="utf-8"))
     tables = {"clinical": {"astroid": "varchar"}, "zoomc": {"sampleid": "int"}}
     assert snapshot == dict.fromkeys(DATABASES, tables)
     global_rst = (generated / "database_schema.rst").read_text(encoding="utf-8")
@@ -185,11 +190,10 @@ def test_build_documents_the_public_databases_with_their_zoomc_table(tmp_path):
         assert f"   :file: ./{database}_schema.csv\n" in global_rst
 
 
-def test_docstrings_link_existing_schema_pages(tmp_path):
+def test_docstrings_link_existing_schema_pages(schema_path):
     """Every schema page that a docstring of the package links to is built from the snapshot."""
-    shutil.copytree(DOCS_DEFS, tmp_path / "defs")
-    BuildDocsSchema(tmp_path)
-    schema_pages = (tmp_path / "_generated" / "rst").glob("*.rst")
+    BuildDocsSchema(schema_path)
+    schema_pages = (schema_path / "_generated" / "rst").glob("*.rst")
     pages = {page.name.removesuffix(" schema.rst") for page in schema_pages}
     links = {
         (module.relative_to(PACKAGE).as_posix(), table)
@@ -202,10 +206,12 @@ def test_docstrings_link_existing_schema_pages(tmp_path):
     assert {link for link in links if link[1] not in pages} == set()
 
 
-def test_measurement_definitions_list_categorized_columns_by_category(tmp_path):
-    """Each category is a section, in file order; only categorized terms are listed."""
-    shutil.copytree(DOCS_DEFS, tmp_path / "defs")
-    page = measurement_definitions(tmp_path)
+def test_measurement_definitions_list_categorized_columns_by_category(schema_path):
+    """Each category is a section, in file order; only categorized terms are listed.
+
+    A pattern category lists each part of its pattern instead of each column it names.
+    """
+    page = measurement_definitions(schema_path)
     categories = yaml.safe_load((DOCS_DEFS / "yml" / "measurement_categories.yml").read_text())
     titles = [category["title"] for category in categories.values()]
     positions = [page.index(f"\n{title}\n{'=' * len(title)}\n") for title in titles]
@@ -215,12 +221,7 @@ def test_measurement_definitions_list_categorized_columns_by_category(tmp_path):
     rows = {row[0]: row[1:] for row in table_rows(page)}
     assert rows["``tdist``"][0].startswith("The distance to the nearest tumor boundary")
     assert "``sampleid``" not in rows
-
-
-def test_measurement_definitions_describe_a_pattern_by_part(tmp_path):
-    """A pattern category lists each part of its pattern instead of each column it names."""
-    shutil.copytree(DOCS_DEFS, tmp_path / "defs")
-    page = measurement_definitions(tmp_path)
+    #
     assert ".. list-table:: Columns named ``<statistic><compartment><channel>``\n" in page
     parts = {tuple(row[:2]): row[2:] for row in table_rows(page)}
     cell_tables = ":ref:`Cell<cell_schema>`, :ref:`Cellall<cellall_schema>`"
@@ -233,20 +234,18 @@ def test_measurement_definitions_describe_a_pattern_by_part(tmp_path):
         ":ref:`Celltag<celltag_schema>`",
     ]
     assert parts["channel", "``480``"] == ["The Opal 480 fluorophore.", cell_tables]
-    rows = {row[0]: row[1:] for row in table_rows(page)}
     assert "``meanmembrane520``" not in rows
     assert "``cmembrane520``" not in rows
     assert rows["``ccytomembrane620``"][1] == ":ref:`Celltag<celltag_schema>`"
 
 
-def test_measurement_definitions_list_the_tables_that_describe_a_column(tmp_path):
+def test_measurement_definitions_list_the_tables_that_describe_a_column(schema_path):
     """Only the tables that describe a column are listed with it, linked when they have a page.
 
     A description that depends on the table keeps the tables it describes, a clinical table
     describes only astroid and sampleid, and a categorized term that names no column of the
     snapshot is left out.
     """
-    shutil.copytree(DOCS_DEFS, tmp_path / "defs")
     tables = {
         "clinical": {"astroid": "varchar", "ncells": "int"},
         "gridarea": {"area": "float"},
@@ -257,8 +256,8 @@ def test_measurement_definitions_list_the_tables_that_describe_a_column(tmp_path
         "undescribedtable": {"astroid": "varchar"},
     }
     snapshot = yaml.safe_dump(dict.fromkeys(DATABASES, tables))
-    (tmp_path / SNAPSHOT).write_text(snapshot, encoding="utf-8")
-    rows = {row[0]: row[1:] for row in table_rows(measurement_definitions(tmp_path))}
+    (schema_path / SNAPSHOT).write_text(snapshot, encoding="utf-8")
+    rows = {row[0]: row[1:] for row in table_rows(measurement_definitions(schema_path))}
     assert rows["``astroid``"][1] == ":ref:`Clinical<clinical_schema>`, ``undescribedtable``"
     ncells_description, ncells_tables = rows["``ncells``"]
     samplestats_ncells = (
@@ -277,14 +276,13 @@ def test_measurement_definitions_list_the_tables_that_describe_a_column(tmp_path
     assert "``tdist``" not in rows
 
 
-def test_measurement_definitions_log_an_unknown_category(tmp_path, caplog):
+def test_measurement_definitions_log_an_unknown_category(schema_path, caplog):
     """A term whose category is not defined is logged and left out of the page."""
-    shutil.copytree(DOCS_DEFS, tmp_path / "defs")
-    terms_path = tmp_path / "defs" / "yml" / "terms.yml"
+    terms_path = schema_path / "defs" / "yml" / "terms.yml"
     terms = yaml.safe_load(terms_path.read_text(encoding="utf-8"))
     terms["astroid"]["category"] = "outcomes"
     terms_path.write_text(yaml.safe_dump(terms), encoding="utf-8")
     with caplog.at_level("WARNING", logger="astropathdb"):
-        page = measurement_definitions(tmp_path)
+        page = measurement_definitions(schema_path)
     assert "category outcomes of term astroid is not a measurement category" in caplog.text
     assert "``astroid``" not in page
