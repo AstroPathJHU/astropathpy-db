@@ -1,7 +1,6 @@
 .. include:: ../defs/external_refs.txt
 
 .. _database_organization_doc:
-.. _introduction_doc:
 
 =====================
 Database Organization

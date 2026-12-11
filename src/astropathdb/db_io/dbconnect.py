@@ -25,7 +25,7 @@ class AstroDB(WsiMirror, SQL):
     as properties within the class for easy referencing downstream and
     *context* specific caching.
 
-    As described in the :ref:`introduction_doc`, each project in *AstroPath* is typically
+    As described in :ref:`database_organization_doc`, each project in *AstroPath* is typically
     contained in a separate database *context*. The ORMs for each database *context* accessed
     (or loaded) are added as attributes to the class instance, with the same name as the
     *context*. For example, for the 'apmifwsi001_DR2' and 'apmifwsi002_DR3' *contexts* the ORM

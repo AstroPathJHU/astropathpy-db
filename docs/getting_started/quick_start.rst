@@ -1,7 +1,6 @@
 .. include:: ../defs/external_refs.txt
 
 .. _quick_start:
-.. _where_to_start:
 
 ===========
 Quick Start
