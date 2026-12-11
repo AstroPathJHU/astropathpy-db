@@ -30,5 +30,4 @@ Then choose where to run your code: :ref:`setting_up_environments` compares
 Available datasets
 ==================
 
-Each public dataset is a separate database named ``<dataset>_<release>``. The
-:ref:`available_datasets` table lists them with their tissue, imaging panel and data release.
+The :ref:`available_datasets` page lists the public databases you can access.

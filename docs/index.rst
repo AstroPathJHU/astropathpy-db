@@ -179,9 +179,7 @@ focused scientific applications.
 Available datasets
 ==================
 
-Each public dataset is a separate database named ``<dataset>_<release>``;
-:ref:`available_datasets` lists them with their tissue, imaging panel and data release, and the
-:ref:`data_reference_doc` documents their tables and measurements.
+The :ref:`available_datasets` page lists the public |astropath| databases.
 
 .. _data_access:
 
