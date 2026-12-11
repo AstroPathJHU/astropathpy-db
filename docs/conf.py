@@ -143,6 +143,11 @@ autosummary_generate = False  # sphinx.ext.autosummary
 #
 myst_enable_extensions = ["colon_fence", "deflist"]
 nb_execution_mode = "off"
+# linkcheck ranks only text types; let it render the outputs stored as html or javascript alone
+nb_mime_priority_overrides = [
+    ("linkcheck", "text/html", 40),
+    ("linkcheck", "application/javascript", 50),
+]
 suppress_warnings = ["mystnb.unknown_mime_type", "mystnb.exec"]
 #
 # -- Options for autosectionlabel --------------------------------------------
