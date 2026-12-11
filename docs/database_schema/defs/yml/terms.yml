@@ -15,6 +15,7 @@ annoid:
       The unique annotation id.
 
 annofrac:
+  category: region
   description: >- 
     The fractional area of an HPFs primarea in the 'good tissue' annotation.
 
@@ -23,6 +24,7 @@ annotationsource:
     The source of the annotation (i.e. 'mask', 'qptiff', 'testing').
 
 astroid:
+  category: clinical
   name: AstroID
   description: >-
     The AstroID of the sample: a de-identified identifier whose six parts trace
@@ -68,10 +70,12 @@ cellnum:
     The cell identifying number from inForm.
 
 cellxpos:
+  category: position
   description: >-
     The cell center x position relative to the HPF.
 
 cellypos:
+  category: position
   description: >-
     The cell center y position relative to the HPF.
 
@@ -79,6 +83,7 @@ code:
   description: NA
 
 coexpressionstatus:
+  category: phenotype
   description: >- 
     This column is different for 'expression' and 'lineage' phenotypes.
     For 'exrpression' markers the input is the opal dyes of the 'lineage' 
@@ -91,6 +96,7 @@ coexpressionstatus:
     (540) for CD8.
 
 cohort:
+  category: clinical
   description: >- 
     A numeric cohort identifier. Patients can be in multiple 
     projects but not typically multiple cohorts. 
@@ -162,6 +168,7 @@ sc:
   description: NA
 
 xposition:
+  category: position
   description:
     annotations: An x position offset for the annotation.
     qptiff: >-
@@ -176,6 +183,7 @@ xmlsha:
     A hash string for the annotation file.
 
 yposition:
+  category: position
   description:
     annotations: An y position offset for the annotation.
     qptiff: >-
@@ -187,6 +195,7 @@ name:
 
 
 units:
+  category: position
   description: >- 
     The units for the indicated constant (typically: NULL, pixels, microns).  
 
@@ -224,6 +233,7 @@ ctrl:
 
 
 marker:
+  category: intensity
   description: >-
     The marker layer from the component tiff images that this row corresponds 
     to.
@@ -278,6 +288,7 @@ core:
     The core id from the image name for the control TMA.
 
 cx:
+  category: position
   description:
     ctrlcores: >-
       The x grid coordinate for the control TMA.
@@ -297,6 +308,7 @@ cx:
       The hpf center x position.
 
 cy:
+  category: position
   description:
     ctrlcores: >-
       The y grid coordinate for the control TMA.
@@ -320,6 +332,7 @@ description:
     A description of the indicated values.
 
 entirecellarea:
+  category: region
   description: >-
     The cell area in pixels.
 
@@ -352,11 +365,13 @@ exp:
   description: The exposure time (ms).
 
 expr:
+  category: phenotype
   description: >- 
     The numeric value of the Opal stained prepended with 'Opal'.  
 
 
 exprphenotype:
+  category: phenotype
   name: ExprPhenotype
   description: >-
     The expression marker decimal value indicating what expression 
@@ -437,6 +452,7 @@ gtprim:
   
 
 area:
+  category: region
   description:
     gridarea: >-
       The area of the grid region.
@@ -445,6 +461,7 @@ area:
 
 
 garea:
+  category: region
   description: >-
     The area of the grid region in the 'good tissue' annotation.
  
@@ -455,6 +472,7 @@ good:
 
 
 tarea:
+  category: region
   description: >-
     The area of the grid region in the 'tumor' annotation.
  
@@ -465,12 +483,14 @@ tumor:
 
 
 gx:
+  category: position
   description: >-
     The x coordinate of the hpf (in gridded units defined in 
     ``griddefinitions``).
 
 
 gy:
+  category: position
   description: >-
     The y coordinate of the hpf (in gridded units defined in 
     ``griddefinitions``).
@@ -502,12 +522,14 @@ std:
  
 
 isgood:
+  category: region
   name: isGood
   description: >- 
     Whether or not the cell is in the good tissue region or not.
 
 
 isprimary:
+  category: region
   name: isPrimary
   description: >- 
     Whether or not the cell is in the primary region of the hpf.
@@ -534,6 +556,7 @@ img:
 
 
 lname:
+  category: region
   name: lname
   description: >- 
     The string label/identifier for the annotation layer. (Ex: 'tumor' or
@@ -551,563 +574,674 @@ machine:
     The name of the microscope that the batch was scanned on.
 
 meannucleusdapi:
+  category: intensity
   name: MeanNucleusDAPI
   description: >-
     The mean intensity of the nucleus for DAPI for this cell.
 
 
 meannucleus480:
+  category: intensity
   name: meanexpression
   description: >-
     The mean intensity of the nucleus for the Opal 480 fluorophore for this cell.
 
 meannucleus520:
+  category: intensity
   name: meanexpression
   description: >-
     The mean intensity of the nucleus for the Opal 520 fluorophore for this cell.
 
 meannucleus540:
+  category: intensity
   name: meanexpression
   description: >-
     The mean intensity of the nucleus for the Opal 540 fluorophore for this cell.
 
 meannucleus570:
+  category: intensity
   name: meanexpression
   description: >-
     The mean intensity of the nucleus for the Opal 570 fluorophore for this cell.
     
 meannucleus620:
+  category: intensity
   name: meanexpression
   description: >-
     The mean intensity of the nucleus for the Opal 620 fluorophore for this cell.
 
 meannucleus650:
+  category: intensity
   name: meanexpression
   description: >-
     The mean intensity of the nucleus for the Opal 650 fluorophore for this cell.
 
 meannucleus690:
+  category: intensity
   name: meanexpression
   description: >-
     The mean intensity of the nucleus for the Opal 690 fluorophore for this cell.
 
 meannucleus780:
+  category: intensity
   name: meanexpression
   description: >-
     The mean intensity of the nucleus for the Opal 780 fluorophore for this cell.
 
 meanmembranedapi:
+  category: intensity
   name: MeanmembraneDAPI
   description: >-
     The mean intensity of the membrane for DAPI for this cell.
 
 
 meanmembrane480:
+  category: intensity
   name: meanexpression
   description: >-
     The mean intensity of the membrane for the Opal 480 fluorophore for this cell.
 
 meanmembrane520:
+  category: intensity
   name: meanexpression
   description: >-
     The mean intensity of the membrane for the Opal 520 fluorophore for this cell.
 
 meanmembrane540:
+  category: intensity
   name: meanexpression
   description: >-
     The mean intensity of the membrane for the Opal 540 fluorophore for this cell.
 
 meanmembrane570:
+  category: intensity
   name: meanexpression
   description: >-
     The mean intensity of the membrane for the Opal 570 fluorophore for this cell.
     
 meanmembrane620:
+  category: intensity
   name: meanexpression
   description: >-
     The mean intensity of the membrane for the Opal 620 fluorophore for this cell.
 
 meanmembrane650:
+  category: intensity
   name: meanexpression
   description: >-
     The mean intensity of the membrane for the Opal 650 fluorophore for this cell.
 
 meanmembrane690:
+  category: intensity
   name: meanexpression
   description: >-
     The mean intensity of the membrane for the Opal 690 fluorophore for this cell.
 
 meanmembrane780:
+  category: intensity
   name: meanexpression
   description: >-
     The mean intensity of the membrane for the Opal 780 fluorophore for this cell.
 
 meancytoplasmdapi:
+  category: intensity
   name: MeancytoplasmDAPI
   description: >-
     The mean intensity of the cytoplasm for DAPI for this cell.
 
 meancytoplasm480:
+  category: intensity
   name: meanexpression
   description: >-
     The mean intensity of the cytoplasm for the Opal 480 fluorophore for this cell.
 
 meancytoplasm520:
+  category: intensity
   name: meanexpression
   description: >-
     The mean intensity of the cytoplasm for the Opal 520 fluorophore for this cell.
 
 meancytoplasm540:
+  category: intensity
   name: meanexpression
   description: >-
     The mean intensity of the cytoplasm for the Opal 540 fluorophore for this cell.
 
 meancytoplasm570:
+  category: intensity
   name: meanexpression
   description: >-
     The mean intensity of the cytoplasm for the Opal 570 fluorophore for this cell.
     
 meancytoplasm620:
+  category: intensity
   name: meanexpression
   description: >-
     The mean intensity of the cytoplasm for the Opal 620 fluorophore for this cell.
 
 meancytoplasm650:
+  category: intensity
   name: meanexpression
   description: >-
     The mean intensity of the cytoplasm for the Opal 650 fluorophore for this cell.
 
 meancytoplasm690:
+  category: intensity
   name: meanexpression
   description: >-
     The mean intensity of the cytoplasm for the Opal 690 fluorophore for this cell.
 
 meancytoplasm780:
+  category: intensity
   name: meanexpression
   description: >-
     The mean intensity of the cytoplasm for the Opal 780 fluorophore for this cell.
 
 meanentirecelldapi:
+  category: intensity
   name: MeanentirecellDAPI
   description: >-
     The mean intensity of the entire cell for DAPI for this cell.
 
 meanentirecell480:
+  category: intensity
   name: meanexpression
   description: >-
     The mean intensity of the entire cell for the Opal 480 fluorophore for this cell.
 
 meanentirecell520:
+  category: intensity
   name: meanexpression
   description: >-
     The mean intensity of the entire cell for the Opal 520 fluorophore for this cell.
 
 meanentirecell540:
+  category: intensity
   name: meanexpression
   description: >-
     The mean intensity of the entire cell for the Opal 540 fluorophore for this cell.
 
 meanentirecell570:
+  category: intensity
   name: meanexpression
   description: >-
     The mean intensity of the entire cell for the Opal 570 fluorophore for this cell.
     
 meanentirecell620:
+  category: intensity
   name: meanexpression
   description: >-
     The mean intensity of the entire cell for the Opal 620 fluorophore for this cell.
 
 meanentirecell650:
+  category: intensity
   name: meanexpression
   description: >-
     The mean intensity of the entire cell for the Opal 650 fluorophore for this cell.
 
 meanentirecell690:
+  category: intensity
   name: meanexpression
   description: >-
     The mean intensity of the entire cell for the Opal 690 fluorophore for this cell.
 
 meanentirecell780:
+  category: intensity
   name: meanexpression
   description: >-
     The mean intensity of the entire cell for the Opal 780 fluorophore for this cell.
 
 totalnucleusdapi:
+  category: intensity
   name: totalNucleusDAPI
   description: >-
     The total intensity of the nucleus for DAPI for this cell.
 
 totalnucleus480:
+  category: intensity
   name: totalexpression
   description: >-
     The total intensity of the nucleus for the Opal 480 fluorophore for this cell.
 
 totalnucleus520:
+  category: intensity
   name: totalexpression
   description: >-
     The total intensity of the nucleus for the Opal 520 fluorophore for this cell.
 
 totalnucleus540:
+  category: intensity
   name: totalexpression
   description: >-
     The total intensity of the nucleus for the Opal 540 fluorophore for this cell.
 
 totalnucleus570:
+  category: intensity
   name: totalexpression
   description: >-
     The total intensity of the nucleus for the Opal 570 fluorophore for this cell.
     
 totalnucleus620:
+  category: intensity
   name: totalexpression
   description: >-
     The total intensity of the nucleus for the Opal 620 fluorophore for this cell.
 
 totalnucleus650:
+  category: intensity
   name: totalexpression
   description: >-
     The total intensity of the nucleus for the Opal 650 fluorophore for this cell.
 
 totalnucleus690:
+  category: intensity
   name: totalexpression
   description: >-
     The total intensity of the nucleus for the Opal 690 fluorophore for this cell.
 
 totalnucleus780:
+  category: intensity
   name: totalexpression
   description: >-
     The total intensity of the nucleus for the Opal 780 fluorophore for this cell.
 
 totalmembranedapi:
+  category: intensity
   name: totalmembraneDAPI
   description: >-
     The total intensity of the membrane for DAPI for this cell.
 
 
 totalmembrane480:
+  category: intensity
   name: totalexpression
   description: >-
     The total intensity of the membrane for the Opal 480 fluorophore for this cell.
 
 totalmembrane520:
+  category: intensity
   name: totalexpression
   description: >-
     The total intensity of the membrane for the Opal 520 fluorophore for this cell.
 
 totalmembrane540:
+  category: intensity
   name: totalexpression
   description: >-
     The total intensity of the membrane for the Opal 540 fluorophore for this cell.
 
 totalmembrane570:
+  category: intensity
   name: totalexpression
   description: >-
     The total intensity of the membrane for the Opal 570 fluorophore for this cell.
     
 totalmembrane620:
+  category: intensity
   name: totalexpression
   description: >-
     The total intensity of the membrane for the Opal 620 fluorophore for this cell.
 
 totalmembrane650:
+  category: intensity
   name: totalexpression
   description: >-
     The total intensity of the membrane for the Opal 650 fluorophore for this cell.
 
 totalmembrane690:
+  category: intensity
   name: totalexpression
   description: >-
     The total intensity of the membrane for the Opal 690 fluorophore for this cell.
 
 totalmembrane780:
+  category: intensity
   name: totalexpression
   description: >-
     The total intensity of the membrane for the Opal 780 fluorophore for this cell.
 
 totalcytoplasmdapi:
+  category: intensity
   name: totalcytoplasmDAPI
   description: >-
     The total intensity of the cytoplasm for DAPI for this cell.
 
 totalcytoplasm480:
+  category: intensity
   name: totalexpression
   description: >-
     The total intensity of the cytoplasm for the Opal 480 fluorophore for this cell.
 
 totalcytoplasm520:
+  category: intensity
   name: totalexpression
   description: >-
     The total intensity of the cytoplasm for the Opal 520 fluorophore for this cell.
 
 totalcytoplasm540:
+  category: intensity
   name: totalexpression
   description: >-
     The total intensity of the cytoplasm for the Opal 540 fluorophore for this cell.
 
 totalcytoplasm570:
+  category: intensity
   name: totalexpression
   description: >-
     The total intensity of the cytoplasm for the Opal 570 fluorophore for this cell.
     
 totalcytoplasm620:
+  category: intensity
   name: totalexpression
   description: >-
     The total intensity of the cytoplasm for the Opal 620 fluorophore for this cell.
 
 totalcytoplasm650:
+  category: intensity
   name: totalexpression
   description: >-
     The total intensity of the cytoplasm for the Opal 650 fluorophore for this cell.
 
 totalcytoplasm690:
+  category: intensity
   name: totalexpression
   description: >-
     The total intensity of the cytoplasm for the Opal 690 fluorophore for this cell.
 
 totalcytoplasm780:
+  category: intensity
   name: totalexpression
   description: >-
     The total intensity of the cytoplasm for the Opal 780 fluorophore for this cell.
 
 
 totalentirecelldapi:
+  category: intensity
   name: totalentirecellDAPI
   description: >-
     The total intensity of the entire cell for DAPI for this cell.
 
 totalentirecell480:
+  category: intensity
   name: totalexpression
   description: >-
     The total intensity of the entire cell for the Opal 480 fluorophore for this cell.
 
 totalentirecell520:
+  category: intensity
   name: totalexpression
   description: >-
     The total intensity of the entire cell for the Opal 520 fluorophore for this cell.
 
 totalentirecell540:
+  category: intensity
   name: totalexpression
   description: >-
     The total intensity of the entire cell for the Opal 540 fluorophore for this cell.
 
 totalentirecell570:
+  category: intensity
   name: totalexpression
   description: >-
     The total intensity of the entire cell for the Opal 570 fluorophore for this cell.
     
 totalentirecell620:
+  category: intensity
   name: totalexpression
   description: >-
     The total intensity of the entire cell for the Opal 620 fluorophore for this cell.
 
 totalentirecell650:
+  category: intensity
   name: totalexpression
   description: >-
     The total intensity of the entire cell for the Opal 650 fluorophore for this cell.
 
 totalentirecell690:
+  category: intensity
   name: totalexpression
   description: >-
     The total intensity of the entire cell for the Opal 690 fluorophore for this cell.
 
 totalentirecell780:
+  category: intensity
   name: totalexpression
   description: >-
     The total intensity of the entire cell for the Opal 780 fluorophore for this cell.
 
 cnucleusdapi:
+  category: intensity
   name: cnucleusDAPI
   description: >-
     The calibrated intensity of the nucleus for DAPI for this cell.
 
 cnucleus480:
+  category: intensity
   name: Cexpression
   description: >-
     The calibrated intensity of the nucleus for the Opal 480 fluorophore for this cell.
 
 cnucleus520:
+  category: intensity
   name: Cexpression
   description: >-
     The calibrated intensity of the nucleus for the Opal 520 fluorophore for this cell.
 
 cnucleus540:
+  category: intensity
   name: Cexpression
   description: >-
     The calibrated intensity of the nucleus for the Opal 540 fluorophore for this cell.
 
 cnucleus570:
+  category: intensity
   name: Cexpression
   description: >-
     The calibrated intensity of the nucleus for the Opal 570 fluorophore for this cell.
     
 cnucleus620:
+  category: intensity
   name: Cexpression
   description: >-
     The calibrated intensity of the nucleus for the Opal 620 fluorophore for this cell.
 
 cnucleus650:
+  category: intensity
   name: Cexpression
   description: >-
     The calibrated intensity of the nucleus for the Opal 650 fluorophore for this cell.
 
 cnucleus690:
+  category: intensity
   name: Cexpression
   description: >-
     The calibrated intensity of the nucleus for the Opal 690 fluorophore for this cell.
 
 cnucleus780:
+  category: intensity
   name: Cexpression
   description: >-
     The calibrated intensity of the nucleus for the Opal 780 fluorophore for this cell.
 
 cmembranedapi:
+  category: intensity
   name: cmembraneDAPI
   description: >-
     The calibrated intensity of the membrane for DAPI for this cell.
 
 
 cmembrane480:
+  category: intensity
   name: Cexpression
   description: >-
     The calibrated intensity of the membrane for the Opal 480 fluorophore for this cell.
 
 cmembrane520:
+  category: intensity
   name: Cexpression
   description: >-
     The calibrated intensity of the membrane for the Opal 520 fluorophore for this cell.
 
 cmembrane540:
+  category: intensity
   name: Cexpression
   description: >-
     The calibrated intensity of the membrane for the Opal 540 fluorophore for this cell.
 
 cmembrane570:
+  category: intensity
   name: Cexpression
   description: >-
     The calibrated intensity of the membrane for the Opal 570 fluorophore for this cell.
     
 cmembrane620:
+  category: intensity
   name: Cexpression
   description: >-
     The calibrated intensity of the membrane for the Opal 620 fluorophore for this cell.
 
 cmembrane650:
+  category: intensity
   name: Cexpression
   description: >-
     The calibrated intensity of the membrane for the Opal 650 fluorophore for this cell.
 
 cmembrane690:
+  category: intensity
   name: Cexpression
   description: >-
     The calibrated intensity of the membrane for the Opal 690 fluorophore for this cell.
 
 cmembrane780:
+  category: intensity
   name: Cexpression
   description: >-
     The calibrated intensity of the membrane for the Opal 780 fluorophore for this cell.
 
 Ccytoplasmdapi:
+  category: intensity
   name: CcytoplasmDAPI
   description: >-
     The calibrated intensity of the cytoplasm for DAPI for this cell.
 
 
 Ccytoplasm480:
+  category: intensity
   name: Cexpression
   description: >-
     The calibrated intensity of the cytoplasm for the Opal 480 fluorophore for this cell.
 
 Ccytoplasm520:
+  category: intensity
   name: Cexpression
   description: >-
     The calibrated intensity of the cytoplasm for the Opal 520 fluorophore for this cell.
 
 ccyto520:
+  category: intensity
   name: Cexpression
   description: >-
     The calibrated intensity of the cytoplasm for the Opal 520 fluorophore for this cell.
 
 Ccytoplasm540:
+  category: intensity
   name: Cexpression
   description: >-
     The calibrated intensity of the cytoplasm for the Opal 540 fluorophore for this cell.
 
 Ccytoplasm570:
+  category: intensity
   name: Cexpression
   description: >-
     The calibrated intensity of the cytoplasm for the Opal 570 fluorophore for this cell.
     
 Ccytoplasm620:
+  category: intensity
   name: Cexpression
   description: >-
     The calibrated intensity of the cytoplasm for the Opal 620 fluorophore for this cell.
 
 ccytomembrane620:
+  category: intensity
   name: Cexpression
   description: >-
     The calibrated intensity of the cytoplasm plus that of the membrane for the Opal 620 fluorophore for this cell.
 
 Ccytoplasm650:
+  category: intensity
   name: Cexpression
   description: >-
     The calibrated intensity of the cytoplasm for the Opal 650 fluorophore for this cell.
 
 Ccytoplasm690:
+  category: intensity
   name: Cexpression
   description: >-
     The calibrated intensity of the cytoplasm for the Opal 690 fluorophore for this cell.
 
 ccytomembrane690:
+  category: intensity
   name: Cexpression
   description: >-
     The calibrated intensity of the cytoplasm plus that of the membrane for the Opal 690 fluorophore for this cell.
 
 Ccytoplasm780:
+  category: intensity
   name: Cexpression
   description: >-
     The calibrated intensity of the cytoplasm for the Opal 780 fluorophore for this cell.
 
 centirecelldapi:
+  category: intensity
   name: centirecellDAPI
   description: >-
     The calibrated intensity of the entire cell for DAPI for this cell.
 
 
 centirecell480:
+  category: intensity
   name: Cexpression
   description: >-
     The calibrated intensity of the entire cell for the Opal 480 fluorophore for this cell.
 
 centirecell520:
+  category: intensity
   name: Cexpression
   description: >-
     The calibrated intensity of the entire cell for the Opal 520 fluorophore for this cell.
 
 centirecell540:
+  category: intensity
   name: Cexpression
   description: >-
     The calibrated intensity of the entire cell for the Opal 540 fluorophore for this cell.
 
 centirecell570:
+  category: intensity
   name: Cexpression
   description: >-
     The calibrated intensity of the entire cell for the Opal 570 fluorophore for this cell.
     
 centirecell620:
+  category: intensity
   name: Cexpression
   description: >-
     The calibrated intensity of the entire cell for the Opal 620 fluorophore for this cell.
 
 centirecell650:
+  category: intensity
   name: Cexpression
   description: >-
     The calibrated intensity of the entire cell for the Opal 650 fluorophore for this cell.
 
 centirecell690:
+  category: intensity
   name: Cexpression
   description: >-
     The calibrated intensity of the entire cell for the Opal 690 fluorophore for this cell.
 
 centirecell780:
+  category: intensity
   name: Cexpression
   description: >-
     The calibrated intensity of the entire cell for the Opal 780 fluorophore for this cell.
@@ -1133,6 +1267,7 @@ my2:
  
 
 ncells:
+  category: sample_summary
   name: ncells
   description:
     hpf: >-
@@ -1156,12 +1291,14 @@ c2:
 
 
 dist:
+  category: spatial
   name: dist
   description: >-
     The distance between the two cell centers.
  
 
 pexp1:
+  category: spatial
   name: pexp1
   description: >-
     The expression marker decimal value indicating what expression 
@@ -1171,6 +1308,7 @@ pexp1:
 
 
 pexp2:
+  category: spatial
   name: pexp2
   description: >-
     The expression marker decimal value indicating what expression 
@@ -1180,6 +1318,7 @@ pexp2:
 
 
 ptype1:
+  category: spatial
   name: ptype1
   description: >-
     The lineage phenotype for cell 1 in the pair (use the 
@@ -1187,6 +1326,7 @@ ptype1:
 
 
 ptype2:
+  category: spatial
   name: ptype2
   description: >-
     The lineage phenotype for cell 2 in the pair (use the 
@@ -1194,6 +1334,7 @@ ptype2:
 
 
 tdist1:
+  category: spatial
   name: tdist1
   description: >-
      The distance to the nearest tumor boundary for cell 1 (+ for outside, - 
@@ -1201,6 +1342,7 @@ tdist1:
  
 
 tdist2:
+  category: spatial
   name: tdist2
   description: >-
     The distance to the nearest tumor boundary for cell 2 (+ for outside, - 
@@ -1244,6 +1386,7 @@ opallot:
 
 
 opal:
+  category: intensity
   name: Opal
   description: >- 
     The value of the opal stained
@@ -1305,6 +1448,7 @@ y2:
  
 
 phenotype:
+  category: phenotype
   name: Phenotype
   description: >- 
     The name of the phenotype in text format.
@@ -1316,6 +1460,7 @@ pos:
 
 
 primarea:
+  category: region
   name: primarea
   description: >- 
     The primary area of an HPF in the 'good tissue' annotation.
@@ -1329,22 +1474,26 @@ project:
 
 
 ptype:
+  category: phenotype
   description: >-
     The numeric value indicating a particular phenotype 
     positivity for a cell.
 
 
 px:
+  category: position
   description: >-
     The x position in pixels.
  
 
 pixsize:  
+  category: position
   description: >-
     The size of the image layer in pixels.
 
 
 py:
+  category: position
   description: >-
     The y position in pixels.
  
@@ -1355,16 +1504,19 @@ pzindex:
 
 
 apscale:
+  category: position
   description: >-
     The scale determined in the astropath pipeline.
  
   
 qpscale:
+  category: position
   description: >-
     The scale specified in the qptiff metadata header.
  
 
 resolutionunit:
+  category: position
   description: >-
     The resolution unit of the qptiff (pixels or microns)
 
@@ -1375,11 +1527,13 @@ XPosition:
  
 
 xresolution:
+  category: position
   description: >-
     The x resolution of the qptiff. 
  
 
 yresolution:
+  category: position
   description: >-
     The y resolution of the qptiff. 
  
@@ -1388,6 +1542,7 @@ r:
 
 
 resp:
+  category: clinical
   description: logical indicating response (1) or non response (2)
 
 
@@ -1396,6 +1551,7 @@ random:
 
 
 rdist:
+  category: spatial
   name: rdist
   description: >- 
     The distance to the nearest regression boundary 
@@ -1420,26 +1576,32 @@ w:
     The width of the HPF primary area.
  
 pd1:
+  category: phenotype
   description: >-
     1 or 0 indicating presence or absence of the marker
 
 pdl1:
+  category: phenotype
   description: >-
     1 or 0 indicating presence or absence of the marker
 
 gzmb:
+  category: phenotype
   description: >-
     1 or 0 indicating presence or absence of the marker
 
 lag3:
+  category: phenotype
   description: >-
     1 or 0 indicating presence or absence of the marker
 
 eomes:
+  category: phenotype
   description: >-
     1 or 0 indicating presence or absence of the marker
 
 tbet:
+  category: phenotype
   description: >-
     1 or 0 indicating presence or absence of the marker
 
@@ -1452,6 +1614,7 @@ redcapid:
 
 
 responders:
+  category: clinical
   name: responders
   description: >- 
     The response status of the patient (Responder=1; Non-Responder=0)
@@ -1497,6 +1660,7 @@ slideid:
 
 
 tannofrac:
+  category: region
   name: tannofrac
   description: >- 
     The fractional area of an HPFs primarea in the 'tumor' and 'good tissue'
@@ -1504,6 +1668,7 @@ tannofrac:
  
 
 target:
+  category: intensity
   name: Target
   description: >- 
     The name of the antigen the applied antibody is targeting.
@@ -1516,6 +1681,7 @@ targettable:
 
 
 targettype:
+  category: phenotype
   name: TargetType
   description: >- 
     Expression' or 'lineage' marker. 'Lineage' is used to denote markers 
@@ -1529,6 +1695,7 @@ targettype:
 
 
 tdist:
+  category: spatial
   name: tdist
   description: >- 
     The distance to the nearest tumor boundary (+ for outside; - for inside)
@@ -1540,6 +1707,7 @@ tileindex:
 
 
 totalexpression:
+  category: intensity
   name: totalexpression
   description: >-
     The total intensity of the compartment for the Opal fluorophore for this cell.
@@ -1554,6 +1722,7 @@ tstamp:
 
 
 tumorfrac:
+  category: region
   name: tumorfrac
   description: >- 
     The fractional area of an HPFs primarea in the 'tumor' annotation.
@@ -1567,6 +1736,7 @@ val:
 
 
 zindex:  
+  category: position
   name: zindex 
   description: >-
     references an x and y image tile of the image from the zoomC table. 
@@ -1597,6 +1767,7 @@ zoom:
     resolution of .5 px/um2)
 
 zsize:  
+  category: position
   name: zsize 
   description: >-
     The size of the image layer in real world units.
@@ -1666,59 +1837,70 @@ isqa:
     full load (0).
 
 nhpfs_all:
+  category: sample_summary
   name: nhpfs_all
   description: >-
     The number of high powered fields (HPFs) imaged.
 
 nhpfs:
+  category: sample_summary
   name: nhpfs
   description: >-
     The number of good HPFs: the HPFs with cells and good tissue in the field.
 
 ncells_all:
+  category: sample_summary
   name: ncells_all
   description: >-
     The number of segmented cells in all HPFs.
 
 nimagepixels:
+  category: sample_summary
   name: nimagepixels
   description: >-
     The number of pixels acquired: ``nhpfs_all`` times the width, the height and
     the number of layers of an HPF.
 
 nunmixedpixels:
+  category: sample_summary
   name: nunmixedpixels
   description: >-
     The number of unmixed pixels of good tissue: the area of the good tissue in
     px^2 times the number of unmixed layers.
 
 imagedarea:
+  category: region
   name: imagedarea
   description: >-
     The area of the imaged HPFs in mm^2, with the overlaps between the HPFs counted.
 
 goodtissuearea:
+  category: region
   name: goodtissuearea
   description: >-
     The area of the good tissue annotation inside the primary areas of the HPFs,
     in mm^2.
 
 tumorarea:
+  category: region
   name: tumorarea
   description: >-
     The area of the tumor inside the good tissue, in mm^2.
 
 cd8count:
+  category: sample_summary
   name: cd8count
   description: >-
     The number of CD8 cells in the HPF.
 
 cd8_d:
+  category: sample_summary
   name: cd8_d
   description: >-
     The density of CD8 cells in the HPF: ``cd8count`` divided by ``primarea``.
 
 p:
+  category: sample_summary
   name: p
   description: >-
     The percentile of the HPF in the ranking of its sample, as a fraction in steps

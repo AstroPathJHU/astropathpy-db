@@ -1,0 +1,81 @@
+# The sections of the Measurement Definitions page, in page order. A term of terms.yml joins
+# a section through its ``category`` key. A ``pattern`` names the parts, in order, that spell
+# the names of a family of columns; the page describes each part instead of each column.
+
+intensity:
+  title: Marker intensities
+  description: >-
+    Each cell is segmented into compartments, the nucleus, the membrane and the cytoplasm,
+    and the intensity of each imaging channel is measured in each compartment and over the
+    entire cell. The channels are the DAPI counterstain and the Opal fluorophores, named by
+    their wavelength in nanometers. The antibody target that each Opal stains depends on
+    the imaging panel of the dataset and is listed with the Opal in the ``batch``,
+    ``exprmarkers`` and ``mergeconfig`` tables. The ``cell`` and ``cellall`` tables hold
+    the intensities before batch correction; the ``celltag`` table holds the calibrated
+    intensities, corrected across the staining batches, of selected compartments and
+    channels.
+  pattern:
+    statistic:
+      mean: The mean intensity of the compartment.
+      total: The total intensity of the compartment.
+      c: The calibrated intensity of the compartment.
+    compartment:
+      nucleus: The nucleus.
+      membrane: The membrane.
+      cytoplasm: The cytoplasm.
+      entirecell: The entire cell.
+    channel:
+      dapi: The DAPI counterstain.
+      "480": The Opal 480 fluorophore.
+      "520": The Opal 520 fluorophore.
+      "540": The Opal 540 fluorophore.
+      "570": The Opal 570 fluorophore.
+      "620": The Opal 620 fluorophore.
+      "650": The Opal 650 fluorophore.
+      "690": The Opal 690 fluorophore.
+      "780": The Opal 780 fluorophore.
+
+phenotype:
+  title: Phenotypes and expression
+  description: >-
+    Phenotypes classify each cell. Lineage markers define the cell type, which ``ptype``
+    holds as a number that the ``phenotype`` table translates to its name. Expression
+    markers, such as PD-1 and PD-L1, may be expressed at varying levels on many cell types:
+    ``exprphenotype`` holds the expression markers a cell is positive for as one decimal
+    value that the ``exprphenotype`` table decodes, and some tables hold one column of 1 or
+    0 per marker.
+
+position:
+  title: Positions and coordinate systems
+  description: >-
+    Positions locate cells, high powered fields (HPFs) and image tiles. The scale and
+    resolution columns relate pixels to physical units.
+
+spatial:
+  title: Spatial distances and neighbors
+  description: >-
+    Distances between cells and from cells to boundaries. A distance to a boundary is
+    signed, positive outside the boundary and negative inside it. The ``neighbors`` table
+    pairs each cell with the cells near it; ``neighborsdr`` pairs cells with random points
+    and ``neighborsrr`` pairs random points, which give the pairs expected by chance.
+
+region:
+  title: Tissue regions and areas
+  description: >-
+    The tissue annotations of each slide, such as the good tissue and the tumor, define
+    its regions. Areas and area fractions measure how much of a cell, a field, a grid
+    region or a sample lies inside each region, and flags say whether a cell lies inside
+    one.
+
+sample_summary:
+  title: Sample summaries
+  description: >-
+    Counts and densities that summarize a sample or one of its fields, such as the numbers
+    of cells and fields and the density of CD8 cells.
+
+clinical:
+  title: Cohort and clinical
+  description: >-
+    Identifiers that link samples to their patients and cohorts. The clinical tables hold
+    the clinical data of each sample, such as treatments and outcomes, in columns that
+    differ between the databases.

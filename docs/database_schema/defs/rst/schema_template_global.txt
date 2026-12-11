@@ -3,7 +3,7 @@
 .. _database_schema_doc:
 
 =================================
-Data Reference
+Database Schema
 =================================
 
 This page describes the tables of the AstroPath databases and links to the schema of each
