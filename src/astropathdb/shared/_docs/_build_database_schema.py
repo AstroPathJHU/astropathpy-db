@@ -3,6 +3,7 @@
 import itertools
 import pathlib
 import shutil
+from collections.abc import Iterable
 from dataclasses import dataclass
 
 import yaml as yml
@@ -327,25 +328,26 @@ class MeasurementDefinitions:
     Args:
         categories: The categories of measurement_categories.yml.
         terms: The terms of terms.yml, whose ``category`` places them in a section.
-        databases: The tables of each database of the snapshot, with their columns.
+        column_descriptions: The description of each column of the snapshot in each table
+            that describes it.
         schema_tables: The tables that have a schema page.
     """
 
     def __init__(
-        self, categories: dict, terms: dict, databases: dict, schema_tables: list[str]
+        self,
+        categories: dict,
+        terms: dict,
+        column_descriptions: dict[str, dict[str, str]],
+        schema_tables: list[str],
     ) -> None:
         self.categories = categories
+        self.column_descriptions = column_descriptions
         self.schema_tables = set(schema_tables)
-        self.column_tables = {}
-        for tables in databases.values():
-            for table, columns in tables.items():
-                for column in columns:
-                    self.column_tables.setdefault(column, set()).add(table)
         self.category_terms = self._categorize(terms)
 
-    def _categorize(self, terms: dict) -> dict[str, dict[str, str | dict[str, str]]]:
-        """Map each category to the descriptions of its terms that name a snapshot column."""
-        category_terms = {category: {} for category in self.categories}
+    def _categorize(self, terms: dict) -> dict[str, list[str]]:
+        """Map each category to its terms that name a described column of the snapshot."""
+        category_terms = {category: [] for category in self.categories}
         for term, term_data in terms.items():
             category = term_data.get("category")
             if category is None:
@@ -354,11 +356,11 @@ class MeasurementDefinitions:
                 astropathdb_logger.warning(
                     "category %s of term %s is not a measurement category", category, term
                 )
-            elif term in self.column_tables:
-                category_terms[category][term] = term_data["description"]
+            elif term in self.column_descriptions:
+                category_terms[category].append(term)
         return category_terms
 
-    def _table_links(self, tables: set[str]) -> str:
+    def _table_links(self, tables: Iterable[str]) -> str:
         """Link each of ``tables`` that has a schema page and name the others."""
         return ", ".join(
             BuildDocsSphinxUtils.format_sphinx_ref_link(table)
@@ -367,14 +369,14 @@ class MeasurementDefinitions:
             for table in sorted(tables)
         )
 
-    def _describe(self, term: str, description: str | dict[str, str]) -> str:
-        """Format the description of a term, by table when it depends on the table."""
-        if isinstance(description, str):
-            return " ".join(description.split())
+    def _describe(self, term: str) -> str:
+        """Format the description of a term, by table when it differs between its tables."""
         tables_by_text = {}
-        for table, text in description.items():
-            if table in self.column_tables[term] and text != "NA":
+        for table, text in self.column_descriptions[term].items():
+            if text != "NA":
                 tables_by_text.setdefault(" ".join(text.split()), []).append(f"``{table}``")
+        if len(tables_by_text) == 1:
+            return next(iter(tables_by_text))
         return "\n".join(
             f"- {', '.join(tables)}: {text}" for text, tables in tables_by_text.items()
         )
@@ -388,7 +390,7 @@ class MeasurementDefinitions:
             for value, text in values.items():
                 tables = set().union(
                     *(
-                        self.column_tables.get(name, set())
+                        self.column_descriptions.get(name, {})
                         for parts, name in names.items()
                         if parts[index] == value
                     )
@@ -399,16 +401,16 @@ class MeasurementDefinitions:
             rows, "15, 15, 45, 25", f"Columns named ``{title}``"
         )
 
-    def _term_table(self, terms: dict[str, str | dict[str, str]]) -> str:
-        """Format the terms, each with its description and the tables that hold it."""
+    def _term_table(self, terms: list[str]) -> str:
+        """Format the terms, each with its description and the tables that describe it."""
         rows = [["Term", "Description", "Tables"]]
         rows.extend(
             [
                 f"``{term}``",
-                self._describe(term, description),
-                self._table_links(self.column_tables[term]),
+                self._describe(term),
+                self._table_links(self.column_descriptions[term]),
             ]
-            for term, description in terms.items()
+            for term in terms
         )
         return BuildDocsSphinxUtils.format_sphinx_list_table(rows, "15, 60, 25")
 
@@ -425,11 +427,7 @@ class MeasurementDefinitions:
         if pattern:
             names = {parts: "".join(parts) for parts in itertools.product(*pattern.values())}
             blocks.append(self._pattern_table(pattern, names))
-            terms = {
-                term: description
-                for term, description in terms.items()
-                if term not in names.values()
-            }
+            terms = [term for term in terms if term not in names.values()]
         if terms:
             blocks.append(self._term_table(terms))
         return "\n\n".join(blocks)
@@ -671,6 +669,36 @@ class BuildDocsSchema(BuildDocsFileUtils):
         """Format a log message for a missing term."""
         return f"{c_name} for table {table_name} not defined in terms"
 
+    def _column_description(self, term: str, table: str) -> str | None:
+        """Get the description of a column in a table, or None; log a term that has none.
+
+        A clinical table describes only its ``DESCRIBED_CLINICAL_COLUMNS``.
+        """
+        if table in CLINICAL_TABLES and term not in DESCRIBED_CLINICAL_COLUMNS:
+            return None
+        description = self.terms.data.get(term, {}).get("description")
+        if isinstance(description, dict):
+            description = description.get(table)
+        if description is None:
+            astropathdb_logger.info(self._format_to_log(term, table))
+        return description
+
+    def _column_descriptions(self) -> dict[str, dict[str, str]]:
+        """Map each categorized column of the snapshot to its description in each table."""
+        columns = {
+            (column, table)
+            for tables in self.databases.values()
+            for table, table_columns in tables.items()
+            for column in table_columns
+            if "category" in self.terms.data.get(column, {})
+        }
+        column_descriptions = {}
+        for column, table in sorted(columns):
+            description = self._column_description(column, table)
+            if description is not None:
+                column_descriptions.setdefault(column, {})[table] = description
+        return column_descriptions
+
     def create_table_schema_file(
         self, table_name: str, table_data: dict, database: str
     ) -> None:
@@ -685,18 +713,8 @@ class BuildDocsSchema(BuildDocsFileUtils):
         #
         for c_name, d_type in table_data["columns"].items():
             d_len = self.data_types.data[d_type]["length"]
-            if table_name in CLINICAL_TABLES and c_name not in DESCRIBED_CLINICAL_COLUMNS:
-                desc = "NA"
-            elif c_name in self.terms.data:
-                desc = self.terms.data[c_name]["description"]
-                if not isinstance(desc, str):
-                    if table_name in desc:
-                        desc = desc[table_name]
-                    else:
-                        astropathdb_logger.info(self._format_to_log(c_name, table_name))
-                        desc = "NA"
-            else:
-                astropathdb_logger.info(self._format_to_log(c_name, table_name))
+            desc = self._column_description(c_name, table_name)
+            if desc is None:
                 desc = "NA"
             file_data += f'{c_name}, {d_type}, {d_len}, "{desc}"\n'
         #
@@ -721,7 +739,10 @@ class BuildDocsSchema(BuildDocsFileUtils):
     def write_measurement_definitions(self) -> None:
         """Write the measurement definitions page from the categorized terms."""
         definitions = MeasurementDefinitions(
-            self.measurement_categories.data, self.terms.data, self.databases, self.tables
+            self.measurement_categories.data,
+            self.terms.data,
+            self._column_descriptions(),
+            self.tables,
         )
         self.create_file(
             "measurement_definitions.rst",

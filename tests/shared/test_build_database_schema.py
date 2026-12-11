@@ -239,15 +239,18 @@ def test_measurement_definitions_describe_a_pattern_by_part(tmp_path):
     assert rows["``ccytomembrane620``"][1] == ":ref:`Celltag<celltag_schema>`"
 
 
-def test_measurement_definitions_list_the_tables_that_hold_a_column(tmp_path):
-    """Only the tables that hold a column are listed with it, linked when they have a page.
+def test_measurement_definitions_list_the_tables_that_describe_a_column(tmp_path):
+    """Only the tables that describe a column are listed with it, linked when they have a page.
 
-    A description that depends on the table keeps the tables that hold the column, and a
-    categorized term that names no column of the snapshot is left out.
+    A description that depends on the table keeps the tables it describes, a clinical table
+    describes only astroid and sampleid, and a categorized term that names no column of the
+    snapshot is left out.
     """
     shutil.copytree(DOCS_DEFS, tmp_path / "defs")
     tables = {
-        "clinical": {"astroid": "varchar"},
+        "clinical": {"astroid": "varchar", "ncells": "int"},
+        "gridarea": {"area": "float"},
+        "hotspotcd8": {"area": "float"},
         "hpf": {"ncells": "int"},
         "samples": {"sampleid": "int"},
         "samplestats": {"ncells": "int"},
@@ -267,6 +270,10 @@ def test_measurement_definitions_list_the_tables_that_hold_a_column(tmp_path):
         samplestats_ncells,
     ]
     assert ncells_tables == ":ref:`Hpf<hpf_schema>`, :ref:`Samplestats<samplestats_schema>`"
+    assert rows["``area``"] == [
+        "The area of the grid region.",
+        ":ref:`Gridarea<gridarea_schema>`",
+    ]
     assert "``tdist``" not in rows
 
 
