@@ -83,14 +83,14 @@ Core capabilities
 
    .. grid-item-card:: :material-outlined:`biotech;2em;sd-text-primary`
       Explore AstroPath datasets
-      :link: database_schema/_generated/database_schema
+      :link: data_reference/index
       :link-type: doc
 
       Access and query whole-slide multiplex imaging datasets, integrating cellular
       measurements and associated clinical metadata in available |astropath| datasets.
 
    .. grid-item-card:: :material-outlined:`speed;2em;sd-text-primary` Large-scale computation
-      :link: tutorials/query_region_densities_with_raw_sql
+      :link: tutorials/cellular_composition_and_density
       :link-type: doc
 
       Analyze extensive single-cell datasets through database-side computation, minimizing
@@ -105,7 +105,7 @@ Core capabilities
       organization, and clinical associations across patient cohorts.
 
    .. grid-item-card:: :material-outlined:`hub;2em;sd-text-primary` Spatial omics integration
-      :link: user_guide/loading_sample_data
+      :link: user_guide/spatialdata_integration
       :link-type: doc
 
       Convert database-derived measurements into ``SpatialData`` representations for
@@ -171,97 +171,26 @@ Featured workflows
 
       Investigate the local cellular composition of the tissue microenvironment.
 
-All of the completed tutorials are in the :ref:`examples_and_tutorials` section.
+The :ref:`tutorials_doc` walk through complete analyses, and the :ref:`examples_doc` show
+focused scientific applications.
 
 -------------------------------------------------------------------------------
-
-.. _available_datasets:
 
 Available datasets
 ==================
 
-Each public dataset is a separate database named ``<dataset>_<release>``.
-
-.. list-table::
-   :header-rows: 1
-   :widths: auto
-   :align: center
-
-   * - Database
-     - Tissue
-     - Cohort
-     - Samples
-     - Imaging panel
-     - Molecular markers
-     - Clinical annotations
-     - Clinical outcomes
-     - Data release
-   * - ``apmifwsi001_DR2``
-     - Melanoma
-     -
-     -
-     - PD1/PDL1 Axis Panel
-     -
-     -
-     -
-     - 2
-   * - ``apmifwsi002_DR3``
-     - Lung
-     -
-     -
-     - PD1/PDL1 Axis Panel
-     -
-     -
-     -
-     - 3
-   * - ``apmifwsi011_DR3``
-     - Lung
-     -
-     -
-     - BMS PD1/PDL1 Axis Panel
-     -
-     -
-     -
-     - 3
-   * - ``apmifwsi013_DR2``
-     - Melanoma
-     -
-     -
-     - PD1/PDL1 Axis Panel
-     -
-     -
-     -
-     - 2
-   * - ``apmifwsi034_DR3``
-     - Lung
-     -
-     -
-     - AKY PD1/PDL1 Axis Panel
-     -
-     -
-     -
-     - 3
-
-Explore available cohorts, tissue types, imaging panels, molecular markers, clinical
-annotations, and data releases.
-
-The :ref:`Data Reference<database_schema_doc>` provides detailed documentation of the
-|astropath| database schemas, table relationships, measurement definitions, and dataset
-organization.
+Each public dataset is a separate database named ``<dataset>_<release>``;
+:ref:`available_datasets` lists them with their tissue, imaging panel and data release, and the
+:ref:`data_reference_doc` documents their tables and measurements.
 
 .. _data_access:
 
 Data access
 ===========
 
-The |astropath| databases are hosted through |sciserver|. Researchers can access available
-public datasets following account registration and acceptance of the applicable data use
-agreements, as described in :ref:`where_to_start`.
-
-Analyses can be performed within |sciserver_compute| or through a local |python| environment.
-:ref:`creating_containers` describes the first; the
-:ref:`installation instructions<astropathdbpy_install>` and
-:ref:`logging_into_sciserver_locally` describe the second.
+The |astropath| databases are hosted through |sciserver|. :ref:`data_access_doc` describes how
+to register, accept the data use agreement, and run analyses within |sciserver_compute| or a
+local |python| environment.
 
 .. _citation_and_publications:
 
