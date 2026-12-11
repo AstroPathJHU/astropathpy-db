@@ -55,9 +55,11 @@ spatial:
   title: Spatial distances and neighbors
   description: >-
     Distances between cells and from cells to boundaries. A distance to a boundary is
-    signed, positive outside the boundary and negative inside it. The ``neighbors`` table
-    pairs each cell with the cells near it; ``neighborsdr`` pairs cells with random points
-    and ``neighborsrr`` pairs random points, which give the pairs expected by chance.
+    signed, positive outside the boundary and negative inside it. Distances are in pixels;
+    the ``pscale`` constant of each sample, in pixels per micron, converts them to microns.
+    The ``neighbors`` table pairs each cell with the cells near it; ``neighborsdr`` pairs
+    cells with random points and ``neighborsrr`` pairs random points, which give the pairs
+    expected by chance.
 
 region:
   title: Tissue regions and areas
@@ -65,7 +67,9 @@ region:
     The tissue annotations of each slide, such as the good tissue and the tumor, define
     its regions. Areas and area fractions measure how much of a cell, a field, a grid
     region or a sample lies inside each region, and flags say whether a cell lies inside
-    one.
+    one. The units differ between the areas: a cell area, ``entirecellarea``, is in
+    pixels, and the sample areas ``imagedarea``, ``goodtissuearea`` and ``tumorarea`` are
+    in mm².
 
 sample_summary:
   title: Sample summaries
