@@ -1,5 +1,6 @@
 """This module was designed to build the csv and rst files for the database schema."""
 
+import itertools
 import pathlib
 import shutil
 from dataclasses import dataclass
@@ -115,6 +116,7 @@ class BuildDocsFileUtils(BuildDocsSphinxUtils):
         self.data_types = DocsYAMLFileType("data_types")
         self.table_definitions = DocsYAMLFileType("table_definitions")
         self.database_columns = DocsYAMLFileType("database_columns")
+        self.measurement_categories = DocsYAMLFileType("measurement_categories")
         #
         self.schema_template = DocsTemplateRSTFileType(
             "schema_template", defs="short_description"
@@ -128,6 +130,9 @@ class BuildDocsFileUtils(BuildDocsSphinxUtils):
         )
         self.schema_template_global_table = DocsTemplateRSTFileType(
             "schema_template_global_table", defs=""
+        )
+        self.measurement_definitions_template = DocsTemplateRSTFileType(
+            "measurement_definitions_template", defs=""
         )
         #
         self.rst = DocsFileType(pathname="rst", sphinx_ext=" schema.rst")
@@ -294,14 +299,148 @@ class BuildDocsFileUtils(BuildDocsSphinxUtils):
         return new_line.rstrip(new_line[-1])
 
 
+def _list_table(rows: list[list[str]], widths: str, title: str = "") -> str:
+    """Format a list-table whose first row is the header; a cell may span several lines."""
+    table = [
+        f".. list-table:: {title}".rstrip(),
+        "   :header-rows: 1",
+        f"   :widths: {widths}",
+        "",
+    ]
+    for row in rows:
+        for index, cell in enumerate(row):
+            bullet = "   * - " if index == 0 else "     - "
+            table.extend(
+                (bullet if line_index == 0 else "       ") + line
+                for line_index, line in enumerate(cell.splitlines() or [""])
+            )
+    return "\n".join(line.rstrip() for line in table)
+
+
+class MeasurementDefinitions(BuildDocsSphinxUtils):
+    """The sections of the Measurement Definitions page, one per category, in file order.
+
+    A section lists the terms of its category that name a column of the snapshot, each with
+    the tables that hold it. A category with a ``pattern`` describes each part of the pattern
+    in place of the columns the pattern names.
+
+    Args:
+        categories: The categories of measurement_categories.yml.
+        terms: The terms of terms.yml, whose ``category`` places them in a section.
+        databases: The tables of each database of the snapshot, with their columns.
+        schema_tables: The tables that have a schema page.
+    """
+
+    def __init__(
+        self, categories: dict, terms: dict, databases: dict, schema_tables: list[str]
+    ) -> None:
+        self.categories = categories
+        self.schema_tables = set(schema_tables)
+        self.column_tables = {}
+        for tables in databases.values():
+            for table, columns in tables.items():
+                for column in columns:
+                    self.column_tables.setdefault(column, set()).add(table)
+        self.category_terms = self._categorize(terms)
+
+    def _categorize(self, terms: dict) -> dict[str, dict[str, str | dict[str, str]]]:
+        """Map each category to the descriptions of its terms that name a snapshot column."""
+        category_terms = {category: {} for category in self.categories}
+        for term, term_data in terms.items():
+            category = term_data.get("category")
+            if category is None:
+                continue
+            if category not in category_terms:
+                astropathdb_logger.warning(
+                    "category %s of term %s is not a measurement category", category, term
+                )
+            elif term in self.column_tables:
+                category_terms[category][term] = term_data["description"]
+        return category_terms
+
+    def _table_links(self, tables: set[str]) -> str:
+        """Link each of ``tables`` that has a schema page and name the others."""
+        return ", ".join(
+            self.format_sphinx_ref_link(table)
+            if table in self.schema_tables
+            else f"``{table}``"
+            for table in sorted(tables)
+        )
+
+    def _describe(self, term: str, description: str | dict[str, str]) -> str:
+        """Format the description of a term, by table when it depends on the table."""
+        if isinstance(description, str):
+            return " ".join(description.split())
+        tables_by_text = {}
+        for table, text in description.items():
+            if table in self.column_tables[term] and text != "NA":
+                tables_by_text.setdefault(" ".join(text.split()), []).append(f"``{table}``")
+        return "\n".join(
+            f"- {', '.join(tables)}: {text}" for text, tables in tables_by_text.items()
+        )
+
+    def _pattern_table(
+        self, pattern: dict[str, dict[str, str]], names: dict[tuple[str, ...], str]
+    ) -> str:
+        """Format the parts of a pattern, each with the tables of the columns it names."""
+        rows = [["Part", "Value", "Description", "Tables"]]
+        for index, (part, values) in enumerate(pattern.items()):
+            for value, text in values.items():
+                tables = set().union(
+                    *(
+                        self.column_tables.get(name, set())
+                        for parts, name in names.items()
+                        if parts[index] == value
+                    )
+                )
+                rows.append([part, f"``{value}``", text, self._table_links(tables)])
+        title = "".join(f"<{part}>" for part in pattern)
+        return _list_table(rows, "15, 15, 45, 25", f"Columns named ``{title}``")
+
+    def _section(self, category: str) -> str:
+        """Format the section of a category."""
+        category_data = self.categories[category]
+        title = category_data["title"]
+        blocks = [
+            f"{title}\n{'=' * len(title)}",
+            " ".join(category_data["description"].split()),
+        ]
+        terms = self.category_terms[category]
+        pattern = category_data.get("pattern")
+        if pattern:
+            names = {parts: "".join(parts) for parts in itertools.product(*pattern.values())}
+            blocks.append(self._pattern_table(pattern, names))
+            terms = {
+                term: description
+                for term, description in terms.items()
+                if term not in names.values()
+            }
+        if terms:
+            rows = [["Term", "Description", "Tables"]]
+            rows.extend(
+                [
+                    f"``{term}``",
+                    self._describe(term, description),
+                    self._table_links(self.column_tables[term]),
+                ]
+                for term, description in terms.items()
+            )
+            blocks.append(_list_table(rows, "15, 60, 25"))
+        return "\n\n".join(blocks)
+
+    def sections(self) -> str:
+        """Format the sections of the categories."""
+        return "\n\n".join(self._section(category) for category in self.categories) + "\n"
+
+
 class BuildDocsSchema(BuildDocsFileUtils):
     """Build the schema pages of the documentation from a snapshot of the database columns.
 
     The snapshot, ``defs/yml/database_columns.yml`` under ``schema_path``, holds the data type
     of each column of each table of :attr:`~.BuildDocsSchema.databases`. The other yml files
-    of that folder define the columns (terms), the data types and the tables. The Sphinx
-    build writes the pages from them into ``_generated`` under ``schema_path``, a folder
-    that git ignores and each build replaces.
+    of that folder define the columns (terms), the data types, the tables and the categories
+    of the measurement definitions page. The Sphinx build writes the pages from them into
+    ``_generated`` under ``schema_path``, a folder that git ignores and each build replaces.
 
     An ``astrodb`` refreshes the snapshot from the databases of its ``wsi_dbs_metadata``
     before the pages are built. Refresh it from a clone of the repository when a database is
@@ -346,6 +485,7 @@ class BuildDocsSchema(BuildDocsFileUtils):
         self._create_new_global_schema_files()
         self.loop_through_tables()
         self.add_global_toc_tree()
+        self.write_measurement_definitions()
 
     def _definition_filepath(self, file_type: DocsFileType) -> pathlib.Path:
         """Get the path of a definition file, which the schema path holds."""
@@ -398,6 +538,9 @@ class BuildDocsSchema(BuildDocsFileUtils):
         self.table_definitions.data = self._read_files_definitions_file(self.table_definitions)
         self.data_types.data = self._read_files_definitions_file(self.data_types)
         self.database_columns.data = self._read_files_definitions_file(self.database_columns)
+        self.measurement_categories.data = self._read_files_definitions_file(
+            self.measurement_categories
+        )
         self.schema_template.data = self._read_files_definitions_file(self.schema_template)
         self.schema_template_long.data = self._read_files_definitions_file(
             self.schema_template_long
@@ -410,6 +553,9 @@ class BuildDocsSchema(BuildDocsFileUtils):
         )
         self.schema_template_global_table.data = self._read_files_definitions_file(
             self.schema_template_global_table
+        )
+        self.measurement_definitions_template.data = self._read_files_definitions_file(
+            self.measurement_definitions_template
         )
 
     def _database_level_summary_tables(self, database: str, template: str) -> None:
@@ -565,3 +711,13 @@ class BuildDocsSchema(BuildDocsFileUtils):
                 self.global_schema["filename"].replace(".csv", ".rst"),
                 f"   rst/{table} schema\n",
             )
+
+    def write_measurement_definitions(self) -> None:
+        """Write the measurement definitions page from the categorized terms."""
+        definitions = MeasurementDefinitions(
+            self.measurement_categories.data, self.terms.data, self.databases, self.tables
+        )
+        self.create_file(
+            "measurement_definitions.rst",
+            f"{self.measurement_definitions_template.data}\n{definitions.sections()}",
+        )

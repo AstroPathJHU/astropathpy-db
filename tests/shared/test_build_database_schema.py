@@ -63,6 +63,26 @@ def table_csv(builder, database, table, columns):
     )
 
 
+def measurement_definitions(schema_path):
+    """Build the pages of ``schema_path`` and read the measurement definitions page."""
+    BuildDocsSchema(schema_path)
+    page = schema_path / "_generated" / "measurement_definitions.rst"
+    return page.read_text(encoding="utf-8")
+
+
+def table_rows(page):
+    """The rows of the list-tables of ``page``, each the list of its cells."""
+    rows = []
+    for line in page.splitlines():
+        if line.startswith("   * -"):
+            rows.append([line.removeprefix("   * -").strip()])
+        elif line.startswith("     -"):
+            rows[-1].append(line.removeprefix("     -").strip())
+        elif line.startswith("       "):
+            rows[-1][-1] += "\n" + line.strip()
+    return rows
+
+
 def test_databases_are_the_public_databases(builder):
     """The documented databases are the ones of the snapshot, in its order."""
     assert tuple(builder.databases) == DATABASES
@@ -180,3 +200,84 @@ def test_docstrings_link_existing_schema_pages(tmp_path):
     }
     assert {table for _, table in links} >= {"clinical", "samples", "celltag"}
     assert {link for link in links if link[1] not in pages} == set()
+
+
+def test_measurement_definitions_list_categorized_columns_by_category(tmp_path):
+    """Each category is a section, in file order; only categorized terms are listed."""
+    shutil.copytree(DOCS_DEFS, tmp_path / "defs")
+    page = measurement_definitions(tmp_path)
+    categories = yaml.safe_load((DOCS_DEFS / "yml" / "measurement_categories.yml").read_text())
+    titles = [category["title"] for category in categories.values()]
+    positions = [page.index(f"\n{title}\n{'=' * len(title)}\n") for title in titles]
+    assert positions == sorted(positions)
+    assert page.startswith(".. include:: ../../defs/external_refs.txt\n")
+    assert "\n.. _measurement_definitions_doc:\n" in page
+    rows = {row[0]: row[1:] for row in table_rows(page)}
+    assert rows["``tdist``"][0].startswith("The distance to the nearest tumor boundary")
+    assert "``sampleid``" not in rows
+
+
+def test_measurement_definitions_describe_a_pattern_by_part(tmp_path):
+    """A pattern category lists each part of its pattern instead of each column it names."""
+    shutil.copytree(DOCS_DEFS, tmp_path / "defs")
+    page = measurement_definitions(tmp_path)
+    assert ".. list-table:: Columns named ``<statistic><compartment><channel>``\n" in page
+    parts = {tuple(row[:2]): row[2:] for row in table_rows(page)}
+    cell_tables = ":ref:`Cell<cell_schema>`, :ref:`Cellall<cellall_schema>`"
+    assert parts["statistic", "``mean``"] == [
+        "The mean intensity of the compartment.",
+        cell_tables,
+    ]
+    assert parts["statistic", "``c``"] == [
+        "The calibrated intensity of the compartment.",
+        ":ref:`Celltag<celltag_schema>`",
+    ]
+    assert parts["channel", "``480``"] == ["The Opal 480 fluorophore.", cell_tables]
+    rows = {row[0]: row[1:] for row in table_rows(page)}
+    assert "``meanmembrane520``" not in rows
+    assert "``cmembrane520``" not in rows
+    assert rows["``ccytomembrane620``"][1] == ":ref:`Celltag<celltag_schema>`"
+
+
+def test_measurement_definitions_list_the_tables_that_hold_a_column(tmp_path):
+    """Only the tables that hold a column are listed with it, linked when they have a page.
+
+    A description that depends on the table keeps the tables that hold the column, and a
+    categorized term that names no column of the snapshot is left out.
+    """
+    shutil.copytree(DOCS_DEFS, tmp_path / "defs")
+    tables = {
+        "clinical": {"astroid": "varchar"},
+        "hpf": {"ncells": "int"},
+        "samples": {"sampleid": "int"},
+        "samplestats": {"ncells": "int"},
+        "undescribedtable": {"astroid": "varchar"},
+    }
+    snapshot = yaml.safe_dump(dict.fromkeys(DATABASES, tables))
+    (tmp_path / SNAPSHOT).write_text(snapshot, encoding="utf-8")
+    rows = {row[0]: row[1:] for row in table_rows(measurement_definitions(tmp_path))}
+    assert rows["``astroid``"][1] == ":ref:`Clinical<clinical_schema>`, ``undescribedtable``"
+    ncells_description, ncells_tables = rows["``ncells``"]
+    samplestats_ncells = (
+        "- ``samplestats``: The number of good cells: the cells with ``isprimary`` of 1 and"
+        " ``isgood`` of 0."
+    )
+    assert ncells_description.splitlines() == [
+        "- ``hpf``: Number of cells in an hpf.",
+        samplestats_ncells,
+    ]
+    assert ncells_tables == ":ref:`Hpf<hpf_schema>`, :ref:`Samplestats<samplestats_schema>`"
+    assert "``tdist``" not in rows
+
+
+def test_measurement_definitions_log_an_unknown_category(tmp_path, caplog):
+    """A term whose category is not defined is logged and left out of the page."""
+    shutil.copytree(DOCS_DEFS, tmp_path / "defs")
+    terms_path = tmp_path / "defs" / "yml" / "terms.yml"
+    terms = yaml.safe_load(terms_path.read_text(encoding="utf-8"))
+    terms["astroid"]["category"] = "outcomes"
+    terms_path.write_text(yaml.safe_dump(terms), encoding="utf-8")
+    with caplog.at_level("WARNING", logger="astropathdb"):
+        page = measurement_definitions(tmp_path)
+    assert "category outcomes of term astroid is not a measurement category" in caplog.text
+    assert "``astroid``" not in page
