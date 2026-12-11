@@ -22,7 +22,7 @@ the :doc:`available_datasets`, then use the :ref:`database_schema_doc` and the
       :link: available_datasets
       :link-type: doc
 
-      The public databases, with their tissue, imaging panel and data release.
+      The public databases you can query.
 
    .. grid-item-card:: :material-outlined:`schema;2em;sd-text-primary` Database Schema
       :link: ../database_schema/_generated/database_schema

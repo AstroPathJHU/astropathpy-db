@@ -19,7 +19,8 @@ apply the same tools to focused scientific questions.
 .. grid:: 1 2 2 2
    :gutter: 3
 
-   .. grid-item-card:: :material-outlined:`grid_view;2em;sd-text-primary` Cellular Composition and Density
+   .. grid-item-card:: :material-outlined:`grid_view;2em;sd-text-primary`
+      Cellular Composition and Density
       :link: cellular_composition_and_density
       :link-type: doc
 
@@ -47,7 +48,8 @@ apply the same tools to focused scientific questions.
 
       :bdg-warning:`Intermediate` :bdg-secondary:`apmifwsi001_DR2` :bdg-info:`about 1 min`
 
-   .. grid-item-card:: :material-outlined:`groups;2em;sd-text-primary` Cohort and Clinical Analysis
+   .. grid-item-card:: :material-outlined:`groups;2em;sd-text-primary`
+      Cohort and Clinical Analysis
       :link: cohort_and_clinical_analysis
       :link-type: doc
 
