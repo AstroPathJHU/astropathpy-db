@@ -99,6 +99,24 @@ class BuildDocsSphinxUtils:
         """
         return rf"\ |{term}_{append}| "
 
+    @staticmethod
+    def format_sphinx_list_table(rows: list[list[str]], widths: str, title: str = "") -> str:
+        """Format a list-table whose first row is the header; a cell may span several lines."""
+        table = [
+            f".. list-table:: {title}".rstrip(),
+            "   :header-rows: 1",
+            f"   :widths: {widths}",
+            "",
+        ]
+        for row in rows:
+            for index, cell in enumerate(row):
+                bullet = "   * - " if index == 0 else "     - "
+                table.extend(
+                    (bullet if line_index == 0 else "       ") + line
+                    for line_index, line in enumerate(cell.splitlines() or [""])
+                )
+        return "\n".join(line.rstrip() for line in table)
+
 
 class BuildDocsFileUtils(BuildDocsSphinxUtils):
     """helpful methods for interacting with the file system when creating the docs schema."""
@@ -299,25 +317,7 @@ class BuildDocsFileUtils(BuildDocsSphinxUtils):
         return new_line.rstrip(new_line[-1])
 
 
-def _list_table(rows: list[list[str]], widths: str, title: str = "") -> str:
-    """Format a list-table whose first row is the header; a cell may span several lines."""
-    table = [
-        f".. list-table:: {title}".rstrip(),
-        "   :header-rows: 1",
-        f"   :widths: {widths}",
-        "",
-    ]
-    for row in rows:
-        for index, cell in enumerate(row):
-            bullet = "   * - " if index == 0 else "     - "
-            table.extend(
-                (bullet if line_index == 0 else "       ") + line
-                for line_index, line in enumerate(cell.splitlines() or [""])
-            )
-    return "\n".join(line.rstrip() for line in table)
-
-
-class MeasurementDefinitions(BuildDocsSphinxUtils):
+class MeasurementDefinitions:
     """The sections of the Measurement Definitions page, one per category, in file order.
 
     A section lists the terms of its category that name a column of the snapshot, each with
@@ -361,7 +361,7 @@ class MeasurementDefinitions(BuildDocsSphinxUtils):
     def _table_links(self, tables: set[str]) -> str:
         """Link each of ``tables`` that has a schema page and name the others."""
         return ", ".join(
-            self.format_sphinx_ref_link(table)
+            BuildDocsSphinxUtils.format_sphinx_ref_link(table)
             if table in self.schema_tables
             else f"``{table}``"
             for table in sorted(tables)
@@ -395,7 +395,9 @@ class MeasurementDefinitions(BuildDocsSphinxUtils):
                 )
                 rows.append([part, f"``{value}``", text, self._table_links(tables)])
         title = "".join(f"<{part}>" for part in pattern)
-        return _list_table(rows, "15, 15, 45, 25", f"Columns named ``{title}``")
+        return BuildDocsSphinxUtils.format_sphinx_list_table(
+            rows, "15, 15, 45, 25", f"Columns named ``{title}``"
+        )
 
     def _section(self, category: str) -> str:
         """Format the section of a category."""
@@ -425,7 +427,7 @@ class MeasurementDefinitions(BuildDocsSphinxUtils):
                 ]
                 for term, description in terms.items()
             )
-            blocks.append(_list_table(rows, "15, 60, 25"))
+            blocks.append(BuildDocsSphinxUtils.format_sphinx_list_table(rows, "15, 60, 25"))
         return "\n\n".join(blocks)
 
     def sections(self) -> str:
