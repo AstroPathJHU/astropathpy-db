@@ -122,7 +122,7 @@ html_sidebars = {
 }
 #
 html_theme_options = {
-    "accent_color": "cyan",
+    "accent_color": "plum",
     "color_mode": "auto",
     "github_url": github_url,
     "globaltoc_expand_depth": 0,
