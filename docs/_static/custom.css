@@ -1,3 +1,123 @@
+/* ==========================================================================
+   astropathdb theme: the astropath.org docs surface
+   Paper #F7F5F2, ink #34323B, plum #562F55 and lavender #B79CF2.
+   The fonts are set in _templates/partials/webfonts.html.
+   ========================================================================== */
+
+html.light {
+    --sy-c-background: #f7f5f2;
+    --sy-c-background-dropback: rgb(247 245 242 / 85%);
+    --sy-c-surface: #efece7;
+    --sy-c-text: #34323b;
+    --sy-c-heading: #1c1b22;
+    --sy-c-bold: #1c1b22;
+    --sy-c-light: #5f5c68;
+    --sy-c-border: #e1dcd5;
+    --sy-c-divider: #e8e4de;
+    --sy-c-link: #562f55;
+    --sy-c-link-hover: #3e1f3d;
+    --sy-c-foot-background: #efece7;
+    --sy-c-foot-divider: #e1dcd5;
+    --apdb-card: #fff;
+
+    --accent-3: #efe6ef;
+    --accent-9: #562f55;
+    --accent-10: #4a2849;
+    --accent-contrast: #fff;
+    --accent-a2: rgb(86 47 85 / 4%);
+    --accent-a3: rgb(86 47 85 / 8%);
+    --accent-a4: rgb(86 47 85 / 12%);
+    --accent-a8: rgb(86 47 85 / 45%);
+    --accent-a9: rgb(86 47 85 / 85%);
+    --accent-a10: #562f55;
+    --accent-a11: #562f55;
+}
+
+/* Dark mode is a violet-black ground, never pure black behind body text. */
+html.dark {
+    --sy-c-background: #0f0e13;
+    --sy-c-background-dropback: rgb(15 14 19 / 85%);
+    --sy-c-surface: #17151c;
+    --sy-c-text: #d6d2cb;
+    --sy-c-heading: #f1eee8;
+    --sy-c-bold: #f1eee8;
+    --sy-c-light: #9e99a8;
+    --sy-c-border: #2b2832;
+    --sy-c-divider: #24212b;
+    --sy-c-link: #c4aef5;
+    --sy-c-link-hover: #ddd0fa;
+    --sy-c-foot-background: #0a090d;
+    --sy-c-foot-divider: #24212b;
+    --apdb-card: #17151c;
+
+    --accent-3: #221c2c;
+    --accent-9: #b79cf2;
+    --accent-10: #c4aef5;
+    --accent-contrast: #17121f;
+    --accent-a2: rgb(183 156 242 / 5%);
+    --accent-a3: rgb(183 156 242 / 10%);
+    --accent-a4: rgb(183 156 242 / 14%);
+    --accent-a8: rgb(183 156 242 / 50%);
+    --accent-a9: rgb(183 156 242 / 85%);
+    --accent-a10: #c4aef5;
+    --accent-a11: #c4aef5;
+}
+
+html.light,
+html.dark {
+    --sd-color-primary: var(--accent-9);
+    --sd-color-primary-highlight: var(--accent-10);
+    --sd-color-primary-text: var(--accent-contrast);
+    --code-block-background: var(--sy-c-surface);
+}
+
+/* Type */
+
+.yue h1,
+.yue h2,
+.yue h3 {
+    font-weight: 400;
+    letter-spacing: -0.015em;
+}
+
+.yue h3 {
+    font-weight: 500;
+}
+
+/* Navigation: mono captions on the left, an accent rule on the active page section. */
+
+.globaltoc .caption {
+    font-family: var(--sy-f-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+}
+
+.localtoc > ul li > a {
+    display: block;
+    padding-left: 0.75rem;
+    border-left: 2px solid var(--sy-c-divider);
+}
+
+.localtoc > ul li.active > a {
+    border-left-color: var(--sy-c-link);
+    font-weight: 600;
+}
+
+/* Content components */
+
+.yue .admonition.note,
+.yue .admonition.seealso {
+    --color-1: var(--accent-a2);
+    --color-2: var(--accent-a3);
+    --color-3: var(--accent-9);
+    --color-4: var(--accent-a11);
+}
+
+.yue .sd-card {
+    border-color: var(--sy-c-border);
+    background-color: var(--apdb-card);
+}
+
 /* Documentation layout */
 
 .py.property {
@@ -30,16 +150,27 @@
     text-align: center;
 }
 
-/* Homepage branding */
+/* Home page hero */
 
-/* Outrank the theme's `.yue img` rule. */
-.yue .homepage-logo {
-    max-width: min(100%, 520px);
+/* The hero carries the wordmark, so the page title stays for the outline and screen readers only. */
+section:has(> .apdb-hero) > h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 
-h1:has(> .homepage-logo) {
-    margin-bottom: 0;
+.apdb-hero {
+    padding: 2.5rem 0 1rem;
     text-align: center;
+}
+
+/* Outrank the theme's `.yue img` rule. */
+.yue .apdb-hero .homepage-logo {
+    max-width: min(100%, 520px);
+    margin-inline: auto;
 }
 
 .homepage-tagline {

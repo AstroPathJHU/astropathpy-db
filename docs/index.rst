@@ -4,19 +4,52 @@
 .. include:: ./defs/external_refs.txt
 
 
-.. |astropathdb_logo| image:: ./_figs/astropathdb_logo.svg
-   :alt: astropathdb
-   :class: dark-light homepage-logo
-
 .. _astropathdb_home_page:
 
-=====================
-|astropathdb_logo|
-=====================
+===========
+astropathdb
+===========
 
-.. rst-class:: homepage-tagline
+.. div:: apdb-hero
 
-A scalable computational interface for single-cell, whole-slide multiplex imaging data.
+   .. image:: ./_figs/astropathdb_logo.svg
+      :alt: astropathdb
+      :class: homepage-logo
+
+   .. rst-class:: homepage-tagline
+
+   A scalable computational interface for single-cell, whole-slide multiplex imaging data.
+
+   .. grid:: auto
+      :gutter: 2
+      :class-container: homepage-buttons
+      :class-row: justify-content-center
+
+      .. grid-item::
+
+         .. button-ref:: getting_started/quick_start
+            :ref-type: doc
+            :color: primary
+            :shadow:
+
+            Quick Start
+
+      .. grid-item::
+
+         .. button-ref:: available_datasets
+            :ref-type: ref
+            :color: primary
+            :outline:
+
+            Explore Datasets
+
+      .. grid-item::
+
+         .. button-link:: https://github.com/AstroPathJHU/astropathpy-db
+            :color: primary
+            :outline:
+
+            :octicon:`mark-github` GitHub
 
 .. container:: content-narrow
 
@@ -29,37 +62,6 @@ A scalable computational interface for single-cell, whole-slide multiplex imagin
    |sciserver|. The package supports programmatic querying, integration of cellular and
    clinical measurements, and spatial analysis, leveraging database-side computation to
    minimize data transfer and local computational requirements.
-
-.. grid:: auto
-   :gutter: 2
-   :class-container: homepage-buttons
-   :class-row: justify-content-center
-
-   .. grid-item::
-
-      .. button-ref:: getting_started/quick_start
-         :ref-type: doc
-         :color: primary
-         :shadow:
-
-         Quick Start
-
-   .. grid-item::
-
-      .. button-ref:: available_datasets
-         :ref-type: ref
-         :color: primary
-         :outline:
-
-         Explore Datasets
-
-   .. grid-item::
-
-      .. button-link:: https://github.com/AstroPathJHU/astropathpy-db
-         :color: primary
-         :outline:
-
-         :octicon:`mark-github` GitHub
 
 -------------------------------------------------------------------------------
 
