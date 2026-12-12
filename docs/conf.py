@@ -96,7 +96,7 @@ intersphinx_mapping = dict(
 html_theme = "shibuya"
 html_title = project
 html_static_path = ["_static"]
-html_css_files = ["custom.css"]
+html_css_files = ["custom.css", "observatory.css"]
 #
 html_logo = f"./_figs/{pkg_name}_logo.svg"
 html_favicon = f"./_figs/{pkg_name}_favicon.ico"

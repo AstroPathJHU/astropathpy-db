@@ -1,0 +1,104 @@
+/* ==========================================================================
+   Observatory: astropath.org's black, star-field surface.
+   ========================================================================== */
+
+:root {
+    --apdb-night: #000;
+    --apdb-night-text: #efefef;
+    --apdb-night-muted: #b8b4c0;
+    --apdb-lavender: #b79cf2;
+    --apdb-rule: linear-gradient(90deg, #562f55 18%, #703818 50%, #562f55 86%);
+
+    /* Star tiles of different sizes, so the field never visibly repeats, over a faint grid. */
+    --apdb-stars:
+        radial-gradient(1px 1px at 23px 41px, #fff 50%, transparent 51%),
+        radial-gradient(1px 1px at 131px 87px, #d9d4e8 50%, transparent 51%),
+        radial-gradient(1.5px 1.5px at 67px 152px, #fff 50%, transparent 51%),
+        radial-gradient(1px 1px at 189px 23px, #bdb6cc 50%, transparent 51%),
+        radial-gradient(1.6px 1.6px at 241px 199px, #e9e0ff 50%, transparent 51%),
+        radial-gradient(1px 1px at 97px 263px, #fff 50%, transparent 51%),
+        radial-gradient(1.2px 1.2px at 307px 121px, #d9d4e8 50%, transparent 51%),
+        linear-gradient(rgb(255 255 255 / 4.5%) 1px, transparent 1px),
+        linear-gradient(90deg, rgb(255 255 255 / 4.5%) 1px, transparent 1px);
+    --apdb-star-sizes:
+        211px 173px,
+        257px 229px,
+        293px 311px,
+        233px 197px,
+        347px 283px,
+        199px 331px,
+        379px 241px,
+        72px 72px,
+        72px 72px;
+}
+
+/* --------------------------------------------------------------------------
+   Home page hero, and a black header above it
+   -------------------------------------------------------------------------- */
+
+body:has(.apdb-hero) {
+    overflow-x: clip;
+}
+
+body:has(.apdb-hero) .sy-head {
+    --sy-c-text: var(--apdb-night-text);
+    --sy-c-bold: #fff;
+    --sy-c-light: var(--apdb-night-muted);
+    --sy-c-link-hover: var(--apdb-lavender);
+    --sy-c-border: #34323b;
+    --sy-c-divider: #34323b;
+    --sy-c-surface: #17151c;
+    --sy-c-background-dropback: rgb(0 0 0 / 92%);
+
+    background-color: var(--apdb-night);
+    color: var(--apdb-night-text);
+}
+
+body:has(.apdb-hero) .sy-head::after {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    background: var(--apdb-rule);
+    content: "";
+}
+
+/* A full-bleed band that breaks out of the article column and meets the header. */
+.apdb-hero {
+    position: relative;
+    width: 100vw;
+    margin: -3rem 0 3rem calc(50% - 50vw);
+    padding: clamp(3.5rem, 8vw, 6rem) 1.5rem clamp(3rem, 6vw, 4.5rem);
+    background-color: var(--apdb-night);
+    background-image: var(--apdb-stars);
+    background-size: var(--apdb-star-sizes);
+    color: var(--apdb-night-text);
+}
+
+.apdb-hero::after {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    height: 3px;
+    margin: 0;
+    background: var(--apdb-rule);
+    content: "";
+}
+
+.apdb-hero .homepage-tagline {
+    color: #cfcbd6;
+}
+
+/* sphinx-design colors its buttons with !important, so the hero recolors them through its variables. */
+.apdb-hero {
+    --sd-color-primary: var(--apdb-lavender);
+    --sd-color-primary-highlight: #c9b5f5;
+    --sd-color-primary-text: #1e1e1e;
+}
+
+.apdb-hero .sd-btn {
+    text-decoration: none;
+}
