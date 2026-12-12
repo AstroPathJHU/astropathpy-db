@@ -1,7 +1,0 @@
-   .. tab-item:: DATABASE
-
-      .. csv-table:: DATABASE Schema
-         :file: ./database_schema.csv
-         :widths: 5, 70
-         :header-rows: 1
-         :class: longtable

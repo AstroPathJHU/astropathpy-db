@@ -81,10 +81,7 @@ test = [
 dev = [
     { include-group = "docs" },
     { include-group = "test" },
-    "ipykernel >= 6.29.0",
-    "ipython >= 8.6.0",
-    "jupyter >= 1.1.1",
-    "jupyter_bokeh >= 4.0.5",
+    "astropathdb[jupyter]",
     "selenium >= 4.9.1",
 ]
 

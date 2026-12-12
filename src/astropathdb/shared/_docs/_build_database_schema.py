@@ -11,50 +11,62 @@ import yaml as yml
 from astropathdb.db_io._orm import SchemaColumnNames
 from astropathdb.db_io.dbconnect import AstroDB
 from astropathdb.logging.astropathdb_logging import astropathdb_logger
+from astropathdb.shared._constants import DocsCONST
 
 CLINICAL_TABLES = ("clinical", "extendedclinical")
-"""The tables of free-form study columns, whose names can collide with unrelated terms."""
+"""The tables of clinical study columns, whose names can collide with unrelated terms.
 
-DESCRIBED_CLINICAL_COLUMNS = ("astroid", "sampleid")
-"""The columns of the clinical tables that have a general meaning and so a description.
-
-Every other column of a clinical table shows ``NA``.
+The extended clinical was a view used for analysis that joined the clinical table with the
+sample table, and was removed from subsequent builds. Its presence should not be relied
+upon.
 """
 
-SNAPSHOT_HEADER = "# Written by BuildDocsSchema(astrodb=AstroDB()), which refreshes it.\n"
+DESCRIBED_CLINICAL_COLUMNS = ("astroid", "sampleid")
+"""The columns of the clinical tables that specify the sample identifiers.
+
+The AstroID is the unique multi-part identifier designating the patient, diagnosis, clinical
+visit a sample was collected on, and the sample itself. The SampleID is the unique identifier
+for a sample or slide in the database.
+"""
+
+SNAPSHOT_HEADER = "# Written by astropathdb.shared._docs.BuildDocsSchema.\n"
 
 
 @dataclass
 class DocsFileType:
     """data class for a BoundingBox."""
 
-    pathname: str
+    filename: pathlib.Path = None
+    pathname: pathlib.Path = None
     sphinx_ext: str = None
-    filename: tuple = None
     data: dict = None
-    defs: tuple = None
+    defs: str = None
+
+    def __post_init__(self) -> None:
+        """Set the filename to the default if not provided."""
+        self.filename = (
+            pathlib.Path(self.filename).with_suffix(self.sphinx_ext)
+            if self.filename and self.sphinx_ext
+            else self.filename
+        )
 
 
 @dataclass
-class DocsYAMLFileType:
+class DocsYAMLFileType(DocsFileType):
     """data class for a BoundingBox."""
 
-    filename: tuple
-    pathname: str = pathlib.Path.joinpath(pathlib.Path("defs"), "yml")
+    filename: pathlib.Path
+    pathname: pathlib.Path = pathlib.Path("defs/yml")
     sphinx_ext: str = ".yml"
-    data: dict = None
-    defs: tuple = None
 
 
 @dataclass
-class DocsTemplateRSTFileType:
+class DocsTemplateRSTFileType(DocsFileType):
     """data class for a BoundingBox."""
 
-    filename: str
-    pathname: str = pathlib.Path.joinpath(pathlib.Path("defs"), "rst")
+    filename: pathlib.Path
+    pathname: pathlib.Path = pathlib.Path("defs/rst")
     sphinx_ext: str = ".txt"
-    data: dict = None
-    defs: tuple = None
 
 
 class BuildDocsSphinxUtils:
@@ -126,10 +138,10 @@ class BuildDocsFileUtils(BuildDocsSphinxUtils):
         """Build the schema docs."""
         # paths
         if schema_path is None:
-            here = pathlib.Path(__file__).parent
-            schema_path = here / "../../../../docs/database_schema"
+            pkg_folder = pathlib.Path(str(pathlib.Path(__file__).parent).split("src")[0])
+            schema_path = pkg_folder.joinpath(DocsCONST.DOCS_SCHEMA)
         self.schema_path = pathlib.Path(schema_path)
-        self.output_path = self.schema_path / "_generated"
+        self.output_path = self.schema_path.joinpath("..", DocsCONST.GENERATED_SCHEMA)
         #
         self.terms = DocsYAMLFileType("terms")
         self.data_types = DocsYAMLFileType("data_types")
@@ -154,20 +166,8 @@ class BuildDocsFileUtils(BuildDocsSphinxUtils):
             "measurement_definitions_template", defs=""
         )
         #
-        self.rst = DocsFileType(pathname="rst", sphinx_ext=" schema.rst")
-        self.csv = DocsFileType(pathname="csv", sphinx_ext=" schema.csv")
-        #
-        self.table_vars = ["name", "type", "length", "description"]
-        #
-        self.defs_pathname = "defs"
-        self.sphinx_input_ext = ".txt"
-        #
-        self.global_schema = {
-            "filename": "database_schema.csv",
-            "header": "Table Name, Description \n",
-        }
-        self.template = {"lower": "template", "upper": "TEMPLATE"}
-        self.database_template = {"lower": "database", "upper": "DATABASE"}
+        self.rst = DocsFileType(pathname="rst", sphinx_ext="_schema.rst")
+        self.csv = DocsFileType(pathname="csv", sphinx_ext="_schema.csv")
 
     def _prepare_docs_filepath(
         self, filename: str, ext: str | None = None, prepend_path: str | None = None
@@ -182,12 +182,10 @@ class BuildDocsFileUtils(BuildDocsSphinxUtils):
                 the output folder and the file
         """
         #
-        filename = (
-            pathlib.Path(filename) if ext is None else pathlib.Path(filename).with_suffix(ext)
-        )
+        filename = filename if ext is None else pathlib.Path(filename).with_suffix(ext)
         if prepend_path is not None:
-            filename = pathlib.Path.joinpath(pathlib.Path(prepend_path), filename)
-        return self.output_path / filename
+            filename = pathlib.Path(prepend_path).joinpath(filename)
+        return self.output_path.joinpath(filename)
 
     def create_file(
         self,
@@ -208,14 +206,14 @@ class BuildDocsFileUtils(BuildDocsSphinxUtils):
 
         """
         #
-        filename = self._prepare_docs_filepath(filename, ext, prepend_path)
+        path = self._prepare_docs_filepath(filename, ext, prepend_path)
         #
         if data is None:
-            with pathlib.Path.open(filename, mode="w", encoding="utf-8") as f:
+            with path.open("w", encoding="utf-8") as f:
                 pass
             return
         #
-        with pathlib.Path.open(filename, mode="w", encoding="utf-8") as f:
+        with path.open("w", encoding="utf-8") as f:
             f.write(data)
 
     def append_file(
@@ -231,9 +229,8 @@ class BuildDocsFileUtils(BuildDocsSphinxUtils):
             prepend_path: optional value to use to prepend the path between
                 the output folder and the file
         """
-        filename = self._prepare_docs_filepath(filename, ext, prepend_path)
-        #
-        with pathlib.Path.open(filename, mode="a", encoding="utf-8") as f:
+        path = self._prepare_docs_filepath(filename, ext, prepend_path)
+        with path.open(mode="a", encoding="utf-8") as f:
             f.write(data)
 
     def append_description_files(
@@ -247,9 +244,11 @@ class BuildDocsFileUtils(BuildDocsSphinxUtils):
             desc_type: which description file to append to (short or long)
         """
         data = self.format_sphinx_replace(f"{table_name}_{desc_type}", table_data[desc_type])
-        #
         self.append_file(
-            desc_type, data, ext=self.sphinx_input_ext, prepend_path=self.defs_pathname
+            desc_type,
+            data,
+            ext=DocsCONST.SPHINX_INPUT_EXT,
+            prepend_path=DocsCONST.DEFS,
         )
 
     def get_table_schema_output_path(
@@ -261,9 +260,8 @@ class BuildDocsFileUtils(BuildDocsSphinxUtils):
             table_name: the current term to handle
             file_type: the output file type: 'rst' or 'csv'
         """
-        file_type = getattr(self, file_type)
-        #
-        return file_type.pathname, f"{table_name}{file_type.sphinx_ext}"
+        file_path = getattr(self, file_type)
+        return file_path.pathname, f"{table_name}{file_path.sphinx_ext}"
 
     def create_rst_file(self, table_name: str, template: str) -> bool:
         """Write the rst schema files for each table.
@@ -274,13 +272,13 @@ class BuildDocsFileUtils(BuildDocsSphinxUtils):
         file_parts = self.get_table_schema_output_path(table_name)
         #
         if pathlib.Path.is_file(
-            self._prepare_docs_filepath(file_parts[1], prepend_path=file_parts[0])
+            self.output_path.joinpath(file_parts[0]).joinpath(file_parts[1])
         ):
             return False
         #
         # build and write the rst files
         #
-        for value in self.template.values():
+        for value in DocsCONST.TEMPLATE:
             template = template.replace(value, table_name)
             table_name = table_name.capitalize()
         #
@@ -296,11 +294,11 @@ class BuildDocsFileUtils(BuildDocsSphinxUtils):
         #
         # add the table to the rst files
         #
-        for value in self.template.values():
+        for value in DocsCONST.TEMPLATE:
             template = template.replace(value, table_name)
             table_name = table_name.capitalize()
         #
-        for value in self.database_template.values():
+        for value in DocsCONST.DATABASE:
             template = template.replace(value, database)
         #
         self.append_file(file_parts[1], f"\n\n{template}", prepend_path=file_parts[0])
@@ -312,9 +310,8 @@ class BuildDocsFileUtils(BuildDocsSphinxUtils):
             term: the term to create the new line for
         """
         new_line = ""
-        for key in self.table_vars:
+        for key in DocsCONST.TABLE_VARS:
             new_line += self.format_sphinx_insert(f"{term}_{key}") + ","
-        #
         return new_line.rstrip(new_line[-1])
 
 
@@ -459,8 +456,8 @@ class BuildDocsSchema(BuildDocsFileUtils):
     is kept in ``tables_w_no_defs``.
 
     Args:
-        *args: The ``schema_path``, the docs/database_schema folder, which defaults to the
-            one of the repository.
+        *args: The ``schema_path``, the docs/data_references/database_schema folder, which
+            defaults to the one of the repository.
         astrodb: A connection whose databases are written to the snapshot.
         dont_run: Skip the build.
         **kwargs: Keyword arguments for :class:`~.BuildDocsFileUtils`.
@@ -493,8 +490,7 @@ class BuildDocsSchema(BuildDocsFileUtils):
 
     def _definition_filepath(self, file_type: DocsFileType) -> pathlib.Path:
         """Get the path of a definition file, which the schema path holds."""
-        filename = pathlib.Path(file_type.filename).with_suffix(file_type.sphinx_ext)
-        return self.schema_path / file_type.pathname / filename
+        return self.schema_path.joinpath(file_type.pathname, file_type.filename)
 
     def _write_database_columns(self) -> None:
         """Write the snapshot of the columns of the databases of the astrodb."""
@@ -564,15 +560,13 @@ class BuildDocsSchema(BuildDocsFileUtils):
 
     def _database_level_summary_tables(self, database: str, template: str) -> None:
         """Create summary tables for a specific database."""
-        db_template = self.global_schema["filename"].replace("database", f"{database}")
-        self.create_file(db_template, self.global_schema["header"])
+        db_template = f"{database}" + DocsCONST.GLOBAL_SCHEMA.get("database")
+        self.create_file(db_template, DocsCONST.GLOBAL_SCHEMA.get("header"))
         #
-        for value in self.database_template.values():
+        for value in DocsCONST.DATABASE:
             template = template.replace(value, database)
         #
-        self.append_file(
-            self.global_schema["filename"].replace(".csv", ".rst"), f"\n\n{template}"
-        )
+        self.append_file(DocsCONST.GLOBAL_SCHEMA.get("rst"), f"\n\n{template}")
 
     def _create_new_global_schema_files(self) -> None:
         """Clear out the output folder and create new schema definitions files.
@@ -583,25 +577,22 @@ class BuildDocsSchema(BuildDocsFileUtils):
         """
         if self.output_path.exists():
             shutil.rmtree(self.output_path)
-        for pathname in (self.defs_pathname, self.rst.pathname):
+        for pathname in (DocsCONST.DEFS, self.rst.pathname):
             (self.output_path / pathname).mkdir(parents=True)
         for database in self.databases:
             (self.output_path / self.csv.pathname / database).mkdir(parents=True)
         #
         self.create_file(
             self.schema_template.defs,
-            ext=self.sphinx_input_ext,
-            prepend_path=self.defs_pathname,
+            ext=DocsCONST.SPHINX_INPUT_EXT,
+            prepend_path=DocsCONST.DEFS,
         )
         self.create_file(
             self.schema_template_long.defs,
-            ext=self.sphinx_input_ext,
-            prepend_path=self.defs_pathname,
+            ext=DocsCONST.SPHINX_INPUT_EXT,
+            prepend_path=DocsCONST.DEFS,
         )
-        self.create_file(
-            self.global_schema["filename"].replace(".csv", ".rst"),
-            self.schema_template_global.data,
-        )
+        self.create_file(DocsCONST.GLOBAL_SCHEMA["rst"], self.schema_template_global.data)
         #
         for database in self.databases:
             self._database_level_summary_tables(
@@ -661,9 +652,7 @@ class BuildDocsSchema(BuildDocsFileUtils):
         #
         new_line = f"{column1},{column2}\n"
         #
-        self.append_file(
-            self.global_schema["filename"].replace("database", f"{database}"), new_line
-        )
+        self.append_file(f"{database}" + DocsCONST.GLOBAL_SCHEMA.get("database"), new_line)
 
     def _format_to_log(self, c_name: str, table_name: str) -> str:
         """Format a log message for a missing term."""
@@ -709,7 +698,7 @@ class BuildDocsSchema(BuildDocsFileUtils):
             table_data: the values for the current term from the table_defintions.yml
             database: the database to which the table belongs
         """
-        file_data = ", ".join(self.table_vars) + "\n"
+        file_data = ", ".join(DocsCONST.TABLE_VARS) + "\n"
         #
         for c_name, d_type in table_data["columns"].items():
             d_len = self.data_types.data[d_type]["length"]
@@ -725,16 +714,10 @@ class BuildDocsSchema(BuildDocsFileUtils):
     def add_global_toc_tree(self) -> None:
         """Add a hidden toc tree for all tables in the global rst file."""
         #
-        self.append_file(
-            self.global_schema["filename"].replace(".csv", ".rst"),
-            "\n\n.. toctree::\n   :hidden:\n\n",
-        )
+        self.append_file(DocsCONST.GLOBAL_SCHEMA["rst"], "\n\n.. toctree::\n   :hidden:\n\n")
         #
         for table in sorted(self.tables):
-            self.append_file(
-                self.global_schema["filename"].replace(".csv", ".rst"),
-                f"   rst/{table} schema\n",
-            )
+            self.append_file(DocsCONST.GLOBAL_SCHEMA["rst"], f"   rst/{table}_schema\n")
 
     def write_measurement_definitions(self) -> None:
         """Write the measurement definitions page from the categorized terms."""
