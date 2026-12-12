@@ -18,6 +18,7 @@ apply the same tools to focused scientific questions.
 
 .. grid:: 1 2 2 2
    :gutter: 3
+   :class-row: justify-content-center
 
    .. grid-item-card:: :material-outlined:`grid_view;2em;sd-text-primary`
       Cellular Composition and Density

@@ -17,8 +17,9 @@ show. For guided, end-to-end workflows, see the :doc:`../tutorials/index`.
 Cell Phenotyping
 ----------------
 
-.. grid:: 1 2 2 3
+.. grid:: 1 2 2 2
    :gutter: 3
+   :class-row: justify-content-center
 
    .. grid-item-card:: Group One Sample's Cells by Marker Expression
       :img-top: cell_phenotyping/imgs/normal_umap_v1_card.png

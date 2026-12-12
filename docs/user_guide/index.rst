@@ -15,8 +15,9 @@ This section is for anyone who can log into |sciserver| and wants to learn what 
 :doc:`database_organization`, then work through the pages in order; each builds on the ones
 before it.
 
-.. grid:: 1 2 2 3
+.. grid:: 1 2 2 2
    :gutter: 3
+   :class-row: justify-content-center
 
    .. grid-item-card:: :material-outlined:`schema;2em;sd-text-primary` Database Organization
       :link: database_organization
