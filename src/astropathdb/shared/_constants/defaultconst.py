@@ -26,14 +26,24 @@ class APDBREF:
 class DocsCONST:
     """defaults for docs building things."""
 
+    DOCS: ClassVar[str] = "docs"
+    """The name of the docs folder."""
     SCHEMA: ClassVar[str] = "database_schema"
     """The name of the database schema folder."""
     SCHEMAPATH: ClassVar[str] = f"data_reference/{SCHEMA}"
     """The location of the database schema files relative to the docs folder."""
-    DOCS_SCHEMA: ClassVar[str] = f"docs/{SCHEMAPATH}"
-    """The location of the database schema files relative to the pkg source folder."""
+    DOCS_SCHEMA: ClassVar[str] = f"{DOCS}/{SCHEMAPATH}"
+    """The location of the database schema files relative to the repository."""
     GENERATED_SCHEMA: ClassVar[str] = "_generated"
-    """The location of the generated database schema files relative to the docs folder."""
+    """The folder of the generated schema pages, beside the database schema folder."""
+    DEFS: ClassVar[str] = "defs"
+    """The pathname for the definitions files."""
+    DEFS_YML: ClassVar[str] = f"{DEFS}/yml"
+    """The folder of the YAML definitions relative to the database schema folder."""
+    DEFS_RST: ClassVar[str] = f"{DEFS}/rst"
+    """The folder of the page templates relative to the database schema folder."""
+    EXTERNAL_REFS: ClassVar[str] = f"{DEFS}/external_refs.txt"
+    """The substitutions of external links relative to the docs folder."""
     YAML_FILES: ClassVar[tuple[str, ...]] = (
         "terms",
         "data_types",
@@ -48,28 +58,27 @@ class DocsCONST:
         {"filename": "schema_template_table"},
         {"filename": "schema_template_global"},
         {"filename": "schema_template_global_table"},
+        {"filename": "measurement_definitions_template"},
     ]
-    RST: ClassVar[dict[str, str]] = {"pathname": "rst", "sphinx_ext": "-schema.rst"}
-    CSV: ClassVar[dict[str, str]] = {"pathname": "csv", "sphinx_ext": "-schema.csv"}
-    """The file types for the ouput schema files."""
+    """The page templates, each with the table description its ``defs`` file holds."""
+    RST: ClassVar[dict[str, str]] = {"pathname": "rst", "sphinx_ext": "_schema.rst"}
+    """The folder and suffix of the schema page of each table."""
+    CSV: ClassVar[dict[str, str]] = {"pathname": "csv", "sphinx_ext": "_schema.csv"}
+    """The folder and suffix of the column table of each table of each database."""
     TABLE_VARS: ClassVar[tuple[str, ...]] = ("name", "type", "length", "description")
     """The variables to include in the table definitions."""
-    DEFS: ClassVar[str] = "defs"
-    """The pathname for the definitions files."""
     SPHINX_INPUT_EXT: ClassVar[str] = ".txt"
     """The extension for the Sphinx input files."""
     GLOBAL_SCHEMA: ClassVar[dict[str, str]] = {
-        "filename": "database_schema.csv",
         "rst": "database_schema.rst",
         "header": "Table Name, Description \n",
         "database": "_schema.csv",
     }
+    """The database schema page, and the header and suffix of the table list of a database."""
     TEMPLATE: ClassVar[tuple[str, ...]] = ("template", "TEMPLATE")
+    """The placeholders of a table name in a template, as written and capitalized."""
     DATABASE: ClassVar[tuple[str, ...]] = ("database", "DATABASE")
-    TEMPLATE_STRINGS: ClassVar[dict[str, dict[str, str]]] = {
-        "template": {"lower": "template", "upper": "TEMPLATE"},
-        "database": {"lower": "database", "upper": "DATABASE"},
-    }
+    """The placeholders of a database name in a template."""
 
 
 @dataclass(frozen=True)

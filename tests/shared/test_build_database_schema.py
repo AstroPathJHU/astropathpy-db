@@ -10,10 +10,10 @@ import pandas as pd
 import pytest
 import yaml
 
-from astropathdb.shared._constants import APDBWSICONST
-from astropathdb.shared._docs._build_database_schema import BuildDocsSchema
+from astropathdb.shared._constants import APDBWSICONST, DocsCONST
+from astropathdb.shared._docs._build_database_schema import DocsSchema
 
-DOCS_DEFS = Path(__file__).parents[2] / "docs" / "database_schema" / "defs"
+DOCS_DEFS = Path(__file__).parents[2] / DocsCONST.DOCS_SCHEMA / "defs"
 SNAPSHOT = Path("defs") / "yml" / "database_columns.yml"
 PACKAGE = Path(__file__).parents[2] / "src" / "astropathdb"
 DATABASES = ("apmifwsi001_DR2", "apmifwsi002_DR3")  # the documented databases
@@ -44,36 +44,38 @@ class FakeAstroDB:
 
 
 @pytest.fixture
-def schema_path(tmp_path):
-    """A schema folder that holds a copy of the definitions of the documentation."""
-    shutil.copytree(DOCS_DEFS, tmp_path / "defs")
-    return tmp_path
+def schema_path(tmp_path, request):
+    """A schema folder, by default of a docs folder, that holds a copy of the definitions."""
+    schema_path = tmp_path / getattr(request, "param", DocsCONST.DOCS_SCHEMA)
+    shutil.copytree(DOCS_DEFS, schema_path / "defs")
+    return schema_path
 
 
-@pytest.fixture
-def builder(schema_path):
-    """A builder for a snapshot of the databases that writes into a copy of the definitions."""
-    tables = "  clinical:\n    astroid: varchar\n  zoomc:\n    sampleid: int\n"
-    snapshot = "".join(f"{database}:\n{tables}" for database in DATABASES)
-    (schema_path / SNAPSHOT).write_text(snapshot, encoding="utf-8")
-    schema_builder = BuildDocsSchema(schema_path, dont_run=True)
-    schema_builder._get_schema_definition_files()
-    return schema_builder
+def build(schema_path, tables=None):
+    """Build the pages of ``schema_path``, of a snapshot of ``tables`` when given.
+
+    Returns the builder and the folder of the pages.
+    """
+    if tables is not None:
+        snapshot = yaml.safe_dump(dict.fromkeys(DATABASES, tables))
+        (schema_path / SNAPSHOT).write_text(snapshot, encoding="utf-8")
+    return DocsSchema(schema_path), schema_path.parent / "_generated"
 
 
-def table_csv(builder, database, table, columns):
-    """Write the csv of a table with ``columns``, (name, type) pairs, and read it back."""
-    builder.create_table_schema_file(table, {"columns": dict(columns)}, database)
-    return (builder.output_path / "csv" / database / f"{table} schema.csv").read_text(
-        encoding="utf-8"
-    )
+def table_csvs(schema_path, tables):
+    """Build a snapshot of ``tables`` and read the rows of each table csv of a database."""
+    _, generated = build(schema_path, tables)
+    csv_path = generated / "csv" / DATABASES[0]
+    return {
+        table: (csv_path / f"{table}_schema.csv").read_text(encoding="utf-8").splitlines()[1:]
+        for table in tables
+    }
 
 
-def measurement_definitions(schema_path):
+def measurement_definitions(schema_path, tables=None):
     """Build the pages of ``schema_path`` and read the measurement definitions page."""
-    BuildDocsSchema(schema_path)
-    page = schema_path / "_generated" / "measurement_definitions.rst"
-    return page.read_text(encoding="utf-8")
+    _, generated = build(schema_path, tables)
+    return (generated / "measurement_definitions.rst").read_text(encoding="utf-8")
 
 
 def table_rows(page):
@@ -89,74 +91,57 @@ def table_rows(page):
     return rows
 
 
-def test_databases_are_the_public_databases(builder):
-    """The documented databases are the ones of the snapshot, in its order."""
+def test_database_names_keep_their_spelling(schema_path):
+    """The snapshot's databases, in its order, name the folders, files, tabs and links."""
+    builder, generated = build(schema_path, {"samples": {"sampleid": "int"}})
     assert tuple(builder.databases) == DATABASES
-
-
-def test_database_names_keep_their_spelling(builder):
-    """Folders, files, tabs and links use the registered name of each database."""
-    builder._create_new_global_schema_files()
-    global_rst = (builder.output_path / "database_schema.rst").read_text(encoding="utf-8")
+    global_rst = (generated / "database_schema.rst").read_text(encoding="utf-8")
+    table_rst = (generated / "rst" / "samples_schema.rst").read_text(encoding="utf-8")
     for database in DATABASES:
-        assert (builder.output_path / "csv" / database).is_dir()
-        assert (builder.output_path / f"{database}_schema.csv").is_file()
+        assert (generated / "csv" / database).is_dir()
+        assert (generated / f"{database}_schema.csv").is_file()
         assert f".. tab-item:: {database}\n" in global_rst
         assert f":file: ./{database}_schema.csv\n" in global_rst
-        #
-        builder.handle_schema_desc_file("samples", {"short_description": "text"}, database)
-    table_rst = (builder.output_path / "rst" / "samples schema.rst").read_text(
-        encoding="utf-8"
-    )
-    for database in DATABASES:
         assert f".. tab-item:: {database}\n" in table_rst
-        assert f":file: ./../csv/{database}/samples schema.csv\n" in table_rst
+        assert f":file: ./../csv/{database}/samples_schema.csv\n" in table_rst
     assert "APMIFWSI" not in global_rst + table_rst
 
 
-def test_new_columns_are_described(builder):
+def test_new_columns_are_described(schema_path):
     """The terms of the public databases describe their columns."""
-    (builder.output_path / "csv" / DATABASES[0]).mkdir(parents=True)
-    for table in ("samples", "clinical"):
-        lines = table_csv(
-            builder, DATABASES[0], table, [("astroid", "varchar"), ("treatment", "nvarchar")]
-        ).splitlines()
-        assert lines[1].startswith(f'astroid, varchar, 1024, "{ASTROID_START}')
-        assert lines[2] == 'treatment, nvarchar, 1024, "NA"'
+    columns = {"astroid": "varchar", "treatment": "nvarchar"}
+    for astroid, treatment in table_csvs(
+        schema_path, dict.fromkeys(("samples", "clinical"), columns)
+    ).values():
+        assert astroid.startswith(f'astroid, varchar, 1024, "{ASTROID_START}')
+        assert treatment == 'treatment, nvarchar, 1024, "NA"'
 
 
-def test_terms_depend_on_the_table(builder):
+def test_terms_depend_on_the_table(schema_path):
     """A term described for some tables leaves the other tables undescribed."""
-    (builder.output_path / "csv" / DATABASES[0]).mkdir(parents=True)
-    columns = [("area", "float"), ("ncells", "int")]
-    gridarea, samplestats, undescribed = (
-        table_csv(builder, DATABASES[0], table, columns).splitlines()[1:]
-        for table in ("gridarea", "samplestats", "undescribedtable")
+    columns = {"area": "float", "ncells": "int"}
+    csvs = table_csvs(
+        schema_path, dict.fromkeys(("gridarea", "samplestats", "hotspotcd8"), columns)
     )
-    assert gridarea[0] == 'area, float, 8, "The area of the grid region."'
-    assert samplestats[1].startswith('ncells, int, 4, "The number of good cells')
-    assert undescribed[0] == 'area, float, 8, "NA"'
+    assert csvs["gridarea"][0] == 'area, float, 8, "The area of the grid region."'
+    assert csvs["samplestats"][1].startswith('ncells, int, 4, "The number of good cells')
+    assert csvs["hotspotcd8"][0] == 'area, float, 8, "NA"'
 
 
-def test_clinical_tables_describe_only_astroid_and_sampleid(builder):
+def test_clinical_tables_describe_only_astroid_and_sampleid(schema_path):
     """The other columns of the clinical tables show ``NA``, though their name is a term."""
-    (builder.output_path / "csv" / DATABASES[0]).mkdir(parents=True)
-    columns = [
-        ("astroid", "varchar"),
-        ("sampleid", "int"),
-        ("slideid", "varchar"),
-        ("treatment", "nvarchar"),
-    ]
+    names = ("astroid", "sampleid", "slideid", "treatment")
+    columns = dict(zip(names, ("varchar", "int", "varchar", "nvarchar"), strict=True))
+    csvs = table_csvs(
+        schema_path, dict.fromkeys(("clinical", "extendedclinical", "samples"), columns)
+    )
     for table in ("clinical", "extendedclinical"):
-        astroid, sampleid, slideid, treatment = table_csv(
-            builder, DATABASES[0], table, columns
-        ).splitlines()[1:]
+        astroid, sampleid, slideid, treatment = csvs[table]
         assert astroid.startswith(f'astroid, varchar, 1024, "{ASTROID_START}')
         assert sampleid.startswith('sampleid, int, 4, "The id used in the database')
         assert slideid == 'slideid, varchar, 1024, "NA"'
         assert treatment == 'treatment, nvarchar, 1024, "NA"'
-    samples_slideid = table_csv(builder, DATABASES[0], "samples", columns).splitlines()[3]
-    assert samples_slideid.startswith('slideid, varchar, 1024, "The slideid is')
+    assert csvs["samples"][2].startswith('slideid, varchar, 1024, "The slideid is')
 
 
 def test_snapshot_lists_public_databases_when_one_is_registered():
@@ -171,30 +156,32 @@ def test_build_documents_the_public_databases_with_their_zoomc_table(schema_path
     The pages are the only files written outside the definitions, into ``_generated``.
     """
     definitions = sorted(path.relative_to(schema_path) for path in schema_path.rglob("*"))
-    BuildDocsSchema(schema_path, astrodb=FakeAstroDB())
-    generated = schema_path / "_generated"
-    built = (path.relative_to(schema_path) for path in schema_path.rglob("*"))
-    assert sorted(path for path in built if path.parts[0] != "_generated") == definitions
+    DocsSchema(schema_path, astrodb=FakeAstroDB())
+    generated = schema_path.parent / "_generated"
+    assert (
+        sorted(path.relative_to(schema_path) for path in schema_path.rglob("*")) == definitions
+    )
     snapshot = yaml.safe_load((schema_path / SNAPSHOT).read_text(encoding="utf-8"))
     tables = {"clinical": {"astroid": "varchar"}, "zoomc": {"sampleid": "int"}}
     assert snapshot == dict.fromkeys(DATABASES, tables)
     global_rst = (generated / "database_schema.rst").read_text(encoding="utf-8")
     tab_positions = [global_rst.index(f".. tab-item:: {database}\n") for database in DATABASES]
     assert tab_positions == sorted(tab_positions)
-    zoomc_rst = (generated / "rst" / "zoomc schema.rst").read_text(encoding="utf-8")
+    zoomc_rst = (generated / "rst" / "zoomc_schema.rst").read_text(encoding="utf-8")
     for database in DATABASES:
-        zoomc_csv = generated / "csv" / database / "zoomc schema.csv"
+        zoomc_csv = generated / "csv" / database / "zoomc_schema.csv"
         first_column = zoomc_csv.read_text(encoding="utf-8").splitlines()[1]
         assert first_column.startswith("sampleid, int, 4,")
-        assert f":file: ./../csv/{database}/zoomc schema.csv\n" in zoomc_rst
+        assert f":file: ./../csv/{database}/zoomc_schema.csv\n" in zoomc_rst
         assert f"   :file: ./{database}_schema.csv\n" in global_rst
 
 
 def test_docstrings_link_existing_schema_pages(schema_path):
     """Every schema page that a docstring of the package links to is built from the snapshot."""
-    BuildDocsSchema(schema_path)
-    schema_pages = (schema_path / "_generated" / "rst").glob("*.rst")
-    pages = {page.name.removesuffix(" schema.rst") for page in schema_pages}
+    _, generated = build(schema_path)
+    pages = {
+        page.name.removesuffix("_schema.rst") for page in (generated / "rst").glob("*.rst")
+    }
     links = {
         (module.relative_to(PACKAGE).as_posix(), table)
         for module in PACKAGE.rglob("*.py")
@@ -216,7 +203,6 @@ def test_measurement_definitions_list_categorized_columns_by_category(schema_pat
     titles = [category["title"] for category in categories.values()]
     positions = [page.index(f"\n{title}\n{'=' * len(title)}\n") for title in titles]
     assert positions == sorted(positions)
-    assert page.startswith(".. include:: ../../defs/external_refs.txt\n")
     assert "\n.. _measurement_definitions_doc:\n" in page
     rows = {row[0]: row[1:] for row in table_rows(page)}
     assert rows["``tdist``"][0].startswith("The distance to the nearest tumor boundary")
@@ -239,6 +225,23 @@ def test_measurement_definitions_list_categorized_columns_by_category(schema_pat
     assert rows["``ccytomembrane620``"][1] == ":ref:`Celltag<celltag_schema>`"
 
 
+@pytest.mark.parametrize(
+    ("schema_path", "first_line"),
+    [
+        (DocsCONST.DOCS_SCHEMA, ".. include:: ../../defs/external_refs.txt\n"),
+        ("schema", ".. _measurement_definitions_doc:\n"),
+    ],
+    indirect=["schema_path"],
+)
+def test_measurement_definitions_include_refs_when_in_docs_and_not_otherwise(
+    schema_path, first_line
+):
+    """The page includes the external refs of its docs folder; without one, nothing."""
+    page = measurement_definitions(schema_path)
+    assert page.startswith(first_line)
+    assert page.count(".. include::") == first_line.count(".. include::")
+
+
 def test_measurement_definitions_list_the_tables_that_describe_a_column(schema_path):
     """Only the tables that describe a column are listed with it, linked when they have a page.
 
@@ -255,9 +258,9 @@ def test_measurement_definitions_list_the_tables_that_describe_a_column(schema_p
         "samplestats": {"ncells": "int"},
         "undescribedtable": {"astroid": "varchar"},
     }
-    snapshot = yaml.safe_dump(dict.fromkeys(DATABASES, tables))
-    (schema_path / SNAPSHOT).write_text(snapshot, encoding="utf-8")
-    rows = {row[0]: row[1:] for row in table_rows(measurement_definitions(schema_path))}
+    rows = {
+        row[0]: row[1:] for row in table_rows(measurement_definitions(schema_path, tables))
+    }
     assert rows["``astroid``"][1] == ":ref:`Clinical<clinical_schema>`, ``undescribedtable``"
     ncells_description, ncells_tables = rows["``ncells``"]
     samplestats_ncells = (

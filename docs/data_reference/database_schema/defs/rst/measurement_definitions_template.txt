@@ -1,5 +1,3 @@
-.. include:: ../../defs/external_refs.txt
-
 .. _measurement_definitions_doc:
 
 =======================
