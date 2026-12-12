@@ -1,4 +1,4 @@
-# Written by BuildDocsSchema(astrodb=AstroDB()), which refreshes it.
+# Written by DocsSchema(astrodb=AstroDB()), which refreshes it.
 apmifwsi001_DR2:
   affine:
     sampleid: int
