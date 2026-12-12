@@ -33,14 +33,14 @@
 }
 
 /* --------------------------------------------------------------------------
-   Home page hero, and a black header above it
+   A black header on every page, and the home page hero below it
    -------------------------------------------------------------------------- */
 
 body:has(.apdb-hero) {
     overflow-x: clip;
 }
 
-body:has(.apdb-hero) .sy-head {
+.sy-head {
     --sy-c-text: var(--apdb-night-text);
     --sy-c-bold: #fff;
     --sy-c-light: var(--apdb-night-muted);
@@ -54,7 +54,7 @@ body:has(.apdb-hero) .sy-head {
     color: var(--apdb-night-text);
 }
 
-body:has(.apdb-hero) .sy-head::after {
+.sy-head::after {
     position: absolute;
     right: 0;
     bottom: 0;
@@ -101,4 +101,79 @@ body:has(.apdb-hero) .sy-head::after {
 
 .apdb-hero .sd-btn {
     text-decoration: none;
+}
+
+/* --------------------------------------------------------------------------
+   Title band above every content page
+   -------------------------------------------------------------------------- */
+
+.apdb-band {
+    position: relative;
+    background-color: var(--apdb-night);
+    background-image: var(--apdb-stars);
+    background-size: var(--apdb-star-sizes);
+    color: var(--apdb-night-text);
+}
+
+.apdb-band::after {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    background: var(--apdb-rule);
+    content: "";
+}
+
+/* The left edge follows the article: the 18rem sidebar, then the article's own padding. */
+.apdb-band-inner {
+    padding: 2.25rem 1.5rem 2.25rem;
+}
+
+@media (width >= 768px) {
+    .apdb-band-inner {
+        padding-left: calc(18rem + 1.5rem);
+    }
+}
+
+@media (width >= 1280px) {
+    .apdb-band-inner {
+        padding-left: calc(18rem + 3rem);
+    }
+}
+
+.apdb-band-kicker {
+    margin: 0 0 0.6rem;
+    color: var(--apdb-lavender);
+    font-family: var(--sy-f-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.apdb-band-title {
+    margin: 0;
+    color: #fff;
+    font-family: var(--sy-f-heading);
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+}
+
+/* The band shows the title, so the article's h1 is kept only for screen readers and anchors. */
+.apdb-band ~ .sy-page .yue > section:first-of-type > h1:first-of-type {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* With the title in the band, the copy-page button takes its own row above the text. */
+.apdb-band ~ .sy-page .copy-page-wrapper {
+    position: static;
+    display: flex;
+    justify-content: flex-end;
 }

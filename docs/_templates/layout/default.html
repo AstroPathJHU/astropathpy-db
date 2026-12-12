@@ -1,0 +1,12 @@
+{%- extends "!layout/default.html" -%}
+
+{#- A dark title band above every content page; the article's own h1 stays for readers and anchors. -#}
+{% block body %}
+<div class="apdb-band" aria-hidden="true">
+  <div class="apdb-band-inner sy-container mx-auto">
+    <p class="apdb-band-kicker">{{ (parents[0].title if parents else project)|striptags|e }}</p>
+    <p class="apdb-band-title">{{ title|striptags|e }}</p>
+  </div>
+</div>
+{{ super() }}
+{% endblock %}
