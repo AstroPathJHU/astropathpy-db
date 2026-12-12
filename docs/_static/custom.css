@@ -54,9 +54,17 @@ h1:has(> .homepage-logo) {
     margin-bottom: 1.5rem;
 }
 
-/* Shibuya ships no Bootstrap utilities, so centre the button row here. */
-.homepage-buttons .sd-row {
+/* Shibuya ships no Bootstrap utilities, so centre the grid rows that ask for it here. */
+.sd-row.justify-content-center {
     justify-content: center;
+}
+
+/* Section landing pages */
+
+.section-subtitle {
+    font-size: 1.15rem;
+    color: var(--sy-c-light);
+    margin-bottom: 1.5rem;
 }
 
 /* Footer */

@@ -7,7 +7,7 @@ import pandas as pd
 from sidus.shared._constants import MIFDEFCONST
 from sidus.tools._colors import validate_dataframe_cmap
 
-from astropathdb.db_io._sciserver import SciBase
+from astropathdb.db_io._sciserver.scibase import SciBase
 from astropathdb.logging.exceptions import AstroPathTypeError
 from astropathdb.shared._constants import APDBTCONST
 

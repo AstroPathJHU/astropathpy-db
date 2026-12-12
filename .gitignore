@@ -56,9 +56,8 @@ __pycache__/
 *.egg-info
 /build
 /docs/_build
-/docs/_generated
-/docs/database_schema/_generated
-/_test_notebooks
+*_generated/
+*_test_notebooks
 *worktrees/
 
 # Packages #

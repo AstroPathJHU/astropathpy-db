@@ -6,12 +6,13 @@ import pathlib
 
 from sphinx.application import Sphinx
 
-from astropathdb.shared._docs._build_database_schema import BuildDocsSchema
+from astropathdb.shared._docs._build_database_schema import DocsSchema
+from astropathdb.shared._constants import DocsCONST
 
 
 def build_database_schema(sphinx: Sphinx) -> None:
     """Write the schema pages into the source folder before Sphinx reads it."""
-    BuildDocsSchema(pathlib.Path(sphinx.srcdir) / "database_schema")
+    DocsSchema(pathlib.Path(sphinx.srcdir).joinpath(DocsCONST.SCHEMAPATH))
 
 
 def setup(sphinx: Sphinx):

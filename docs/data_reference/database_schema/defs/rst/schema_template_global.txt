@@ -1,0 +1,21 @@
+.. include:: ./defs/short_description.txt
+
+.. _database_schema_doc:
+
+=================================
+Database Schema
+=================================
+
+This page describes the tables of the AstroPath databases and links to the schema of each
+table. Each table schema has four columns: ``name``, ``type`` (the data type), ``length``
+(the number of bytes), and ``description``.
+
+Description
+=================================
+
+The AstroPath data is housed in Microsoft SQL Server databases, one per dataset. Each
+database stores its data in the tables listed below. The most important are the celltag
+table (the corrected cell-by-cell data), the annotations table (the tissue annotations),
+and the clinical table (the clinical data).
+
+.. tab-set::

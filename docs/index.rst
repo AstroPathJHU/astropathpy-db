@@ -37,7 +37,7 @@ A scalable computational interface for single-cell, whole-slide multiplex imagin
 
    .. grid-item::
 
-      .. button-ref:: intro/where_to_start
+      .. button-ref:: getting_started/quick_start
          :ref-type: doc
          :color: primary
          :shadow:
@@ -84,14 +84,14 @@ Core capabilities
 
    .. grid-item-card:: :material-outlined:`biotech;2em;sd-text-primary`
       Explore AstroPath datasets
-      :link: database_schema/_generated/database_schema
+      :link: data_reference/index
       :link-type: doc
 
       Access and query whole-slide multiplex imaging datasets, integrating cellular
       measurements and associated clinical metadata in available |astropath| datasets.
 
    .. grid-item-card:: :material-outlined:`speed;2em;sd-text-primary` Large-scale computation
-      :link: pkg_examples_tutorials/basic_raw_queries/query_region_densities_with_raw_sql
+      :link: tutorials/cellular_composition_and_density
       :link-type: doc
 
       Analyze extensive single-cell datasets through database-side computation, minimizing
@@ -99,14 +99,14 @@ Core capabilities
 
    .. grid-item-card:: :material-outlined:`scatter_plot;2em;sd-text-primary`
       Spatial characterization
-      :link: pkg_examples_tutorials/metrics/tumor_distance
+      :link: tutorials/spatial_analysis
       :link-type: doc
 
       Perform reproducible analyses of cellular composition, molecular expression, spatial
       organization, and clinical associations across patient cohorts.
 
    .. grid-item-card:: :material-outlined:`hub;2em;sd-text-primary` Spatial omics integration
-      :link: pkg_examples_tutorials/connecting_to_astropath/loading_astropath_sample_data
+      :link: user_guide/spatialdata_integration
       :link-type: doc
 
       Convert database-derived measurements into ``SpatialData`` representations for
@@ -152,117 +152,44 @@ Featured workflows
    :class-row: justify-content-center
 
    .. grid-item-card:: Spatial visualization
-      :img-top: pkg_examples_tutorials/spatial_clustering/imgs/quantized_grid_card.png
-      :link: pkg_examples_tutorials/spatial_clustering/quantized_grid
+      :img-top: examples/spatial_organization/imgs/quantized_grid_card.png
+      :link: examples/spatial_organization/quantized_grid
       :link-type: doc
 
       Explore the distribution of cellular populations across whole-slide specimens.
 
    .. grid-item-card:: Spatial autocorrelation
-      :img-top: pkg_examples_tutorials/spatial_clustering/imgs/morans_i_v1_card.png
-      :link: pkg_examples_tutorials/spatial_clustering/morans_i_v1
+      :img-top: examples/spatial_organization/imgs/morans_i_v1_card.png
+      :link: examples/spatial_organization/morans_i_v1
       :link-type: doc
 
       Characterize spatial organization using Moran's I.
 
    .. grid-item-card:: Spatial neighborhoods
-      :img-top: pkg_examples_tutorials/spatial_clustering/imgs/donut_analysis_card.png
-      :link: pkg_examples_tutorials/spatial_clustering/donut_analysis
+      :img-top: examples/cellular_neighborhoods/imgs/donut_analysis_card.png
+      :link: examples/cellular_neighborhoods/donut_analysis
       :link-type: doc
 
       Investigate the local cellular composition of the tissue microenvironment.
 
-All of the completed tutorials are in the :ref:`examples_and_tutorials` section.
+The :ref:`tutorials_doc` walk through complete analyses, and the :ref:`examples_doc` show
+focused scientific applications.
 
 -------------------------------------------------------------------------------
-
-.. _available_datasets:
 
 Available datasets
 ==================
 
-Each public dataset is a separate database named ``<dataset>_<release>``.
-
-.. list-table::
-   :header-rows: 1
-   :widths: auto
-   :align: center
-
-   * - Database
-     - Tissue
-     - Cohort
-     - Samples
-     - Imaging panel
-     - Molecular markers
-     - Clinical annotations
-     - Clinical outcomes
-     - Data release
-   * - ``apmifwsi001_DR2``
-     - Melanoma
-     -
-     -
-     - PD1/PDL1 Axis Panel
-     -
-     -
-     -
-     - 2
-   * - ``apmifwsi002_DR3``
-     - Lung
-     -
-     -
-     - PD1/PDL1 Axis Panel
-     -
-     -
-     -
-     - 3
-   * - ``apmifwsi011_DR3``
-     - Lung
-     -
-     -
-     - BMS PD1/PDL1 Axis Panel
-     -
-     -
-     -
-     - 3
-   * - ``apmifwsi013_DR2``
-     - Melanoma
-     -
-     -
-     - PD1/PDL1 Axis Panel
-     -
-     -
-     -
-     - 2
-   * - ``apmifwsi034_DR3``
-     - Lung
-     -
-     -
-     - AKY PD1/PDL1 Axis Panel
-     -
-     -
-     -
-     - 3
-
-Explore available cohorts, tissue types, imaging panels, molecular markers, clinical
-annotations, and data releases.
-
-The :ref:`Data Reference<database_schema_doc>` provides detailed documentation of the
-|astropath| database schemas, table relationships, measurement definitions, and dataset
-organization.
+The :ref:`available_datasets` page lists the public |astropath| databases.
 
 .. _data_access:
 
 Data access
 ===========
 
-The |astropath| databases are hosted through |sciserver|. Researchers can access available
-public datasets following account registration and acceptance of the applicable data use
-agreements, as described in :ref:`where_to_start`.
-
-Analyses can be performed within |sciserver_compute| or through a local |python| environment.
-:ref:`creating_containers` describes the first; the
-:ref:`installation instructions<astropathdbpy_install>` and
-:ref:`logging_into_sciserver_locally` describe the second.
+The |astropath| databases are hosted through |sciserver|. :ref:`data_access_doc` describes how
+to register, accept the data use agreement, and run analyses within |sciserver_compute| or a
+local |python| environment.
 
 .. _citation_and_publications:
 
@@ -283,14 +210,12 @@ software and the publications associated with the corresponding datasets.
 
 .. toctree::
    :hidden:
-   :caption: Components
 
-   intro/introduction
-   database_schema/_generated/database_schema
-   pkg_examples_tutorials/examples_and_tutorials
-
-.. toctree::
-   :hidden:
-   :caption: API
-
+   getting_started/index
+   user_guide/index
+   tutorials/index
+   examples/index
+   data_reference/index
    API <_generated/index>
+   contributing
+   helpful_resources

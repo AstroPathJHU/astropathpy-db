@@ -51,7 +51,7 @@ nitpick_ignore = [("py:class", name) for name in classes_to_ignore]
 
 extensions = [
     "sphinx.ext.napoleon",
-    "nbsphinx",
+    "myst_nb",
     "autoapi.extension",
     "sphinx.ext.intersphinx",
     "sphinx.ext.autodoc",
@@ -62,6 +62,7 @@ extensions = [
     "_extens.force_interpd",
     "_extens.database_schema",
 ]
+source_suffix = {".rst": "restructuredtext", ".ipynb": "myst-nb", ".myst": "myst-nb"}
 templates_path = ["_templates"]
 exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
 #
@@ -127,16 +128,19 @@ html_theme_options = {
     "globaltoc_expand_depth": 0,
     "toctree_maxdepth": 3,
     "nav_links": [
-        {"title": "Introduction", "url": "intro/introduction"},
-        {
-            "title": "Data Reference",
-            "url": "database_schema/_generated/database_schema",
-        },
-        {
-            "title": "Examples and Tutorials",
-            "url": "pkg_examples_tutorials/examples_and_tutorials",
-        },
+        {"title": "Getting Started", "url": "getting_started/index"},
+        {"title": "User Guide", "url": "user_guide/index"},
+        {"title": "Tutorials", "url": "tutorials/index"},
+        {"title": "Examples", "url": "examples/index"},
+        {"title": "Data Reference", "url": "data_reference/index"},
         {"title": "API", "url": "_generated/index"},
+        {
+            "title": "More",
+            "children": [
+                {"title": "Contributing", "url": "contributing"},
+                {"title": "Helpful Resources", "url": "helpful_resources"},
+            ],
+        },
         {
             "title": "AstroPath",
             "url": "https://www.astropath.org/",
@@ -151,6 +155,17 @@ html_theme_options = {
 }
 #
 autosummary_generate = False  # sphinx.ext.autosummary
+#
+# -- Options for myst-nb -----------------------------------------------------
+#
+myst_enable_extensions = ["colon_fence", "deflist"]
+nb_execution_mode = "off"
+# linkcheck ranks only text types; let it render the outputs stored as html or javascript alone
+nb_mime_priority_overrides = [
+    ("linkcheck", "text/html", 40),
+    ("linkcheck", "application/javascript", 50),
+]
+suppress_warnings = ["mystnb.unknown_mime_type", "mystnb.exec"]
 #
 # -- Options for autosectionlabel --------------------------------------------
 #

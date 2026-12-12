@@ -1,0 +1,9 @@
+.. _measurement_definitions_doc:
+
+=======================
+Measurement Definitions
+=======================
+
+This page defines the measurement columns of the |astropath| databases, grouped by what they
+measure. Each column is listed with the tables that hold it; the :ref:`database_schema_doc`
+lists every column of each table.
