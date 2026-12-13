@@ -98,6 +98,10 @@ html.light {
     --accent-a9: color-mix(in srgb, var(--accent-9) 85%, transparent);
     --accent-a10: #562f55;
     --accent-a11: #562f55;
+
+    /* Tables take a plum-tinted header and stripe, rather than the theme's gray. */
+    --yue-c-th-background: var(--accent-3);
+    --yue-c-row-background: var(--accent-a2);
 }
 
 /* Dark mode is a black page; the purple tints, surfaces and borders stay. */
@@ -406,6 +410,33 @@ section:has(> .apdb-hero) > h1,
     inset: auto;
     margin-bottom: 1.25rem;
     padding-bottom: 0;
+}
+
+/* Tables: words never split, so a wide table scrolls inside the theme's table wrapper. */
+.yue :is(th, td) {
+    overflow-wrap: normal;
+}
+
+html.light .yue thead th {
+    color: var(--accent-9);
+}
+
+/* Notebook dataframes are bare tables, so they take the same border, header and stripe. */
+.yue .cell_output table.dataframe {
+    border: 1px solid var(--yue-c-table-border);
+    border-collapse: collapse;
+}
+
+.yue .cell_output table.dataframe :is(th, td) {
+    border: 1px solid var(--yue-c-td-border);
+}
+
+.yue .cell_output table.dataframe thead th {
+    background-color: var(--yue-c-th-background);
+}
+
+.yue .cell_output table.dataframe tbody tr:nth-child(odd) {
+    background-color: var(--yue-c-row-background);
 }
 
 .yue .admonition.note,
