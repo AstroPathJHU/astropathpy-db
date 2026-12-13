@@ -14,8 +14,9 @@ Run against the live database without touching the cassette with::
     uv run pytest --disable-recording
 
 Both resolve credentials through ``CredentialManager``, which reads the ``ASTROPATHDB_*``
-variables and the local ``scicreds`` file. Passing ``--username`` / ``--password``, or
-setting ``SCISERVER_USERNAME`` / ``SCISERVER_PASSWORD``, overrides that search.
+variables and the local ``scicreds`` file. A username without a password takes that
+account's password from the keyring. Passing ``--username`` / ``--password``, or setting
+``SCISERVER_USERNAME`` / ``SCISERVER_PASSWORD``, overrides that search.
 """
 
 import matplotlib as mpl

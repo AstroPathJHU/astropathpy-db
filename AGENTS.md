@@ -23,9 +23,14 @@ It returns query results and lazily loaded images as `SpatialData` for analysis 
 
 ## Credentials
 
-- `scicreds/` holds local SciServer credentials and is git-ignored except
-  `sciserver_creds_template.txt`. Keep real credentials in `scicreds/` or the
-  environment only; tracked files, logs, and test code carry placeholders.
+- A live login takes its account from `ASTROPATHDB_USERNAME` and that account's password
+  from the operating-system keyring, service `astropathdb`. The package reads both, so
+  run the documented command unchanged. "Without credentials" means the variable is unset
+  and `scicreds/sciserver_creds.txt` is absent, or the login fails.
+- Passwords and tokens stay in the keyring, the environment, or git-ignored `scicreds/`;
+  tracked files, logs, commands, and test code carry placeholders.
+- A `GET` `/jobs/` returns the submitting session's token in `Params`, so a raw job record is
+  never printed.
 
 ## Vendored code
 
