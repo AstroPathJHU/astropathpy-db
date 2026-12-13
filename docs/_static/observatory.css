@@ -141,10 +141,6 @@ html.dark {
     --yue-c-link-1: var(--sy-c-link);
     --yue-c-link-2: var(--sy-c-link-hover);
     --yue-c-link-border: color-mix(in srgb, var(--sy-c-link) 35%, transparent);
-
-    /* Plain inline code is neutral, so the accent chip marks only code that links. */
-    --yue-c-code-background: color-mix(in srgb, var(--sy-c-text) 8%, transparent);
-    --yue-c-code-text: var(--sy-c-bold);
 }
 
 /* --------------------------------------------------------------------------
@@ -366,20 +362,13 @@ section:has(> .apdb-hero) > h1,
     background-color: var(--accent-a4);
 }
 
-/* Code that links gets the inline-code chip, tinted with the accent, and an underline only on hover. */
+/* Code that links gets the same chip as plain inline code, which the theme gives only to a direct child. */
 .yue :is(p, li, td) a > code {
     padding: 2px 4px;
     border-radius: 3px;
-    background-color: var(--accent-a3);
-    color: var(--sy-c-link);
-}
-
-.yue :is(p, li, td) a:has(> code) {
-    text-decoration-color: transparent;
-}
-
-.yue :is(p, li, td) a:has(> code):hover {
-    text-decoration-color: currentcolor;
+    background-color: var(--yue-c-code-background);
+    color: var(--yue-c-code-text);
+    font-weight: 500;
 }
 
 .yue h1,
