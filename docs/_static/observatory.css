@@ -1,6 +1,50 @@
 /* ==========================================================================
-   Observatory: astropath.org's black, star-field surface.
+   astropathdb theme: the astropath.org docs surface, in one stylesheet.
+   Paper #F7F5F2, ink #34323B, plum #562F55 and lavender #B79CF2, with a black,
+   star-field header, hero and title band.
+   The font variables are set in _templates/partials/webfonts.html.
+   Sections: fonts, tokens, header, hero, title band, content, layout helpers, footer.
    ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Fonts
+   -------------------------------------------------------------------------- */
+
+@font-face {
+    font-family: "Roboto Slab";
+    src: url("fonts/roboto-slab-latin-wght-normal.woff2") format("woff2");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Work Sans";
+    src: url("fonts/work-sans-latin-wght-normal.woff2") format("woff2");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Work Sans";
+    src: url("fonts/work-sans-latin-wght-italic.woff2") format("woff2");
+    font-weight: 100 900;
+    font-style: italic;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Roboto Mono";
+    src: url("fonts/roboto-mono-latin-wght-normal.woff2") format("woff2");
+    font-weight: 100 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* --------------------------------------------------------------------------
+   Tokens
+   -------------------------------------------------------------------------- */
 
 :root {
     --apdb-night: #000;
@@ -27,20 +71,80 @@
         72px 72px;
 }
 
-/* Star tiles of different sizes, so the field never visibly repeats, over a faint grid.
-   Declared on the surfaces themselves so each resolves its own star colors. */
-.apdb-hero,
-.apdb-band {
-    --apdb-stars:
-        radial-gradient(1px 1px at 23px 41px, var(--apdb-star) 50%, transparent 51%),
-        radial-gradient(1px 1px at 131px 87px, var(--apdb-star-soft) 50%, transparent 51%),
-        radial-gradient(1.5px 1.5px at 67px 152px, var(--apdb-star) 50%, transparent 51%),
-        radial-gradient(1px 1px at 189px 23px, var(--apdb-star-dim) 50%, transparent 51%),
-        radial-gradient(1.6px 1.6px at 241px 199px, var(--apdb-star-tint) 50%, transparent 51%),
-        radial-gradient(1px 1px at 97px 263px, var(--apdb-star) 50%, transparent 51%),
-        radial-gradient(1.2px 1.2px at 307px 121px, var(--apdb-star-soft) 50%, transparent 51%),
-        linear-gradient(var(--apdb-grid) 1px, transparent 1px),
-        linear-gradient(90deg, var(--apdb-grid) 1px, transparent 1px);
+html.light {
+    --sy-c-background: #f7f5f2;
+    --sy-c-background-dropback: rgb(247 245 242 / 85%);
+    --sy-c-surface: #efece7;
+    --sy-c-text: #34323b;
+    --sy-c-heading: #1c1b22;
+    --sy-c-bold: #1c1b22;
+    --sy-c-light: #5f5c68;
+    --sy-c-border: #e1dcd5;
+    --sy-c-divider: #e8e4de;
+    --sy-c-link: #562f55;
+    --sy-c-link-hover: #3e1f3d;
+    --sy-c-foot-background: #efece7;
+    --sy-c-foot-divider: #e1dcd5;
+    --apdb-card: #fff;
+
+    --accent-3: #efe6ef;
+    --accent-9: #562f55;
+    --accent-10: #4a2849;
+    --accent-contrast: #fff;
+    --accent-a2: color-mix(in srgb, var(--accent-9) 4%, transparent);
+    --accent-a3: color-mix(in srgb, var(--accent-9) 8%, transparent);
+    --accent-a4: color-mix(in srgb, var(--accent-9) 12%, transparent);
+    --accent-a8: color-mix(in srgb, var(--accent-9) 45%, transparent);
+    --accent-a9: color-mix(in srgb, var(--accent-9) 85%, transparent);
+    --accent-a10: #562f55;
+    --accent-a11: #562f55;
+}
+
+/* Dark mode is a violet-black ground, never pure black behind body text. */
+html.dark {
+    --sy-c-background: #0f0e13;
+    --sy-c-background-dropback: rgb(15 14 19 / 85%);
+    --sy-c-surface: #17151c;
+    --sy-c-text: #d6d2cb;
+    --sy-c-heading: #f1eee8;
+    --sy-c-bold: #f1eee8;
+    --sy-c-light: #9e99a8;
+    --sy-c-border: #2b2832;
+    --sy-c-divider: #24212b;
+    --sy-c-link: #c4aef5;
+    --sy-c-link-hover: #ddd0fa;
+    --sy-c-foot-background: #0a090d;
+    --sy-c-foot-divider: #24212b;
+    --apdb-card: #17151c;
+
+    --accent-3: #221c2c;
+    --accent-9: #b79cf2;
+    --accent-10: #c4aef5;
+    --accent-contrast: #17121f;
+    --accent-a2: color-mix(in srgb, var(--accent-9) 5%, transparent);
+    --accent-a3: color-mix(in srgb, var(--accent-9) 10%, transparent);
+    --accent-a4: color-mix(in srgb, var(--accent-9) 14%, transparent);
+    --accent-a8: color-mix(in srgb, var(--accent-9) 50%, transparent);
+    --accent-a9: color-mix(in srgb, var(--accent-9) 85%, transparent);
+    --accent-a10: #c4aef5;
+    --accent-a11: #c4aef5;
+}
+
+html.light,
+html.dark {
+    --sd-color-primary: var(--accent-9);
+    --sd-color-primary-highlight: var(--accent-10);
+    --sd-color-primary-text: var(--accent-contrast);
+    --code-block-background: var(--sy-c-surface);
+
+    /* Links read in the accent with a light underline, rather than as text with a heavy one. */
+    --yue-c-link-1: var(--sy-c-link);
+    --yue-c-link-2: var(--sy-c-link-hover);
+    --yue-c-link-border: color-mix(in srgb, var(--sy-c-link) 35%, transparent);
+
+    /* Plain inline code is neutral, so the accent chip marks only code that links. */
+    --yue-c-code-background: color-mix(in srgb, var(--sy-c-text) 8%, transparent);
+    --yue-c-code-text: var(--sy-c-bold);
 }
 
 /* --------------------------------------------------------------------------
@@ -81,8 +185,38 @@ body:has(.apdb-hero) {
     outline-offset: 2px;
 }
 
-/* A full-bleed band that breaks out of the article column and meets the header. */
+/* The wordmark logo already spells the project name. */
+.sy-head-brand strong {
+    display: none;
+}
+
+/* --------------------------------------------------------------------------
+   Home page hero
+   -------------------------------------------------------------------------- */
+
+/* Star tiles of different sizes, so the field never visibly repeats, over a faint grid.
+   Declared on the surfaces themselves so each resolves its own star colors. */
+.apdb-hero,
+.apdb-band {
+    --apdb-stars:
+        radial-gradient(1px 1px at 23px 41px, var(--apdb-star) 50%, transparent 51%),
+        radial-gradient(1px 1px at 131px 87px, var(--apdb-star-soft) 50%, transparent 51%),
+        radial-gradient(1.5px 1.5px at 67px 152px, var(--apdb-star) 50%, transparent 51%),
+        radial-gradient(1px 1px at 189px 23px, var(--apdb-star-dim) 50%, transparent 51%),
+        radial-gradient(1.6px 1.6px at 241px 199px, var(--apdb-star-tint) 50%, transparent 51%),
+        radial-gradient(1px 1px at 97px 263px, var(--apdb-star) 50%, transparent 51%),
+        radial-gradient(1.2px 1.2px at 307px 121px, var(--apdb-star-soft) 50%, transparent 51%),
+        linear-gradient(var(--apdb-grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--apdb-grid) 1px, transparent 1px);
+}
+
+/* A full-bleed band that breaks out of the article column and meets the header.
+   sphinx-design colors its buttons with !important, so the hero recolors them through its variables. */
 .apdb-hero {
+    --sd-color-primary: var(--apdb-lavender);
+    --sd-color-primary-highlight: #c9b5f5;
+    --sd-color-primary-text: #1e1e1e;
+
     position: relative;
     width: 100vw;
     margin: -3rem 0 3rem calc(50% - 50vw);
@@ -91,6 +225,7 @@ body:has(.apdb-hero) {
     background-image: var(--apdb-stars);
     background-size: var(--apdb-star-sizes);
     color: var(--apdb-night-text);
+    text-align: center;
 }
 
 /* In dark mode the black fades into the page, so the stars carry the edge. */
@@ -99,19 +234,35 @@ html.dark .apdb-hero {
     background-size: 100% 100%, var(--apdb-star-sizes);
 }
 
+/* Outrank the theme's `.yue img` rule. */
+.yue .apdb-hero .homepage-logo {
+    max-width: min(100%, 520px);
+    margin-inline: auto;
+}
+
+.homepage-tagline {
+    font-size: 1.4rem;
+    color: var(--sy-c-light);
+    text-align: center;
+    margin-bottom: 1.5rem;
+}
+
 .apdb-hero .homepage-tagline {
     color: #cfcbd6;
 }
 
-/* sphinx-design colors its buttons with !important, so the hero recolors them through its variables. */
-.apdb-hero {
-    --sd-color-primary: var(--apdb-lavender);
-    --sd-color-primary-highlight: #c9b5f5;
-    --sd-color-primary-text: #1e1e1e;
+.homepage-buttons {
+    padding-left: 0;
+    margin-bottom: 1.5rem;
 }
 
 .apdb-hero .sd-btn {
     text-decoration: none;
+}
+
+/* Shibuya ships no Bootstrap utilities, so centre the grid rows that ask for it here. */
+.sd-row.justify-content-center {
+    justify-content: center;
 }
 
 /* --------------------------------------------------------------------------
@@ -196,7 +347,8 @@ html.light .apdb-band {
     line-height: 1.15;
 }
 
-/* The band shows the title, so the article's h1 is kept only for screen readers and anchors. */
+/* The hero and the band show the title, so the page's h1 is kept only for the outline, screen readers and anchors. */
+section:has(> .apdb-hero) > h1,
 .apdb-band ~ .sy-page .yue > section:first-of-type > h1:first-of-type {
     position: absolute;
     width: 1px;
@@ -213,4 +365,116 @@ html.light .apdb-band {
 
 .apdb-band ~ .sy-page .sy-breadcrumbs-inner {
     justify-content: space-between;
+}
+
+/* --------------------------------------------------------------------------
+   Content: links and code, type, navigation, components
+   -------------------------------------------------------------------------- */
+
+::selection {
+    background-color: var(--accent-a4);
+}
+
+/* Code that links gets the inline-code chip, tinted with the accent, and an underline only on hover. */
+.yue :is(p, li, td) a > code {
+    padding: 2px 4px;
+    border-radius: 3px;
+    background-color: var(--accent-a3);
+    color: var(--sy-c-link);
+}
+
+.yue :is(p, li, td) a:has(> code) {
+    text-decoration-color: transparent;
+}
+
+.yue :is(p, li, td) a:has(> code):hover {
+    text-decoration-color: currentcolor;
+}
+
+.yue h1,
+.yue h2,
+.yue h3 {
+    font-weight: 400;
+    letter-spacing: -0.015em;
+}
+
+.yue h3 {
+    font-weight: 500;
+}
+
+/* Navigation: mono captions on the left, an accent rule on the active page section. */
+.globaltoc .caption {
+    font-family: var(--sy-f-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+}
+
+.localtoc > ul li > a {
+    display: block;
+    padding-left: 0.75rem;
+    border-left: 2px solid var(--sy-c-divider);
+}
+
+.localtoc > ul li.active > a {
+    border-left-color: var(--sy-c-link);
+    font-weight: 600;
+}
+
+/* The copy-page button heads the right sidebar, in place of the theme's spot beside the title. */
+.sy-rside .copy-page-wrapper {
+    position: relative;
+    inset: auto;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0;
+}
+
+.yue .admonition.note,
+.yue .admonition.seealso {
+    --color-1: var(--accent-a2);
+    --color-2: var(--accent-a3);
+    --color-3: var(--accent-9);
+    --color-4: var(--accent-a11);
+}
+
+.yue .sd-card {
+    border-color: var(--sy-c-border);
+    background-color: var(--apdb-card);
+}
+
+/* --------------------------------------------------------------------------
+   Layout helpers
+   -------------------------------------------------------------------------- */
+
+.content-narrow {
+    max-width: 850px;
+    margin-inline: auto;
+}
+
+.content-medium {
+    max-width: 1050px;
+    margin-inline: auto;
+}
+
+.content-wide {
+    max-width: 1320px;
+    margin-inline: auto;
+}
+
+.content-centered {
+    text-align: center;
+}
+
+.section-subtitle {
+    font-size: 1.15rem;
+    color: var(--sy-c-light);
+    margin-bottom: 1.5rem;
+}
+
+/* --------------------------------------------------------------------------
+   Footer
+   -------------------------------------------------------------------------- */
+
+.sy-foot-version {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
 }
