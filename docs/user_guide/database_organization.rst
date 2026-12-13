@@ -107,9 +107,6 @@ column numbers the fields of a slide, and ``hpfid`` identifies a field in the da
 - The ``isprimary`` column of the :ref:`cell_schema` marks the cells in the primary area of
   their field, and the :ref:`duplicates_schema` lists the cells found twice in an overlap.
 
-Per-field summaries, such as the CD8 hotspot ranking in the :ref:`hotspotcd8_schema` of
-some databases, join to the cells and the field geometries on ``hpfid``.
-
 MyDB
 ====
 

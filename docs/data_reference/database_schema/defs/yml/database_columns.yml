@@ -443,17 +443,6 @@ apmifwsi001_DR2:
     area: float
     garea: float
     tarea: float
-  hotspotcd8:
-    sampleid: int
-    hpfid: int
-    area: float
-    primarea: float
-    cd8count: int
-    cd8_d: float
-    cellcount: float
-    cell_d: float
-    r: int
-    p: float
   hpf:
     hpfid: int
     isgood: tinyint
@@ -2501,17 +2490,6 @@ apmifwsi013_DR2:
     area: float
     garea: float
     tarea: float
-  hotspotcd8:
-    sampleid: int
-    hpfid: int
-    area: float
-    primarea: float
-    cd8count: int
-    cd8_d: float
-    cellcount: float
-    cell_d: float
-    r: int
-    p: float
   hpf:
     hpfid: int
     isgood: tinyint

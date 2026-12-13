@@ -35,17 +35,6 @@ classes_to_ignore = [
     # the segment_anything package publishes no intersphinx inventory
     "segment_anything.SamPredictor",
     "segment_anything.predictor.Sam",
-    # the matplotlib inventory lists this type alias as py:data, not py:class
-    "matplotlib.typing.ColorType",
-    # the SQLAlchemy inventory lists these as sqlalchemy.schema.Column,
-    # sqlalchemy.sql.expression.Select, and the functions sqlalchemy.orm.aliased and
-    # sqlalchemy.sql.expression.text, not as sqlalchemy.<name>
-    "sqlalchemy.Column",
-    "sqlalchemy.Select",
-    "sqlalchemy.orm.aliased",
-    "sqlalchemy.text",
-    # the urllib3 inventory lists it as urllib3.response.BaseHTTPResponse
-    "urllib3.BaseHTTPResponse",
 ]
 nitpick_ignore = [("py:class", name) for name in classes_to_ignore]
 
@@ -67,7 +56,7 @@ templates_path = ["_templates"]
 exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
 #
 intersphinx_mapping = dict(
-    anndata=("https://anndata.readthedocs.io/en/stable", None),
+    anndata=("https://anndata.scverse.org/en/stable", None),
     dask=("https://docs.dask.org/en/stable", None),
     datashader=("https://datashader.org", None),
     geopandas=("https://geopandas.org/en/stable", None),
@@ -76,18 +65,16 @@ intersphinx_mapping = dict(
     matplotlib=("https://matplotlib.org/stable", None),
     numpy=("https://numpy.org/doc/stable/", None),
     pandas=("http://pandas.pydata.org/pandas-docs/dev", None),
-    panel=("https://panel.holoviz.org", None),
-    param=("https://param.holoviz.org", None),
+    panel=("https://panel.holoviz.org/en/docs/latest", None),
+    param=("https://param.holoviz.org/en/docs/latest", None),
     python=("https://docs.python.org/3", None),
     scipy=("https://docs.scipy.org/doc/scipy", None),
     sidus=("https://astropathjhu.github.io/sidus/", None),
     sqlalchemy=("https://docs.sqlalchemy.org/en/20", None),
     spatialdata=("https://spatialdata.scverse.org/en/stable", None),
-    spatialdata_io=(
-        "https://spatialdata.scverse.org/projects/io/en/stable",
-        None,
-    ),
+    spatialdata_io=("https://spatialdata.scverse.org/projects/io/en/stable", None),
     torch=("https://docs.pytorch.org/docs/stable", None),
+    urllib3=("https://urllib3.readthedocs.io/en/stable", None),
     xarray=("https://docs.xarray.dev/en/stable", None),
 )
 #

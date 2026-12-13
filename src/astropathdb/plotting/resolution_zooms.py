@@ -8,8 +8,8 @@ from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from matplotlib.patches import ConnectionPatch, FancyArrowPatch, Patch, Rectangle
 from matplotlib.transforms import blended_transform_factory
-from matplotlib.typing import ColorType
 from sidus.plotting import SpatialPlot
+from sidus.shared._types import ColorInputType
 from spatialdata import SpatialData
 
 
@@ -49,7 +49,7 @@ class _ResolutionZooms:
         sampleid: int | str,
         zooms: Mapping[int, tuple[int, int, int, int]],
         layers: Mapping[str, Mapping[str, Any]],
-        legend_colors: Mapping[str, ColorType] | None,
+        legend_colors: Mapping[str, ColorInputType] | None,
         overview_width: float,
         panel_size: float,
         growth: float,
@@ -71,9 +71,12 @@ class _ResolutionZooms:
     def _add_axes(self, left: float, bottom: float, width: float, height: float) -> Axes:
         """Add axes at a position given in inches from the lower left of the figure."""
         fig_width, fig_height = self._figure.get_size_inches()
-        return self._figure.add_axes(
-            (left / fig_width, bottom / fig_height, width / fig_width, height / fig_height)
-        )
+        return self._figure.add_axes((
+            left / fig_width,
+            bottom / fig_height,
+            width / fig_width,
+            height / fig_height,
+        ))
 
     def _add_panels(self, left: float, sides: list[float]) -> list[list[Axes]]:
         """Add a column of square panels for each side, in inches, from ``left``, by layer."""
@@ -196,7 +199,7 @@ def resolution_zoom_plot(
     sampleid: int | str,
     center: tuple[int, int],
     layers: Mapping[str, Mapping[str, Any]],
-    legend_colors: Mapping[str, ColorType] | None = None,
+    legend_colors: Mapping[str, ColorInputType] | None = None,
     *,
     scales: Sequence[int] = (2, 1, 0),
     final_size: int = 1024,

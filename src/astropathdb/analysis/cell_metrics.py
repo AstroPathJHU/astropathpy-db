@@ -5,8 +5,9 @@ from collections.abc import Sequence
 import numpy as np
 import pandas as pd
 from pandas import DataFrame
-from sqlalchemy import Select, text, true
 from sqlalchemy.orm import aliased
+from sqlalchemy.orm.util import AliasedClass
+from sqlalchemy.sql.expression import Select, TextClause, text, true
 
 from astropathdb.analysis.analysis_utils import AnalysisBase
 from astropathdb.shared._docs import _docstring
@@ -21,7 +22,7 @@ class CellCounts(AnalysisBase):
         """Build and run the query."""
         self.output_data = self.astrodb.query(self._build_cell_counts_query())
 
-    def _build_all_cell_counts_query(self) -> aliased:
+    def _build_all_cell_counts_query(self) -> AliasedClass:
         #
         columns = ["sampleid", "count(*) as totalcells"]
         #
@@ -33,13 +34,13 @@ class CellCounts(AnalysisBase):
 
         return aliased(query.group_by(text("sampleid")).subquery(), name="t1")
 
-    def _build_phenotypes_query(self) -> aliased:
+    def _build_phenotypes_query(self) -> AliasedClass:
         return aliased(
             self.astrodb.select("ptype", "phenotype", table_name="phenotype").subquery(),
             name="p",
         )
 
-    def _build_cell_counts_query(self) -> aliased:
+    def _build_cell_counts_query(self) -> AliasedClass:
 
         columns = [
             "sampleid",
@@ -56,7 +57,8 @@ class CellCounts(AnalysisBase):
         p = self._build_phenotypes_query()
         #
         return (
-            query.join(p, onclause=text("p.ptype = celltag.ptype"))
+            query
+            .join(p, onclause=text("p.ptype = celltag.ptype"))
             .join(t1, onclause=text("celltag.sampleid = t1.sampleid"))
             .group_by(text("celltag.sampleid, phenotype, totalcells"))
             .order_by(text("1,2"))
@@ -70,7 +72,7 @@ class CellDensities(AnalysisBase):
         """Build and run the query."""
         self.output_data = self.astrodb.query(self._build_cell_density_query())
 
-    def _build_area_query(self) -> aliased:
+    def _build_area_query(self) -> AliasedClass:
         #
         columns = ["sampleid", f"count (*)/{_RANDOM_POINTS_PER_MM2} as area"]
         #
@@ -78,13 +80,13 @@ class CellDensities(AnalysisBase):
         query = self.astrodb.load_query_init(*columns, table_name="randomcell", **filts)
         return aliased(query.group_by(text("sampleid")).subquery(), name="a")
 
-    def _build_phenotypes_query(self) -> aliased:
+    def _build_phenotypes_query(self) -> AliasedClass:
         return aliased(
             self.astrodb.select("ptype", "phenotype", table_name="phenotype").subquery(),
             name="p",
         )
 
-    def _build_cell_density_query(self) -> aliased:
+    def _build_cell_density_query(self) -> AliasedClass:
 
         columns = [
             "sampleid",
@@ -101,7 +103,8 @@ class CellDensities(AnalysisBase):
         p = self._build_phenotypes_query()
         #
         return (
-            query.join(p, onclause=text("p.ptype = celltag.ptype"))
+            query
+            .join(p, onclause=text("p.ptype = celltag.ptype"))
             .join(a, onclause=text("celltag.sampleid = a.sampleid"))
             .group_by(text("celltag.sampleid, phenotype, area"))
             .order_by(text("1,2"))
@@ -122,7 +125,7 @@ class XYExpressions(AnalysisBase):
         """Build and run the query."""
         self.output_data = self.astrodb.query(self._build_xy_query())
 
-    def _build_xy_query(self) -> aliased:
+    def _build_xy_query(self) -> AliasedClass:
         #
         columns = f"""
             {self._xopal} as x, {self._yopal} as y
@@ -286,7 +289,7 @@ class DistanceHistogram(AnalysisBase):
         queries.append(self._aggregate_query())
         self.output_data = self.astrodb.query("\n".join(queries))
 
-    def _where_and_group_by_clauses(self) -> tuple[text, text]:
+    def _where_and_group_by_clauses(self) -> tuple[TextClause, TextClause]:
         where = text(f"""
             {self._distance_column} between {self._distance_low}
             and {self._distance_high}
@@ -428,7 +431,8 @@ class DistanceHistogram(AnalysisBase):
         same_bin = text("c.sampleid = a.sampleid and c.bin = a.bin and c.ptype = p.ptype")
         #
         return (
-            self.astrodb.select(*columns)
+            self.astrodb
+            .select(*columns)
             .select_from(areas.subquery("a"))
             .join(phenotypes.subquery("p"), onclause=true())
             .outerjoin(cells.subquery("c"), onclause=same_bin)

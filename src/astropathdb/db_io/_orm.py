@@ -7,6 +7,7 @@ import pandas as pd
 import sqlalchemy
 from sqlalchemy.dialects import mssql
 from sqlalchemy.orm import declarative_base
+from sqlalchemy.schema import Column
 
 from astropathdb.db_io._sciserver.scibase import SciBase
 from astropathdb.logging.exceptions import AstroPathValueError
@@ -77,7 +78,6 @@ class LoadDBSession(SciBase):
 
     def _define_all_tables(self) -> None:
         """Loop for the tables in the schema."""
-        #
         for table_name in self.table_names:
             self._define_generic_table(table_name)
 
@@ -101,7 +101,6 @@ class LoadDBSession(SciBase):
         data = type(self._table_name.capitalize(), (declarative_base(),), class_attrs)
         setattr(self, table_name, data)
 
-    #
     def __get_columns_and_primary_keys(self) -> pd.DataFrame:
         """Get the primary keys for all tables in the database.
 
@@ -136,7 +135,6 @@ class LoadDBSession(SciBase):
             )
         )
 
-    #
     def __get_primary_key(self) -> str:
         """Get the primary key of a table (defined by `self._table_name`).
 
@@ -158,27 +156,20 @@ class LoadDBSession(SciBase):
             self._dbcolumns[SchemaColumnNames.table_name] == self._table_name
         ]
 
-    def __define_generic_table_columns(self) -> dict[str, sqlalchemy.Column]:
+    def __define_generic_table_columns(self) -> dict[str, Column]:
         """Define all columns for the `self._table_name`."""
-        #
         class_attrs = {"__tablename__": self._table_name}
         #
         for column in self._table_columns[SchemaColumnNames.column_name]:
-            #
             column_data = self._table_columns.loc[self._table_columns["COLUMN_NAME"] == column]
-            #
             class_attrs.update(self.__define_generic_column(column_data))
-            #
         #
         return class_attrs
-        #
 
-    #
     def __define_generic_column(
         self, column_data: pd.DataFrame, *, is_key: bool = False
-    ) -> dict[str, sqlalchemy.Column]:
+    ) -> dict[str, Column]:
         """Define a generic sql column, returns an error if data type was not found."""
-        #
         dtype = column_data[SchemaColumnNames.data_type].values[0]
         column = column_data[SchemaColumnNames.column_name].values[0]
         #
@@ -187,21 +178,14 @@ class LoadDBSession(SciBase):
         #
         if dtype in SQLTYPECONST.SQLALCHEMY:
             return {
-                f"{column}": sqlalchemy.Column(
-                    getattr(sqlalchemy, dtype.upper()), primary_key=is_key
-                )
+                f"{column}": Column(getattr(sqlalchemy, dtype.upper()), primary_key=is_key)
             }
         #
         if dtype == SQLTYPECONST.GEOMETERY:
-            return {f"{column}": sqlalchemy.Column(geoalchemy2.Geometry(), primary_key=is_key)}
+            return {f"{column}": Column(geoalchemy2.Geometry(), primary_key=is_key)}
         #
         if dtype in SQLTYPECONST.MSSQL:
-            return {
-                f"{column}": sqlalchemy.Column(
-                    getattr(mssql, dtype.upper()),
-                    primary_key=is_key,
-                )
-            }
+            return {f"{column}": Column(getattr(mssql, dtype.upper()), primary_key=is_key)}
 
         msg = "Unknown data type for column: %s in table: %s -- %s"
         raise AstroPathValueError(msg, (column, self._table_name, dtype))

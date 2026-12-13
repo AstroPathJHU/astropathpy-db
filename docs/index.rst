@@ -51,7 +51,7 @@ astropathdb
 
             :octicon:`mark-github` GitHub
 
-.. container:: content-narrow
+.. container:: content-centered, content-medium
 
    Multiplex tissue imaging enables the study of cellular phenotypes, molecular expression, and
    spatial organization within intact tissue. At whole-slide resolution, these technologies
@@ -59,9 +59,9 @@ astropathdb
 
    *astropathdb* is an open-source |python| package for accessing and analyzing the |astropath|
    databases, a collection of whole-slide multiplex immunofluorescence datasets hosted through
-   |sciserver|. The package supports programmatic querying, integration of cellular and
-   clinical measurements, and spatial analysis, leveraging database-side computation to
-   minimize data transfer and local computational requirements.
+   |sciserver|. The package leverages database-side computation to enable the integration of
+   cellular and spatial measurements with clinical endpoints across patient cohorts, while
+   minimizing computational requirements for scientists.
 
 -------------------------------------------------------------------------------
 

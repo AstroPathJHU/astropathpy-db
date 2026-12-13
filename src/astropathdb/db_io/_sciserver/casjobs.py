@@ -14,6 +14,7 @@ import pandas as pd
 import truststore
 import urllib3
 from SciServer.Config import CasJobsRESTUri, isSciServerComputeEnvironment
+from urllib3.response import BaseHTTPResponse
 
 from astropathdb.db_io._sciserver.credentials import active_token
 from astropathdb.logging.astropathdb_logging import astropathdb_logger
@@ -218,7 +219,7 @@ class CasJobsUrllib3Client(CasJobsTask):
     Verifies TLS against the operating system's trust store and the ``certifi`` bundle.
     """
 
-    def _validate_response(self, response: urllib3.BaseHTTPResponse) -> None:
+    def _validate_response(self, response: BaseHTTPResponse) -> None:
         """Raise if the response status is not 'OK' (200).
 
         Raises:
