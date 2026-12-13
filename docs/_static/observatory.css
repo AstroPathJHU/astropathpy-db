@@ -269,7 +269,8 @@ html.dark .apdb-hero {
    Title band above every content page
    -------------------------------------------------------------------------- */
 
-/* Black in dark mode; in light mode the paper surface, with the stars in plum, ink and rust. */
+/* Black in dark mode; in light mode the paper surface, with the stars in plum, ink and rust.
+   Either way the band fades into the page, so its lower edge stays empty. */
 .apdb-band {
     --apdb-band-background: var(--apdb-night);
     --apdb-band-title: #fff;
@@ -277,8 +278,8 @@ html.dark .apdb-hero {
 
     position: relative;
     background-color: var(--apdb-band-background);
-    background-image: var(--apdb-stars);
-    background-size: var(--apdb-star-sizes);
+    background-image: linear-gradient(transparent 55%, var(--sy-c-background)), var(--apdb-stars);
+    background-size: 100% 100%, var(--apdb-star-sizes);
 }
 
 html.light .apdb-band {
@@ -290,16 +291,6 @@ html.light .apdb-band {
     --apdb-star-dim: rgb(52 50 59 / 35%);
     --apdb-star-tint: rgb(112 56 24 / 60%);
     --apdb-grid: rgb(52 50 59 / 5%);
-}
-
-.apdb-band::after {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    height: 3px;
-    background: var(--apdb-rule);
-    content: "";
 }
 
 /* The left edge follows the article: the 18rem sidebar, then the article's own padding. */
