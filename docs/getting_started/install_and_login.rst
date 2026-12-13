@@ -2,9 +2,12 @@
 
 .. _astropathdbpy_install:
 
-============
+========================
+Install and Login
+========================
+
 Installation
-============
+==============
 
 On |sciserver_compute|, the |astropathdb| package is already installed and ready to use.
 This section describes installation methods for |astropathdb| on your own computer or server.
@@ -86,10 +89,8 @@ Run the tests inside the project environment with ``uv run``:
     uv run pytest tests
 
 
-
 .. _authentication:
 
-==============
 Authentication
 ==============
 

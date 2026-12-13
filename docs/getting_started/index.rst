@@ -29,23 +29,17 @@ first query. Start with the :doc:`quick_start`, which walks through the other pa
 
       Get a |sciserver| account and accept the data use agreement.
    
-   .. grid-item-card:: :material-outlined:`cloud;2em;sd-text-primary` Computing Environments
+   .. grid-item-card:: :material-outlined:`cloud;2em;sd-text-primary` SciServer Compute
       :link: computing_environments
       :link-type: doc
 
       Choose |sciserver_compute| or your own computer.
 
-   .. grid-item-card:: :material-outlined:`download;2em;sd-text-primary` Installation
-      :link: installation
+   .. grid-item-card:: :material-outlined:`download;2em;sd-text-primary` Login Locally
+      :link: install_and_login
       :link-type: doc
 
-      Install the package locally or on |sciserver_compute|.
-
-   .. grid-item-card:: :material-outlined:`login;2em;sd-text-primary` Authentication
-      :link: authentication
-      :link-type: doc
-
-      Log into |sciserver| from Compute or a local session.
+      Install the package on your own computer or server and log into |sciserver|.
 
 .. rubric:: Resources
 
@@ -70,5 +64,4 @@ first query. Start with the :doc:`quick_start`, which walks through the other pa
    quick_start
    data_access
    computing_environments
-   installation
-   authentication
+   install_and_login
