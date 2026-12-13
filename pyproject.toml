@@ -81,7 +81,7 @@ test = [
 dev = [
     { include-group = "docs" },
     { include-group = "test" },
-    "astropathdb[jupyter]",
+    "astropathdb[jupyter,keyring]",
     "selenium >= 4.9.1",
 ]
 
