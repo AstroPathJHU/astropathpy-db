@@ -190,11 +190,11 @@ html.dark {
     display: none;
 }
 
-/* The copy-page button in the right sidebar, in place of the theme's spot beside the title. */
+/* The copy-page button heads the right sidebar, in place of the theme's spot beside the title. */
 .sy-rside .copy-page-wrapper {
     position: relative;
     inset: auto;
-    margin-top: 1rem;
+    margin-bottom: 1.25rem;
     padding-bottom: 0;
 }
 
