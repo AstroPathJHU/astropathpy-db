@@ -511,6 +511,10 @@ html.light .yue thead th {
    Footer
    -------------------------------------------------------------------------- */
 
+.sy-foot-meta {
+    text-align: right;
+}
+
 .sy-foot-version {
     margin-top: 0.5rem;
     font-size: 0.875rem;
