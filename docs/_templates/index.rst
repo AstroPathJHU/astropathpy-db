@@ -1,7 +1,7 @@
 .. _api:
 
-API HOME
-=============
+API
+===
 
 This page contains auto-generated API reference documentation for *astropathdb*.
 The package has a few user-facing entry points for general use. :class:`.AstroDB` provides
@@ -10,11 +10,6 @@ high-level access to the databases for a cohort, and
 :mod:`.tools` modules provide methods for processing and editing the data, respectively.
 Finally, the :mod:`.plotting` module provides methods for plotting the data and the outputs of
 :mod:`.analysis` and :mod:`.tools`.
-
-.. toctree::
-   :hidden:
-
-   API HOME <self>
 
 Modules
 -----------------------
