@@ -72,19 +72,5 @@ workflows.
       notebook by clicking the *+* icon at the top of the |jupyter| Lab window and selecting
       |python| under the *Notebook* section.
 
-      You do not need to log in from the notebook: the container is already logged into
-      |sciserver| (see :ref:`logging_into_sciserver_locally`). Head over to
-      :ref:`connecting_with_astrodb_example` for a first query, then to the
+      Head over to :ref:`connecting_with_astrodb_example` for a first query, then to the
       :ref:`tutorials_doc` and :ref:`examples_doc` sections for more analyses.
-
-   .. tab-item:: Local environment
-
-      Install the package on your own computer or server by following
-      :ref:`astropathdbpy_install`, then log in with your |sciserver| account as described in
-      :ref:`logging_into_sciserver_locally`.
-
-      .. note::
-
-         We recommend using |uv| to create the project environment when working locally.
-         A brief introduction to |uv| environments can be found in the
-         :ref:`sidus:setting_up_a_local_environment_doc` section of the |sidus| documentation.

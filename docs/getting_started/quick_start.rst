@@ -6,41 +6,69 @@
 Quick Start
 ===========
 
-This page takes you from no access to a first query in six steps. Each step links the page
-with the details.
+This page takes you from no access to a first query. Each step links the page with the
+details.
 
 1. Get access
 =============
 
-Create a |sciserver| account, sign in to the |astropath| website with it, and accept the data
-use agreement there. :ref:`data_access_doc` walks through each step.
+On the |astropath| website, open the |astropath_database_access| tab and click
+**Sign in with SciServer**, or click the button below. If you do not have a |sciserver|
+account, you will be prompted to create one. After signing in, accept the data use
+agreement and provide your institutional affiliation and research purpose.
 
-2. Choose a computing environment
-=================================
+.. button-link:: https://apps.sciserver.org/login-portal/Account/Login?callbackUrl=https%3A%2F%2Fastropath.org%2Fagreement
+   :color: primary
+   :outline:
 
-Choose where to run your code:
+   Sign in with SciServer
 
-- **SciServer Compute.** A container on |sciserver_compute| needs no local installation and
-  logs into |sciserver| for you.
-- **Your own computer or server.** Install the package locally and log in with your
-  |sciserver| account.
+2. Set up
+=============
 
-:ref:`setting_up_environments` compares the two options.
+.. tab-set::
 
-3. Install the package
-======================
+   .. tab-item:: SciServer Compute
 
-On |sciserver_compute|, create a container and install the package into it as described in
-:ref:`creating_containers`. Locally, follow the
-:ref:`installation instructions<astropathdbpy_install>`.
+      You will be taken directly into a |sciserver_compute| container with access to the
+      |astropath| databases and a local store of the data as Zarr and Parquet files. Some
+      examples are already stored in your compute directory that you can immediately access
+      to start querying the data. No installation and no login are needed.
+      
+   .. tab-item:: Local environment
 
-4. Authenticate
-===============
+      To work on your own computer or server instead, install |astropathdb| and authenticatewhen
+      connecting to an |astropath| database.
 
-On |sciserver_compute| there is nothing to do: the container is already logged in. Locally,
-provide your |sciserver| credentials as described in :ref:`logging_into_sciserver_locally`.
+      .. tab-set:: 
 
-5. Run a first query
+         .. tab-item:: Install with ``uv`` 
+
+            .. code-block:: text
+
+               uv add git+https://AstroPathJHU/astropathpy-db.git
+
+         .. tab-item:: Install with ``pip``
+               
+            .. code-block:: text
+
+               pip install git+https://AstroPathJHU/astropathpy-db.git
+      
+      .. code-block:: py
+
+         from astropathdb import AstroDB
+
+         astrodb = AstroDB(database="apmifwsi002_DR3", username="sciserver_username", password="sciserver_password")
+      
+.. seealso::
+   
+   :ref:`astropathdbpy_install` -> additional details on installation.
+   :ref:`authentication` -> details on other methods for authentication.
+
+
+.. _quick_start_first_query:
+
+3. Run a query
 ====================
 
 .. code-block:: python
@@ -60,10 +88,14 @@ provide your |sciserver| credentials as described in :ref:`logging_into_sciserve
    # load the whole-slide images and tissue annotations of one or many samples
    astrosample = load_astrosample(sampleid=[545, 548], astrodb=astrodb)
 
-:ref:`connecting_with_astrodb_example` and :ref:`loading_astropath_sample_data_example` explain
-each step.
+.. seealso::
 
-6. Next steps
+   - :ref:`cellular_composition_and_density_example` (the notebook preloaded in |sciserver_compute|!)
+   - :ref:`molecular_expression_example`
+   - :ref:`spatial_analysis_example`
+   - :ref:`cohort_and_clinical_analysis_example`
+
+4. Next steps
 =============
 
 The :ref:`Database Schema<database_schema_doc>` details each table and its columns, and is a
@@ -71,6 +103,7 @@ great place to familiarize yourself with the |astropath| databases. From here:
 
 .. grid:: 1 2 2 4
    :gutter: 3
+   :class-row: justify-content-center
 
    .. grid-item-card:: :material-outlined:`menu_book;2em;sd-text-primary` User Guide
       :link: ../user_guide/index
@@ -84,14 +117,14 @@ great place to familiarize yourself with the |astropath| databases. From here:
 
       Guided, end-to-end scientific workflows.
 
+   .. grid-item-card:: :material-outlined:`school;2em;sd-text-primary` Examples
+      :link: ../examples/index
+      :link-type: doc
+
+      A gallery of focused scientific applications.
+
    .. grid-item-card:: :material-outlined:`link;2em;sd-text-primary` Helpful Resources
       :link: ../helpful_resources
       :link-type: doc
 
       Help with |sciserver|, `CasJobs`, SQL and |jupyter|.
-
-   .. grid-item-card:: :material-outlined:`library_add;2em;sd-text-primary` Contributing
-      :link: ../contributing
-      :link-type: doc
-
-      Develop, test and document the package.

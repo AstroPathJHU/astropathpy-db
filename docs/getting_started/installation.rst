@@ -6,54 +6,43 @@
 Installation
 ============
 
-Local installation
-======================================
+On |sciserver_compute|, the |astropathdb| package is already installed and ready to use.
+This section describes installation methods for |astropathdb| on your own computer or server.
 
-*astropathdb* supports |python| 3.12 and 3.13. Installing it locally requires ``git`` and
-|uv|; ``git`` is also used to download some dependencies directly from GitHub.
+.. tabs:: 
 
-Start by cloning the repository:
+    .. tab:: Install with ``uv`` 
 
-.. code-block:: text
+    .. code-block:: text
 
-    git clone https://github.com/AstroPathJHU/astropathpy-db.git
+        uv add git+https://AstroPathJHU/astropathpy-db.git
 
-Navigate to the new ``astropathpy-db`` folder in a |cmd| and use |uv| to create the project
-environment and install the locked dependencies:
+    .. tab:: Install with ``pip``
+        
+    .. code-block:: text
 
-.. code-block:: text
+        pip install git+https://AstroPathJHU/astropathpy-db.git
 
-    uv sync --no-default-groups
 
-Run |python| and other tools inside the project environment with ``uv run``, for example
-``uv run python``.
+Optional extras add dependencies for specific uses:
 
-Optional extras add dependencies for specific uses. Pass each extra you need to the same
-``uv sync`` command:
+.. tabs:: 
+
+    .. tab:: ``uv`` extras
+
+    .. code-block:: text
+
+        uv add git+https://AstroPathJHU/astropathpy-db.git --extra jupyter --extra keyring
+
+    .. tab:: ``pip`` extras
+        
+    .. code-block:: text
+
+        pip install git+https://AstroPathJHU/astropathpy-db.git[jupyter,keyring]
+
 
 - ``jupyter`` installs |jupyter| for working in notebooks.
-- ``keyring`` saves your |sciserver| password in the operating-system keyring (see
-  :ref:`logging_into_sciserver_locally`).
-
-.. code-block:: text
-
-    uv sync --no-default-groups --extra jupyter --extra keyring
-
-Next, log in with your |sciserver| account as described in
-:ref:`logging_into_sciserver_locally`.
-
-Installing on |sciserver_compute|
-======================================
-
-|sciserver_compute| containers ship their own |python| environment, so the package and its
-``sciserver`` extra, which pins some dependencies for that environment, are installed into it
-with ``pip`` rather than into a |uv| project environment:
-
-.. code-block:: text
-
-    pip install .[sciserver]
-
-See :ref:`creating_containers` for the full container instructions.
+- ``keyring`` saves your |sciserver| password in the operating-system keyring (see :ref:`authentication`).
 
 Development installation
 ======================================
@@ -95,3 +84,63 @@ Run the tests inside the project environment with ``uv run``:
 .. code-block:: text
 
     uv run pytest tests
+
+
+
+.. _authentication:
+
+==============
+Authentication
+==============
+
+On |sciserver_compute|, you will not need to reauthenticate. This section describes
+authentication methods for local installations of |astropathdb| on your own computer
+or server.
+
+After accepting the |astropath| data use agreement (see :ref:`quick_start`) and 
+:ref:`installing astropathdb <astropathdbpy_install>` you can connect to |astropath|.
+
+To authenticate, you can provide your credentials in a few ways, 
+we've shown a few of the most common options below:
+
+.. tab-set::
+
+    .. tab-item:: SciServer username and password
+
+        .. code-block:: python
+
+            from astropathdb import AstroDB
+
+            astrodb = AstroDB(database="apmifwsi002_DR3", username="sciserver_username", password="sciserver_password")
+    
+    .. tab-item:: A file containing your credentials (``.env``, ``.json``, or ``.txt``)
+
+        .. code-block:: python
+
+            from astropathdb import AstroDB
+
+            astrodb = AstroDB(database="apmifwsi002_DR3", token="~/sciserver.env")
+
+        .. note::
+
+            The file can be passed as a relative or absolute path.
+    
+    .. tab-item:: Keyring storage (requires ``keyring``)
+
+       .. code-block:: python
+
+          from astropathdb import AstroDB
+
+          astrodb = AstroDB(database="apmifwsi002_DR3", username="sciserver_username", password="sciserver_password", store="keyring")
+          # subsequent sessions will lookup the stored password
+          astrodb = AstroDB(database="apmifwsi002_DR3", username="sciserver_username")
+
+       .. note::
+
+           The first time you authenticate, your credentials are saved to the OS keyring for
+           ``astropathdb``. Subsequent logins can use the stored credentials (see :ref:`keyring`).
+
+
+.. seealso::
+
+    :class:`~.AstroDB` -> details on these and other ways to authenticate.

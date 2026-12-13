@@ -13,8 +13,9 @@ From obtaining access to running a first query.
 This section is for anyone new to the |astropath| databases: it takes you from no access to a
 first query. Start with the :doc:`quick_start`, which walks through the other pages in order.
 
-.. grid:: 1 2 2 3
-   :gutter: 3
+.. grid:: auto
+   :gutter: 2
+   :class-row: justify-content-center
 
    .. grid-item-card:: :material-outlined:`rocket_launch;2em;sd-text-primary` Quick Start
       :link: quick_start
@@ -27,18 +28,18 @@ first query. Start with the :doc:`quick_start`, which walks through the other pa
       :link-type: doc
 
       Get a |sciserver| account and accept the data use agreement.
+   
+   .. grid-item-card:: :material-outlined:`cloud;2em;sd-text-primary` Computing Environments
+      :link: computing_environments
+      :link-type: doc
+
+      Choose |sciserver_compute| or your own computer.
 
    .. grid-item-card:: :material-outlined:`download;2em;sd-text-primary` Installation
       :link: installation
       :link-type: doc
 
       Install the package locally or on |sciserver_compute|.
-
-   .. grid-item-card:: :material-outlined:`cloud;2em;sd-text-primary` Computing Environments
-      :link: computing_environments
-      :link-type: doc
-
-      Choose |sciserver_compute| or your own computer.
 
    .. grid-item-card:: :material-outlined:`login;2em;sd-text-primary` Authentication
       :link: authentication
@@ -68,6 +69,6 @@ first query. Start with the :doc:`quick_start`, which walks through the other pa
 
    quick_start
    data_access
-   installation
    computing_environments
+   installation
    authentication

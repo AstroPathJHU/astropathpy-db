@@ -4,6 +4,9 @@
 .. |astropath| replace:: `AstroPath`_
 .. _AstroPath: https://www.astropath.org/
 
+.. |astropath_database_access| replace:: `Database Access`_
+.. _Database Access: https://www.astropath.org/database-access
+
 .. |astropathdb_issue| replace:: `ISSUE in astropathdb`_
 .. _ISSUE in astropathdb: https://github.com/AstroPathJHU/astropathpy-db/issues
 
