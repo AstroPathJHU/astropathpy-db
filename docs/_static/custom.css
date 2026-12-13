@@ -106,6 +106,10 @@ html.dark {
     --yue-c-link-1: var(--sy-c-link);
     --yue-c-link-2: var(--sy-c-link-hover);
     --yue-c-link-border: color-mix(in srgb, var(--sy-c-link) 35%, transparent);
+
+    /* Plain inline code is neutral, so the accent chip marks only code that links. */
+    --yue-c-code-background: color-mix(in srgb, var(--sy-c-text) 8%, transparent);
+    --yue-c-code-text: var(--sy-c-bold);
 }
 
 ::selection {
