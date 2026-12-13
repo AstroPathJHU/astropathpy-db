@@ -100,10 +100,10 @@ html.light {
     --accent-a11: #562f55;
 }
 
-/* Dark mode is a violet-black ground, never pure black behind body text. */
+/* Dark mode is a black page; the purple tints, surfaces and borders stay. */
 html.dark {
-    --sy-c-background: #0f0e13;
-    --sy-c-background-dropback: rgb(15 14 19 / 85%);
+    --sy-c-background: #000;
+    --sy-c-background-dropback: rgb(0 0 0 / 85%);
     --sy-c-surface: #17151c;
     --sy-c-text: #d6d2cb;
     --sy-c-heading: #f1eee8;
@@ -113,7 +113,7 @@ html.dark {
     --sy-c-divider: #24212b;
     --sy-c-link: #c4aef5;
     --sy-c-link-hover: #ddd0fa;
-    --sy-c-foot-background: #0a090d;
+    --sy-c-foot-background: var(--sy-c-background);
     --sy-c-foot-divider: #24212b;
     --apdb-card: #17151c;
 
