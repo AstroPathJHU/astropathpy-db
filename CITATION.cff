@@ -9,7 +9,7 @@ abstract: >-
 authors:
   - name: AstroPath
 repository-code: "https://github.com/AstroPathJHU/astropathpy-db"
-url: "https://astropathjhu.github.io/astropathpy-db/"
+url: "https://docs.astropath.org/"
 license: MIT
 keywords:
   - multiplex immunofluorescence

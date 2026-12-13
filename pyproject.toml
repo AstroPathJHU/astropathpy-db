@@ -34,7 +34,7 @@ dependencies = [
 ]
 
 [project.urls]
-Documentation = "https://astropathjhu.github.io/astropathpy-db/"
+Documentation = "https://docs.astropath.org/"
 Repository = "https://github.com/AstroPathJHU/astropathpy-db"
 
 [project.optional-dependencies]

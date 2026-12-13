@@ -15,7 +15,7 @@ Multiplex tissue imaging enables the investigation of cellular phenotypes, molec
 
 The package provides a programmatic interface for constructing database queries, integrating cellular and clinical measurements, and performing spatial analyses. By supporting computation directly within the database, *astropathdb* enables researchers to investigate large datasets without requiring the complete transfer of underlying cellular measurements to local computing environments.
 
-[Quick Start](https://astropathjhu.github.io/astropathpy-db/getting_started/quick_start.html) · [Explore Datasets](https://astropathjhu.github.io/astropathpy-db/data_reference/available_datasets.html) · [Documentation](https://astropathjhu.github.io/astropathpy-db/)
+[Quick Start](https://docs.astropath.org/getting_started/quick_start.html) · [Explore Datasets](https://docs.astropath.org/data_reference/available_datasets.html) · [Documentation](https://docs.astropath.org/)
 
 <p align="center"><img src='./docs/_figs/astropath_showcase.png' alt="A whole-slide multiplex image shown at three resolutions with its tumor annotation and single-cell phenotypes" /></p>
 
@@ -49,16 +49,16 @@ astrosample = load_astrosample(sampleid=[545, 548], astrodb=astrodb)
 - **Spatial characterization.** Investigate cellular densities, molecular expression, spatial distributions, and relationships within the tissue microenvironment.
 - **Spatial omics integration.** Convert database-derived measurements into `SpatialData` representations for downstream analysis and visualization with [sidus](https://astropathjhu.github.io/sidus/).
 
-The [Data Reference](https://astropathjhu.github.io/astropathpy-db/data_reference/index.html) documents the AstroPath datasets, their [database schemas](https://astropathjhu.github.io/astropathpy-db/database_schema/_generated/database_schema.html), and their measurements. The [Tutorials](https://astropathjhu.github.io/astropathpy-db/tutorials/index.html) walk through complete analyses, and the [Examples](https://astropathjhu.github.io/astropathpy-db/examples/index.html) show focused scientific applications.
+The [Data Reference](https://docs.astropath.org/data_reference/index.html) documents the AstroPath datasets, their [database schemas](https://docs.astropath.org/data_reference/_generated/database_schema.html), and their measurements. The [Tutorials](https://docs.astropath.org/tutorials/index.html) walk through complete analyses, and the [Examples](https://docs.astropath.org/examples/index.html) show focused scientific applications.
 
 ## Data access
 
-The AstroPath databases are hosted through [SciServer](https://sciserver.org/). Researchers can access available public datasets following account registration and acceptance of the applicable data use agreements, as described in the [Data Access](https://astropathjhu.github.io/astropathpy-db/getting_started/data_access.html) page of the documentation.
+The AstroPath databases are hosted through [SciServer](https://sciserver.org/). Researchers can access available public datasets following account registration and acceptance of the applicable data use agreements, as described in the [Data Access](https://docs.astropath.org/getting_started/data_access.html) page of the documentation.
 
 Analyses can be performed within [SciServer Compute](https://apps.sciserver.org/compute/) or through a local Python environment:
 
-- [Computing Environments](https://astropathjhu.github.io/astropathpy-db/getting_started/computing_environments.html) describes how to create a SciServer Compute container and install the package there, or how to work from your own computer.
-- [Authentication](https://astropathjhu.github.io/astropathpy-db/getting_started/authentication.html) describes how to log into SciServer from your own computer.
+- [Computing Environments](https://docs.astropath.org/getting_started/computing_environments.html) describes how to create a SciServer Compute container and install the package there, or how to work from your own computer.
+- [Authentication](https://docs.astropath.org/getting_started/authentication.html) describes how to log into SciServer from your own computer.
 
 ## Installation
 For local installation, clone the repository with: <br>
@@ -74,9 +74,9 @@ uv sync --no-default-groups
 Run commands in the project environment with `uv run`, for example
 `uv run python` or `uv run pytest tests`.
 
-Additional builds can be found on the [Installation](https://astropathjhu.github.io/astropathpy-db/getting_started/installation.html) page of the documentation.
+Additional builds can be found on the [Installation](https://docs.astropath.org/getting_started/installation.html) page of the documentation.
 
-To install the package on the [SciServer](https://sciserver.org/) please refer to the SciServer Compute tab of the [Computing Environments](https://astropathjhu.github.io/astropathpy-db/getting_started/computing_environments.html) page of the documentation.
+To install the package on the [SciServer](https://sciserver.org/) please refer to the SciServer Compute tab of the [Computing Environments](https://docs.astropath.org/getting_started/computing_environments.html) page of the documentation.
 
 ## Testing
 The tests replay recorded CasJobs traffic from `tests/cassettes/casjobs.yaml`, so they run
@@ -94,8 +94,8 @@ Credentials may also be given as the `SCISERVER_USERNAME` and `SCISERVER_PASSWOR
 environment variables.
 
 ## Contributing
-See the [Contributing Page](https://astropathjhu.github.io/astropathpy-db/contributing.html) for details on how to contribute.
+See the [Contributing Page](https://docs.astropath.org/contributing.html) for details on how to contribute.
 
 ## Citation and publications
 
-If you use *astropathdb* or the AstroPath datasets in your research, please cite the software and the publications associated with the corresponding datasets. The [documentation home page](https://astropathjhu.github.io/astropathpy-db/index.html#citation-and-publications) lists them.
+If you use *astropathdb* or the AstroPath datasets in your research, please cite the software and the publications associated with the corresponding datasets. The [documentation home page](https://docs.astropath.org/index.html#citation-and-publications) lists them.
