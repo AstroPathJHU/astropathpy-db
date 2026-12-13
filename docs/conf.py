@@ -98,8 +98,8 @@ html_title = project
 html_static_path = ["_static"]
 html_css_files = ["custom.css", "observatory.css"]
 #
-html_logo = f"./_figs/{pkg_name}_logo.svg"
-html_favicon = f"./_figs/{pkg_name}_favicon.ico"
+html_logo = f"./_figs/{pkg_name}_wordmark.svg"
+html_favicon = f"./_figs/{pkg_name}_favicon.svg"
 #
 html_last_updated_fmt = ""
 #
