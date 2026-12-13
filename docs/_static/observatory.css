@@ -511,8 +511,11 @@ html.light .yue thead th {
    Footer
    -------------------------------------------------------------------------- */
 
-.sy-foot-meta {
-    text-align: right;
+/* Beside the credit from the width where the theme's footer row turns flex; stacked below it, it stays left. */
+@media (width >= 768px) {
+    .sy-foot-meta {
+        text-align: right;
+    }
 }
 
 .sy-foot-version {
