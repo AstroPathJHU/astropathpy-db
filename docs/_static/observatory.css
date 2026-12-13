@@ -215,13 +215,8 @@ body:has(.apdb-hero) {
         linear-gradient(90deg, var(--apdb-grid) 1px, transparent 1px);
 }
 
-/* A full-bleed band that breaks out of the article column and meets the header.
-   sphinx-design colors its buttons with !important, so the hero recolors them through its variables. */
+/* A full-bleed band that breaks out of the article column and meets the header. */
 .apdb-hero {
-    --sd-color-primary: var(--apdb-lavender);
-    --sd-color-primary-highlight: #c9b5f5;
-    --sd-color-primary-text: #1e1e1e;
-
     position: relative;
     width: 100vw;
     margin: -3rem 0 3rem calc(50% - 50vw);
@@ -261,8 +256,19 @@ html.dark .apdb-hero {
     margin-bottom: 1.5rem;
 }
 
-.apdb-hero .sd-btn {
+/* The three buttons are quiet outlines that turn lavender on hover.
+   sphinx-design colors them with !important, so each state is restated with a higher specificity. */
+.apdb-hero a.sd-btn {
+    border-color: rgb(239 239 239 / 35%) !important;
+    background-color: transparent !important;
+    color: var(--apdb-night-text) !important;
     text-decoration: none;
+}
+
+.apdb-hero a.sd-btn:is(:hover, :focus) {
+    border-color: var(--apdb-lavender) !important;
+    background-color: transparent !important;
+    color: var(--apdb-lavender) !important;
 }
 
 /* Shibuya ships no Bootstrap utilities, so centre the grid rows that ask for it here. */

@@ -30,7 +30,7 @@ astropathdb
          .. button-ref:: getting_started/quick_start
             :ref-type: doc
             :color: primary
-            :shadow:
+            :outline:
 
             Quick Start
 
