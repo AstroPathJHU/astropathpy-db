@@ -64,6 +64,12 @@ body:has(.apdb-hero) {
     content: "";
 }
 
+/* The theme's focus ring is hard to see on black. */
+.sy-head :is(a, button, input):focus-visible {
+    outline: 2px solid var(--apdb-lavender);
+    outline-offset: 2px;
+}
+
 /* A full-bleed band that breaks out of the article column and meets the header. */
 .apdb-hero {
     position: relative;
