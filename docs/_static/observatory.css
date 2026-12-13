@@ -82,16 +82,10 @@ body:has(.apdb-hero) .sy-head::after {
     color: var(--apdb-night-text);
 }
 
-.apdb-hero::after {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    width: auto;
-    height: 3px;
-    margin: 0;
-    background: var(--apdb-rule);
-    content: "";
+/* In dark mode the black fades into the page, so the stars carry the edge. */
+html.dark .apdb-hero {
+    background-image: linear-gradient(transparent 55%, var(--sy-c-background)), var(--apdb-stars);
+    background-size: 100% 100%, var(--apdb-star-sizes);
 }
 
 .apdb-hero .homepage-tagline {
