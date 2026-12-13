@@ -30,6 +30,7 @@ from types import SimpleNamespace
 from urllib.parse import urlparse
 
 import matplotlib.pyplot as plt
+import pandas as pd
 import pytest
 import vcr
 from SciServer import Authentication, Config
@@ -198,5 +199,23 @@ def offline_astrodb(mocker):
         if db_connection is None:
             db_connection = mocker.Mock()
         return AstroDB(*args, db_connection=db_connection, **kwargs), session
+
+    return build
+
+
+@pytest.fixture
+def schema_client(mocker):
+    """Build a CasJobs client whose schema query returns (table, column, data type) rows."""
+
+    def build(*columns):
+        client = mocker.Mock()
+        client.execute_query.return_value = [
+            pd.DataFrame(
+                [(*column, None, None) for column in columns],
+                columns=["TABLE_NAME", "COLUMN_NAME", "DATA_TYPE", "MAX_LEN", "NUM_PREC"],
+            ),
+            pd.DataFrame(columns=["TABLE_NAME", "PRIMARYKEYCOLUMN"]),
+        ]
+        return client
 
     return build

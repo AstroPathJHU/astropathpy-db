@@ -1,6 +1,6 @@
 # ruff: noqa: S105
 # Authentication tests use inert sentinel credentials only.
-"""Isolated authentication, cell metadata, schema, and zoomc boundaries of the db_io tests."""
+"""Isolated authentication, cell metadata, and zoomc boundaries of the db_io tests."""
 
 import io
 import os
@@ -121,24 +121,6 @@ def layered_cellmeta(offline_astrodb):
         db.cellmeta.mergeconfig = mergeconfig
         db.cellmeta.phenotype = pd.DataFrame({"phenotype": phenotypes, "color": colors})
         return db.cellmeta
-
-    return build
-
-
-@pytest.fixture
-def schema_client(mocker):
-    """Build a CasJobs client whose schema query returns (table, column, data type) rows."""
-
-    def build(*columns):
-        client = mocker.Mock()
-        client.execute_query.return_value = [
-            pd.DataFrame(
-                [(*column, None, None) for column in columns],
-                columns=["TABLE_NAME", "COLUMN_NAME", "DATA_TYPE", "MAX_LEN", "NUM_PREC"],
-            ),
-            pd.DataFrame(columns=["TABLE_NAME", "PRIMARYKEYCOLUMN"]),
-        ]
-        return client
 
     return build
 
