@@ -190,7 +190,7 @@ body:has(.apdb-hero) {
     outline-offset: 2px;
 }
 
-/* The wordmark logo already spells the project name. */
+/* The header logo already spells the project name. */
 .sy-head-brand strong {
     display: none;
 }
