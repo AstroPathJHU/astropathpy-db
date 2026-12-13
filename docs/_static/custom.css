@@ -275,31 +275,8 @@ section:has(> .apdb-hero) > h1 {
 }
 
 /* ==========================================================================
-   Paper instrument: no dark bands; the brand sits in the details.
+   Paper instrument: paper pages under the black header; the brand sits in the details.
    ========================================================================== */
-
-/* The multiplex stain channels, as one strip. */
-:root {
-    --apdb-channels: linear-gradient(
-        90deg,
-        #3b5bdb 0 16.66%,
-        #2fa84f 0 33.33%,
-        #e6b422 0 50%,
-        #d9480f 0 66.66%,
-        #c2255c 0 83.33%,
-        #15aabf 0
-    );
-}
-
-.sy-head::after {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    height: 3px;
-    background: var(--apdb-channels);
-    content: "";
-}
 
 /* The parent section names the page in a mono kicker above its title. */
 .sy-breadcrumbs {
@@ -326,6 +303,13 @@ section:has(> .apdb-hero) > h1 {
 
 .sy-breadcrumbs ol a {
     color: var(--sy-c-link);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.sy-breadcrumbs ol a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
 }
 
 .sy-breadcrumbs + div > div {
@@ -339,13 +323,13 @@ section:has(> .apdb-hero) > h1 {
     }
 }
 
-/* Viewfinder corners around code, as astropath.org frames its images. */
+/* Viewfinder corners around code, as astropath.org frames its images, at half strength. */
 html.light {
-    --apdb-corner: #562f55;
+    --apdb-corner: rgb(86 47 85 / 45%);
 }
 
 html.dark {
-    --apdb-corner: #b79cf2;
+    --apdb-corner: rgb(183 156 242 / 50%);
 }
 
 .yue div[class^="highlight-"] {
@@ -369,14 +353,4 @@ html.dark {
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--sy-c-light);
-}
-
-/* The paper hero closes on a short channel strip. */
-.apdb-hero::after {
-    display: block;
-    width: 10rem;
-    height: 3px;
-    margin: 1.5rem auto 0;
-    background: var(--apdb-channels);
-    content: "";
 }

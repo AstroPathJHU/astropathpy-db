@@ -33,14 +33,14 @@
 }
 
 /* --------------------------------------------------------------------------
-   Home page hero, and a black header above it
+   A black header on every page, and the home page hero below it
    -------------------------------------------------------------------------- */
 
 body:has(.apdb-hero) {
     overflow-x: clip;
 }
 
-body:has(.apdb-hero) .sy-head {
+.sy-head {
     --sy-c-text: var(--apdb-night-text);
     --sy-c-bold: #fff;
     --sy-c-light: var(--apdb-night-muted);
@@ -54,7 +54,7 @@ body:has(.apdb-hero) .sy-head {
     color: var(--apdb-night-text);
 }
 
-body:has(.apdb-hero) .sy-head::after {
+.sy-head::after {
     position: absolute;
     right: 0;
     bottom: 0;
