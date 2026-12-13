@@ -98,6 +98,9 @@ html_title = project
 html_static_path = ["_static"]
 html_css_files = ["observatory.css"]
 #
+# Shibuya builds the copy-page button's URL and the canonical links from this.
+html_baseurl = "https://docs.astropath.org/"
+#
 html_logo = f"./_figs/{pkg_name}_wordmark.svg"
 html_favicon = f"./_figs/{pkg_name}_favicon.svg"
 #
