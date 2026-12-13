@@ -161,6 +161,7 @@ autosummary_generate = False  # sphinx.ext.autosummary
 #
 myst_enable_extensions = ["colon_fence", "deflist"]
 nb_execution_mode = "off"
+nb_scroll_outputs = True
 # linkcheck ranks only text types; let it render the outputs stored as html or javascript alone
 nb_mime_priority_overrides = [
     ("linkcheck", "text/html", 40),

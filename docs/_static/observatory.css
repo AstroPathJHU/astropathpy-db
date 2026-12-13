@@ -141,6 +141,11 @@ html.dark {
     --sd-color-primary-text: var(--accent-contrast);
     --code-block-background: var(--sy-c-surface);
 
+    /* myst-nb frames input cells by the operating system's color scheme; follow the site toggle instead. */
+    --mystnb-source-bg-color: var(--code-block-background);
+    --mystnb-source-border-color: var(--code-block-background);
+    --mystnb-source-margin-color: var(--code-block-background);
+
     /* Links read in the accent with a light underline, rather than as text with a heavy one. */
     --yue-c-link-1: var(--sy-c-link);
     --yue-c-link-2: var(--sy-c-link-hover);
@@ -402,6 +407,21 @@ section:has(> .apdb-hero) > h1,
 .localtoc > ul li.active > a {
     border-left-color: var(--sy-c-link);
     font-weight: 600;
+}
+
+/* Notebook outputs scroll sideways in place, so wide plots and tables never widen the page.
+   myst-nb caps a scrolling output at 24em; lift that, and cap only dataframes, whose header row stays in view. */
+.yue div.cell.config_scroll_outputs div.cell_output {
+    max-height: none;
+}
+
+.yue div.cell.config_scroll_outputs div.cell_output:has(table.dataframe) {
+    max-height: 32rem;
+}
+
+.yue .cell_output table.dataframe thead th {
+    position: sticky;
+    top: 0;
 }
 
 /* The copy-page button heads the right sidebar, in place of the theme's spot beside the title. */
