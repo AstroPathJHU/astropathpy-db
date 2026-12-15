@@ -27,7 +27,7 @@ astropathdb
 
       .. grid-item::
 
-         .. button-ref:: getting_started/quick_start
+         .. button-ref:: getting_started/index
             :ref-type: doc
             :color: primary
             :outline:
@@ -189,7 +189,7 @@ The :ref:`available_datasets` page lists the public |astropath| databases.
 Data access
 ===========
 
-The |astropath| databases are hosted through |sciserver|. :ref:`data_access_doc` describes how
+The |astropath| databases are hosted through |sciserver|. :ref:`quick_start` describes how
 to register, accept the data use agreement, and run analyses within |sciserver_compute| or a
 local |python| environment.
 

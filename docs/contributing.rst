@@ -9,30 +9,26 @@ Contributing
 Welcome to the *astropathdb* contributing guide!
 ==================================================
 
-This page is designed to help people interested in developing *astropathdb*. Start with the
+This page is for people who want to develop *astropathdb*. Start with the
 :ref:`development installation <development_installation>`.
 
 Making Changes
 ==============================================
 
-Please do not push directly to the |main| branch of the repository. To make changes, always
-create a new branch. We recommend opening an |GI| on the GitHub page and linking your branch
-to it. This gives us a great forum to talk about changes and keep track of developments.
+Do not push to the |main| branch. Make each change on a new branch. Open an |GI| on GitHub and
+link your branch to it; the issue is where we discuss the change and track its progress.
 
-When merging changes to the |main| branch, please open a |PR| and verify that all checks pass
-before merging or closing the request.
+Merge changes into |main| through |PR|, and only once every check passes.
 
 Code formatting
 ==============================================
-GitHub Actions check the code on every |PR| to the ``main`` or ``dev`` branch. The code is
-format-checked with |ruff|, and linted with |pylint| and |ruff|.
+GitHub Actions check the code of |PR| into the ``main`` or ``dev`` branch. |ruff| checks the
+formatting, and |pylint| and |ruff| lint the code.
 
-Some of the settings for this repository are unique. For example, the line length is
-|linelength| for |ruff|, and 100 for |pylint| and |ruff|. Please adhere to those
-standards when developing.
+This repository sets its own line lengths: |linelength| for |ruff| and 100 for |pylint|.
 
-The |pre_commit| hooks are installed into the project environment by ``uv sync``. Enable them
-once per clone with:
+``uv sync`` installs the |pre_commit| hooks into the project environment. Enable them once per
+clone:
 
 .. code-block:: text
 
@@ -41,20 +37,18 @@ once per clone with:
 
 Documentation
 ==============================================
-The documentation is built with |sphinx| and its |autoapi| extension. The |autoapi| setup
-expects all code to be written in files hosted in |subpackage| folders one level below the
-``src/astropathdb`` folder. |sphinx| builds the API documentation from Google-style
+|sphinx| builds the documentation, and its |autoapi| extension builds the API pages from the
+Google-style
 `docstrings <https://sphinxcontrib-napoleon.readthedocs.io/en/latest/example_google.html>`_
-in the code. If the code follows this format, document a new |subpackage| as follows:
+in the code. |autoapi| expects the code in |subpackage| folders one level below
+``src/astropathdb``. To document a new |subpackage|:
 
-- Add the new |subpackage| to the module lists in ``docs/index.rst`` (under the
-  *astropathdb API* section) and ``docs/_templates/index.rst``.
-- When the working branch is merged to the |main| branch, the documentation is regenerated
-  with the new |subpackage|.
+- Add it to the module lists in ``docs/_templates/index.rst``.
+- Merge into |main|; the documentation rebuilds with the new |subpackage|.
 
-To view documentation changes before pushing to GitHub:
+To preview documentation changes before you push:
 
 - Install the documentation dependencies (see :ref:`development_installation`).
-- Open a |cmd| and navigate to the ``docs`` folder.
+- Open a |cmd| in the ``docs`` folder.
 - Run ``uv run sphinx-build -M html . _build``.
-- The built documentation opens from ``docs/_build/html/index.html``.
+- Open ``docs/_build/html/index.html``.

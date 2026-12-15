@@ -1,23 +1,28 @@
 .. include:: ../defs/external_refs.txt
 
+.. _local_setup_doc:
+
+===============
+Working Locally
+===============
+
+First, accept the |astropath| data use agreement once: open the |astropath_login| link (step 1
+of :ref:`quick_start`), then ignore the container that opens. This page shows how to install
+*astropathdb* on your own computer or server and sign in from your code.
+
 .. _astropathdbpy_install:
 
-===================
-Install and Sign In
-===================
-
 Installation
-==============
+============
 
-On |sciserver_compute|, the *astropathdb* package is already installed and ready to use.
-This section describes installation methods for *astropathdb* on your own computer or server.
+Install with ``uv`` or ``pip``:
 
 .. tab-set::
 
-    .. tab-item:: Install with ``uv`` 
+    .. tab-item:: Install with ``uv``
         :sync: uv
 
-        Add to your project, or use ``uv init`` to create one:
+        Add it to your project. If you have no project yet, run ``uv init`` first.
 
         .. code-block:: console
 
@@ -60,18 +65,11 @@ Optional extras add dependencies for specific uses:
 
 .. _authentication:
 
-Authentication
-==============
+Sign in
+=======
 
-On |sciserver_compute|, you will not need to reauthenticate. This section describes
-authentication methods for local installations of *astropathdb* on your own computer
-or server.
-
-After accepting the |astropath| data use agreement (see :ref:`quick_start`) and 
-:ref:`installing astropathdb <astropathdbpy_install>` you can connect to |astropath|.
-
-To authenticate, you can provide your credentials in a few ways, 
-we've shown a few of the most common options below:
+|sciserver_compute| signs you in automatically. Elsewhere, sign in when you create an
+:class:`~.AstroDB`. The most common ways to provide your credentials:
 
 .. tab-set::
 
@@ -82,7 +80,7 @@ we've shown a few of the most common options below:
             from astropathdb import AstroDB
 
             astrodb = AstroDB(database="apmifwsi002_DR3", username="sciserver_username", password="sciserver_password")
-    
+
     .. tab-item:: A file containing your credentials (``.env``, ``.json``, or ``.txt``)
 
         .. code-block:: python
@@ -93,27 +91,27 @@ we've shown a few of the most common options below:
 
         .. note::
 
-            The file can be passed as a relative or absolute path.
-    
+            The path can be relative or absolute.
+
     .. tab-item:: Keyring storage (requires ``keyring``)
 
-       .. code-block:: python
+        .. code-block:: python
 
-          from astropathdb import AstroDB
+            from astropathdb import AstroDB
 
-          astrodb = AstroDB(database="apmifwsi002_DR3", username="sciserver_username", password="sciserver_password", store="keyring")
-          # subsequent sessions will lookup the stored password
-          astrodb = AstroDB(database="apmifwsi002_DR3", username="sciserver_username")
+            astrodb = AstroDB(database="apmifwsi002_DR3", username="sciserver_username", password="sciserver_password", store="keyring")
+            # later sessions look up the stored password
+            astrodb = AstroDB(database="apmifwsi002_DR3", username="sciserver_username")
 
-       .. note::
+        .. note::
 
-           The first time you authenticate your credentials are saved to the OS |keyring| for
-           ``astropathdb``. Subsequent logins can use the stored credentials.
+            Your first sign-in saves your credentials to the OS |keyring|; later sign-ins need
+            only your username.
 
 
 .. seealso::
 
-    :class:`~.AstroDB` → details on these and other ways to authenticate.
+    :class:`~.AstroDB` → these and other ways to sign in.
 
 
 .. _development_installation:
@@ -128,27 +126,26 @@ Clone the repository and run the commands below from its folder:
     git clone https://github.com/AstroPathJHU/astropathpy-db.git
     cd astropathpy-db
 
-For development, ``uv sync`` installs the default ``dev`` dependency group, which includes the
-testing, documentation, and |jupyter| dependencies:
+``uv sync`` installs the ``dev`` group: testing, documentation, |jupyter|, and ``keyring``
+dependencies.
 
 .. code-block:: console
 
     uv sync
 
-The default install takes the PyTorch build published on PyPI: the CUDA build on
-Linux and a build without CUDA on Windows and macOS. To choose the build, add the
-``cpu`` or ``gpu`` dependency group:
+By default you get the PyTorch build from PyPI: with CUDA on Linux, and without CUDA on
+Windows and macOS. To choose the build, use the ``cpu`` or ``gpu`` group:
 
 .. code-block:: console
 
     uv sync --no-default-groups --group cpu
     uv sync --no-default-groups --group gpu
 
-``cpu`` installs the CPU-only build, a much smaller download on Linux. ``gpu``
-installs the CUDA 13.2 build on Linux and Windows; it has no macOS build. The two
-groups cannot be combined, and ``pip`` installs always take the PyPI build.
+``cpu`` installs the CPU-only build, a much smaller download on Linux. ``gpu`` installs the
+CUDA 13.2 build on Linux and Windows; it has no macOS build. You can use only one of the two
+groups, and ``pip`` always installs the PyPI build.
 
-For building docs only:
+To install only the documentation dependencies:
 
 .. code-block:: console
 
@@ -160,7 +157,7 @@ To install only the testing dependencies:
 
     uv sync --no-default-groups --group test
 
-Run the tests inside the project environment with ``uv run``:
+Run the tests in the project environment with ``uv run``:
 
 .. code-block:: console
 

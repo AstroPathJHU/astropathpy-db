@@ -15,7 +15,7 @@ Multiplex tissue imaging enables the investigation of cellular phenotypes, molec
 
 The package provides a programmatic interface for constructing database queries, integrating cellular and clinical measurements, and performing spatial analyses. By supporting computation directly within the database, *astropathdb* enables researchers to investigate large datasets without requiring the complete transfer of underlying cellular measurements to local computing environments.
 
-[Quick Start](https://docs.astropath.org/getting_started/quick_start.html) · [Explore Datasets](https://docs.astropath.org/data_reference/available_datasets.html) · [Documentation](https://docs.astropath.org/)
+[Quick Start](https://docs.astropath.org/getting_started/index.html) · [Explore Datasets](https://docs.astropath.org/data_reference/available_datasets.html) · [Documentation](https://docs.astropath.org/)
 
 <p align="center"><img src='./docs/_figs/astropath_showcase.png' alt="A whole-slide multiplex image shown at three resolutions with its tumor annotation and single-cell phenotypes" /></p>
 
@@ -53,30 +53,36 @@ The [Data Reference](https://docs.astropath.org/data_reference/index.html) docum
 
 ## Data access
 
-The AstroPath databases are hosted through [SciServer](https://sciserver.org/). Researchers can access available public datasets following account registration and acceptance of the applicable data use agreements, as described in the [Data Access](https://docs.astropath.org/getting_started/data_access.html) page of the documentation.
+The AstroPath databases are hosted through [SciServer](https://sciserver.org/). Researchers can access available public datasets following account registration and acceptance of the applicable data use agreements, as described in the [Getting Started](https://docs.astropath.org/getting_started/index.html) page of the documentation.
 
 Analyses can be performed within [SciServer Compute](https://apps.sciserver.org/compute/) or through a local Python environment:
 
-- [Computing Environments](https://docs.astropath.org/getting_started/computing_environments.html) describes how to create a SciServer Compute container and install the package there, or how to work from your own computer.
-- [Authentication](https://docs.astropath.org/getting_started/install_and_login.html#authentication) describes how to log into SciServer from your own computer.
+- [Working on SciServer](https://docs.astropath.org/getting_started/sciserver.html) describes the SciServer Compute container that the AstroPath sign-in opens, and how to create your own.
+- [Working Locally](https://docs.astropath.org/getting_started/local_setup.html#authentication) describes how to sign in to SciServer from your own computer.
 
 ## Installation
-For local installation, clone the repository with: <br>
+On [SciServer](https://sciserver.org/), the AstroPath sign-in opens a container with the package already installed; see [Working on SciServer](https://docs.astropath.org/getting_started/sciserver.html).
+
+To install the package on your own computer, add it to your project with `uv` (use `uv init` to create one):
+```
+uv add git+https://github.com/AstroPathJHU/astropathpy-db.git
+```
+or install it with `pip`:
+```
+pip install git+https://github.com/AstroPathJHU/astropathpy-db.git
+```
+
+For development, clone the repository and install the `dev` dependency group from its folder:
 ```
 git clone https://github.com/AstroPathJHU/astropathpy-db.git
-```
-Then navigate to the repository in a command prompt and use uv to create the
-project environment and install the locked dependencies:
-```
-uv sync --no-default-groups
+cd astropathpy-db
+uv sync
 ```
 
 Run commands in the project environment with `uv run`, for example
 `uv run python` or `uv run pytest tests`.
 
-Additional builds can be found on the [Install and Sign In](https://docs.astropath.org/getting_started/install_and_login.html) page of the documentation.
-
-To install the package on the [SciServer](https://sciserver.org/) please refer to the SciServer Compute tab of the [Computing Environments](https://docs.astropath.org/getting_started/computing_environments.html) page of the documentation.
+The [Working Locally](https://docs.astropath.org/getting_started/local_setup.html) page of the documentation covers the optional extras, the other dependency groups, and signing in from your own computer.
 
 ## Testing
 The tests replay recorded CasJobs traffic from `tests/cassettes/casjobs.yaml`, so they run
