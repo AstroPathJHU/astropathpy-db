@@ -6,16 +6,20 @@
 Quick Start
 ===========
 
-This page takes you from no access to a first query. Each step links the page with the
-details.
+This page takes you from no access to a first query.
 
-1. Get access
-=============
+1. Log in
+=========
 
-On the |astropath| website, open the |astropath_database_access| tab and click
-**Sign in with SciServer**, or click the button below. If you do not have a |sciserver|
-account, you will be prompted to create one. After signing in, accept the data use
-agreement and provide your institutional affiliation and research purpose.
+Click **Sign in with SciServer** below, or on the |astropath_database_access| tab.
+It takes you through three steps:
+ 
+#. **Sign in to SciServer.** You will be redirected to the |sciserver| login page.
+   If you don't have an account you can create one there.
+#. **Accept the data use agreement** and provide your institutional affiliation in
+   the form that appears after signing in.
+#. **Start working.** A |sciserver_compute| container opens with *astropathdb*
+   installed.
 
 .. button-link:: https://apps.sciserver.org/login-portal/Account/Login?callbackUrl=https%3A%2F%2Fastropath.org%2Fagreement
    :color: primary
@@ -29,53 +33,76 @@ agreement and provide your institutional affiliation and research purpose.
 .. tab-set::
 
    .. tab-item:: SciServer Compute
+      :sync: sciserver
 
       You will be taken directly into a |sciserver_compute| container with access to the
       |astropath| databases and a local store of the data as Zarr and Parquet files. Some
-      examples are already stored in your compute directory that you can immediately access
-      to start querying the data. No installation and no login are needed.
+      examples are stored in the home compute directory and ready to run. No installation
+      and no login are needed.
+      
+      Go to step 3 to run a query!
+
+      .. note::
+
+         These notebooks come from the :ref:`tutorials_doc` and change often.
+         A list will follow once they settle. 
       
    .. tab-item:: Local environment
+      :sync: local
 
-      To work on your own computer or server instead, install |astropathdb| and authenticatewhen
-      connecting to an |astropath| database.
+      Install *astropathdb* on your computer or server:
 
       .. tab-set:: 
 
          .. tab-item:: Install with ``uv`` 
 
+            Add to your project, or use ``uv init`` to create one:
+
             .. code-block:: text
 
-               uv add git+https://AstroPathJHU/astropathpy-db.git
+               uv add git+https://github.com/AstroPathJHU/astropathpy-db.git
 
          .. tab-item:: Install with ``pip``
                
             .. code-block:: text
 
-               pip install git+https://AstroPathJHU/astropathpy-db.git
-      
-      .. code-block:: py
+               pip install git+https://github.com/AstroPathJHU/astropathpy-db.git
 
-         from astropathdb import AstroDB
+      .. seealso::
 
-         astrodb = AstroDB(database="apmifwsi002_DR3", username="sciserver_username", password="sciserver_password")
-      
-.. seealso::
-   
-   :ref:`astropathdbpy_install` -> additional details on installation.
-   :ref:`authentication` -> details on other methods for authentication.
-
+         :ref:`Install and Sign In <astropathdbpy_install>` → xxextras and development
+         installation
 
 .. _quick_start_first_query:
 
 3. Run a query
 ====================
 
+.. tab-set::
+
+   .. tab-item:: SciServer Compute
+      :sync: sciserver
+
+      .. code-block:: python
+
+         from astropathdb import AstroDB, load_astrosample
+
+         astrodb = AstroDB(database="apmifwsi002_DR3")
+
+   .. tab-item:: Local environment
+      :sync: local
+
+      .. code-block:: python
+
+         from astropathdb import AstroDB, load_astrosample
+
+         astrodb = AstroDB(database="apmifwsi002_DR3", username="sciserver_username", password="sciserver_password")
+
+      .. seealso::
+
+         :ref:`authentication` → for other ways to provide your credentials
+
 .. code-block:: python
-
-   from astropathdb import AstroDB, load_astrosample
-
-   astrodb = AstroDB(database="apmifwsi002_DR3")
 
    # count the cells of each phenotype in every sample; only the counts are transferred
    counts = astrodb.query("""
@@ -90,7 +117,7 @@ agreement and provide your institutional affiliation and research purpose.
 
 .. seealso::
 
-   - :ref:`cellular_composition_and_density_example` (the notebook preloaded in |sciserver_compute|!)
+   - :ref:`cellular_composition_and_density_example` (preloaded in |sciserver_compute|!)
    - :ref:`molecular_expression_example`
    - :ref:`spatial_analysis_example`
    - :ref:`cohort_and_clinical_analysis_example`

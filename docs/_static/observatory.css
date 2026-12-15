@@ -465,7 +465,6 @@ html.light .yue thead th {
     background-color: var(--yue-c-row-background);
 }
 
-.yue .admonition.note,
 .yue .admonition.seealso {
     --color-1: var(--accent-a2);
     --color-2: var(--accent-a3);

@@ -8,10 +8,11 @@ Getting Started
 
 .. rst-class:: section-subtitle
 
-From obtaining access to running a first query.
-
-This section is for anyone new to the |astropath| databases: it takes you from no access to a
-first query. Start with the :doc:`quick_start`, which walks through the other pages in order.
+From no access to a first query in a few minutes.
+ 
+The |astropath| databases are hosted on the |sciserver|, a platform for analyzing large
+scientific datasets in the cloud. Anyone with a |sciserver| account can use them after
+accepting the |astropath| data use agreement.
 
 .. grid:: auto
    :gutter: 2
@@ -35,7 +36,7 @@ first query. Start with the :doc:`quick_start`, which walks through the other pa
 
       Choose |sciserver_compute| or your own computer.
 
-   .. grid-item-card:: :material-outlined:`download;2em;sd-text-primary` Login Locally
+   .. grid-item-card:: :material-outlined:`download;2em;sd-text-primary` Install and Sign In
       :link: install_and_login
       :link-type: doc
 

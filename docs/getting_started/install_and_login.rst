@@ -2,92 +2,61 @@
 
 .. _astropathdbpy_install:
 
-========================
-Install and Login
-========================
+===================
+Install and Sign In
+===================
 
 Installation
 ==============
 
-On |sciserver_compute|, the |astropathdb| package is already installed and ready to use.
-This section describes installation methods for |astropathdb| on your own computer or server.
+On |sciserver_compute|, the *astropathdb* package is already installed and ready to use.
+This section describes installation methods for *astropathdb* on your own computer or server.
 
-.. tabs:: 
+.. tab-set::
 
-    .. tab:: Install with ``uv`` 
+    .. tab-item:: Install with ``uv`` 
+        :sync: uv
 
-    .. code-block:: text
+        Add to your project, or use ``uv init`` to create one:
 
-        uv add git+https://AstroPathJHU/astropathpy-db.git
+        .. code-block:: console
 
-    .. tab:: Install with ``pip``
-        
-    .. code-block:: text
+            uv add git+https://github.com/AstroPathJHU/astropathpy-db.git
 
-        pip install git+https://AstroPathJHU/astropathpy-db.git
+    .. tab-item:: Install with ``pip``
+        :sync: pip
+
+        .. code-block:: console
+
+            pip install git+https://github.com/AstroPathJHU/astropathpy-db.git
 
 
 Optional extras add dependencies for specific uses:
 
-.. tabs:: 
+.. tab-set::
 
-    .. tab:: ``uv`` extras
+    .. tab-item:: ``uv`` extras
+        :sync: uv
 
-    .. code-block:: text
+        .. code-block:: console
 
-        uv add git+https://AstroPathJHU/astropathpy-db.git --extra jupyter --extra keyring
+            uv add git+https://github.com/AstroPathJHU/astropathpy-db.git --extra jupyter --extra keyring
 
-    .. tab:: ``pip`` extras
-        
-    .. code-block:: text
+    .. tab-item:: ``pip`` extras
+        :sync: pip
 
-        pip install git+https://AstroPathJHU/astropathpy-db.git[jupyter,keyring]
+        .. code-block:: console
+
+            pip install "astropathdb[jupyter,keyring] @ git+https://github.com/AstroPathJHU/astropathpy-db.git"
 
 
 - ``jupyter`` installs |jupyter| for working in notebooks.
 - ``keyring`` saves your |sciserver| password in the operating-system keyring (see :ref:`authentication`).
 
-Development installation
-======================================
+.. note::
 
-For development, ``uv sync`` installs the default ``dev`` dependency group, which includes the
-testing, documentation, and |jupyter| dependencies:
-
-.. code-block:: text
-
-    uv sync
-
-The default install takes the PyTorch build published on PyPI: the CUDA build on
-Linux and a build without CUDA on Windows and macOS. To choose the build, add the
-``cpu`` or ``gpu`` dependency group:
-
-.. code-block:: text
-
-    uv sync --no-default-groups --group cpu
-    uv sync --no-default-groups --group gpu
-
-``cpu`` installs the CPU-only build, a much smaller download on Linux. ``gpu``
-installs the CUDA 13.2 build on Linux and Windows; it has no macOS build. The two
-groups cannot be combined, and ``pip`` installs always take the PyPI build.
-
-For building docs only:
-
-.. code-block:: text
-
-    uv sync --no-default-groups --group docs
-
-To install only the testing dependencies:
-
-.. code-block:: text
-
-    uv sync --no-default-groups --group test
-
-Run the tests inside the project environment with ``uv run``:
-
-.. code-block:: text
-
-    uv run pytest tests
-
+   To develop *astropathdb*, build its documentation, or run its tests, see
+   :ref:`development_installation`.
 
 .. _authentication:
 
@@ -95,7 +64,7 @@ Authentication
 ==============
 
 On |sciserver_compute|, you will not need to reauthenticate. This section describes
-authentication methods for local installations of |astropathdb| on your own computer
+authentication methods for local installations of *astropathdb* on your own computer
 or server.
 
 After accepting the |astropath| data use agreement (see :ref:`quick_start`) and 
@@ -138,10 +107,61 @@ we've shown a few of the most common options below:
 
        .. note::
 
-           The first time you authenticate, your credentials are saved to the OS keyring for
-           ``astropathdb``. Subsequent logins can use the stored credentials (see :ref:`keyring`).
+           The first time you authenticate your credentials are saved to the OS |keyring| for
+           ``astropathdb``. Subsequent logins can use the stored credentials.
 
 
 .. seealso::
 
-    :class:`~.AstroDB` -> details on these and other ways to authenticate.
+    :class:`~.AstroDB` → details on these and other ways to authenticate.
+
+
+.. _development_installation:
+
+Development installation
+========================
+
+Clone the repository and run the commands below from its folder:
+
+.. code-block:: console
+
+    git clone https://github.com/AstroPathJHU/astropathpy-db.git
+    cd astropathpy-db
+
+For development, ``uv sync`` installs the default ``dev`` dependency group, which includes the
+testing, documentation, and |jupyter| dependencies:
+
+.. code-block:: console
+
+    uv sync
+
+The default install takes the PyTorch build published on PyPI: the CUDA build on
+Linux and a build without CUDA on Windows and macOS. To choose the build, add the
+``cpu`` or ``gpu`` dependency group:
+
+.. code-block:: console
+
+    uv sync --no-default-groups --group cpu
+    uv sync --no-default-groups --group gpu
+
+``cpu`` installs the CPU-only build, a much smaller download on Linux. ``gpu``
+installs the CUDA 13.2 build on Linux and Windows; it has no macOS build. The two
+groups cannot be combined, and ``pip`` installs always take the PyPI build.
+
+For building docs only:
+
+.. code-block:: console
+
+    uv sync --no-default-groups --group docs
+
+To install only the testing dependencies:
+
+.. code-block:: console
+
+    uv sync --no-default-groups --group test
+
+Run the tests inside the project environment with ``uv run``:
+
+.. code-block:: console
+
+    uv run pytest tests

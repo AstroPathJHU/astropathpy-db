@@ -10,7 +10,7 @@ Welcome to the *astropathdb* contributing guide!
 ==================================================
 
 This page is designed to help people interested in developing *astropathdb*. Start with the
-development installation in :ref:`astropathdbpy_install`.
+:ref:`development installation <development_installation>`.
 
 Making Changes
 ==============================================
@@ -54,7 +54,7 @@ in the code. If the code follows this format, document a new |subpackage| as fol
 
 To view documentation changes before pushing to GitHub:
 
-- Install the documentation dependencies (see :ref:`astropathdbpy_install`).
+- Install the documentation dependencies (see :ref:`development_installation`).
 - Open a |cmd| and navigate to the ``docs`` folder.
 - Run ``uv run sphinx-build -M html . _build``.
 - The built documentation opens from ``docs/_build/html/index.html``.

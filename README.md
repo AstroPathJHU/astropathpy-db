@@ -58,7 +58,7 @@ The AstroPath databases are hosted through [SciServer](https://sciserver.org/). 
 Analyses can be performed within [SciServer Compute](https://apps.sciserver.org/compute/) or through a local Python environment:
 
 - [Computing Environments](https://docs.astropath.org/getting_started/computing_environments.html) describes how to create a SciServer Compute container and install the package there, or how to work from your own computer.
-- [Authentication](https://docs.astropath.org/getting_started/authentication.html) describes how to log into SciServer from your own computer.
+- [Authentication](https://docs.astropath.org/getting_started/install_and_login.html#authentication) describes how to log into SciServer from your own computer.
 
 ## Installation
 For local installation, clone the repository with: <br>
@@ -74,7 +74,7 @@ uv sync --no-default-groups
 Run commands in the project environment with `uv run`, for example
 `uv run python` or `uv run pytest tests`.
 
-Additional builds can be found on the [Installation](https://docs.astropath.org/getting_started/installation.html) page of the documentation.
+Additional builds can be found on the [Install and Sign In](https://docs.astropath.org/getting_started/install_and_login.html) page of the documentation.
 
 To install the package on the [SciServer](https://sciserver.org/) please refer to the SciServer Compute tab of the [Computing Environments](https://docs.astropath.org/getting_started/computing_environments.html) page of the documentation.
 
