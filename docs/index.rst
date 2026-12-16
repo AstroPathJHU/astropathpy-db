@@ -29,8 +29,7 @@ astropathdb
 
          .. button-ref:: getting_started/quick_start
             :ref-type: doc
-            :color: primary
-            :outline:
+            :class: apdb-btn
 
             Quick Start
 
@@ -38,16 +37,14 @@ astropathdb
 
          .. button-ref:: available_datasets
             :ref-type: ref
-            :color: primary
-            :outline:
+            :class: apdb-btn
 
             Explore Datasets
 
       .. grid-item::
 
          .. button-link:: https://github.com/AstroPathJHU/astropathpy-db
-            :color: primary
-            :outline:
+            :class: apdb-btn
 
             :octicon:`mark-github` GitHub
 
@@ -65,7 +62,7 @@ astropathdb
 
 -------------------------------------------------------------------------------
 
-.. figure:: ./_figs/astropath_showcase.png
+.. figure:: ./_figs/astropath_showcase_new.png
    :alt: A whole-slide multiplex image shown at three resolutions with its tumor
          annotation and single-cell phenotypes.
    :class: dark-light

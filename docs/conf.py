@@ -82,8 +82,19 @@ intersphinx_mapping = dict(
 #
 html_theme = "shibuya"
 html_title = project
-html_static_path = ["_static"]
-html_css_files = ["observatory.css"]
+#
+# Besides _static, the star image the hero and title band tile, which _extens/star_field.py draws.
+html_static_path = ["_static", "_figs/stars-dark.svg"]
+#
+# The theme's stylesheets, loaded in this order: the tokens, then each surface they style.
+html_css_files = [
+    "css/tokens.css",
+    "css/fonts.css",
+    "css/site-chrome.css",
+    "css/hero.css",
+    "css/title-band.css",
+    "css/content.css",
+]
 #
 # Shibuya builds the copy-page button's URL and the canonical links from this.
 html_baseurl = "https://docs.astropath.org/"
@@ -136,11 +147,15 @@ html_theme_options = {
             "title": "AstroPath",
             "url": "https://www.astropath.org/",
             "external": True,
+            "summary": "The official website for the AstroPath project.",
+            "nav_links_align": "right",
         },
         {
             "title": "CellView",
             "url": "https://web.idies.jhu.edu/cellview/#/",
             "external": True,
+            "summary": "The interactive viewer for AstroPath datasets.",
+            "nav_links_align": "right",
         },
     ],
 }

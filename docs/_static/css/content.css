@@ -1,0 +1,182 @@
+/* ==========================================================================
+   Content: the article body and sidebars on every page.
+   Sections: links, code and type; navigation; tables and notebook outputs;
+   components; layout helpers.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Links, code and type
+   -------------------------------------------------------------------------- */
+
+::selection {
+    background-color: var(--accent-a4);
+}
+
+/* Code that links gets the same chip as plain inline code, which the theme gives only to a direct child. */
+.yue :is(p, li, td) a > code {
+    padding: 2px 4px;
+    border-radius: 3px;
+    background-color: var(--yue-c-code-background);
+    color: var(--yue-c-code-text);
+    font-weight: 500;
+}
+
+.yue h1,
+.yue h2,
+.yue h3 {
+    font-weight: 400;
+    letter-spacing: -0.015em;
+}
+
+.yue h3 {
+    font-weight: 500;
+}
+
+/* --------------------------------------------------------------------------
+   Navigation and sidebars
+   -------------------------------------------------------------------------- */
+
+/* Navigation: mono captions on the left, an accent rule on the active page section. */
+.globaltoc .caption {
+    font-family: var(--sy-f-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+}
+
+.localtoc > ul li > a {
+    display: block;
+    padding-left: 0.75rem;
+    border-left: 2px solid var(--sy-c-divider);
+}
+
+.localtoc > ul li.active > a {
+    border-left-color: var(--sy-c-link);
+    font-weight: 600;
+}
+
+/* The copy-page button heads the right sidebar, in place of the theme's spot beside the title. */
+.sy-rside .copy-page-wrapper {
+    position: relative;
+    inset: auto;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Tables and notebook outputs
+   -------------------------------------------------------------------------- */
+
+/* Tables: words never split, so a wide table scrolls inside the theme's table wrapper. */
+.yue :is(th, td) {
+    overflow-wrap: normal;
+}
+
+html.light .yue thead th {
+    color: var(--accent-9);
+}
+
+/* Notebook outputs scroll sideways in place, so wide plots and tables never widen the page.
+   myst-nb caps a scrolling output at 24em; lift that, and cap only dataframes, whose header row stays in view. */
+.yue div.cell.config_scroll_outputs div.cell_output {
+    max-height: none;
+}
+
+.yue div.cell.config_scroll_outputs div.cell_output:has(table.dataframe) {
+    max-height: 32rem;
+}
+
+/* Notebook dataframes are bare tables, so they take the same border, header and stripe. */
+.yue .cell_output table.dataframe {
+    border: 1px solid var(--yue-c-table-border);
+    border-collapse: collapse;
+}
+
+.yue .cell_output table.dataframe :is(th, td) {
+    border: 1px solid var(--yue-c-td-border);
+}
+
+.yue .cell_output table.dataframe thead th {
+    position: sticky;
+    top: 0;
+    background-color: var(--yue-c-th-background);
+}
+
+.yue .cell_output table.dataframe tbody tr:nth-child(odd) {
+    background-color: var(--yue-c-row-background);
+}
+
+/* --------------------------------------------------------------------------
+   Components
+   -------------------------------------------------------------------------- */
+
+.yue .admonition.seealso {
+    --color-1: var(--accent-a2);
+    --color-2: var(--accent-a3);
+    --color-3: var(--accent-9);
+    --color-4: var(--accent-a11);
+}
+
+.yue .sd-card {
+    border-color: var(--sy-c-border);
+    background-color: var(--apdb-card);
+}
+
+/* A quiet outline pill, shaped like the theme's own landing-page buttons, that turns the accent
+   on hover. Give any sphinx-design button `:class: apdb-btn`; it needs no :color: or :outline:.
+   A surface recolors the buttons on it by setting --apdb-btn-color, --apdb-btn-accent and
+   --apdb-btn-edge, the outline, which light mode sets for the page in tokens.css.
+   sphinx-design colors and borders its buttons with !important, so this restates each with it. */
+a.sd-btn.apdb-btn {
+    padding: 0 2rem;
+    border: 2px solid
+        var(--apdb-btn-edge, color-mix(in srgb, var(--apdb-btn-color, var(--sy-c-heading)) 35%, transparent))
+        !important;
+    border-radius: 2.6rem;
+    background-color: transparent !important;
+    color: var(--apdb-btn-color, var(--sy-c-heading)) !important;
+    font-weight: 600;
+    line-height: 2.6rem;
+    text-decoration: none;
+    transition:
+        color 0.2s,
+        border-color 0.2s;
+}
+
+a.sd-btn.apdb-btn:is(:hover, :focus) {
+    border-color: var(--apdb-btn-accent, var(--accent-9)) !important;
+    color: var(--apdb-btn-accent, var(--accent-9)) !important;
+}
+
+/* --------------------------------------------------------------------------
+   Layout helpers
+   -------------------------------------------------------------------------- */
+
+/* Shibuya ships no Bootstrap utilities, so centre the grid rows that ask for it here. */
+.sd-row.justify-content-center {
+    justify-content: center;
+}
+
+.content-narrow {
+    max-width: 850px;
+    margin-inline: auto;
+}
+
+.content-medium {
+    max-width: 1050px;
+    margin-inline: auto;
+}
+
+.content-wide {
+    max-width: 1320px;
+    margin-inline: auto;
+}
+
+.content-centered {
+    text-align: center;
+}
+
+.section-subtitle {
+    font-size: 1.15rem;
+    color: var(--sy-c-light);
+    margin-bottom: 1.5rem;
+}

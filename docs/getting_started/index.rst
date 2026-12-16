@@ -14,8 +14,8 @@ The |astropath| databases are hosted on the |sciserver|, a platform for analyzin
 scientific datasets in the cloud. Anyone with a |sciserver| account can use them after
 accepting the |astropath| data use agreement.
 
-.. grid:: auto
-   :gutter: 2
+.. grid:: 1 2 2 4
+   :gutter: 3
    :class-row: justify-content-center
 
    .. grid-item-card:: :material-outlined:`rocket_launch;2em;sd-text-primary` Quick Start
@@ -44,8 +44,10 @@ accepting the |astropath| data use agreement.
 
 .. rubric:: Resources
 
-.. grid:: 1 2 2 3
+
+.. grid:: 1 2 2 4
    :gutter: 3
+   :class-row: justify-content-center
 
    .. grid-item-card:: :material-outlined:`link;2em;sd-text-primary` Helpful Resources
       :link: ../helpful_resources

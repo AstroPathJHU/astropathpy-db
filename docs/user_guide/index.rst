@@ -15,7 +15,7 @@ This section is for anyone who can log into |sciserver| and wants to learn what 
 :doc:`database_organization`, then work through the pages in order; each builds on the ones
 before it.
 
-.. grid:: 1 2 2 2
+.. grid:: 1 2 2 4
    :gutter: 3
    :class-row: justify-content-center
 

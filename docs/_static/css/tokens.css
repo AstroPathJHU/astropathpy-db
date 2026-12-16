@@ -1,0 +1,111 @@
+/* ==========================================================================
+   Tokens: the astropath.org palette and the theme variables it sets.
+   Paper #F7F5F2, ink #34323B, plum #562F55 and lavender #B79CF2, with black,
+   star-field surfaces for the header, hero and title band.
+   The other stylesheets read these; html_css_files in conf.py loads them in order.
+   ========================================================================== */
+
+:root {
+    --apdb-night: #000;
+    --apdb-night-text: #efefef;
+    --apdb-night-muted: #b8b4c0;
+    --apdb-lavender: #b79cf2;
+    --apdb-rule: linear-gradient(90deg, #562f55 18%, #703818 50%, #562f55 86%);
+
+    /* The stars over a faint grid, behind the hero and the title band.
+       docs/_extens/star_field.py draws the star image, at the tile size given here. */
+    --apdb-grid: rgb(255 255 255 / 4.5%);
+    --apdb-stars:
+        url("../stars-dark.svg"),
+        linear-gradient(var(--apdb-grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--apdb-grid) 1px, transparent 1px);
+    --apdb-star-sizes:
+        1600px 900px,
+        72px 72px,
+        72px 72px;
+}
+
+html.light {
+    --sy-c-background: #f7f5f2;
+    --sy-c-background-dropback: rgb(247 245 242 / 85%);
+    --sy-c-surface: #efece7;
+    --sy-c-text: #34323b;
+    --sy-c-heading: #1c1b22;
+    --sy-c-bold: #1c1b22;
+    --sy-c-light: #5f5c68;
+    --sy-c-border: #e1dcd5;
+    --sy-c-divider: #e8e4de;
+    --sy-c-link: #562f55;
+    --sy-c-link-hover: #3e1f3d;
+    --sy-c-foot-background: #efece7;
+    --sy-c-foot-divider: #e1dcd5;
+    --apdb-card: #fff;
+
+    /* A dark outline reads fainter on paper than a light one on black, so button outlines are
+       stronger here: 3.7:1 against the paper. */
+    --apdb-btn-edge: color-mix(in srgb, var(--sy-c-heading) 55%, transparent);
+
+    --accent-3: #efe6ef;
+    --accent-9: #562f55;
+    --accent-10: #4a2849;
+    --accent-contrast: #fff;
+    --accent-a2: color-mix(in srgb, var(--accent-9) 4%, transparent);
+    --accent-a3: color-mix(in srgb, var(--accent-9) 8%, transparent);
+    --accent-a4: color-mix(in srgb, var(--accent-9) 12%, transparent);
+    --accent-a8: color-mix(in srgb, var(--accent-9) 45%, transparent);
+    --accent-a9: color-mix(in srgb, var(--accent-9) 85%, transparent);
+    --accent-a10: #562f55;
+    --accent-a11: #562f55;
+
+    /* Tables take a plum-tinted header and stripe, rather than the theme's gray. */
+    --yue-c-th-background: var(--accent-3);
+    --yue-c-row-background: var(--accent-a2);
+}
+
+/* Dark mode is a black page; the purple tints, surfaces and borders stay. */
+html.dark {
+    --sy-c-background: #000;
+    --sy-c-background-dropback: rgb(0 0 0 / 85%);
+    --sy-c-surface: #17151c;
+    --sy-c-text: #d6d2cb;
+    --sy-c-heading: #f1eee8;
+    --sy-c-bold: #f1eee8;
+    --sy-c-light: #9e99a8;
+    --sy-c-border: #2b2832;
+    --sy-c-divider: #24212b;
+    --sy-c-link: #c4aef5;
+    --sy-c-link-hover: #ddd0fa;
+    --sy-c-foot-background: var(--sy-c-background);
+    --sy-c-foot-divider: #24212b;
+    --apdb-card: #17151c;
+
+    --accent-3: #221c2c;
+    --accent-9: #b79cf2;
+    --accent-10: #c4aef5;
+    --accent-contrast: #17121f;
+    --accent-a2: color-mix(in srgb, var(--accent-9) 5%, transparent);
+    --accent-a3: color-mix(in srgb, var(--accent-9) 10%, transparent);
+    --accent-a4: color-mix(in srgb, var(--accent-9) 14%, transparent);
+    --accent-a8: color-mix(in srgb, var(--accent-9) 50%, transparent);
+    --accent-a9: color-mix(in srgb, var(--accent-9) 85%, transparent);
+    --accent-a10: #c4aef5;
+    --accent-a11: #c4aef5;
+}
+
+html.light,
+html.dark {
+    --sd-color-primary: var(--accent-9);
+    --sd-color-primary-highlight: var(--accent-10);
+    --sd-color-primary-text: var(--accent-contrast);
+    --code-block-background: var(--sy-c-surface);
+
+    /* myst-nb frames input cells by the operating system's color scheme; follow the site toggle instead. */
+    --mystnb-source-bg-color: var(--code-block-background);
+    --mystnb-source-border-color: var(--code-block-background);
+    --mystnb-source-margin-color: var(--code-block-background);
+
+    /* Links read in the accent with a light underline, rather than as text with a heavy one. */
+    --yue-c-link-1: var(--sy-c-link);
+    --yue-c-link-2: var(--sy-c-link-hover);
+    --yue-c-link-border: color-mix(in srgb, var(--sy-c-link) 35%, transparent);
+}

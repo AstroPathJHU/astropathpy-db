@@ -22,8 +22,7 @@ It takes you through three steps:
    installed.
 
 .. button-link:: https://apps.sciserver.org/login-portal/Account/Login?callbackUrl=https%3A%2F%2Fastropath.org%2Fagreement
-   :color: primary
-   :outline:
+   :class: apdb-btn
 
    Sign in with SciServer
 

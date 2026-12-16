@@ -1,0 +1,37 @@
+/* ==========================================================================
+   Fonts: the astropath.org type, self-hosted in _static/fonts. Roboto Slab
+   headings, Work Sans text and Roboto Mono code.
+   The theme's font variables are set in _templates/partials/webfonts.html.
+   ========================================================================== */
+
+@font-face {
+    font-family: "Roboto Slab";
+    src: url("../fonts/roboto-slab-latin-wght-normal.woff2") format("woff2");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Work Sans";
+    src: url("../fonts/work-sans-latin-wght-normal.woff2") format("woff2");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Work Sans";
+    src: url("../fonts/work-sans-latin-wght-italic.woff2") format("woff2");
+    font-weight: 100 900;
+    font-style: italic;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Roboto Mono";
+    src: url("../fonts/roboto-mono-latin-wght-normal.woff2") format("woff2");
+    font-weight: 100 700;
+    font-style: normal;
+    font-display: swap;
+}

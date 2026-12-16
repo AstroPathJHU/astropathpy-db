@@ -1,0 +1,65 @@
+/* ==========================================================================
+   Home page hero: the full-bleed star field under the header, holding the logo,
+   tagline and buttons. index.rst opens it with `.. div:: apdb-hero`.
+   ========================================================================== */
+
+/* The hero is 100vw wide, which counts the scrollbar, so the page would otherwise scroll sideways. */
+body:has(.apdb-hero) {
+    overflow-x: clip;
+}
+
+/* A full-bleed band that breaks out of the article column and meets the header.
+   Its buttons take the night text with a faint outline, in both modes, and turn lavender. */
+.apdb-hero {
+    --apdb-btn-color: var(--apdb-night-text);
+    --apdb-btn-accent: var(--apdb-lavender);
+    --apdb-btn-edge: color-mix(in srgb, var(--apdb-night-text) 35%, transparent);
+
+    position: relative;
+    width: 100vw;
+    margin: -3rem 0 3rem calc(50% - 50vw);
+    padding: clamp(3.5rem, 8vw, 6rem) 1.5rem clamp(3rem, 6vw, 4.5rem);
+    background-color: var(--apdb-night);
+    background-image: var(--apdb-stars);
+    background-size: var(--apdb-star-sizes);
+    color: var(--apdb-night-text);
+    text-align: center;
+}
+
+/* In dark mode the black fades into the page, so the stars carry the edge. */
+html.dark .apdb-hero {
+    background-image: linear-gradient(transparent 55%, var(--sy-c-background)), var(--apdb-stars);
+    background-size: 100% 100%, var(--apdb-star-sizes);
+}
+
+/* Outrank the theme's `.yue img` rule. */
+.yue .apdb-hero .homepage-logo {
+    max-width: min(100%, 520px);
+    margin-inline: auto;
+}
+
+.homepage-tagline {
+    font-size: 1.4rem;
+    color: var(--sy-c-light);
+    text-align: center;
+    margin-bottom: 1.5rem;
+}
+
+.apdb-hero .homepage-tagline {
+    color: #cfcbd6;
+}
+
+.homepage-buttons {
+    padding-left: 0;
+    margin-bottom: 1.5rem;
+}
+
+/* The hero shows the title, so the page's h1 is kept only for the outline, screen readers and anchors. */
+section:has(> .apdb-hero) > h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
