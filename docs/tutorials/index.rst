@@ -20,7 +20,7 @@ apply the same tools to focused scientific questions.
    :gutter: 3
    :class-row: justify-content-center
 
-   .. grid-item-card:: :material-outlined:`grid_view;2em;sd-text-primary`
+   .. grid-item-card:: :iconify:`lucide:graph-star`
       Cellular Composition and Density
       :link: cellular_composition_and_density
       :link-type: doc
@@ -31,7 +31,7 @@ apply the same tools to focused scientific questions.
       :bdg-primary:`Beginner` :bdg-secondary:`apmifwsi002_DR3` :bdg-secondary:`apmifwsi001_DR2`
       :bdg-info:`about 2 min`
 
-   .. grid-item-card:: :material-outlined:`bar_chart;2em;sd-text-primary` Molecular Expression
+   .. grid-item-card:: :iconify:`lucide:chart-bell-curve` Molecular Expression
       :link: molecular_expression
       :link-type: doc
 
@@ -40,7 +40,7 @@ apply the same tools to focused scientific questions.
 
       :bdg-warning:`Intermediate` :bdg-secondary:`apmifwsi001_DR2` :bdg-info:`about 2 min`
 
-   .. grid-item-card:: :material-outlined:`radar;2em;sd-text-primary` Spatial Analysis
+   .. grid-item-card:: :iconify:`lucide:vector-polygon` Spatial Analysis
       :link: spatial_analysis
       :link-type: doc
 
@@ -49,7 +49,7 @@ apply the same tools to focused scientific questions.
 
       :bdg-warning:`Intermediate` :bdg-secondary:`apmifwsi001_DR2` :bdg-info:`about 1 min`
 
-   .. grid-item-card:: :material-outlined:`groups;2em;sd-text-primary`
+   .. grid-item-card:: :iconify:`lucide:users-round`
       Cohort and Clinical Analysis
       :link: cohort_and_clinical_analysis
       :link-type: doc

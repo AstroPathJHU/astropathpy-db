@@ -18,25 +18,25 @@ accepting the |astropath| data use agreement.
    :gutter: 3
    :class-row: justify-content-center
 
-   .. grid-item-card:: :material-outlined:`rocket_launch;2em;sd-text-primary` Quick Start
+   .. grid-item-card:: :iconify:`lucide:square-arrow-right-enter` Quick Start
       :link: quick_start
       :link-type: doc
 
       From access to a first query, step by step.
 
-   .. grid-item-card:: :material-outlined:`lock_open;2em;sd-text-primary` Data Access
+   .. grid-item-card:: :iconify:`lucide:key-round` Data Access
       :link: data_access
       :link-type: doc
 
       Get a |sciserver| account and accept the data use agreement.
    
-   .. grid-item-card:: :material-outlined:`cloud;2em;sd-text-primary` SciServer Compute
+   .. grid-item-card:: :iconify:`lucide:cloud` SciServer Compute
       :link: computing_environments
       :link-type: doc
 
       Choose |sciserver_compute| or your own computer.
 
-   .. grid-item-card:: :material-outlined:`download;2em;sd-text-primary` Install and Sign In
+   .. grid-item-card:: :iconify:`lucide:square-terminal` Install and Sign In
       :link: install_and_login
       :link-type: doc
 
@@ -49,13 +49,13 @@ accepting the |astropath| data use agreement.
    :gutter: 3
    :class-row: justify-content-center
 
-   .. grid-item-card:: :material-outlined:`link;2em;sd-text-primary` Helpful Resources
+   .. grid-item-card:: :iconify:`lucide:life-buoy` Helpful Resources
       :link: ../helpful_resources
       :link-type: doc
 
       Help with |sciserver|, `CasJobs`, SQL and |jupyter|.
 
-   .. grid-item-card:: :material-outlined:`library_add;2em;sd-text-primary` Contributing
+   .. grid-item-card:: :iconify:`lucide:git-pull-request` Contributing
       :link: ../contributing
       :link-type: doc
 

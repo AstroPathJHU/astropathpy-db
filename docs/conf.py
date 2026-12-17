@@ -45,6 +45,7 @@ extensions = [
     "sphinx.ext.intersphinx",
     "sphinx.ext.autodoc",
     "sphinx_design",
+    "sphinx_iconify",
     "sphinx.ext.autosectionlabel",
     "sphinx.ext.extlinks",
     "sphinx.ext.todo",
@@ -173,6 +174,11 @@ nb_mime_priority_overrides = [
     ("linkcheck", "application/javascript", 50),
 ]
 suppress_warnings = ["mystnb.unknown_mime_type", "mystnb.exec"]
+#
+# -- Options for sphinx-iconify ----------------------------------------------
+#
+# Shibuya bundles the <iconify-icon> component the :iconify: role writes, so add no script.
+iconify_script_url = ""
 #
 # -- Options for autosectionlabel --------------------------------------------
 #

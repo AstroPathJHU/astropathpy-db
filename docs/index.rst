@@ -46,7 +46,7 @@ astropathdb
          .. button-link:: https://github.com/AstroPathJHU/astropathpy-db
             :class: apdb-btn
 
-            :octicon:`mark-github` GitHub
+            :iconify:`simple-icons:github` GitHub
 
 .. container:: content-centered, content-medium
 
@@ -81,7 +81,7 @@ Core capabilities
    :gutter: 3
    :class-row: justify-content-center
 
-   .. grid-item-card:: :material-outlined:`biotech;2em;sd-text-primary`
+   .. grid-item-card:: :iconify:`lucide:microscope`
       Explore AstroPath datasets
       :link: data_reference/index
       :link-type: doc
@@ -89,14 +89,14 @@ Core capabilities
       Access and query whole-slide multiplex imaging datasets, integrating cellular
       measurements and associated clinical metadata in available |astropath| datasets.
 
-   .. grid-item-card:: :material-outlined:`speed;2em;sd-text-primary` Large-scale computation
+   .. grid-item-card:: :iconify:`lucide:database-zap` Large-scale computation
       :link: tutorials/cellular_composition_and_density
       :link-type: doc
 
       Analyze extensive single-cell datasets through database-side computation, minimizing
       data transfer and local memory requirements.
 
-   .. grid-item-card:: :material-outlined:`scatter_plot;2em;sd-text-primary`
+   .. grid-item-card:: :iconify:`lucide:chart-scatter`
       Spatial characterization
       :link: tutorials/spatial_analysis
       :link-type: doc
@@ -104,7 +104,7 @@ Core capabilities
       Perform reproducible analyses of cellular composition, molecular expression, spatial
       organization, and clinical associations across patient cohorts.
 
-   .. grid-item-card:: :material-outlined:`hub;2em;sd-text-primary` Spatial omics integration
+   .. grid-item-card:: :iconify:`lucide:layers` Spatial omics integration
       :link: user_guide/spatialdata_integration
       :link-type: doc
 

@@ -18,19 +18,19 @@ the :doc:`available_datasets`, then use the :ref:`database_schema_doc` and the
 .. grid:: 1 2 2 3
    :gutter: 3
 
-   .. grid-item-card:: :material-outlined:`dataset;2em;sd-text-primary` Available Datasets
+   .. grid-item-card:: :iconify:`lucide:library-big` Available Datasets
       :link: available_datasets
       :link-type: doc
 
       The public databases you can query.
 
-   .. grid-item-card:: :material-outlined:`schema;2em;sd-text-primary` Database Schema
+   .. grid-item-card:: :iconify:`lucide:table-properties` Database Schema
       :link: _generated/database_schema
       :link-type: doc
 
       The tables of each database and the columns of each table.
 
-   .. grid-item-card:: :material-outlined:`science;2em;sd-text-primary` Measurement Definitions
+   .. grid-item-card:: :iconify:`lucide:ruler` Measurement Definitions
       :link: _generated/measurement_definitions
       :link-type: doc
 

@@ -62,6 +62,7 @@ docs = [
     "sphinx-autoapi >= 3.8.0",
     "sphinx-autodoc-typehints >= 2.3.0",
     "sphinx-design >= 0.6.1",
+    "sphinx-iconify >= 0.3.0",
 ]
 
 test = [

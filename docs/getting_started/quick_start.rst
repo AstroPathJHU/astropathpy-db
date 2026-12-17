@@ -131,25 +131,25 @@ great place to familiarize yourself with the |astropath| databases. From here:
    :gutter: 3
    :class-row: justify-content-center
 
-   .. grid-item-card:: :material-outlined:`menu_book;2em;sd-text-primary` User Guide
+   .. grid-item-card:: :iconify:`lucide:book-open` User Guide
       :link: ../user_guide/index
       :link-type: doc
 
       Understand and use individual package capabilities.
 
-   .. grid-item-card:: :material-outlined:`school;2em;sd-text-primary` Tutorials
+   .. grid-item-card:: :iconify:`lucide:graduation-cap` Tutorials
       :link: ../tutorials/index
       :link-type: doc
 
       Guided, end-to-end scientific workflows.
 
-   .. grid-item-card:: :material-outlined:`school;2em;sd-text-primary` Examples
+   .. grid-item-card:: :iconify:`lucide:flask-conical` Examples
       :link: ../examples/index
       :link-type: doc
 
       A gallery of focused scientific applications.
 
-   .. grid-item-card:: :material-outlined:`link;2em;sd-text-primary` Helpful Resources
+   .. grid-item-card:: :iconify:`lucide:life-buoy` Helpful Resources
       :link: ../helpful_resources
       :link-type: doc
 
